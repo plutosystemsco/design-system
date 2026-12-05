@@ -233,3 +233,147 @@ describe("in a document", () => {
     expect(clock.pending.size).toBe(0);
   });
 });
+
+/**
+ * 029 T9, decision 11: `readToken` resolves a colour where it is read. A
+ * colour's text is now a `light-dark()` pair, which a canvas cannot take;
+ * so a colour is painted on a hidden probe inside the element, its computed
+ * colour read, and the probe removed in the same call. Every engine's
+ * computed form for Kuiper's colours parses to lower-case hex.
+ */
+describe("029 T9: readToken resolves a colour", () => {
+  type Probe = {
+    hidden: boolean;
+    style: {
+      setProperty: (p: string, v: string) => void;
+      cssText: string;
+      written: string[];
+    };
+    parent?: Holder;
+    remove: () => void;
+    computed: string;
+  };
+  type Holder = {
+    vars: Record<string, string>;
+    children: Probe[];
+    appendChild: (p: Probe) => Probe;
+  };
+
+  /** A root whose probes compute to `computed`; `supports` stands in for CSS.supports. */
+  function stub(
+    vars: Record<string, string>,
+    computed: string,
+    supports = true,
+  ) {
+    const made: Probe[] = [];
+    const holder = (own: Record<string, string>): Holder => {
+      const h: Holder = {
+        vars: own,
+        children: [],
+        appendChild: (p) => {
+          p.parent = h;
+          h.children.push(p);
+          return p;
+        },
+      };
+      return h;
+    };
+    const root = holder(vars);
+    g.document = {
+      documentElement: root,
+      createElement: () => {
+        const probe: Probe = {
+          hidden: false,
+          style: {
+            written: [],
+            set cssText(text: string) {
+              this.written.push(text);
+            },
+            get cssText() {
+              return this.written.join("; ");
+            },
+            setProperty(p, v) {
+              this.written.push(`${p}: ${v}`);
+            },
+          },
+          remove() {
+            const kids = probe.parent!.children;
+            kids.splice(kids.indexOf(probe), 1);
+          },
+          computed,
+        };
+        made.push(probe);
+        return probe;
+      },
+    };
+    g.getComputedStyle = (el: Holder | Probe) =>
+      "vars" in el
+        ? { getPropertyValue: (n: string) => el.vars[n] ?? "" }
+        : { color: el.computed, getPropertyValue: () => "" };
+    g.CSS = {
+      supports: (_p: string, v: string) =>
+        supports && /^(#|light-dark\()/.test(v),
+    };
+    return { root, made, holder };
+  }
+
+  afterEach(() => {
+    delete g.CSS;
+  });
+
+  test.each([
+    ["rgb(45, 72, 212)", "#2d48d4"],
+    ["rgba(11, 15, 23, 0.1)", "#0b0f171a"],
+    ["color(srgb 1 1 1 / 0.24)", "#ffffff3d"],
+    ["color(srgb 0.0862745 0.0784314 0.0588235 / 0.24)", "#16140f3d"],
+  ])("a probe computing %s gives %s, and is removed", (computed, hex) => {
+    const { root, made } = stub(
+      { "--mark-1": "light-dark(#2d48d4, #f3f0e8)" },
+      computed,
+    );
+    expect(readToken("mark-1")).toBe(hex);
+    expect(made).toHaveLength(1);
+    expect(made[0].hidden).toBe(true);
+    // The token's own colour, not the user's palette: under forced
+    // colours the engines force `color`, so the probe opts out.
+    expect(made[0].style.written).toEqual([
+      "color: var(--mark-1); forced-color-adjust: none",
+    ]);
+    expect(root.children).toEqual([]);
+  });
+
+  test("an upper-case hex comes back lower case, resolved", () => {
+    stub({ "--mark-1": "#2D48D4" }, "rgb(45, 72, 212)");
+    expect(readToken("mark-1")).toBe("#2d48d4");
+  });
+
+  test("the probe goes into the element given, so it takes that element's scheme", () => {
+    const { holder, made } = stub({}, "rgb(243, 240, 232)");
+    const scope = holder({ "--mark-1": "light-dark(#2d48d4, #f3f0e8)" });
+    expect(readToken("mark-1", scope as unknown as Element)).toBe("#f3f0e8");
+    expect(made[0].parent).toBe(scope);
+    expect(scope.children).toEqual([]);
+  });
+
+  test("a value that is not a colour comes back as its text, and no probe is made", () => {
+    const { made } = stub({ "--motion-reveal": "600ms" }, "rgb(0, 0, 0)");
+    expect(readToken("motion-reveal")).toBe("600ms");
+    expect(readDuration("motion-reveal")).toBe(600);
+    expect(made).toEqual([]);
+  });
+
+  test("with no CSS, the text comes back as written", () => {
+    const { made } = stub(
+      { "--mark-1": "light-dark(#2d48d4, #f3f0e8)" },
+      "rgb(45, 72, 212)",
+    );
+    delete g.CSS;
+    expect(readToken("mark-1")).toBe("light-dark(#2d48d4, #f3f0e8)");
+    expect(made).toEqual([]);
+  });
+
+  test("a computed form it does not parse comes back as the engine's text", () => {
+    stub({ "--x": "#2d48d4" }, "oklch(0.5 0.2 260)");
+    expect(readToken("x")).toBe("oklch(0.5 0.2 260)");
+  });
+});

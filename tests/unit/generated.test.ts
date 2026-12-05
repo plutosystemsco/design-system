@@ -4,6 +4,7 @@ import path from "node:path";
 import { siteItemsModule } from "../../scripts/build-registry.ts";
 import { generateTokenOutputs } from "../../scripts/build-tokens.ts";
 import { classTokens } from "../../scripts/lint-literals.ts";
+import postcss from "postcss";
 import { blocks, topLevelMap } from "../helpers/css.ts";
 
 type CssTree = { [key: string]: string | CssTree };
@@ -23,6 +24,29 @@ beforeAll(async () => {
 
 function items(json: string): Map<string, Item> {
   return new Map((JSON.parse(json).items as Item[]).map((i) => [i.name, i]));
+}
+
+/**
+ * 029 decision 1: a colour holds both schemes as `light-dark(<light>,
+ * <dark>)`, or one hex when they agree. This reads one scheme's arm of
+ * every pair in a value, so the older tests read each scheme's colour as
+ * they did when each scheme had its own block. `upper` writes hexes as the
+ * token files and the old item did.
+ */
+function arm(
+  value: string | undefined,
+  scheme: "light" | "dark",
+  upper = false,
+): string | undefined {
+  if (value === undefined) return undefined;
+  const out = value.replace(
+    /light-dark\(([^,()]+),\s*((?:[^()]|\([^()]*\))+)\)/g,
+    (_, light: string, dark: string) =>
+      (scheme === "light" ? light : dark).trim(),
+  );
+  return upper
+    ? out.replace(/#[0-9a-f]{3,8}\b/gi, (hex) => hex.toUpperCase())
+    : out;
 }
 
 describe("generated files equal a fresh, prettier-formatted build:tokens run", () => {
@@ -73,13 +97,33 @@ describe("kuiper-theme's css", () => {
     return out;
   }
 
+  // 029 T6: 001's check, sharpened. A selector list is read as the CLI
+  // reads it, with PostCSS's list.comma, so a comma inside `:is()` or
+  // `:not()` splits nothing, and an item is matched whole.
+  const atRuleOffenders = (tree: CssTree) =>
+    nestedSelectors(tree, false, []).filter((s) =>
+      postcss.list
+        .comma(s)
+        .some((part) => [".dark", ":root"].includes(part.trim())),
+    );
+
   test("no rule nested in an at-rule uses :root or .dark", () => {
     const selectors = nestedSelectors(theme().css!, false, []);
     expect(selectors.length).toBeGreaterThan(0);
-    const offending = selectors.filter((s) =>
-      s.split(",").some((part) => [".dark", ":root"].includes(part.trim())),
-    );
-    expect(offending).toEqual([]);
+    expect(atRuleOffenders(theme().css!)).toEqual([]);
+  });
+
+  test("029 T6, by mutation: a fallback selector `html:root, .dark` is caught, and `:is(.dark, …)` is not", () => {
+    const css = structuredClone(theme().css!);
+    const fallback = "@supports not (color: light-dark(#000, #fff))";
+    expect(css[fallback]).toBeDefined();
+    (css[fallback] as CssTree)["html:root, .dark"] = { "--x": "#000000" };
+    expect(atRuleOffenders(css)).toEqual(["html:root, .dark"]);
+    expect(
+      atRuleOffenders({
+        "@media x": { "html:not([data-scheme], .dark)": { "--x": "#000000" } },
+      }),
+    ).toEqual([]);
   });
 
   // 001 criterion 5's two selectors, and 006 decision 4's third: the
@@ -105,7 +149,9 @@ describe("kuiper-theme's css", () => {
       .filter((b) => b.prelude.startsWith("@"))
       .flatMap((b) => b.children.map((c) => c.prelude));
     const offending = nested.filter((s) =>
-      s.split(",").some((part) => [".dark", ":root"].includes(part.trim())),
+      postcss.list
+        .comma(s)
+        .some((part) => [".dark", ":root"].includes(part.trim())),
     );
     expect(offending).toEqual([]);
   });
@@ -247,8 +293,12 @@ describe("004's additions to kuiper-theme", () => {
     }
     for (const gone of REMOVED)
       expect(`color-code-${gone}` in theme().cssVars.theme, gone).toBe(false);
-    expect(theme().cssVars.light["syntax-yellow"]).toBe("#6C5A00");
-    expect(theme().cssVars.dark["syntax-yellow"]).toBe("#E5CD72");
+    expect(arm(theme().cssVars.light["syntax-yellow"], "light", true)).toBe(
+      "#6C5A00",
+    );
+    expect(arm(theme().cssVars.dark["syntax-yellow"], "dark", true)).toBe(
+      "#E5CD72",
+    );
   });
 
   test("css holds @utility scrollbar: the input thumb on the muted track, thin", () => {
@@ -269,14 +319,16 @@ describe("004's additions to kuiper-theme", () => {
   // 014 decision 1: the two code-only roles carry the code grounds.
   test("cssVars hold --syntax-ground and --syntax-active-line: #FFFFFF and #F3F0E8 in light, #2C2821 and #221F19 in dark", () => {
     const { light, dark } = theme().cssVars;
-    expect([light["syntax-ground"], light["syntax-active-line"]]).toEqual([
-      "#FFFFFF",
-      "#F3F0E8",
-    ]);
-    expect([dark["syntax-ground"], dark["syntax-active-line"]]).toEqual([
-      "#2C2821",
-      "#221F19",
-    ]);
+    expect(
+      [light["syntax-ground"], light["syntax-active-line"]].map((v) =>
+        arm(v, "light", true),
+      ),
+    ).toEqual(["#FFFFFF", "#F3F0E8"]);
+    expect(
+      [dark["syntax-ground"], dark["syntax-active-line"]].map((v) =>
+        arm(v, "dark", true),
+      ),
+    ).toEqual(["#2C2821", "#221F19"]);
     for (const vars of [light, dark]) {
       expect(vars["code-background"]).toBe("var(--syntax-ground)");
       expect(vars["code-active-line"]).toBe("var(--syntax-active-line)");
@@ -423,15 +475,20 @@ describe("007's additions to kuiper-theme", () => {
       css: CssTree;
     };
 
-  test("css holds .surface-ink with its 4 declarations and .dark .surface-ink with 1", () => {
+  // 029 decision 3: the surface is a dark scope of its own, its ground its
+  // parent scope's ink ground; the legacy rule holds the same ground.
+  test("css holds .surface-ink with its 6 declarations and .dark .surface-ink with 1", () => {
+    const ground = "light-dark(#f3f0e8, var(--ink-ground))";
     expect(theme().css[".surface-ink"]).toEqual({
+      "color-scheme": "dark",
+      "--background": ground,
       "--code-background": "var(--background)",
       "--code-active-line": "var(--muted)",
       "background-color": "var(--background)",
       color: "var(--foreground)",
     });
     expect(theme().css[".dark .surface-ink"]).toEqual({
-      "--background": "var(--card)",
+      "--background": ground,
     });
   });
 
@@ -444,14 +501,17 @@ describe("007's additions to kuiper-theme", () => {
       css.indexOf("\n.surface-ink {"),
     );
     const surface = topLevelMap(css, ".surface-ink");
+    const ground = "light-dark(#f3f0e8, var(--ink-ground))";
     expect([...surface.entries()]).toEqual([
+      ["color-scheme", "dark"],
+      ["--background", ground],
       ["--code-background", "var(--background)"],
       ["--code-active-line", "var(--muted)"],
       ["background-color", "var(--background)"],
       ["color", "var(--foreground)"],
     ]);
     expect([...topLevelMap(css, ".dark .surface-ink").entries()]).toEqual([
-      ["--background", "var(--card)"],
+      ["--background", ground],
     ]);
   });
 });
@@ -772,19 +832,20 @@ describe("009's variables (criterion 1)", () => {
   // rule stays so a later decision can move a value into the mode.
   test("css holds the two mode rules and @utility rounded-action with its fallback", () => {
     const css = theme().css;
-    expect(css['[data-mode="productive"]']).toEqual({
+    // 029 decision 3: each mode rule also holds its four marks, as pairs.
+    expect(css['[data-mode="productive"]']).toMatchObject({
       "--radius-action": "var(--radius)",
     });
-    expect(css['[data-mode="expressive"]']).toEqual({
+    expect(css['[data-mode="expressive"]']).toMatchObject({
       "--radius-action": "var(--radius)",
     });
     expect(css["@utility rounded-action"]).toEqual({
       "border-radius": "var(--radius-action, var(--radius))",
     });
     const app = readFileSync("src/app.css", "utf8");
-    expect([...topLevelMap(app, '[data-mode="expressive"]').entries()]).toEqual(
-      [["--radius-action", "var(--radius)"]],
-    );
+    expect(
+      topLevelMap(app, '[data-mode="expressive"]').get("--radius-action"),
+    ).toBe("var(--radius)");
     expect(app.match(/@utility rounded-action \{/g)).toHaveLength(1);
   });
 
@@ -797,14 +858,23 @@ describe("009's variables (criterion 1)", () => {
       '.dark [data-mode="expressive"], [data-mode="expressive"].dark';
     const PRODUCTIVE =
       '.dark [data-mode="productive"], [data-mode="productive"].dark';
-    expect(css[EXPRESSIVE]).toEqual({
+    // 029 decision 4: the legacy rules hold pairs; their dark arms are the
+    // colours they held.
+    const darkArms = (rule: unknown) =>
+      Object.fromEntries(
+        Object.entries(rule as Record<string, string>).map(([k, v]) => [
+          k,
+          arm(v, "dark", true),
+        ]),
+      );
+    expect(darkArms(css[EXPRESSIVE])).toEqual({
       "--mark-1": "#93B0FF",
       "--mark-2": "#FF9491",
       // 016 decision 1: the lifted yellow.
       "--mark-3": "#F8D874",
       "--mark-4": "#60C498",
     });
-    expect(css[PRODUCTIVE]).toEqual({
+    expect(darkArms(css[PRODUCTIVE])).toEqual({
       "--mark-1": "#F3F0E8",
       "--mark-2": "#F3F0E8",
       "--mark-3": "#F3F0E8",
@@ -825,12 +895,9 @@ describe("009's variables (criterion 1)", () => {
     expect(preludes.indexOf(EXPRESSIVE)).toBeLessThan(
       preludes.indexOf(PRODUCTIVE),
     );
-    expect([...topLevelMap(app, PRODUCTIVE).values()]).toEqual([
-      "#f3f0e8",
-      "#f3f0e8",
-      "#f3f0e8",
-      "#f3f0e8",
-    ]);
+    expect(
+      [...topLevelMap(app, PRODUCTIVE).values()].map((v) => arm(v, "dark")),
+    ).toEqual(["#f3f0e8", "#f3f0e8", "#f3f0e8", "#f3f0e8"]);
   });
 
   // 011 criterion 1: the pill is gone from both outputs.
@@ -1017,19 +1084,21 @@ describe("016's yellow in kuiper-theme", () => {
     };
 
   test("cssVars.light: chart-3, caution and mark-3 #E2B000, caution-text #806200; cssVars.dark: chart-3, caution and caution-text #F8D874, mark-3 paper", () => {
-    const { light, dark } = theme().cssVars;
-    expect([light["chart-3"], light.caution, light["mark-3"]]).toEqual([
+    const { light: pairs } = theme().cssVars;
+    const light = (n: string) => arm(pairs[n], "light", true);
+    const dark = (n: string) => arm(pairs[n], "dark", true);
+    expect([light("chart-3"), light("caution"), light("mark-3")]).toEqual([
       "#E2B000",
       "#E2B000",
       "#E2B000",
     ]);
-    expect(light["caution-text"]).toBe("#806200");
-    expect([dark["chart-3"], dark.caution, dark["caution-text"]]).toEqual([
+    expect(light("caution-text")).toBe("#806200");
+    expect([dark("chart-3"), dark("caution"), dark("caution-text")]).toEqual([
       "#F8D874",
       "#F8D874",
       "#F8D874",
     ]);
-    expect(dark["mark-3"]).toBe("#F3F0E8");
+    expect(dark("mark-3")).toBe("#F3F0E8");
   });
 
   test("src/app.css's @theme inline holds --color-caution-text, and no amber is emitted", () => {
@@ -1159,7 +1228,11 @@ describe("v0.8.0's custom properties (criterion 2)", () => {
       const changed = Object.entries(fixture[block] as Record<string, string>)
         .filter(([name]) => !removed.includes(name))
         .map(([name, value]) => [name, moved[name] ?? value] as const)
-        .filter(([name, value]) => now.get(name) !== value);
+        // 029 decision 1: each block's colour is its scheme's arm of the pair.
+        .filter(
+          ([name, value]) =>
+            arm(now.get(name), block === ".dark" ? "dark" : "light") !== value,
+        );
       expect(changed).toEqual([]);
       for (const name of removed)
         expect(now.has(name), `${block} ${name}`).toBe(false);
@@ -1376,8 +1449,10 @@ describe("011's variables (criterion 1)", () => {
       "0 1px 0 #00000000, 0 16px 32px -16px #000000B3",
     ],
   ])("%s is %s in :root and %s in .dark", (name, light, darkValue) => {
-    expect(root()[name]).toBe(light);
-    expect(dark()[name]).toBe(darkValue);
+    // 029 decisions 1 and 4: both blocks hold the pair; each scheme's arm.
+    expect(arm(root()[name] as string, "light", true)).toBe(light);
+    expect(arm(dark()[name] as string, "dark", true)).toBe(darkValue);
+    expect(dark()[name]).toBe(root()[name]);
   });
 
   test.each([

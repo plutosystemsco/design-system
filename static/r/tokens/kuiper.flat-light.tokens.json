@@ -443,6 +443,74 @@
         "hex": "#16140F"
       },
       "$extensions": { "co.plutosystems.kuiper": { "since": "0.13.0" } }
+    },
+    "red-tint": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.9765, 0.9137, 0.9176],
+        "hex": "#F9E9EA"
+      },
+      "$description": "Red text at 10% over raised, made solid: a destructive alert's ground in light.",
+      "$extensions": {
+        "co.plutosystems.kuiper": {
+          "since": "0.13.0",
+          "composite": { "of": "red-text", "over": "raised", "alpha": 0.1 }
+        }
+      }
+    },
+    "green-tint": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.902, 0.9451, 0.9333],
+        "hex": "#E6F1EE"
+      },
+      "$description": "Green text at 10% over raised, made solid: a success alert's ground in light.",
+      "$extensions": {
+        "co.plutosystems.kuiper": {
+          "since": "0.13.0",
+          "composite": { "of": "green-text", "over": "raised", "alpha": 0.1 }
+        }
+      }
+    },
+    "red-tint-lifted": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.3059, 0.2118, 0.1922],
+        "hex": "#4E3631"
+      },
+      "$description": "Lifted red at 20% over ink-raised, made solid: a destructive alert's ground in dark.",
+      "$extensions": {
+        "co.plutosystems.kuiper": {
+          "since": "0.13.0",
+          "composite": {
+            "of": "red-lifted",
+            "over": "ink-raised",
+            "alpha": 0.2
+          }
+        }
+      }
+    },
+    "green-tint-lifted": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.1804, 0.251, 0.1961],
+        "hex": "#2E4032"
+      },
+      "$description": "Lifted green at 20% over ink-raised, made solid: a success alert's ground in dark.",
+      "$extensions": {
+        "co.plutosystems.kuiper": {
+          "since": "0.13.0",
+          "composite": {
+            "of": "green-lifted",
+            "over": "ink-raised",
+            "alpha": 0.2
+          }
+        }
+      }
     }
   },
   "radius": {
@@ -1957,6 +2025,17 @@
         }
       }
     },
+    "destructive-tint": {
+      "$type": "color",
+      "$value": "{primitive.red-tint}",
+      "$description": "The ground of a destructive alert: destructive at 10% over card in light, 20% in dark, made solid.",
+      "$extensions": {
+        "co.plutosystems.kuiper": {
+          "cssVariable": "--destructive-tint",
+          "since": "0.13.0"
+        }
+      }
+    },
     "success": {
       "$type": "color",
       "$value": "{primitive.green-text}",
@@ -1987,6 +2066,17 @@
         "co.plutosystems.kuiper": {
           "cssVariable": "--success-fill",
           "since": "0.1.0"
+        }
+      }
+    },
+    "success-tint": {
+      "$type": "color",
+      "$value": "{primitive.green-tint}",
+      "$description": "The ground of a success alert: success at 10% over card in light, 20% in dark, made solid.",
+      "$extensions": {
+        "co.plutosystems.kuiper": {
+          "cssVariable": "--success-tint",
+          "since": "0.13.0"
         }
       }
     },

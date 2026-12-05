@@ -1,0 +1,444 @@
+{
+  "button-390-light": {
+    "size": [
+      390,
+      900
+    ],
+    "sizes": [
+      390,
+      900,
+      390,
+      900
+    ],
+    "differing": 0,
+    "box": null
+  },
+  "button-390-dark-system-light-choice": {
+    "size": [
+      390,
+      900
+    ],
+    "sizes": [
+      390,
+      900,
+      390,
+      900
+    ],
+    "differing": 0,
+    "box": null
+  },
+  "light-and-dark-1440-light": {
+    "size": [
+      1440,
+      900
+    ],
+    "sizes": [
+      1440,
+      900,
+      1440,
+      900
+    ],
+    "differing": 0,
+    "box": null
+  },
+  "kuiper-theme-390-light": {
+    "size": [
+      390,
+      900
+    ],
+    "sizes": [
+      390,
+      900,
+      390,
+      900
+    ],
+    "differing": 1234,
+    "box": [
+      49,
+      617,
+      224,
+      629
+    ]
+  },
+  "light-and-dark-390-light": {
+    "size": [
+      390,
+      900
+    ],
+    "sizes": [
+      390,
+      900,
+      390,
+      900
+    ],
+    "differing": 0,
+    "box": null
+  },
+  "read-token-390-dark": {
+    "size": [
+      390,
+      900
+    ],
+    "sizes": [
+      390,
+      900,
+      390,
+      900
+    ],
+    "differing": 6553,
+    "box": [
+      41,
+      750,
+      301,
+      899
+    ]
+  },
+  "alert-1440-dark": {
+    "size": [
+      1440,
+      900
+    ],
+    "sizes": [
+      1440,
+      900,
+      1440,
+      900
+    ],
+    "differing": 0,
+    "box": null
+  },
+  "read-token-390-dark-system-light-choice": {
+    "size": [
+      390,
+      900
+    ],
+    "sizes": [
+      390,
+      900,
+      390,
+      900
+    ],
+    "differing": 8533,
+    "box": [
+      41,
+      750,
+      301,
+      899
+    ]
+  },
+  "home-390-dark": {
+    "size": [
+      390,
+      900
+    ],
+    "sizes": [
+      390,
+      900,
+      390,
+      900
+    ],
+    "differing": 0,
+    "box": null
+  },
+  "button-390-dark": {
+    "size": [
+      390,
+      900
+    ],
+    "sizes": [
+      390,
+      900,
+      390,
+      900
+    ],
+    "differing": 0,
+    "box": null
+  },
+  "read-token-390-light": {
+    "size": [
+      390,
+      900
+    ],
+    "sizes": [
+      390,
+      900,
+      390,
+      900
+    ],
+    "differing": 8533,
+    "box": [
+      41,
+      750,
+      301,
+      899
+    ]
+  },
+  "home-390-light": {
+    "size": [
+      390,
+      900
+    ],
+    "sizes": [
+      390,
+      900,
+      390,
+      900
+    ],
+    "differing": 0,
+    "box": null
+  },
+  "home-1440-light": {
+    "size": [
+      1440,
+      900
+    ],
+    "sizes": [
+      1440,
+      900,
+      1440,
+      900
+    ],
+    "differing": 0,
+    "box": null
+  },
+  "button-1440-dark-system-light-choice": {
+    "size": [
+      1440,
+      900
+    ],
+    "sizes": [
+      1440,
+      900,
+      1440,
+      900
+    ],
+    "differing": 0,
+    "box": null
+  },
+  "button-1440-dark": {
+    "size": [
+      1440,
+      900
+    ],
+    "sizes": [
+      1440,
+      900,
+      1440,
+      900
+    ],
+    "differing": 0,
+    "box": null
+  },
+  "kuiper-theme-1440-dark": {
+    "size": [
+      1440,
+      900
+    ],
+    "sizes": [
+      1440,
+      900,
+      1440,
+      900
+    ],
+    "differing": 1207,
+    "box": [
+      433,
+      561,
+      608,
+      573
+    ]
+  },
+  "light-and-dark-1440-dark": {
+    "size": [
+      1440,
+      900
+    ],
+    "sizes": [
+      1440,
+      900,
+      1440,
+      900
+    ],
+    "differing": 0,
+    "box": null
+  },
+  "button-1440-light": {
+    "size": [
+      1440,
+      900
+    ],
+    "sizes": [
+      1440,
+      900,
+      1440,
+      900
+    ],
+    "differing": 0,
+    "box": null
+  },
+  "read-token-1440-dark": {
+    "size": [
+      1440,
+      900
+    ],
+    "sizes": [
+      1440,
+      900,
+      1440,
+      900
+    ],
+    "differing": 17507,
+    "box": [
+      425,
+      647,
+      961,
+      755
+    ]
+  },
+  "home-1440-dark": {
+    "size": [
+      1440,
+      900
+    ],
+    "sizes": [
+      1440,
+      900,
+      1440,
+      900
+    ],
+    "differing": 0,
+    "box": null
+  },
+  "kuiper-theme-1440-light": {
+    "size": [
+      1440,
+      900
+    ],
+    "sizes": [
+      1440,
+      900,
+      1440,
+      900
+    ],
+    "differing": 1234,
+    "box": [
+      433,
+      561,
+      608,
+      573
+    ]
+  },
+  "alert-390-light": {
+    "size": [
+      390,
+      900
+    ],
+    "sizes": [
+      390,
+      900,
+      390,
+      900
+    ],
+    "differing": 0,
+    "box": null
+  },
+  "alert-390-dark": {
+    "size": [
+      390,
+      900
+    ],
+    "sizes": [
+      390,
+      900,
+      390,
+      900
+    ],
+    "differing": 0,
+    "box": null
+  },
+  "alert-1440-light": {
+    "size": [
+      1440,
+      900
+    ],
+    "sizes": [
+      1440,
+      900,
+      1440,
+      900
+    ],
+    "differing": 0,
+    "box": null
+  },
+  "read-token-1440-light": {
+    "size": [
+      1440,
+      900
+    ],
+    "sizes": [
+      1440,
+      900,
+      1440,
+      900
+    ],
+    "differing": 33021,
+    "box": [
+      425,
+      647,
+      961,
+      755
+    ]
+  },
+  "read-token-1440-dark-system-light-choice": {
+    "size": [
+      1440,
+      900
+    ],
+    "sizes": [
+      1440,
+      900,
+      1440,
+      900
+    ],
+    "differing": 33021,
+    "box": [
+      425,
+      647,
+      961,
+      755
+    ]
+  },
+  "light-and-dark-390-dark": {
+    "size": [
+      390,
+      900
+    ],
+    "sizes": [
+      390,
+      900,
+      390,
+      900
+    ],
+    "differing": 0,
+    "box": null
+  },
+  "kuiper-theme-390-dark": {
+    "size": [
+      390,
+      900
+    ],
+    "sizes": [
+      390,
+      900,
+      390,
+      900
+    ],
+    "differing": 1207,
+    "box": [
+      49,
+      617,
+      224,
+      629
+    ]
+  }
+}

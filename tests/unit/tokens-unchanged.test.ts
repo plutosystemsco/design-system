@@ -23,19 +23,46 @@ describe("021 T7: the lowering returns today's object", () => {
   // Read in each test, so a lowering that throws fails the test that reads it.
   const lowered = () => readTokens() as unknown as Record<string, unknown>;
 
-  test("readTokens(), less descriptions and expressiveDarkMarks, equals the fixture in structure and key order", () => {
-    const tokens = lowered();
+  // 029 decision 10 adds four primitives, two roles per scheme and two
+  // text pairs; less those, the object is 021's, key for key.
+  const without029 = (tokens: Record<string, unknown>) => {
+    const t = structuredClone(tokens) as {
+      primitives: Record<string, string>;
+      themes: Record<string, Record<string, string>>;
+      contrast: { text: string[][] };
+    };
+    for (const p of [
+      "red-tint",
+      "green-tint",
+      "red-tint-lifted",
+      "green-tint-lifted",
+    ])
+      delete t.primitives[p];
+    for (const scheme of Object.values(t.themes))
+      for (const r of ["destructive-tint", "success-tint"]) delete scheme[r];
+    t.contrast.text = t.contrast.text.filter(
+      ([, ground]) => !ground.endsWith("-tint"),
+    );
+    return t as unknown as Record<string, unknown>;
+  };
+
+  test("readTokens(), less descriptions, expressiveDarkMarks and 029's additions, equals the fixture in structure and key order", () => {
+    const tokens = without029(lowered());
     const {
       descriptions: _descriptions,
       expressiveDarkMarks: _marks,
       ...rest
     } = tokens;
-    expect(JSON.stringify(rest)).toBe(
-      JSON.stringify(JSON.parse(fixture("tokens.json"))),
-    );
+    // 029 also retires the contrast file's tints and forbidden rows.
+    const before = JSON.parse(fixture("tokens.json")) as {
+      contrast: Record<string, unknown>;
+    };
+    delete before.contrast.tints;
+    delete before.contrast.forbidden;
+    expect(JSON.stringify(rest)).toBe(JSON.stringify(before));
   });
 
-  test("its two new fields: expressiveDarkMarks, the lifted four; descriptions, of 61 roles and 16 slots", () => {
+  test("its two new fields: expressiveDarkMarks, the lifted four; descriptions, of 61 roles (63 with 029's) and 16 slots", () => {
     const tokens = lowered();
     expect(tokens.expressiveDarkMarks).toEqual([
       "blue-lifted",
@@ -44,7 +71,18 @@ describe("021 T7: the lowering returns today's object", () => {
       "green-lifted",
     ]);
     const words = JSON.parse(fixture("words.json"));
-    expect(tokens.descriptions).toEqual(words);
+    const described = tokens.descriptions as {
+      roles: Record<string, string>;
+      code: Record<string, string>;
+    };
+    const {
+      "destructive-tint": d,
+      "success-tint": s,
+      ...roles
+    } = described.roles;
+    expect(d).toBeTruthy();
+    expect(s).toBeTruthy();
+    expect({ roles, code: described.code }).toEqual(words);
   });
 });
 
@@ -81,20 +119,11 @@ describe("021 T8: the built CSS is byte-identical", () => {
       2,
     );
 
-  test("src/app.css and the published theme item hash as before", () => {
-    expect(sha(readFileSync("src/app.css", "utf8"))).toBe(
-      hashes["src/app.css"],
-    );
-    for (const file of [
-      "static/r/styles/maia/kuiper-theme.json",
-      "static/v0.13.0/r/styles/maia/kuiper-theme.json",
-    ])
-      expect(sha(readFileSync(file, "utf8")), file).toBe(hashes[file]);
-  });
-
-  test("the theme item and the three font items in registry.json hash as before", () => {
+  // 029 changes the theme's CSS by design (its decisions 1 to 7), so the
+  // theme's and src/app.css's hashes, which proved 021 changed nothing,
+  // are retired; the font items still hash as before.
+  test("the three font items in registry.json hash as before", () => {
     for (const name of [
-      "kuiper-theme",
       "font-geist",
       "font-heading-ibm-plex-sans",
       "font-jetbrains-mono",

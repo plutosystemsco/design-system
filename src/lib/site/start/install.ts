@@ -51,6 +51,22 @@ export const INIT = `${CLI} init`;
 export const ADD_THEME = `${addCommand("kuiper-theme")} -o`;
 export const ADD_BUTTON = `${addCommand("button")} -o`;
 
+/**
+ * 029 decision 8: Vite 8's CSS minifier lowers light-dark(), which removes
+ * the schemes' scoping in a production build. The version is the one Vite
+ * 8.3.5 resolves.
+ */
+export const LIGHTNINGCSS = `bun add -d lightningcss@1.33.0
+# or: npm i -D lightningcss@1.33.0
+# or: pnpm add -D lightningcss@1.33.0`;
+export const VITE_LINE = `import { Features } from "lightningcss";
+
+export default defineConfig({
+  // Keep light-dark() as written, so data-scheme works in production.
+  css: { lightningcss: { exclude: Features.LightDark } },
+  plugins: [tailwindcss(), sveltekit()],
+});`;
+
 /** Every item an item brings, depth first, each once. */
 function chain(name: string, seen: string[] = []): string[] {
   for (const d of items.find((i) => i.name === name)?.registryDependencies ??

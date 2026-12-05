@@ -1,12 +1,13 @@
 <script lang="ts" module>
   /**
    * The head script, as a constant. It reads the key
-   * `theme.svelte.ts` writes, else the system's preference, and sets the
-   * `dark` class before first paint. Storage may be unavailable. A `light`
-   * or `dark` stored under the key before 0.13.0, `pluto-theme`, is carried
-   * over when the new key holds no choice, and the old key is removed; the
-   * carry-over goes in 0.14.0. The steps are `readStoredTheme`'s in
-   * `stored.ts`; the two must agree.
+   * `theme.svelte.ts` writes, else the system's preference, and writes the
+   * scheme in force before first paint: always `data-scheme="light"` or
+   * `"dark"` on <html>, and the `dark` class, its alias until 0.15.0.
+   * Storage may be unavailable. A `light` or `dark` stored under the key
+   * before 0.13.0, `pluto-theme`, is carried over when the new key holds no
+   * choice, and the old key is removed; the carry-over goes in 0.14.0. The
+   * steps are `readStoredTheme`'s in `stored.ts`; the two must agree.
    */
   export const THEME_SCRIPT = [
     "(function () {",
@@ -28,7 +29,9 @@
     "  } catch (e) {",
     "    dark = matchMedia(query).matches;",
     "  }",
-    '  document.documentElement.classList.toggle("dark", dark);',
+    "  var root = document.documentElement;",
+    '  root.setAttribute("data-scheme", dark ? "dark" : "light");',
+    '  root.classList.toggle("dark", dark);',
     "})();",
   ].join("\n");
 </script>

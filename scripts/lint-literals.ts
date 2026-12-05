@@ -49,6 +49,11 @@
  * under `forced-colors:` and a state variant (`028` decision 12, as amended:
  * option A's inverted state fill). A breakpoint, a pseudo-element or hover
  * is not a state.
+ * 029 decision 9 empties L1's sanctioned tints, so every translucent tint
+ * and every `dark:` fails, and decision 11 adds L27, one counted allowance:
+ * `readToken`'s probe, its `cssText` set to the token it reads and
+ * `forced-color-adjust: none`, in `read-token`'s `read-token.ts`; its
+ * colour is a token.
  * The CSS-variable form `-(--token)` is always allowed: its value is a token.
  */
 import { existsSync, readFileSync } from "node:fs";
@@ -128,6 +133,15 @@ const GLASS_WRITE = /^\.style\.setProperty\(\s*["'`]--glass-/;
 const GLASS_WRITE_FILE = "pointer-light.ts";
 const GLASS_WRITE_ITEM = "liquid-glass";
 /**
+ * 029 decision 11, L27: the one style write `readToken` makes, its probe's
+ * colour set to the token it reads. Matched where STYLE_PROPERTY matched
+ * `.style`.
+ */
+const PROBE_WRITE =
+  /^\.style\.cssText\s*=\s*`color: var\(--\$\{name\}\); forced-color-adjust: none`;/;
+const PROBE_WRITE_FILE = "read-token.ts";
+const PROBE_WRITE_ITEM = "read-token";
+/**
  * L22's attribute: a subtree set to expressive, in markup (quoted or not), a
  * Svelte expression or an object's key (`{ "data-mode": "expressive" }`); or
  * the mode set from script, whatever the value, since a variable can hold it.
@@ -142,13 +156,11 @@ const EXPRESSIVE_ATTRIBUTE = new RegExp(
   "g",
 );
 
-/** L1: the four sanctioned state tints, and the one variant each may carry. */
-const SANCTIONED_TINTS: Record<string, string> = {
-  "bg-destructive/10": "",
-  "bg-success/10": "",
-  "bg-destructive/20": "dark",
-  "bg-success/20": "dark",
-};
+/**
+ * L1: the sanctioned state tints, and the one variant each may carry. None
+ * since 029 decision 9: alert's tints are solid tokens.
+ */
+const SANCTIONED_TINTS: Record<string, string> = {};
 
 /** L7: the size keywords allowed besides ladder steps, fractions and the token form. */
 const SIZE_KEYWORDS = new Set([
@@ -455,7 +467,7 @@ function classRule002(
     return undefined;
   }
 
-  // L2, a dark: variant, outside the two sanctioned dark tints.
+  // L2, a dark: variant (029 decision 9: none sanctioned).
   if (variants.includes("dark")) return "dark variant";
 
   // L3, ring.
@@ -644,6 +656,11 @@ export function lintText(
     path.basename(file) === GLASS_WRITE_FILE &&
     items.length > 0 &&
     items.every((item) => item === GLASS_WRITE_ITEM);
+  // L27: likewise, the one file of `read-token`.
+  const probeWriter =
+    path.basename(file) === PROBE_WRITE_FILE &&
+    items.length > 0 &&
+    items.every((item) => item === PROBE_WRITE_ITEM);
 
   for (const [pattern, rule] of [
     [HEX, "hex colour"],
@@ -662,6 +679,14 @@ export function lintText(
         GLASS_WRITE.test(text.slice(index))
       ) {
         allowances?.push(at("L24", index, match[0]));
+        continue;
+      }
+      if (
+        pattern === STYLE_PROPERTY &&
+        probeWriter &&
+        PROBE_WRITE.test(text.slice(index))
+      ) {
+        allowances?.push(at("L27", index, match[0]));
         continue;
       }
       add(rule, index, match[0]);

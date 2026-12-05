@@ -438,7 +438,8 @@ test.describe("017: the install guide's copy buttons", () => {
         }
         return { blocks: blocks.length, out };
       });
-      expect(hits.blocks).toBe(6);
+      // 029 decision 8 adds the lightningcss line and vite.config.ts: 8.
+      expect(hits.blocks).toBe(8);
       expect(hits.out).toEqual([]);
     });
   }
@@ -852,7 +853,7 @@ test.describe("018 criterion 18: the Components index", () => {
           h: i.getAttribute("height"),
           alt: i.getAttribute("alt"),
           lazy: i.getAttribute("loading"),
-          scheme: i.getAttribute("data-scheme"),
+          scheme: i.getAttribute("data-thumb-scheme"),
         })),
       );
     // The first row's 3 pictures are CSS backgrounds, aria-hidden; the
@@ -869,7 +870,9 @@ test.describe("018 criterion 18: the Components index", () => {
     await page.waitForTimeout(800);
     const shown = (
       await page
-        .locator(`[data-slot="component-tile"] img[data-scheme="${other}"]`)
+        .locator(
+          `[data-slot="component-tile"] img[data-thumb-scheme="${other}"]`,
+        )
         .all()
     ).length;
     expect(shown).toBe(79);

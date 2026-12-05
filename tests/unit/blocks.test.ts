@@ -249,7 +249,7 @@ describe("8. the views", () => {
     ]);
   });
 
-  test("0 other +page.svelte files under src/routes/(view)/view/ or src/routes/(shell)/view/, but 013's, 020's, 026's and 022t's test views", () => {
+  test("0 other +page.svelte files under src/routes/(view)/view/ or src/routes/(shell)/view/, but 013's, 020's, 026's, 022t's and 029's test views", () => {
     const expected = new Set([
       ...views.map((v) => routeFile(v.block, v.path)),
       ...compositionViews.map((v) => compositionFile(v.path)),
@@ -261,6 +261,8 @@ describe("8. the views", () => {
       path.join("src/routes/(shell)/view/app-shell/toast/+page.svelte"),
       // 022t decision 10: a test surface for criterion 3, not a block's view.
       path.join("src/routes/(view)/view/error-summary-attempt/+page.svelte"),
+      // 029 T10 to T14: nested schemes, a test surface, not a block's view.
+      path.join("src/routes/(view)/view/scoped-schemes/+page.svelte"),
     ]);
     const found: string[] = [];
     const walk = (dir: string) => {

@@ -7,9 +7,9 @@
       variant: {
         default: "border-border bg-card text-card-foreground",
         destructive:
-          "border-destructive bg-destructive/10 text-destructive dark:bg-destructive/20 *:data-[slot=alert-description]:text-destructive",
+          "border-destructive bg-destructive-tint text-destructive *:data-[slot=alert-description]:text-destructive",
         success:
-          "border-success bg-success/10 text-success dark:bg-success/20 *:data-[slot=alert-description]:text-success",
+          "border-success bg-success-tint text-success *:data-[slot=alert-description]:text-success",
         caution:
           "border-border border-l-(length:--focus-width) border-l-caution bg-card text-card-foreground",
       },

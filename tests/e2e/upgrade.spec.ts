@@ -13,8 +13,9 @@ const GUIDE = "/changelog/0.13.0/upgrade/";
 
 test.describe("020 test 17: the guide", () => {
   // 026 decision 26 adds its section after 020's: six parts. 020d test 13:
-  // the path from 0.11.0 follows 020's, fourth of seven.
-  test('it is titled "Upgrade to 0.13.0", in seven parts, in decision 12\'s order', async ({
+  // the path from 0.11.0 follows 020's, fourth of seven. 029 decision 18
+  // adds its section after 026's: eight parts.
+  test('it is titled "Upgrade to 0.13.0", in eight parts, in decision 12\'s order', async ({
     page,
   }) => {
     await page.goto(GUIDE);
@@ -30,6 +31,7 @@ test.describe("020 test 17: the guide", () => {
       "020: Pluto is now Kuiper in code",
       "From 0.11.0: code, the yellow and the sticky bar",
       "026: a toast of Kuiper's own",
+      "029: light and dark on any element",
       "What keeps working until 0.14.0",
       "What did not change",
     ]);
@@ -333,5 +335,43 @@ test.describe("020b: the guide fits its column", () => {
     for (const r of RENAMES)
       expect(twin, r.old).toContain(`| \`${r.old}\` | \`${r.new}\` |`);
     expect(twin).not.toContain("Who sees it.");
+  });
+});
+
+/**
+ * 029 T18, decision 18: the guide's section `029`, after 020's, its twelve
+ * steps in decision 18's order.
+ */
+test.describe("029 T18: the guide's section on light and dark", () => {
+  const STEPS = [
+    /^Update `?kuiper-theme`? and `?theme`? together/,
+    /^On Vite 8, keep `?light-dark\(\)`? in your production build/,
+    /^If your app sets `?\.dark`? itself/,
+    /^If your app allows the head script by a Content Security Policy hash/,
+    /^Nothing this release adds to your CSS needs deleting yet/,
+    /^Make a part of the page light or dark with `?data-scheme`?/,
+    /^A `?\.dark`? or `?data-scheme`? element now paints/,
+    /^Your own `?dark:`? classes keep working until 0\.15\.0/,
+    /^Overlays opened inside a scoped part open in the page's scheme/,
+    /^Scripts that read colours: use `?readToken`?/,
+    /^An override of `?--foreground`?/,
+    /^With scripts off, pages now follow the reader's system/,
+  ];
+
+  test("it follows 020's, and holds the twelve steps in order", async ({
+    page,
+  }) => {
+    await page.goto(GUIDE);
+    const order = await page
+      .locator("[data-section]")
+      .evaluateAll((els) => els.map((e) => e.getAttribute("data-section")));
+    expect(order.indexOf("029")).toBeGreaterThan(order.indexOf("020"));
+    const texts = (
+      await page.locator('[data-section="029"] [data-step]').allTextContents()
+    ).map((t) => t.replace(/\s+/g, " ").trim());
+    expect(texts).toHaveLength(12);
+    texts.forEach((t, i) => expect(t, `step ${i + 1}`).toMatch(STEPS[i]));
+    expect(texts[1]).toContain("Features.LightDark");
+    expect(texts[9]).toContain("lower-case");
   });
 });

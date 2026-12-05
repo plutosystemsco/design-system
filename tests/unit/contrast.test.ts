@@ -4,7 +4,6 @@ import {
   contrastRatio,
   contrastTable,
   fieldRows,
-  forbiddenRows,
   glassFallbackRows,
   glassRingRows,
   glassRows,
@@ -121,31 +120,9 @@ const LIGHT: Row[] = [
   ["caution-text on background", "#806200", "#F3F0E8", 5.03, 4.5, "pass"],
   ["caution-text on card", "#806200", "#FFFFFF", 5.73, 4.5, "pass"],
   ["caution-text on muted", "#806200", "#E9E5DB", 4.55, 4.5, "pass"],
-  [
-    "destructive on destructive/10 over background",
-    "#C11E31",
-    "#EEDBD6",
-    4.5,
-    4.5,
-    "pass",
-  ],
-  [
-    "destructive on destructive/10 over card",
-    "#C11E31",
-    "#F9E9EA",
-    5.1,
-    4.5,
-    "pass",
-  ],
-  [
-    "success on success/10 over background",
-    "#007351",
-    "#DBE4D9",
-    4.51,
-    4.5,
-    "pass",
-  ],
-  ["success on success/10 over card", "#007351", "#E6F1EE", 5.09, 4.5, "pass"],
+  // 029 decision 10: the solid tints, as text pairs.
+  ["destructive on destructive-tint", "#C11E31", "#F9E9EA", 5.1, 4.5, "pass"],
+  ["success on success-tint", "#007351", "#E6F1EE", 5.09, 4.5, "pass"],
   ["input on background", "#857E70", "#F3F0E8", 3.53, 3, "pass"],
   ["input on card", "#857E70", "#FFFFFF", 4.02, 3, "pass"],
   ["input on muted", "#857E70", "#E9E5DB", 3.2, 3, "pass"],
@@ -255,31 +232,9 @@ const DARK: Row[] = [
   ["caution-text on background", "#F8D874", "#16140F", 13.2, 4.5, "pass"],
   ["caution-text on card", "#F8D874", "#221F19", 11.78, 4.5, "pass"],
   ["caution-text on muted", "#F8D874", "#2C2821", 10.51, 4.5, "pass"],
-  [
-    "destructive on destructive/20 over background",
-    "#FF9491",
-    "#452E29",
-    5.9,
-    4.5,
-    "pass",
-  ],
-  [
-    "destructive on destructive/20 over card",
-    "#FF9491",
-    "#4E3631",
-    5.21,
-    4.5,
-    "pass",
-  ],
-  [
-    "success on success/20 over background",
-    "#60C498",
-    "#25372A",
-    5.93,
-    4.5,
-    "pass",
-  ],
-  ["success on success/20 over card", "#60C498", "#2E4032", 5.19, 4.5, "pass"],
+  // 029 decision 10: the solid tints, as text pairs.
+  ["destructive on destructive-tint", "#FF9491", "#4E3631", 5.21, 4.5, "pass"],
+  ["success on success-tint", "#60C498", "#2E4032", 5.19, 4.5, "pass"],
   ["input on background", "#7A7366", "#16140F", 3.91, 3, "pass"],
   ["input on card", "#7A7366", "#221F19", 3.49, 3, "pass"],
   ["input on muted", "#7A7366", "#2C2821", 3.12, 3, "pass"],
@@ -325,8 +280,10 @@ describe.each([
 ] as const)("the %s theme", (theme, expected) => {
   const rows = contrastTable(tokens, theme);
 
-  test("computes 58 pairs", () => {
-    expect(rows).toHaveLength(58);
+  // 029 decision 10: 58 + the two solid tints, less the four translucent
+  // tint rows, retired with them.
+  test("computes 56 pairs", () => {
+    expect(rows).toHaveLength(56);
   });
 
   test.each(expected.map((row, i) => [i + 1, ...row] as const))(
@@ -357,9 +314,9 @@ describe("across both themes", () => {
     ...contrastTable(tokens, "dark"),
   ];
 
-  test("116 pairs: 114 pass, exactly 2 are the chart-3 exceptions, 0 fail", () => {
-    expect(all).toHaveLength(116);
-    expect(all.filter((r) => r.result === "pass")).toHaveLength(114);
+  test("112 pairs: 110 pass, exactly 2 are the chart-3 exceptions, 0 fail", () => {
+    expect(all).toHaveLength(112);
+    expect(all.filter((r) => r.result === "pass")).toHaveLength(110);
     expect(all.filter((r) => r.result === "fail")).toHaveLength(0);
     const exceptions = all.filter((r) => r.result === "exception");
     expect(exceptions.map((r) => `${r.theme} ${r.label}`)).toEqual([
@@ -367,63 +324,6 @@ describe("across both themes", () => {
       "light chart-3 on card",
     ]);
     expect(tokens.contrast.exceptions).toHaveLength(2);
-  });
-
-  test("8 tint hexes equal the table", () => {
-    const tints = all.filter((r) => r.label.includes("/")).map((r) => r.bg);
-    expect(tints).toEqual([
-      "#EEDBD6",
-      "#F9E9EA",
-      "#DBE4D9",
-      "#E6F1EE",
-      "#452E29",
-      "#4E3631",
-      "#25372A",
-      "#2E4032",
-    ]);
-  });
-
-  test("tints composite at 0.1 in light and 0.2 in dark", () => {
-    for (const tint of tokens.contrast.tints)
-      expect(tint.alpha).toEqual({ light: 0.1, dark: 0.2 });
-  });
-});
-
-/**
- * 001 decision 8, kept by rule (011 decision 11): no state tint on muted. The
- * light row is the measured witness and must stay below 4.5; the two dark
- * pairs pass on the 0.11.0 palette and are forbidden by rule alone, so the
- * test reads them without a ratio.
- */
-describe("the forbidden pairs", () => {
-  const rows = forbiddenRows(tokens);
-
-  test("3 pairs: 1 measured below 4.5 at its stated ratio, 2 by rule only", () => {
-    expect(rows).toHaveLength(3);
-    expect(rows.map((r) => [r.theme, r.label, r.ruleOnly])).toEqual([
-      ["light", "destructive on destructive/10 over muted", false],
-      ["dark", "destructive on destructive/20 over muted", true],
-      ["dark", "success on success/20 over muted", true],
-    ]);
-    const measured = rows.filter((r) => !r.ruleOnly);
-    expect(measured.map((r) => [r.theme, r.bg, r.ratio])).toEqual([
-      ["light", "#E5D1CA", 4.08],
-    ]);
-    for (const row of measured) {
-      expect(row.ratio).toBeLessThan(4.5);
-      expect(row.ratio).toBe(row.stated!);
-    }
-    for (const row of rows.filter((r) => r.ruleOnly))
-      expect(row.stated).toBeUndefined();
-  });
-
-  test("the token file holds 1 measured row and 2 rule-only pairs, each with its why", () => {
-    expect(tokens.contrast.forbidden.measured).toHaveLength(1);
-    expect(tokens.contrast.forbidden.ruleOnly).toHaveLength(2);
-    for (const row of tokens.contrast.forbidden.ruleOnly) {
-      expect("ratio" in row).toBe(false);
-      expect(row.why).toContain("001 decision 8");
-    }
   });
 });
 
@@ -1451,7 +1351,6 @@ describe("the brand yellow (016)", () => {
     expect([at("light"), at("dark")]).toEqual([5.68, 5.85]);
     expect(rows.filter((r) => r.result === "pass")).toHaveLength(11);
     expect(glassFallbackRows(tokens)).toHaveLength(6);
-    expect(forbiddenRows(tokens)).toHaveLength(3);
     expect(scrimRows(tokens)).toHaveLength(6);
   });
 
@@ -1529,5 +1428,45 @@ describe("the brand yellow (016)", () => {
     ).toBe(1.76);
     expect(contrastRatio("#F19E20", hex("light", "card"))).toBe(2.17);
     expect(contrastRatio("#F19E20", hex("light", "background"))).toBe(1.91);
+  });
+});
+
+/**
+ * 029 T8: alert's solid tints carry their text. The two pairs join the text
+ * pairs, and measure 5.10, 5.09 (light) and 5.21, 5.19 (dark).
+ */
+describe("029 T8: the solid tints", () => {
+  test("[destructive, destructive-tint] and [success, success-tint] are text pairs", () => {
+    const pairs = tokens.contrast.text.map((p) => p.join(" on "));
+    expect(pairs).toContain("destructive on destructive-tint");
+    expect(pairs).toContain("success on success-tint");
+  });
+
+  // No item draws an alpha state tint any more, so 001 decision 8's rule,
+  // "no state tint on muted", has nothing left to guard.
+  test("no tints or forbidden key remains, in the file or the lowering", () => {
+    const file = JSON.parse(
+      readFileSync("tokens/kuiper.contrast.json", "utf8"),
+    ) as Record<string, unknown>;
+    expect("tints" in file).toBe(false);
+    expect("forbidden" in file).toBe(false);
+    expect("tints" in tokens.contrast).toBe(false);
+    expect("forbidden" in tokens.contrast).toBe(false);
+    expect(
+      contrastTable(tokens, "light").filter((r) => r.label.includes("/")),
+    ).toEqual([]);
+  });
+
+  test.each([
+    ["light", "destructive", 5.1],
+    ["light", "success", 5.09],
+    ["dark", "destructive", 5.21],
+    ["dark", "success", 5.19],
+  ] as const)("%s %s on its tint is %d", (theme, role, ratio) => {
+    const row = contrastTable(tokens, theme).find(
+      (r) => r.label === `${role} on ${role}-tint`,
+    );
+    expect(row?.ratio).toBe(ratio);
+    expect(row?.result).toBe("pass");
   });
 });

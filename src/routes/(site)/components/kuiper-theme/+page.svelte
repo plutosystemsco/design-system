@@ -15,6 +15,7 @@
   import * as radius from "#lib/site/examples/kuiper-theme/radius.svelte";
   import * as spacing from "#lib/site/examples/kuiper-theme/spacing.svelte";
   import * as spring from "#lib/site/examples/kuiper-theme/spring.svelte";
+  import * as scopes from "#lib/site/examples/kuiper-theme/scopes.svelte";
   import * as surface from "#lib/site/examples/kuiper-theme/surface.svelte";
   import * as type from "#lib/site/examples/kuiper-theme/type.svelte";
   import Component from "#lib/site/page/component.svelte";
@@ -33,6 +34,7 @@
     code,
     "inline-code": inlineCode,
     surface,
+    scopes,
     motion,
     display,
     modes,
@@ -64,8 +66,30 @@
     </p>
     <ul class="grid list-disc gap-2 ps-6">
       <li>
-        The code roles are written into both theme blocks, so a dark subtree
-        inside a light page takes the dark palette.
+        Every colour holds both schemes in one <code>light-dark()</code>, and
+        the browser picks one where it paints. Set
+        <code>data-scheme="light"</code> or <code>data-scheme="dark"</code> on
+        any element to give its subtree that scheme, nested to any depth. The
+        element paints its scheme's ground and text colour. <code>.dark</code>
+        is an alias of <code>data-scheme="dark"</code> until 0.15.0.
+      </li>
+      <li>
+        A page with no <code>data-scheme</code> on <code>html</code> follows the
+        reader's system, with scripts off too. The <code>theme</code> item writes
+        the attribute before first paint.
+      </li>
+      <li>
+        A build that lowers <code>light-dark()</code>, as Vite 8's default CSS
+        minifier does, removes the scoping: exclude that lowering, with
+        Lightning CSS's <code>Features.LightDark</code>.
+      </li>
+      <li>
+        An overlay opened inside a scope opens in the page's scheme unless it is
+        routed: pass <code>portalProps={"{{ to }}"}</code> naming an element
+        inside the scope, or wrap the scope in
+        <code>BitsConfig defaultPortalTo</code>. A script that paints a colour
+        reads it with <code>readToken</code>, which resolves it where it is
+        read.
       </li>
       <li>
         <code>shadow-elevation</code> is a hairline and a shadow layer. The layer
@@ -93,9 +117,10 @@
         re-anchored.
       </li>
       <li>
-        The <code>.surface-ink</code> rule wins over <code>.dark</code> by
-        source order. Keep it after the <code>.dark</code> block in your stylesheet,
-        where the install writes it.
+        <code>surface-ink</code> is a dark scope of its own;
+        <code>class="dark surface-ink"</code>
+        keeps working until 0.15.0. Keep its rule after the <code>.dark</code> block
+        in your stylesheet, where the install writes it.
       </li>
       <li>
         The groove inside a surface is the dark hairline alone, paper at 10%
@@ -104,10 +129,9 @@
       </li>
       <li>
         On a colour field, a control sits on a surface or on glass, never on the
-        field itself. Set the theme on <code>html</code> or on a wrapper outside
-        the expressive subtree. A field never shares an element with
-        <code>.dark</code>, and the dark theme's four-colour marks need
-        <code>.dark</code> on or above the mode element.
+        field itself. Set the theme on <code>html</code> or on a wrapper outside the
+        expressive subtree. A field never shares an element with a scope. A dark part
+        inside an expressive stage shows the lifted marks.
       </li>
     </ul>
   {/snippet}
@@ -124,9 +148,15 @@
   {/snippet}
   {#snippet donts()}
     <li>Write a colour or a size as a literal in a component.</li>
-    <li>Put a state tint on <code>muted</code>.</li>
+    <li>
+      Use <code>dark:</code> in a component: a difference between the schemes belongs
+      in a token.
+    </li>
     <li>Use the expressive utilities in an item that is productive only.</li>
-    <li>Put <code>.dark</code> on the same element as a field.</li>
+    <li>
+      Put <code>data-scheme</code> or <code>.dark</code> on the same element as a
+      field.
+    </li>
   {/snippet}
   {#snippet accessibility()}
     <li>

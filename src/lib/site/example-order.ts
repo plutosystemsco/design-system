@@ -20,6 +20,7 @@ export const EXAMPLE_ORDER: Record<string, string[]> = {
     "code",
     "inline-code",
     "surface",
+    "scopes",
     "motion",
     "display",
     "modes",

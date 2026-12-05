@@ -1,6 +1,6 @@
 # 029 — Scoped schemes
 
-- **Status:** Ready to build after `021` and `023`: owner answers recorded, re-review approved, all applied. The specification review ([`../reviews/029-scoped-schemes-spec-2026-11-15.md`](../reviews/029-scoped-schemes-spec-2026-11-15.md)) asked for revision; its 12 findings are answered in the text. Its re-review found the specification fit to build, with five Low write-ins, R1 to R5, all applied. Each is listed under "Review". The owner answered Q1 and Q2 on 2026-11-15, each with the recommended option; the answers are in decisions 6 and 10 and under "Landing notes". Not built.
+- **Status:** Ready to build after `021` and `023`: owner answers recorded, re-review approved, all applied. The specification review ([`../reviews/029-scoped-schemes-spec-2026-11-15.md`](../reviews/029-scoped-schemes-spec-2026-11-15.md)) asked for revision; its 12 findings are answered in the text. Its re-review found the specification fit to build, with five Low write-ins, R1 to R5, all applied. Each is listed under "Review". The owner answered Q1 and Q2 on 2026-11-15, each with the recommended option; the answers are in decisions 6 and 10 and under "Landing notes". **Built, both steps (2026-12-04 and 05), reviewed, findings answered, not landed**: it waits for the design lead's checkpoint look and the reviews' re-checks. See "Landing notes", "Review response".
 - **Date:** 2026-11-15
 - **Author:** the spec author for `029`, for the design lead
 - **Kind:** a feature in lane T (tokens), then lane I (existing items: `alert`, `read-token`). **Interface changes:**
@@ -487,15 +487,16 @@ The owner's ruling: "`readToken` must return a resolved colour, which is an inte
 - **How:**
   1. Read the variable's computed text on `element`, or on `<html>` when none is given, as today. Empty means a misspelling: warn in development and return `""`, as today.
   2. If `CSS.supports("color", text)` is false, or `CSS` is not there, return the text, as today. Durations, curves, numbers and font stacks take this path, so `readDuration`, `readEase` and `tween` are unchanged.
-  3. Otherwise, append a probe to `element`: a `<span hidden>` with `color: var(--<name>)`. Read its computed `color`, and remove it in the same call. The probe inherits `element`'s scheme, and it works on a canvas or out of the layout (EXECUTED (029)).
+  3. Otherwise, append a probe to `element`: a `<span hidden>` with `color: var(--<name>)` and `forced-color-adjust: none`. Read its computed `color`, and remove it in the same call. The probe inherits `element`'s scheme, and it works on a canvas or out of the layout (EXECUTED (029)).
+     - **Under forced colours, `readToken` returns the token's colour, not the reader's palette** (the change review's M2; the design lead's ruling of 2026-12-05, its option a). Chromium and Firefox force a probe's `color` to `CanvasText`, so without the opt-out every colour read black or white. A canvas is not forced by the browser; drawing one under forced colours is the app's to adapt, with `matchMedia("(forced-colors: active)")`. WebKit has no forced-colours mode and reads the tokens either way. Which arm comes back differs: Chromium keeps each scope's scheme, while Firefox forces `color-scheme` under the mode, so `light-dark()` resolves by its forced palette's scheme, on the page and in a part alike (EXECUTED, T19's forced case).
   4. Parse the result's numbers: three channels and an optional alpha.
      - When the text names `srgb`, the channels are 0 to 1; otherwise 0 to 255.
      - Each channel rounds to a byte, and alpha is `round(a × 255)`.
      - These are the only forms the three engines give for Kuiper's colours (EXECUTED (029); 256 alphas exact, EXECUTED (review)).
      - Any other form, such as `oklch(…)`, returns the engine's text, which a canvas still accepts.
      - No canvas is used to normalise, because it loses precision at low alpha (EXECUTED (029)).
-- **The probe's one style write** is `probe.style.setProperty("color", \`var(--${name})\`)`, and its value is a token reference.
-  - The literal lint gains **L25, one counted allowance** for that exact write in `read-token.ts`, as L24 allows the pointer light's (`scripts/lint-literals.ts`).
+- **The probe's one style write** is `probe.style.cssText = \`color: var(--${name}); forced-color-adjust: none\``, and its colour is a token reference.
+  - The literal lint gains **L27, one counted allowance** for that exact write in `read-token.ts`, as L24 allows the pointer light's (`scripts/lint-literals.ts`). It was L25 here before `028` took L25 and L26.
   - The parser is written without the text of a colour function, so the lint's `COLOUR_FUNCTION` rule has nothing to match.
 - **Side effects, documented in the doc comment:** an app's `MutationObserver` on `element`'s children sees one span added and removed. Nothing is laid out or painted between the two.
 - **What else changes:**
@@ -901,7 +902,230 @@ The three author's notes (the thumbnail attribute, `021`'s counts, and the lane-
 
 ## Landing notes
 
-Not landed.
+Not landed. **Both steps are built** on the worktree branch `worktree-agent-a9d6dbe96b0c31aa9`: the lane-T step from `release/0.13.0` at `db36482` (2026-12-04), then, once `022ar` and `028` had landed, the merge of `bd96698` and the lane-I and lane-S step (2026-12-05). It waits for its change review and its visual review. The lane-T step's notes below are kept as written; "The second step" supersedes their "What this step leaves broken" and "The finding that stops this step", both closed.
+
+### The lane-T step, 2026-12-04
+
+**The split.** The roadmap marks `029` "T, then I (alert)". The design lead's brief for this build: lane T, plus `029`'s own new tests, and no edit to an existing item's source outside the theme items. So this step holds:
+
+- **Lane T:** `tokens/`, `scripts/tokens.ts`, `scripts/build-tokens.ts`, `src/app.css` (generated), `registry.json`'s `kuiper-theme` fields, `kuiper.css` and the published token files, and the `theme` item's head script and store (`theme-script.svelte`, `theme.svelte.ts`).
+- **In no lane, held by this build:** `vite.config.ts`, and `package.json` and `bun.lock` for `lightningcss` (decision 8). Scopes do nothing in a production build without them, so they belong with the generator.
+- **`029`'s own tests:** `tests/unit/scoped-schemes.test.ts`, the test view `src/routes/(view)/view/scoped-schemes/` (with its sampler), `tests/e2e/scoped-schemes.spec.ts`, and `029` blocks in `generated.test.ts`, `tokens-dtcg.test.ts`, `contrast.test.ts`, `theme.spec.ts`, `build-output.spec.ts`, `tests/smoke/upgrade.test.ts` and `deps.test.ts`.
+- **Ledger files, regenerated or appended:** `registry.json`, `static/r/` and `static/v0.13.0/r/`, `CHANGELOG.md`, the upgrade guide (`src/lib/site/upgrade/0.13.0.ts`), the thumbnails, `scripts/cost/report.json`.
+
+**What was built.** Decisions 1 to 8, 10 (tokens only) and 13 to 14, and decisions 17 and 18 in part:
+
+- Every colour once, on `:root`, as a `light-dark()` pair through one helper, `pair()`; one lower-case hex where the schemes agree. The 16 code slots and 8 surface copies are declared once; `--surface-background` is new. `:root` is `color-scheme: light dark`.
+- The two `data-scheme` rules; the ink ground per scope; `.surface-ink` as a dark scope of its own; the mode's marks as pairs; the three legacy `.dark` selectors restated with pairs; the `@supports not` fallback with its private mark copies; the scope rule first in `@layer base`. Each is its own function in `build-tokens.ts`, so `031` adds blocks and 0.15.0 deletes whole functions.
+- `.dark` restates the pairs (`cssVars.dark` is `cssVars.light` less `radius`; `css[".dark"]` the brand pairs and copies).
+- `cssVars.theme` carries `color-<name>` for all 63 roles; `appCss` no longer writes its own colour lines.
+- `kuiper.css`: decision 14's seven blocks, `@layer kuiper.scope` first, its header's import-order and lowering sentences.
+- The head script and the store write `data-scheme` always, and the class until 0.15.0. `THEME_SCRIPT` changes value.
+- Four primitives (`red-tint`, `green-tint`, `red-tint-lifted`, `green-tint-lifted`), each recording its recipe in `composite`, which the validator recomputes; `role.destructive-tint` and `role.success-tint` in each scheme; the two text pairs.
+- `lightningcss` 1.33.0, exact, as a devDependency; `vite.config.ts` excludes `Features.LightDark`.
+- The changelog's `kuiper-theme`, `theme` and tokens bullets; the guide's section `029`, its twelve steps.
+
+**Rulings at this step** (the builder, under the owner's delegation of choices among a specification's options, `roadmap.md` §2; the design lead may reverse any):
+
+1. **No v0.12.0 snapshot exists** (`020d` removed it). T2 reads v0.11.0's `pluto-theme.json` alone, less the names `kuiper.removed.json` records: 83 names. T17 upgrades from v0.11.0 alone.
+2. **The contrast file's `tints` and `forbidden` rows stay** until alert stops painting the translucent tints, in the lane-I step. Until then they still measure what alert paints. T8's "no `tints` or `forbidden` key" clause moves to that step.
+3. **`021`'s T8 keeps the three font items' hashes and retires the theme's and `src/app.css`'s.** They proved `021` changed nothing; `029` changes the theme by design. `021`'s T7 compares the lowering less `029`'s additions.
+4. **The guide's two lists close section `029`'s summary.** The section's shape has steps only; a new shape would edit the guide page, which is lane S.
+5. **The older `generated.test.ts` assertions read each scheme's arm of a pair** (a helper, `arm()`), so each still states the colour it stated. `.surface-ink`'s, the mode rules' and the legacy rules' tests describe the new shape.
+
+**Tests first.** Each was written before its code and seen failing for the spec's reason, except as noted. Evidence in the session scratchpad, `029/unit-before.txt` and `029/e2e-before.txt`.
+
+- Seen failing on the unchanged tree: T1, T2, T3 (its legacy-pairs case), T5, T7, T8 (tokens and contrast), T10, T11, T12, T13, T14, T15, T16 and T23 (both halves). 31 unit and 42 Chromium failures.
+- **By mutation:** T6, inside the test (a fallback selector `html:root, .dark` is caught; `:is(.dark, …)` is not). T23, by building the new CSS with the exclusion commented out: the build half failed (`--background` lowered), and the configuration half then matched the commented line, so its pattern was tightened to a live line and seen failing too.
+- `deps.test.ts`'s package set failed when `lightningcss` was added, before its `029` block named it.
+- **Adjusted after the code ran, each a test fault, not a weaker check:** T23 expected `light-dark(#000,#fff)` with no space; Lightning CSS keeps the space. T15's head-script cases blocked every `/_app/` request, stylesheets included, so the body had no ground; they now block modules only. T2's name count was a guess (`> 90`) and is pinned at 83.
+- **T17 has not been run green** (below, "The gate"). Its `.bg-destructive-tint` assertion is a `test.todo` until alert paints it.
+- **T10's alert grounds** are their own test, marked `test.fixme`: alert's `dark:` variant reads `<html>`, not the nearest scope, until the lane-I edit. T10's other readings exclude the alerts' `background-color` only.
+
+**Figures.**
+
+- Tokens: 52 primitives, 63 roles per scheme, 232 colours in the DTCG files. Contrast: 35 text pairs; `contrastTable` 60 rows per scheme, 120 in all, 118 pass, the 2 `chart-3` exceptions. The tints read 5.10 and 5.09 (light), 5.21 and 5.19 (dark).
+- Bench, `theming`: `lightDarkFn` 169, `dataScheme` 15, `lightReset` 0 (criterion 3: above 0 and at least 4).
+- `build:tokens` run twice: the second writes nothing.
+- **Weight (decision 19).** The site's root stylesheet, on every page of every template: 116,796 → 127,995 bytes raw, **24,687 → 25,699 bytes gzipped, +1.0 kB**, against the spec's estimate of +0.73 kB. In `025`'s minimal app, the theme floor's CSS is 7,477 → 9,088 bytes gzipped (+1.6 kB); item sizes moved by −45 to +58 bytes each. `perf.spec.ts` on this machine (`--project=perf`): every page's transfer budget passes, among them `/` at 292.4 kB, `/components/` at 342.1 kB and `/components/theme/` at 352.4 kB. One paint probe missed: `/components/`'s local LCP, 2,724 ms against 2,720, by 4 ms, on a machine running other builds; no base run was made to tell noise from cost. The figure fits every template's transfer headroom, so decision 19's stop did not apply.
+- **Thumbnails:** all 164 regenerated. Four differ: `kuiper-theme` light and dark (the role count reads 63 tokens, not 61), and `read-token` light and dark (the regression below).
+
+**The visual review's evidence** is in [`../reviews/029-scoped-schemes-lane-t-visual-2026-12-04/`](../reviews/029-scoped-schemes-lane-t-visual-2026-12-04/): `before/` and `after/` at 1440 and 390, light and dark (system, no stored choice), and a dark system with a stored light choice, for the home page, `button`, the theme page, `alert`, `read-token` and `/start/light-and-dark/`; `diff/` for each pair that differs, with `results.json`; and `thumbnails/`. Compared pixel by pixel over the first 900 px:
+
+- **0 pixels differ** on the home page, `button`, `alert` and `/start/light-and-dark/`, in all 20 captures. This step's CSS is visually identical there.
+- The theme page: 1,207 to 1,234 pixels, in one 175 × 12 px box, the line "63 tokens, in light and in dark."
+- `read-token`: 6,553 to 33,021 pixels, the canvas mark. That is a regression.
+
+No identity change. A visual reviewer still reads these against the bar once one is written (`context/visual-bar.md` does not exist yet).
+
+**What this step leaves broken, so it must not land alone.**
+
+1. **`readToken` and the `read-token` page.** Every colour is now a pair, and `readToken` returns the raw text, `light-dark(#2d48d4, #f3f0e8)`. Chromium and WebKit reject it as a canvas `fillStyle`: the page's dots paint black, and its label prints the pair (`diff/read-token-*.png`). Lane I's decision 11 mends it.
+2. **The example frames and the block viewer under a dark system.** Their scripts write only the class (decision 15, review finding 4). Measured on the preview: under a dark system, `/example/button/states/?theme=light` computes `color-scheme: light dark` and paints the dark ground. The component pages themselves render their examples inline and are unaffected (the full-page capture). Lane S's two script edits mend it (T22).
+3. **The browser suites read colours as raw text** (below, "The finding that stops this step").
+4. **An alert inside an opposite scope** takes the page's `dark:` tint, not the scope's (T10's `fixme`). It worked no better before `029`, since no light scope existed, so this is not a regression.
+
+**Recommendation:** the design lead holds this branch until `028` lands, builds the step below on top of it, and lands both together, with one change review of each.
+
+### The next step: lane I and lane S, after `028`
+
+In order, tests first:
+
+1. **Rebase** this branch on `release/0.13.0` after `028`. Regenerate the ledger files, never hand-merge: `bun run build:tokens`, `bun run build:registry`, `bun run cost --sizes-only`, the thumbnails, the pluto allowlist's `co.plutosystems.kuiper` count.
+2. **Tests first:** T4 (`tests/unit/no-dark-variant.test.ts`, with its fixture copy of today's `alert.svelte` reading 2), T9 (`read-token.test.ts`), T18 (`registry.test.ts`, `upgrade.spec.ts`), T19 (`expressive.spec.ts`'s `read-token` tests rewritten), T20 (the alert's solid tints), T21 (`literals.test.ts`), T22 (`frames.spec.ts`). Remove T10's `test.fixme` and T17's `test.todo`. See each fail.
+3. **The suites' colour reads** (lane E), as the design lead rules on the question under "The finding that stops this step": the resolving helper in `tests/e2e/pages.ts`, and the 53 reads moved to it. Then the full Chromium, Firefox and WebKit suites.
+4. **`alert.svelte`** (lane I): `bg-destructive-tint` and `bg-success-tint`, no `dark:`.
+5. **`read-token.ts`** (lane I): decision 11's probe and parse; its doc comment states the side effect.
+6. **`scripts/lint-literals.ts`**: `SANCTIONED_TINTS` empty; L25, one allowance for the probe's write. Then retire the contrast file's `tints` and `forbidden` rows, `forbiddenRows` and the tint branch of `contrastTable`, and the site's tint rows (ruling 2 above).
+7. **Lane S:** `example-theme-script.svelte` and `block-viewer.svelte` write `data-scheme` (T22); the theme page's new example, "A part of the page in the other scheme"; `surface.svelte` writes `class="surface-ink"`; the `read-token` example reads inside `data-scheme="dark"`; `/start/light-and-dark/`, `/start/theme/` and `/start/install/` (the Vite line); the Components index's `data-thumb-scheme`, with `site.spec.ts` lines 819 and 836; the stage and marketing-bar comments that say "never carries `.dark`".
+8. **The ledger:** the `read-token` and `alert` changelog bullets (decision 17); check guide step 10 against the built `readToken`.
+9. **Checkpoint part two** (criterion 20), in three engines, at 1440 and 390; the visual review of the alerts, `read-token` and the new example.
+10. **At landing:** the roadmap gains the 0.15.0 alias-removal row (decision 4); the scorecard loop runs (row 4: 2 → 3).
+
+### The gate, 2026-12-04
+
+Run on the branch's head, on the production preview (`E2E_PREBUILT=1`, port 4292), macOS, with other worktrees' builds running.
+
+- `bun run check`: 2,441 files, **0 errors, 0 warnings**. `bun run lint`: clean.
+- `bun run test:unit`: **2,041 pass, 0 fail**.
+- `bun scripts/site/release-check.ts --before-ci`: **exit 0**; it skipped the ledger, the matrix run, the runner's LCP figures and the cost run, as it does before CI.
+- `029`'s browser tests (`scoped-schemes.spec.ts`, and T15 and T16 in `theme.spec.ts`) in all six projects, Chromium, Firefox and WebKit, light and dark: **132 passed, 6 skipped** (T10's alert-ground `fixme`, once per project), 0 failed. T23, Chromium light: 2 passed.
+- T17 (`tests/smoke/upgrade.test.ts -t "029 T17"`): **6 pass, 1 todo, 0 fail**. It was written before the code but first run after it, so it is proven by mutation: with the legacy `.dark .surface-ink` rule left out of the generator, its legacy-pairs test failed. Its build half carries its own mutation (the app built without guide step 2 holds `--lightningcss-light`).
+- **The full Chromium suite** (`chromium-light`, `chromium-dark`; 3,938 tests in 14.8 min): **3,475 passed, 335 failed, 128 skipped.** After the three fixes in `3d5361b` (6 failures), the 329 left are:
+  - **about 305: the suites read a colour variable as raw text** and parse it as hex. The finding below.
+  - **10: the frame regression** (`frames.spec.ts`, dark projects; item 2 above), lane S's T22.
+  - **4: `code.spec.ts`'s E6 at full height and E7**, the editor's machine-bound budgets, which the handoff records as failing on other machines before and after earlier merges. Not re-run on the base tree here, so not proven unrelated.
+- `bun run test:smoke` in full, `bun run test:e2e:engines` in full and `bun run cost --full` were not run.
+
+### The finding that stops this step
+
+**The browser suites read colour tokens as raw text, and every one is now a pair.** The specification found this for `readToken` (decision 11) but not for the tests, which do the same thing: `getComputedStyle(…).getPropertyValue("--ring")`, then `hexToRgb()` or a string comparison. In 0.12.0's model the text was a hex. Now it is `light-dark(#2d48d4, #93b0ff)`, and `hexToRgb` throws `not a hex colour`.
+
+- **How many:** about 305 of the Chromium failures, in 19 spec files: `keyboard.spec.ts` 162 (the focus-ring check reads `--ring` at its lines 94 and 108), `code.spec.ts` 34 (with its `expectHairline`, which reads `--border`), `doors.spec.ts` 16, `navigation.spec.ts` 14, `tokens.spec.ts`, `primitives.spec.ts`, `on-brand.spec.ts` and `blocks.spec.ts` 12 each, `chat.spec.ts` and `brand.spec.ts` 10 each, and a few in eight more. About 53 `getPropertyValue("--…")` calls across 16 files, and the shared `cssVar()` in `tests/e2e/pages.ts`. The same reads run in the Firefox and WebKit projects.
+- **Nothing on the page is wrong in these.** Each test compares a computed colour with a token's text. The computed colour is right; the text is now the pair.
+- **No lane-I edit fixes it.** It holds whether this step lands alone or with the next, so `029`'s criterion 19 cannot pass until it is done.
+- **The fix, in the tests only:** a shared helper in `tests/e2e/pages.ts`, say `cssColour(locator, name)`, that resolves a token where it is read as decision 11 does (a probe with `color: var(--name)`, its computed colour as lower-case hex), and the 53 reads moved to it. No expectation changes. `tests/e2e/pages.ts` is lane E's shared harness, and the 16 files belong to many specs, so it is outside this build's brief.
+
+**The question for the design lead** (a choice among ways to deliver this specification, so the design lead may rule; recommended first):
+
+1. **Assign lane E to the next step of this branch**, which moves the reads to the resolving helper before the lane-I and lane-S edits, so `029` lands once, whole, with criterion 19 green. *Recommended:* it keeps one landing and one review of the whole.
+2. **A small change in lane E, ahead of `029`'s landing**: the helper and the moved reads, which pass on today's tree too, since the helper resolves a hex as well. It lands first and alone; `029` then lands on it.
+3. **Land this branch with the suites red**, and fix them after. Not recommended: the constitution's §4.4 fails the build on any failing check.
+
+### The second step: lane I and lane S, 2026-12-05
+
+The brief: `022ar` and `028` landed on `release/0.13.0` (now `bd96698`), and this branch held lanes T, I and S for this step; lane E's shared harness was another builder's. The finding above is closed by `022ar`: every colour-token read in the browser suites goes through `cssColour()`, which resolves a pair where it is read. Its review ran this branch's lane-T tree and found its 328 failures fall to 17, all `029`'s or E6 and E7.
+
+**The merge** (`b89c00a`). `CHANGELOG.md` conflicted and took landing order, `028`'s bullets before `029`'s. `scripts/cost/report.json` and the thumbnails' manifest took the base's copies and were regenerated after this step's edits (`1bb5d9d`). `build:tokens` and `build:registry` reran with no further change. Under forced colours `028`'s rules name system colours, which no `light-dark()` token reaches: `028`'s item suite and `forced-colors.spec.ts` pass in all six projects on this tree.
+
+**Tests first** (`b6a9841`), each seen failing on the merged tree for the specification's reason, with one exception:
+
+- T4 (`tests/unit/no-dark-variant.test.ts`): 2 in `alert.svelte`, and 2 in its fixture copy. T8's last clause (`contrast.test.ts`): the `tints` and `forbidden` keys present. T9 (`read-token.test.ts`): the raw pair came back. T18's changelog half (`registry.test.ts`): the `read-token` and `alert` bullets missing. T19 (`expressive.spec.ts`): the read-token page printed the pair, and the role-by-role read failed on the test view. T20 (`scoped-schemes.spec.ts`): the tints at alpha 0.1 or 0.2. T21 (`literals.test.ts`): the four tints passed, and no L27. T22 (`frames.spec.ts`): an example frame under the other system took the system's scheme; a block view's frame kept its own `data-scheme`. T10, T11 and T12 with the alerts' grounds back in failed at every level.
+- **The exception:** T18's guide half (`upgrade.spec.ts`) passed at once: the lane-T step wrote the guide's section 029 whole, before this test existed.
+- T10's `fixme` and T17's `todo` are gone. T17 then passed in full (7 of 7); its new assertion, `.bg-destructive-tint` in the built CSS, was not run against the old alert.
+
+**What was built:**
+
+- **Lane I** (`24223ff`): alert's destructive and success variants paint `bg-destructive-tint` and `bg-success-tint`; no item says `dark:`. `readToken` resolves a colour through a hidden probe in the element and returns lower-case hex; any other value comes back as its text; the probe's side effect is in its doc comment. The literal lint's sanctioned tints are empty. The probe's one style write is **L27**. The contrast file's `tints` and `forbidden` rows retire, with `contrastTable`'s tint branch, `forbiddenRows` and the theme page's forbidden list, and the validator refuses either key. The stage's and marketing bar's comments name `data-scheme`.
+- **Lane S** (`81c56ff`): the example frames' head script and the block viewer write `data-scheme`, and the class while the alias lives; the viewer watches both attributes. The theme page gains "A part of the page in the other scheme" (a light card on a dark ground, a dark card on a light ground, a three-deep nest), and its words cover scopes, the system default, the build line, portals and `readToken`. The ink example writes `class="surface-ink"`. The read-token example reads inside `data-scheme="dark"` and repaints when `<html>`'s scheme changes. `/start/light-and-dark/` gains "A part of the page"; `/start/theme/` names the pairs and the attribute; `/start/install/` gives the Vite line for bun, npm and pnpm, and `vite.config.ts`. The Components index's thumbnails carry `data-thumb-scheme`, with `site.spec.ts` updated. The alert page's guidance no longer says a tint fails contrast on an inset, and gives the four ratios (`98d9428`).
+- **The ledger:** the `read-token` and `alert` changelog bullets, each an interface change (`bb0fe51`); the guide's section 029 needed no change. The roadmap gains `029b`, the 0.15.0 alias removal, with decision 4's list (`1bb5d9d`).
+
+**Rulings at this step** (the builder, under the owner's delegation of choices among a specification's options; the design lead may reverse any):
+
+1. **The probe's allowance is L27, not L25.** `028` took L25 and L26.
+2. **T20 lives in `scoped-schemes.spec.ts`,** on the test view's sampler, which gains a destructive and a success alert on a card. The spec allowed "the item's existing spec"; alert has none of its own, and the sampler already reads both schemes.
+3. **T19's role-by-role read runs on the test view,** which puts the item's own `readToken` on `window` once mounted. A site page cannot call it, and the test view is `029`'s own fixture.
+4. **023's `var()` test declares `read-token.ts`'s dynamic name**, `--` and the theme's colour variables, as it declares Shiki's `--code-`. The probe's `var(--${name})` is otherwise "an undeclared prefix".
+5. **The keyboard walk needs no `[data-scheme]` ground** (`022ar`'s note). The theme page's keyboard fixture is the ink surface, so the new example's focus stops are not walked. A later scoped fixture with focus stops would need it in `keyboard.spec.ts`'s `GROUND` list.
+6. **Tests that change with the design, not weaken:** `code.spec.ts` S1 checks the ink example carries no `dark` class and computes `color-scheme: dark`; `site.spec.ts` counts the install page's 8 code blocks, 6 before; T22 reads a view's ground on `body`, where the view paints it.
+
+**Figures:**
+
+- Contrast: 35 text pairs; `contrastTable` 56 rows per scheme, 112 in all, 110 pass, the 2 `chart-3` exceptions. `kuiper.ts`: contrast pairs 129 → 125, interface marks 15 → 19.
+- The literal lint: 0 violations, **2 allowances** (L24, L27). Its samples: 81 bad, 48 good (the four tints moved).
+- Cost, against `bd96698`: the theme floor's CSS 7,477 → 9,088 bytes gzipped; `read-token`'s JS 211 → 590 (the probe and its parser); `alert`'s CSS 779 → 693; every item within budget.
+- Thumbnails: all 164 regenerated. Against the base, `alert`, `error-summary` (both on the solid tints) and `read-token` (its canvas mended) differ, and `kuiper-theme` (63 roles).
+- **LCP, base and head back to back** (the perf project's probe, three throttled loads a side, base then head, twice, on this machine with no other build of mine running; other agents' work may have been):
+
+  | Probe | Budget | Base medians | Head medians |
+  |---|---|---|---|
+  | `/components/` | 2,720 | 2,656, 2,664 | 2,680, 2,672 |
+  | `/components/code-editor/` | 1,010 | 1,004, 1,000 | 1,040, 1,028 |
+  | `/components/code-languages/` | 1,010 | 988, 984 | 1,012, 1,020 |
+  | `/changelog/` | 1,110 | 1,064, 1,064 | 1,120, 1,120 |
+
+  `/components/`, which the lane-T notes left open, is +8 to +16 ms and inside its budget. Three other probes are 2 to 30 ms over their local budgets on this tree, about 24 to 56 ms slower than the base, every round: the root stylesheet's +1.0 kB on every page, and on `/changelog/` the page's own +4.9 kB, `029`'s and `028`'s bullets. Transfer budgets all pass. A local LCP budget rises only by a ruling recorded with its measurement (`roadmap.md` §4), so these three wait on the design lead (below).
+
+**Checkpoint, part two** (criterion 20). The builder looked at the test view and the new example in Chromium at 1440 and 390, in both schemes, on the production preview, and at the tinted alerts on the page and on a card (`../reviews/029-scoped-schemes-step-2-visual-2026-12-05/`). The design lead's look is still owed; Firefox and WebKit stand on T10 to T14's readings, not on a look.
+
+**The visual review's evidence:** [`../reviews/029-scoped-schemes-step-2-visual-2026-12-05/`](../reviews/029-scoped-schemes-step-2-visual-2026-12-05/). `before/` is `bd96698`; `after/` is this branch. Full pages to 4,000 px, at 1440 and 390, light and dark, of the home page, `/components/`, Foundations › Type and › Colour, `alert`, `read-token` and the theme page; `after/` adds the test view and the new example alone. `diff/results.json` counts every pair:
+
+- **0 pixels differ** on Foundations › Type (all four) and the home page at 390. *Corrected in the review response:* "Foundations › Colour at 390" was below the 4,000 px cap, so not captured, not unchanged; the recapture shows its Status table changed and fitting.
+- The home page at 1440: about 300 pixels, the footer's build line.
+- `/components/`: the Kuiper theme card's "63 tokens". *Corrected in the review response:* the alert and error-summary cards lay below the cap; the recapture, scrolled through, shows them, and read-token's, changed too.
+- Foundations › Colour at 1440: the two tint roles join the Status table. Their words, at the column's width, wrap to about 13 lines (polish).
+- `alert`: the two tinted variants, solid and a little lighter in light.
+- `read-token`: the canvas mended, and the label "Inside a data-scheme="dark" part".
+- The theme page: the new example, the tint rows, the forbidden list gone, and what follows them moved down.
+
+**A palette addition:** four composited primitives, `red-tint`, `green-tint`, `red-tint-lifted` and `green-tint-lifted`, which change how the two tinted alerts' grounds look in both schemes. The owner's written yes is Q2 (2026-11-15: "solid over `card`, lowest contrast 5.09"), recorded under "The owner's answers". No other identity change: faces, weights, grid, art style and the signature device are untouched.
+
+**The scorecard** (roadmap §4, steps 1 to 3; `../research/benchmark-scorecard.md`, its run log of 2026-12-05). Row 4, theming, **2 → 3**: criterion (b), any subtree takes either scheme in both directions, is met. The total of rows 1–14 is **37 → 38**. Rows 6, 7 and 8 hold: Button 370 kB (369), LCP 1,028 ms. Row 15 holds at 2. Step 4, the roadmap's re-rank, is the design lead's.
+
+**The gate, 2026-12-05,** on the branch's head:
+
+- `bun run check`: 2,458 files, **0 errors, 0 warnings**. `bun run lint`: clean. `bun run test:unit`: **2,228 pass, 0 fail**. `bun scripts/site/release-check.ts --before-ci`: **exit 0**, skipping the ledger, the matrix run, the runner's LCP figures and the cost run, as before CI.
+- The full Chromium suite (`chromium-light`, `chromium-dark`, 4,178 tests in 13.2 min): **4,046 passed, 6 failed, 126 skipped.** The 6: `code.spec.ts` E6 and E7, twice each, as on the base; and S1, twice, since fixed (`2de62eb`) and passed in four projects.
+- `029`'s own tests with `028`'s forced suites, `frames.spec.ts` and `expressive.spec.ts`, in all six projects: **1,076 passed, 1 failed, 345 skipped.** The one is `forced-colors.spec.ts`'s axe scan of `/components/button/` in `firefox-light`, a colour-contrast hit under the parallel load. It then passed 10 times of 10 alone. A flake to watch, not ledgered.
+- T17: 7 pass. The perf project: every transfer budget passes; the three LCP probes above fail locally.
+- Not run: the full smoke suite; the full Firefox and WebKit suites beyond the files named; `bun run cost --full`.
+
+**What is left:**
+
+- The change review and the visual review, by agents who wrote neither.
+- The design lead's ruling on the three LCP budgets, and the checkpoint's look.
+- The roadmap's re-rank (§4, step 4), and the handoff at the tag.
+- `029a`, the chart's surfaces from roles, queued in lane I before the tag (decision 8).
+
+### Review response, 2026-12-05
+
+The change review ([`../reviews/029-scoped-schemes-pr-2026-12-05.md`](../reviews/029-scoped-schemes-pr-2026-12-05.md), `021cff6`: lands with fixes; 0 High, 3 Medium, 4 Low) and the visual review ([`../reviews/029-scoped-schemes-visual-2026-12-05.md`](../reviews/029-scoped-schemes-visual-2026-12-05.md), `484e833`: does not land yet; 0 blocker, 2 major, 3 minor, 4 polish), answered with the design lead's rulings of this round. Each fix's check was seen failing first, or is proven by mutation where it passed at once, as said. Then `release/0.13.0` at `f59d03f` (`022as`, the `019f` specification, context) was merged in `406b3db`; no ledger file moved in it.
+
+**The change review.**
+
+1. **Medium 1, the LCP ruling not applied.** Closed in `14f2e73`. `component-live`'s LCP margin 0.10 → 0.15 gives 1,050 ms, as ruled. **The leaf's ruled 1,150 ms is not reachable:** Q2's rule (`budgets.test.ts`) allows a margin of 10% or wider in steps of 5%, and 1,008 × 1.14 is refused. 0.15 gives **1,160 ms**, the nearest, 10 ms looser than ruled; recording another median would invent a figure. The builder chose 1,160 under the delegation; the design lead may reverse it. Each `ruling` string cites these notes; `budgets.test.ts` pins both, seen failing at 1,010. The perf project's four probes then pass (`--project=perf --no-deps`, on this tree): code-editor 1,020 ms and code-languages 1,012 ms against 1,050; `/changelog/` 1,120 against 1,160; `/components/` 2,676 against 2,720 (medians of three).
+2. **Medium 2, `readToken` under forced colours.** Closed in `a5a7eec`, the design lead's option (a). The probe carries `forced-color-adjust: none`, written with its colour in one `cssText` write, which L27 now allows instead of the `setProperty` write. Decision 11, the doc comment and the `read-token` changelog bullet say `readToken` returns the token's colour, not the reader's palette, and that a canvas there is the app's to adapt. T19 gains a forced case: it failed in `chromium-light`, `chromium-dark`, `firefox-light` and `firefox-dark` before the fix and passed in WebKit, as the review found; it passes in all six after; a mutation that drops the opt-out fails it again in the four. **Found while closing it:** Firefox forces `color-scheme` under the mode, so `light-dark()` resolves by its forced palette's scheme (light under Playwright's emulation), on the page and in a dark part alike; Chromium keeps each scope's scheme. The test accepts either arm of the token and never the reader's text colour; decision 11 records the difference. `ac8ab60` rewords the doc comment's media query, whose text `forced-colors:` made `028`'s changelog test count `read-token` as an item `028` changed.
+3. **Medium 3, criterion 20's checkpoint.** The design lead's look is the design lead's. Its evidence is in [`../reviews/029-scoped-schemes-step-2-visual-2026-12-05/recapture/`](../reviews/029-scoped-schemes-step-2-visual-2026-12-05/recapture/): `firefox/` and `webkit/` hold the new example, `alert`, `read-token`, the theme page and the test view at 1440, light and dark, beside Chromium's `after/`. The builder read them: each engine paints the five levels, the tints and the read-token canvas as Chromium does.
+4. **Low 1, the scorecard's run log.** "38; 40 of 60", one tree named (`9723546`).
+5. **Low 2, two axe scans.** T10's axe scan runs on a light system, a dark system and a dark page; the theme page, with the new example inline, is scanned at 1440 and 390 in both schemes (`9723546`). Both passed at once.
+6. **Low 3, WebKit's line height on the upgrade guide.** Recorded: `upgrade.spec.ts` "a paragraph that holds code keeps its line height" fails in `webkit-light` and `webkit-dark` on `bd96698` as on this branch, the inline code chip's height in WebKit on macOS. Not `029`'s. If the `matrix` run's WebKit jobs fail it too, a small change in lane S.
+7. **Low 4, criterion 4's command.** Criterion 4 reads `bun scripts/lint-literals.ts` (no `lint:literals` script exists), and L27 for L25. It reports 0 literals and 2 allowances (L24, L27).
+
+**The visual review.**
+
+1. **Major 1, coverage.** Closed by the recapture (`578bf16`): full height in 8,000 px tiles, no cap, the site's bar and every sticky layer hidden, lossless WebP.
+   - `before/` (`bd96698`) and `after/`, 1440 and 390, light and dark: the home page, `/components/`, Foundations › Type and › Colour, Button, Dialog, `alert`, `read-token`, the theme page, `/start/light-and-dark/`, `/start/theme/` and `/start/install/`; after only, the test view, both nests whole.
+   - A dark system with a stored light choice, after the frame scripts changed: Button, `read-token`, the theme page and a `?theme=light` example frame. Each reads as the light system's page; the frame is identical to the base's (0 pixels), so the lane-T step's frame regression is gone.
+   - `/components/` is captured scrolled through, so every card's picture loads.
+   - `results.json` counts every pair. Button, Dialog, Type and the home page differ by the footer's build hash alone (268 to 271 pixels); those keep their after shot only.
+   - **The two wrong lines are corrected above:** `/components/` shows the Kuiper theme card's count, and, now captured, the alert, error-summary and read-token cards. Foundations › Colour at 390 was not captured before. Its Status table stacks each role as a card, 356 px inside a 358 px frame; nothing scrolls sideways in either scheme.
+2. **Major 2, focus inside a scope.** Closed. `focus/` holds a focused Save button and input at each of the new example's five levels, at 1440, on a light page and a dark one (20 shots), and the example whole in each. A new check in T10's suite reads a focused button's `outline-style` and `outline-color` at every level of both nests, on a light system, a dark system and a dark page: each is its level's scheme's ring, at 3:1 or more against the level's ground (`9723546`). It passed at once, and is proven by mutation: with a scope restoring `--ring` from its ground, every scoped level reads 1.00:1.
+3. **Minor 3,** `readToken("mark-1")` broke mid-token at 390. Fixed (`a481d89`): `whitespace-nowrap` on that code. A check reads one line box for each of the five, seen failing at three.
+4. **Minor 4,** the read-token thumbnail's label was cut. Fixed (`a481d89`): the label reads "Inside a dark part", the attribute named in the prose above. The thumbnail crops a stage to its content and shows at most 360 CSS px of it at this stage's text size; a check measures the content, 362.7 px before. The thumbnail is regenerated (`73a2648`).
+5. **Minor 5, "No identity change".** Reworded above: a palette addition of four composited primitives, approved by the owner's Q2 (2026-11-15).
+6. **Polish**, left as notes, each with the builder's view:
+   - *6, the tint rows' descriptions wrap to 11 lines on Colour at 1440.* Agree: the table should show the first sentence and keep the recipe in the token's detail. A lane-S page change for `043`–`047`'s rollout.
+   - *7, the tint rows show no text sample.* Agree: "Aa" in `destructive` on `destructive-tint`, with its ratio, as the foreground rows show. Same page, same change.
+   - *8, `data-scheme` breaks at its hyphen in `read-token`'s prose at 390.* Agree, minor in effect: the prose is an example's `intro` string, which renders as text. A `<code>` there needs the intro to carry markup, a site change across every example.
+   - *9, the theme page's contrast tables reflow.* Agree: fix the narrow columns' widths so Pair gets the room; a pre-existing fit fault, now smaller.
+
+**The gate, after the response,** on `ac8ab60`'s tree, rebuilt:
+
+- `bun run check`: 2,460 files, 0 errors, 0 warnings. `bun run lint`: clean. `bun run test:unit`: 2,276 pass, 0 fail. `bun scripts/site/release-check.ts --before-ci`: exit 0. `bun scripts/lint-literals.ts`: 0 literals, 2 allowances.
+- `029`'s tests (`scoped-schemes`, `theme`, `frames`, `expressive`, `upgrade`, `build-output`) and `028`'s forced suites (`forced-colors`, `forced/`) in all six projects: **2,289 passed, 2 failed, 345 skipped.** The 2 are Low 3's WebKit line height, as on the base.
+- The full Chromium suite (`chromium-light`, `chromium-dark`; 4,198 tests, 13.5 min): **4,068 passed, 4 failed, 126 skipped.** The 4 are `code.spec.ts` E6 at full height and E7, in each project, as on the base.
+- The perf probes: 4 of 4 pass (Medium 1 above).
+- Not run: the full smoke suite, and the full Firefox and WebKit suites beyond the files named; the `matrix` push run is their evidence.
 
 ### The owner's rulings this stands on (2026-11-15)
 
@@ -924,3 +1148,7 @@ The two questions the specification put to the owner, answered on 2026-11-15, af
 
 - **Roadmap row `040`, installs by npm and pnpm:** its npm and pnpm smoke apps carry this guide's step 2 (`npm i -D` and `pnpm add -D lightningcss@<Vite's version>`, and the Vite line) and T17's build assertion: the built `:root` keeps `light-dark(`, no token declaration holds `--lightningcss-light`, and `Features.LightDark` is `1048576`.
 - **`029a`, the chart's surfaces from roles:** queued in lane I for 0.13.0, before the tag (decision 8).
+
+**The design lead's ruling on the three LCP probes (2026-12-05):** option 1. code-editor and code-languages rise 1,010 → 1,050 ms and `/changelog/` 1,110 → 1,150 ms, recorded with the back-to-back medians above (base 1,004/1,000, 988/984, 1,064/1,064; head 1,040/1,028, 1,012/1,020, 1,120/1,120). Transfer is within budget everywhere; the cost is the scoped-schemes fallback the owner chose (Q1). The builder applies the raise in `tests/e2e/budgets.ts` before landing; the change review checks it.
+
+**The design lead's checkpoint look, criterion 20 (2026-12-05).** Read from `recapture/firefox/` and `recapture/webkit/`: the new example's five levels take their own scheme in each engine, both ways and three deep; grounds, input edges, the Save button's two blues, the "Saved" status and the `readToken` marks follow each level's scheme as in Chromium; read-token and alert render whole. The look passes. **The leaf's LCP budget:** 1,160 ms stands, the nearest legal step under Q2's 5 % margins to the ruled 1,150 ms; no median is invented to hit 1,150.

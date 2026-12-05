@@ -6,6 +6,9 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "../test.ts";
 import { scheme } from "./scheme.ts";
 import { hexToRgb, ITEMS, open, componentPath } from "./pages.ts";
+import { readTokens, resolveColor } from "../../scripts/tokens.ts";
+
+const tokens = readTokens();
 
 /**
  * Criterion 3: `v0.8.0`'s computed faces and button radius, read from its
@@ -247,19 +250,20 @@ test.describe("criterion 12: read-token in the browser", () => {
   /** Chromium's rgb() for a hex, whatever case or length the minifier wrote. */
   const rgb = (hex: string) => hexToRgb(hex);
 
-  // 012 decision 8: the second canvas sits in a .dark subtree, not a stage,
-  // so it reads the dark theme's paper marks in both page themes.
-  test('readToken("mark-1") reads the page\'s mark-1, and paper inside a .dark subtree', async ({
+  // 029 T19, decision 11: the second canvas sits in a data-scheme="dark"
+  // part, not a stage, so it reads the dark theme's paper marks in both
+  // page themes; readToken returns the colour resolved there, lower case.
+  test('readToken("mark-1") reads the page\'s mark-1, and paper inside a data-scheme="dark" part, as lower-case hex', async ({
     page,
   }, info) => {
     await open(page, READ_TOKEN);
+    await expect(
+      page.getByTestId("dots-dark").locator("xpath=.."),
+    ).toHaveAttribute("data-scheme", "dark");
     const onPage = await page.getByTestId("read-page-mark-1").textContent();
     const inDark = await page.getByTestId("read-dark-mark-1").textContent();
-    // The light theme's mark-1 is blue; the dark theme's marks are paper.
-    expect(rgb(onPage!)).toBe(
-      scheme(info) === "light" ? "rgb(45, 72, 212)" : "rgb(243, 240, 232)",
-    );
-    expect(rgb(inDark!)).toBe("rgb(243, 240, 232)");
+    expect(onPage).toBe(scheme(info) === "light" ? "#2d48d4" : "#f3f0e8");
+    expect(inDark).toBe("#f3f0e8");
   });
 
   test("the canvases are images named by the four colours they paint, and repaint when the theme changes", async ({
@@ -270,23 +274,91 @@ test.describe("criterion 12: read-token in the browser", () => {
     await expect(canvas).toHaveAttribute("role", "img");
     await expect(page.getByTestId("dots-dark")).toHaveAttribute(
       "aria-label",
-      /^Four dots painted from mark-1 to mark-4: #f3f0e8, #f3f0e8, #f3f0e8, #f3f0e8$/i,
+      "Four dots painted from mark-1 to mark-4: #f3f0e8, #f3f0e8, #f3f0e8, #f3f0e8",
     );
-    const pixel = () =>
-      canvas.evaluate((el: HTMLCanvasElement) => {
+    const pixel = (id: string) =>
+      page.getByTestId(id).evaluate((el: HTMLCanvasElement) => {
         const ctx = el.getContext("2d")!;
         const [x, y] = (el.dataset.firstDot ?? "0,0").split(",").map(Number);
         const [r, g, b] = ctx.getImageData(x, y, 1, 1).data;
         return `rgb(${r}, ${g}, ${b})`;
       });
     const light = scheme(info) === "light";
-    expect(await pixel()).toBe(
+    expect(await pixel("dots-page")).toBe(
       light ? "rgb(45, 72, 212)" : "rgb(243, 240, 232)",
     );
+    expect(await pixel("dots-dark")).toBe("rgb(243, 240, 232)");
     await page.locator("button[aria-pressed][data-ready]").first().click();
     await expect
-      .poll(pixel)
+      .poll(() => pixel("dots-page"))
       .toBe(light ? "rgb(243, 240, 232)" : "rgb(45, 72, 212)");
+    expect(await pixel("dots-dark")).toBe("rgb(243, 240, 232)");
+    expect(rgb("#f3f0e8")).toBe("rgb(243, 240, 232)");
+  });
+
+  // 029 T19: every colour role, read on <html> and inside a part in the
+  // other scheme, equals the token file's hex for that scheme, lower case.
+  // 029 T19, the change review's M2: under forced colours the engines
+  // force a probe's `color` to the user's text colour, so readToken would
+  // return CanvasText for every token in Chromium and Firefox. The probe
+  // opts out, and readToken returns the token's own colour; a canvas under
+  // forced colours is the app's to adapt. WebKit has no forced colours and
+  // reads the tokens either way.
+  test("under forced colours, readToken returns a token's colour, never the reader's palette", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ forcedColors: "active" });
+    await open(page, READ_TOKEN);
+    // Either arm of the token. Chromium keeps each part's scheme; Firefox
+    // forces color-scheme under the mode, so light-dark() resolves by its
+    // forced palette's scheme, light under Playwright's emulation, on the
+    // page and in the dark part alike. Without the probe's opt-out both
+    // engines read the reader's text colour, black or white, for every one.
+    const BRAND = "#2d48d4, #c92035, #e2b000, #008058";
+    const PAPER = "#f3f0e8, #f3f0e8, #f3f0e8, #f3f0e8";
+    const label = (id: string) =>
+      page
+        .getByTestId(id)
+        .getAttribute("aria-label")
+        .then((l) =>
+          l?.replace("Four dots painted from mark-1 to mark-4: ", ""),
+        );
+    await expect.poll(() => label("dots-page")).not.toBe("");
+    expect([BRAND, PAPER]).toContain(await label("dots-page"));
+    expect([BRAND, PAPER]).toContain(await label("dots-dark"));
+    expect(["#2d48d4", "#f3f0e8"]).toContain(
+      await page.getByTestId("read-page-mark-1").textContent(),
+    );
+  });
+
+  test("readToken resolves every colour role on the page and inside a part in the other scheme", async ({
+    page,
+  }, info) => {
+    await page.goto("/view/scoped-schemes/");
+    await page.locator("main[data-view-ready]").waitFor();
+    await page.waitForFunction(() => "readToken" in window);
+    const here = scheme(info);
+    const other = here === "light" ? "dark" : "light";
+    // A1 is dark, B1 is light: the level in the other scheme.
+    const level = other === "dark" ? "A1" : "B1";
+    const roles = Object.keys(tokens.themes.light);
+    expect(roles).toHaveLength(63);
+    const read = await page.evaluate(
+      ([roles, level]) => {
+        const r = (
+          window as unknown as {
+            readToken: (n: string, e?: Element) => string;
+          }
+        ).readToken;
+        const el = document.querySelector(`[data-level="${level}"]`)!;
+        return roles.map((n) => [n, r(n), r(n, el)]);
+      },
+      [roles, level] as const,
+    );
+    const want = (theme: "light" | "dark", role: string) =>
+      resolveColor(tokens, theme, role).toLowerCase();
+    expect(read.filter(([n, a]) => a !== want(here, n))).toEqual([]);
+    expect(read.filter(([n, , b]) => b !== want(other, n))).toEqual([]);
   });
 });
 

@@ -2,7 +2,7 @@
   export const meta = {
     title: "The mark, painted from the tokens",
     intro:
-      "A canvas cannot use a class, so each dot's colour is readToken(\"mark-N\", canvas), read where the canvas sits. On the page it reads the theme's marks; inside a .dark subtree, the dark theme's paper marks, whatever the page's theme. Both repaint when the theme changes.",
+      "A canvas cannot use a class, so each dot's colour is readToken(\"mark-N\", canvas), resolved where the canvas sits, as lower-case hex. On the page it reads the theme's marks; inside a data-scheme=\"dark\" part, the dark theme's paper marks, whatever the page's theme. A canvas repaints only when told: both repaint when the page's scheme changes, and a script watching a part must repaint when the part's scheme changes.",
   };
 </script>
 
@@ -11,7 +11,7 @@
   import { readToken } from "#lib/registry/lib/read-token";
 
   // The four dots, painted on a canvas from readToken("mark-N"), read where
-  // the canvas is: once on the page, once inside a .dark subtree.
+  // the canvas is: once on the page, once inside a data-scheme="dark" part.
   const DOT = 24;
   const GAP = 12;
   const WIDTH = 4 * DOT + 3 * GAP;
@@ -20,7 +20,7 @@
   let darkCanvas: HTMLCanvasElement | undefined = $state();
   let pageMarks: string[] = $state([]);
   let darkMarks: string[] = $state([]);
-  // Bumped when <html>'s class changes, so the canvases repaint in the new theme.
+  // Bumped when <html>'s scheme changes, so the canvases repaint in it.
   let themeChanges = $state(0);
 
   function paint(canvas: HTMLCanvasElement): string[] {
@@ -47,7 +47,7 @@
     const observer = new MutationObserver(() => themeChanges++);
     observer.observe(document.documentElement, {
       attributes: true,
-      attributeFilter: ["class"],
+      attributeFilter: ["class", "data-scheme"],
     });
     return () => observer.disconnect();
   });
@@ -80,9 +80,7 @@
     <span class="text-xs text-muted-foreground">On the page</span>
   </div>
   <div class="flex flex-col items-start gap-2">
-    <div
-      class="dark flex flex-col gap-2 rounded bg-background p-4 text-foreground"
-    >
+    <div data-scheme="dark" class="flex flex-col gap-2 rounded p-4">
       <!-- svelte-ignore a11y_no_interactive_element_to_noninteractive_role -->
       <canvas
         bind:this={darkCanvas}
@@ -95,6 +93,6 @@
         >{darkMarks[0] ?? ""}</code
       >
     </div>
-    <span class="text-xs text-muted-foreground">Inside a .dark subtree</span>
+    <span class="text-xs text-muted-foreground">Inside a dark part</span>
   </div>
 </div>

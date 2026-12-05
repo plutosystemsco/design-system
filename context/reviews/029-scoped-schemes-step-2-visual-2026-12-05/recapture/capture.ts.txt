@@ -1,0 +1,220 @@
+/**
+ * 029's review-round captures. Full height, no cap: a page taller than
+ * 8,000 px is shot in 8,000 px tiles (-t1, -t2, …). The site's sticky bar
+ * is hidden (visibility, so nothing moves). One engine per run.
+ *
+ *   bun capture.ts <engine> <base> <out> <set>
+ *
+ * Sets: pages (the page set and the touched pages, 1440 and 390, light and
+ * dark); choice (a dark system with a stored light choice); focus (the new
+ * example's focus stops, 1440); engines (the checkpoint's set, 1440).
+ */
+import { chromium, firefox, webkit, type Page } from "@playwright/test";
+import { mkdirSync } from "node:fs";
+import path from "node:path";
+
+const [engine, base, out, set] = process.argv.slice(2);
+const launcher = { chromium, firefox, webkit }[engine]!;
+mkdirSync(out, { recursive: true });
+
+const PAGE_SET: [string, string][] = [
+  ["home", "/"],
+  ["components", "/components/"],
+  ["foundations-type", "/foundations/type/"],
+  ["foundations-colour", "/foundations/colour/"],
+  ["button", "/components/button/"],
+  ["dialog", "/components/dialog/"],
+  ["alert", "/components/alert/"],
+  ["read-token", "/components/read-token/"],
+  ["kuiper-theme", "/components/kuiper-theme/"],
+  ["start-light-and-dark", "/start/light-and-dark/"],
+  ["start-theme", "/start/theme/"],
+  ["start-install", "/start/install/"],
+  ["scoped-schemes-view", "/view/scoped-schemes/"],
+];
+const ENGINE_SET: [string, string][] = [
+  ["alert", "/components/alert/"],
+  ["read-token", "/components/read-token/"],
+  ["kuiper-theme", "/components/kuiper-theme/"],
+  ["scoped-schemes-view", "/view/scoped-schemes/"],
+];
+const HIDE_BAR =
+  '[data-slot="site-bar"] { opacity: 0 !important; }';
+const TILE = 8000;
+
+async function settle(page: Page) {
+  await page.evaluate(() => document.fonts.ready);
+  // Load every lazy image, so a full-page shot shows the cards below the
+  // first screen.
+  // Scroll through, so a picture set when its card comes into view is set.
+  await page.evaluate(async () => {
+    for (let y = 0; y < document.documentElement.scrollHeight; y += 600) {
+      scrollTo(0, y);
+      await new Promise((r) => setTimeout(r, 60));
+    }
+    scrollTo(0, 0);
+    const imgs = [...document.querySelectorAll("img")];
+    for (const i of imgs) i.loading = "eager";
+    await Promise.all(imgs.map((i) => i.decode().catch(() => undefined)));
+  });
+  await page.addStyleTag({ content: HIDE_BAR });
+  // And whatever else sticks to the viewport: the bar's glass, a sticky
+  // header. Hidden in place, so nothing moves.
+  await page.evaluate(() => {
+    for (const e of document.querySelectorAll("body *")) {
+      const p = getComputedStyle(e).position;
+      if (p === "sticky" || p === "fixed")
+        (e as HTMLElement).style.setProperty("opacity", "0", "important");
+    }
+  });
+  await page.waitForTimeout(600);
+}
+
+async function full(page: Page, file: string) {
+  const width = page.viewportSize()!.width;
+  const height = await page.evaluate(
+    () => document.documentElement.scrollHeight,
+  );
+  if (height <= TILE) {
+    await page.screenshot({ path: `${file}.png`, fullPage: true, animations: "disabled" });
+    return;
+  }
+  for (let i = 0, y = 0; y < height; i++, y += TILE)
+    await page.screenshot({
+      path: `${file}-t${i + 1}.png`,
+      fullPage: true,
+      clip: { x: 0, y, width, height: Math.min(TILE, height - y) },
+      animations: "disabled",
+    });
+}
+
+const browser = await launcher.launch();
+const context = async (
+  scheme: "light" | "dark",
+  width: number,
+  stored?: string,
+) => {
+  const c = await browser.newContext({
+    viewport: { width, height: 900 },
+    colorScheme: scheme,
+    reducedMotion: "reduce",
+  });
+  if (stored)
+    await c.addInitScript((s) => localStorage.setItem("kuiper-theme", s), stored);
+  return c;
+};
+
+async function open(page: Page, url: string): Promise<boolean> {
+  const res = await page.goto(base + url, { waitUntil: "networkidle" });
+  if (!res || (!res.ok() && res.status() !== 304)) {
+    console.log(`skip ${url}: ${res?.status()}`);
+    return false;
+  }
+  await settle(page);
+  return true;
+}
+
+if (set === "index")
+  for (const scheme of ["light", "dark"] as const)
+    for (const width of [1440, 390]) {
+      const c = await context(scheme, width);
+      const page = await c.newPage();
+      if (await open(page, "/components/"))
+        await full(page, path.join(out, `components-${width}-${scheme}`));
+      await c.close();
+    }
+
+if (set === "pages")
+  for (const scheme of ["light", "dark"] as const)
+    for (const width of [1440, 390]) {
+      const c = await context(scheme, width);
+      const page = await c.newPage();
+      for (const [name, url] of PAGE_SET)
+        if (await open(page, url))
+          await full(page, path.join(out, `${name}-${width}-${scheme}`));
+      await c.close();
+    }
+
+if (set === "choice")
+  for (const width of [1440, 390]) {
+    const c = await context("dark", width, "light");
+    const page = await c.newPage();
+    for (const [name, url] of [
+      ["button", "/components/button/"],
+      ["read-token", "/components/read-token/"],
+      ["kuiper-theme", "/components/kuiper-theme/"],
+      ["frame-button-states", "/example/button/states/?theme=light"],
+    ] as const)
+      if (await open(page, url))
+        await full(
+          page,
+          path.join(out, `${name}-${width}-dark-system-light-choice`),
+        );
+    await c.close();
+  }
+
+if (set === "focus")
+  for (const scheme of ["light", "dark"] as const) {
+    const c = await context(scheme, 1440);
+    const page = await c.newPage();
+    await open(page, "/components/kuiper-theme/");
+    const stage = page.locator(
+      '[data-example="scopes"] [data-slot="frame-stage"]',
+    );
+    await stage.scrollIntoViewIfNeeded();
+    // A key first, so programmatic focus draws :focus-visible.
+    await page.keyboard.press("Shift");
+    const levels = [
+      "light-card",
+      "dark-card",
+      "first",
+      "second",
+      "third",
+    ];
+    for (const [i, level] of levels.entries()) {
+      for (const [kind, target] of [
+        ["button", stage.getByRole("button", { name: "Save" }).nth(i)],
+        ["input", stage.getByRole("textbox").nth(i)],
+      ] as const) {
+        await target.focus();
+        await target.scrollIntoViewIfNeeded();
+        await page.waitForTimeout(150);
+        const box = (await target.boundingBox())!;
+        await page.screenshot({
+          path: path.join(out, `focus-${level}-${kind}-1440-${scheme}.png`),
+          clip: {
+            x: Math.max(0, box.x - 48),
+            y: Math.max(0, box.y - 48),
+            width: box.width + 96,
+            height: box.height + 96,
+          },
+          animations: "disabled",
+        });
+      }
+    }
+    await stage.screenshot({
+      path: path.join(out, `scopes-example-1440-${scheme}.png`),
+      animations: "disabled",
+    });
+    await c.close();
+  }
+
+if (set === "engines")
+  for (const scheme of ["light", "dark"] as const) {
+    const c = await context(scheme, 1440);
+    const page = await c.newPage();
+    for (const [name, url] of ENGINE_SET)
+      if (await open(page, url))
+        await full(page, path.join(out, `${name}-1440-${scheme}`));
+    await open(page, "/components/kuiper-theme/");
+    await page
+      .locator('[data-example="scopes"] [data-slot="frame-stage"]')
+      .screenshot({
+        path: path.join(out, `scopes-example-1440-${scheme}.png`),
+        animations: "disabled",
+      });
+    await c.close();
+  }
+
+await browser.close();
+console.log(`${engine} ${set}: done`);

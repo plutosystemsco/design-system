@@ -166,6 +166,62 @@ export const SECTIONS: readonly UpgradeSection[] = [
       },
     ],
   },
+  // 029 decision 18: light and dark on any element. Who sees it: every app
+  // with `kuiper-theme`. Its two lists, what keeps working until 0.15.0 and
+  // what did not change, close the summary, since the section's shape has
+  // steps only.
+  {
+    spec: "029",
+    id: "029",
+    title: "029: light and dark on any element",
+    summary:
+      'Every colour variable now holds both schemes in one `light-dark()`, and `data-scheme="light"` or `"dark"` on any element gives its part of the page that scheme, nested to any depth. With scripts off, a page follows the reader\'s system. Who sees it: every app with `kuiper-theme`. What keeps working until 0.15.0: `.dark`, which now paints; `class="dark surface-ink"`; your own `dark:` classes. What did not change: every variable\'s name, every utility, `THEME_KEY`, `ThemeToggle`, and the theme store\'s interface.',
+    renames: [],
+    steps: [
+      {
+        text: "Update `kuiper-theme` and `theme` together, then `alert` and `read-token` if your app has them. An old head script writes no `data-scheme`, and under the new root's `light dark` a light choice would follow a dark system.",
+        command: `${addCommand("kuiper-theme theme")} -o\n${addCommand("alert read-token")} -o`,
+        language: "bash",
+      },
+      {
+        text: 'On Vite 8, keep `light-dark()` in your production build. Add `lightningcss` as a devDependency at the version your Vite uses (Vite 8.3.5 resolves 1.33.0): `bun add -d lightningcss@1.33.0`, `npm i -D lightningcss@1.33.0` or `pnpm add -D lightningcss@1.33.0`. Then set `css: { lightningcss: { exclude: Features.LightDark } }` in `vite.config.ts`, with `import { Features } from "lightningcss"`, or the number `1048576` if you cannot add it. **Without this, scopes work in development and do nothing in production, and nothing warns you.** Another tool that lowers `light-dark()` needs the same.',
+        command: "bun add -d lightningcss@1.33.0",
+        language: "bash",
+      },
+      {
+        text: 'If your app sets `.dark` itself, without the `theme` item, also set `data-scheme` on `<html>`, `"light"` or `"dark"`, every time you set or clear the class.',
+      },
+      {
+        text: "If your app allows the head script by a Content Security Policy hash, update it once, with 020's step: `THEME_SCRIPT` changed for both.",
+      },
+      {
+        text: 'Nothing this release adds to your CSS needs deleting yet. The update overwrites every stale colour in your `.dark` block and in three old `.dark …` rules; they go in 0.15.0. Make the deletions "From 0.11.0" lists now, if you have not, in 020\'s order: the removed `--code-*` names and their `@theme inline` lines. A kept `--code-*` name reads the light colour inside a dark `data-scheme` part.',
+      },
+      {
+        text: 'Make a part of the page light or dark with `data-scheme`. Replace `class="dark"` on a subtree with `data-scheme="dark"`, and `class="dark surface-ink"` with `class="surface-ink"`. Both old forms work until 0.15.0. Inside an expressive stage, a part you move from `.dark` to `data-scheme` or `surface-ink` shows the lifted dots, as the stage does; `.dark` showed paper. This finds them:',
+        command: "grep -rn -e 'class=\"dark' -e 'dark surface-ink' src",
+        language: "bash",
+      },
+      {
+        text: "A `.dark` or `data-scheme` element now paints its scheme's ground and text colour. A `.dark` wrapper painted nothing before. Add `bg-transparent` where it must not paint, such as a wrapper over an image or around an overlay.",
+      },
+      {
+        text: "Your own `dark:` classes keep working until 0.15.0. They follow the page, not a part: inside a light part of a dark page they still apply. For a colour that differs by scheme, use a token. The 0.15.0 guide gives the new `@custom-variant dark` line.",
+      },
+      {
+        text: "Overlays opened inside a scoped part open in the page's scheme unless routed: pass `portalProps={{ to }}` naming an element inside the part, or wrap the part in `BitsConfig` with `defaultPortalTo`.",
+      },
+      {
+        text: 'Scripts that read colours: use `readToken`, which resolves the colour where it is read and returns lower-case hex, where it returned the hex as written (upper case in an installed app). Your own `getPropertyValue("--x")` now returns `light-dark(…)`.',
+      },
+      {
+        text: "An override of `--foreground`, `--muted-foreground`, `--card-foreground`, `--primary`, `--ring`, `--primary-foreground`, `--border` or `--background` on a wrapper does not reach inside a nested `data-scheme` or `.dark` element. Set it on the scope, or inside it.",
+      },
+      {
+        text: 'With scripts off, pages now follow the reader\'s system. A page that must stay light sets `data-scheme="light"` on `<html>` in its markup.',
+      },
+    ],
+  },
 ];
 
 /** 4. What keeps working until 0.14.0, and what does not. */
@@ -186,7 +242,10 @@ export const UNCHANGED = {
   /** 020 decision 18: the exported constants that keep their names and change their values. */
   values: [
     ["THEME_KEY", "`kuiper-theme`"],
-    ["THEME_SCRIPT", "the head script, which carries the old key over"],
+    [
+      "THEME_SCRIPT",
+      "the head script, which carries the old key over and writes `data-scheme`",
+    ],
     ["FIELD_CONTEXT_KEY", "`kuiper:field`"],
     ["FIELD_SET_CONTEXT_KEY", "`kuiper:field-set`"],
     [

@@ -6,6 +6,8 @@ import {
   CREATE,
   IMPORTS,
   INIT,
+  LIGHTNINGCSS,
+  VITE_LINE,
   filesWritten,
 } from "#lib/site/start/install";
 import type { PageServerLoad } from "./$types";
@@ -21,6 +23,8 @@ export const load: PageServerLoad = async () => ({
   components: await block(COMPONENTS, "json"),
   init: await block(INIT, "bash"),
   theme: await block(ADD_THEME, "bash"),
+  lightningcss: await block(LIGHTNINGCSS, "bash"),
+  vite: await block(VITE_LINE, "typescript"),
   button: await block(ADD_BUTTON, "bash"),
   buttonFiles: filesWritten("button", ["kuiper-theme"]),
 });

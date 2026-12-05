@@ -9,14 +9,14 @@
 
 ## In short
 
-Kuiper 0.13 as built at `028`'s branch, merged with `release/0.13.0` at `6683ee3` (re-scored after `020`, `027a`, `026`, `021`, `022`, `024`, `025`, `024b`, `024d`, `023`, `027b` and `028`; `021` moved row 5, `025` added row 15, `023` moved row 2 and `027b` moved row 1; `028` met row 3's criterion (e), which holds the row at 1 until (h) is recorded; the first run was Pluto 0.12 at `ea1f9bd`, in the run log). Each score is 0 to 4 (§2).
+Kuiper 0.13 as built at `029`'s branch, merged with `release/0.13.0` at `bd96698` (re-scored after `020`, `027a`, `026`, `021`, `022`, `024`, `025`, `024b`, `024d`, `023`, `027b`, `028` and `029`; `029` moved row 4, `021` moved row 5, `025` added row 15, `023` moved row 2 and `027b` moved row 1; `028` met row 3's criterion (e), which holds the row at 1 until (h) is recorded; the first run was Pluto 0.12 at `ea1f9bd`, in the run log). Each score is 0 to 4 (§2).
 
 | # | Dimension | Pluto | Carbon | Material 3 | Spectrum 2 | Atlassian | Primer | Radix Themes | GOV.UK |
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | Component breadth | **4** | 3 | 2 | **4** | 3 | 3 | 2 | 1 |
 | 2 | Guidance depth | **3** | **3** | **3** | **3** | 2 | **3** | 0 | 1 |
 | 3 | Accessibility evidence | 1 | **3** | 1 | 0 | 0 | 2 | 0 | 2 |
-| 4 | Theming | 2 | 3 | **4** | 2 | 2 | **4** | **4** | 0 |
+| 4 | Theming | 3 | 3 | **4** | 2 | 2 | **4** | **4** | 0 |
 | 5 | Tokens | **4** | 3 | 1 | 2 | 3 | **4** | 1 | 1 |
 | 6 | Navigation and search | **4** | 2 | 3 | 3 | 3 | 3 | 2 | 3 |
 | 7 | The part first | 2 | 1 | **4** | 3 | 2 | 2 | **4** | **4** |
@@ -27,7 +27,7 @@ Kuiper 0.13 as built at `028`'s branch, merged with `release/0.13.0` at `6683ee3
 | 12 | Design tooling | 0 | 2 | 2 | 2 | 2 | **4** | 1 | 1 |
 | 13 | Reach | 1 | **3** | **3** | **3** | 0 | 1 | 0 | 2 |
 | 14 | Governance | 3 | **4** | 0 | 1 | 2 | **4** | 1 | 3 |
-| | **Total, of 56** | **37** | 37 | 28 | 32 | 30 | 41 | 25 | 31 |
+| | **Total, of 56** | **38** | 37 | 28 | 32 | 30 | 41 | 25 | 31 |
 | 15 | Component cost (not in the total) | **2** | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
 Bold marks the best score in a row. The total is a summary, not a target: the rows weigh differently for Pluto's apps. Row 15 joined with `025` and stays out of the headline total, so every run compares with the first; the run log gives the total of 60 beside it.
@@ -178,7 +178,7 @@ Pluto's 72 include 9 compositions and 8 blocks, which match none of the 40. Afte
 
 | | a light, dark | b any subtree | c contrast scheme | d density | e second axis | Score |
 |---|---|---|---|---|---|---|
-| Pluto | ✓ | – | – | – | ✓ | 2 |
+| Pluto | ✓ | ✓ | – | – | ✓ | 3 |
 | Carbon | ✓ | ✓ | – | ? | ✓ | 3 |
 | Material 3 | ✓ | ✓ | ✓ | ✓ | ✓ | 4 |
 | Spectrum 2 | ✓ | ? | – | ✓ | – | 2 |
@@ -187,7 +187,7 @@ Pluto's 72 include 9 compositions and 8 blocks, which match none of the 40. Afte
 | Radix Themes | ✓ | ✓ | – | ✓ | ✓ | 4 |
 | GOV.UK | – | – | – | – | – | 0 |
 
-- **Pluto.** (b) A dark island (`class="dark surface-ink"`) but no light island, and the `dark:` variant leaks into a light subtree (READ, *scoped* §1). (e) The expressive mode (READ, `tokens/pluto.tokens.json`).
+- **Pluto.** (b) Since `029`: `data-scheme="light"` or `"dark"` on any element, nested to any depth, both ways; every colour a `light-dark()` pair, no `dark:` in any item (EXECUTED, `kuiper.ts`: `lightDarkFn` 169, `dataScheme` 15; `029`'s T10 to T14 in three engines on a production build). Before, a dark island (`class="dark surface-ink"`) but no light island, and the `dark:` variant leaked into a light subtree (READ, *scoped* §1). (e) The expressive mode (READ, `tokens/pluto.tokens.json`).
 - **Carbon:** four themes, zones on any element (READ, *Carbon* §1.1). **Material:** tokens settable on any selector, `light-dark()` in labs, contrast schemes, density guidance (READ, *Material* §2, *scoped* §2; EXECUTED, `/foundations/layout/grids-spacing/density` in its sitemap), dynamic colour. **Spectrum:** light, dark, wireframe; desktop and mobile scale (READ, *Spectrum* §1). **Atlassian:** the root carries `data-theme="dark:dark light:light motion:motion shape:shape spacing:spacing typography:typography"` (EXECUTED). **Primer:** 14 themes, attributes on any element (READ, *Primer* §1, *scoped* §2). **Radix:** `.light` and `.dark` on any Theme, scaling, 25 accents (READ, *Radix* §2). **GOV.UK:** one scheme (READ, *product* §1).
 
 ### Row 5. Tokens
@@ -369,7 +369,7 @@ READ: *enterprise* §3–4, *developer* §4–5, *product* §3–5, *Carbon* §3
 | 12 | Design tooling | 0 | 4 | Primer | **−4** | Figma library, tokens as Figma variables, a contribution path for the library, an LLM guide. |
 | 5 | Tokens | 4 | 4 | Primer | 0 | Closed by `021`. Primer also keeps pairing rules in each token and an LLM guide. |
 | 3 | Accessibility evidence | 1 | 3 | Carbon | −2 | Tagged automated checks per state, a generated status page, forced-colours rules in 30 components, manual screen-reader passes. |
-| 4 | Theming | 2 | 4 | Material, Primer, Radix | −2 | Either scheme on any subtree; a contrast scheme or a scale. |
+| 4 | Theming | 3 | 4 | Material, Primer, Radix | −1 | A contrast scheme (`031`) or a scale. Either scheme on any subtree since `029`. |
 | 7 | The part first | 2 | 4 | Material, Radix, GOV.UK | −2 | The specimen at y ≈ 290–330, inside the first phone screen. |
 | 13 | Reach | 1 | 3 | Carbon, Material, Spectrum | −2 | Several platforms, RTL styles, translatable strings. |
 | 1 | Breadth | 3 | 4 | Spectrum | −1 | 37 of the 40 parts. |
@@ -388,7 +388,7 @@ Each line names the smallest change that moves the row by one, and what is alrea
 1. **Breadth 3 → 4:** 5 more of the 11 missing parts (toast, pagination, combobox, date picker, tag are the commonest). Only by need.
 2. **Depth 3, met by `023`** (every prop row described). **3 → 4:** two more elements on both pages: a keyboard table from data the tests read, and an anatomy figure.
 3. **Accessibility evidence 1 → 2:** one more criterion, now that `028` met (e). Planned for 0.13.0: the status generated from the test report (d) (READ, `handoff.md`, "Next"), or `022`'s screen-reader run recorded (h). Six criteria make 3: both of those, and hover, pressed, disabled and invalid states driven in the axe pass (b).
-4. **Theming 2 → 3:** scoped schemes both ways, option B of *scoped* §6 (`light-dark()` and `data-scheme`). The high-contrast scheme after it makes 4.
+4. **Theming 3 → 4:** the high-contrast scheme (`031`). Met 3 with `029`'s scoped schemes both ways, option B of *scoped* §6 (`light-dark()` and `data-scheme`).
 5. **Tokens 4:** hold, since `021`. The fixtures under `tests/fixtures/021-before/`, the record's test and the validator guard it.
 6. **Navigation and search 4:** hold. Keep `nav.spec.ts` and `search.spec.ts` guarding it.
 7. **The part first 2 → 3:** the stage above y = 500 at 1440 and inside the phone's first screen: about 80 px to find. Put the frame's title and the Light | Dark switch on one row, or move the first frame's description below its stage.
@@ -463,6 +463,7 @@ Use any `<out>` folder outside the repository, such as the session scratchpad. W
 | 2026-11-17 | `020d`, `019b`, `032c`, `022ab` and `022aa` (after run 7), at `74023ee` | 2026-11-17, that tree | the design lead | 4 3 1 2 4 4 2 4 3 3 3 0 1 3; row 15: 2 | 37; 39 of 60 | `kuiper.ts --rev 74023ee` against `--rev 7ec5488`: releases 12 → 11 and versioned registries 9 → 8 (`020d`: 0.12.0 was never released), interface marks 15 → 16 (`019b`), specifications 71 → 74, reviews 90 → 93. No row moves: row 11's migration criteria still hold with the guide's new "From 0.11.0" section; the rest are one item's markup, the record, and tests. Row 3's criterion (h) waits for the next run's speech verdicts. References not re-checked. |
 | 2026-11-17 | `017a`, `022ad`, `019e` (`019b` reverted) and `024i` (after run 8), at `b0a502a` | 2026-11-17, that tree | the design lead | 4 3 1 2 4 4 2 4 3 3 3 0 1 3; row 15: 2 | 37; 39 of 60 | `kuiper.ts --rev b0a502a` against `--rev db8fb65`: interface marks 16 → 15 (`019b`'s bullet gone with its revert), specifications 74 → 78, reviews 93 → 97. No row moves: one site page's speech, one revert to the pre-`019b` markup, a build-name helper, and the harness. Row 3's criterion (h) waits on `019f`. References not re-checked. |
 | 2026-12-04 | `8330f65` (`028`, forced colours, on its branch merged with `release/0.13.0` at `6683ee3`) | 2026-12-05 04:57 UTC, that tree | a builder | 4 3 1 2 4 4 2 4 3 3 3 0 1 3; row 15: 2 | 37; 39 of 60 | After `028`. `kuiper.ts --rev 8330f65` against `--rev 6683ee3`: **`forcedColorsRulesItems` 3 → 161** (27 items' `forced-colors:` classes), e2e specs 43 → 44, logical-side classes 66 → 69, reviews 101 → 103; every other count unchanged. **Row 3's criterion (e) is met** (forced-colours rules across the interactive items, with a rendered check per item): Kuiper meets (a), (e) and (g), 3 criteria, so row 3 **holds at 1** (2–3 → 1). `028` predicted 2 only once `022`'s screen-reader run is recorded for (h), which it is not yet. `site.ts --only kuiper` (3 runs): Button 369 kB, LCP 1,020 ms (1,020, 1,024, 1,016), CLS 0, 87 requests, the part at 572 (1440) and 661 (390), 83 nav links, search and theme present; rows 6, 7 and 8 hold. `depth.ts --only kuiper`: Button 6 of 10 (905 words), Dialog 6 of 10 (1,143 words); row 2 holds. `breadth.ts` not run: no part added. Row 15 holds at 2 (`bun run cost --sizes-only`: every item within budget). References not re-checked. |
+| 2026-12-05 | `98d9428` (`029`, scoped schemes, both steps, on its branch merged with `release/0.13.0` at `bd96698`) | 2026-12-05, that tree | a builder | 4 3 1 3 4 4 2 4 3 3 3 0 1 3; row 15: 2 | 38; 40 of 60 | After `029`. `kuiper.ts` against `--rev bd96698`, run at `1bb5d9d`, whose counts `98d9428`'s two later commits (a test and the alert page's words) leave unchanged: **`theming.lightDarkFn` 0 → 169, `dataScheme` 0 → 15**; primitives 48 → 52, roles per theme 61 → 63, contrast pairs 129 → 125 (the four tint rows and three forbidden rows retire, two text pairs join), interface marks 15 → 19, e2e specs 44 → 45. **Row 4's criterion (b) is met** (any subtree takes either scheme, both ways, proven by T10 to T14 in Chromium, Firefox and WebKit on a production build): (a), (b) and (e), so row 4 **moves 2 → 3**, as `029` predicted. `site.ts --only kuiper` (3 runs): Button 370 kB (was 369), LCP 1,028 ms (1,020, 1,040, 1,028), CLS 0, 87 requests, the part at 572 (1440) and 661 (390), 83 nav links, search and theme present; rows 6, 7 and 8 hold. `depth.ts` and `breadth.ts` not run: Button and Dialog's pages and the item count are unchanged. Row 15 holds at 2 (`bun run cost --sizes-only`: every item within budget; the theme floor's CSS 7,477 → 9,088 bytes gzipped). References not re-checked. |
 
 ## 9. Limits
 

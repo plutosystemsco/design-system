@@ -49,34 +49,7 @@ export type Family = {
   selector?: string;
 };
 
-export type TintPair = {
-  text: string;
-  tint: string;
-  over: string;
-  alpha: Record<Theme, number>;
-};
-
 export type Exception = { theme: Theme; pair: [string, string]; why: string };
-
-/** A state tint on a ground that no item may draw (001 decision 8). */
-export type ForbiddenRule = {
-  theme: Theme;
-  text: string;
-  tint: string;
-  over: string;
-  alpha: number;
-  why: string;
-};
-
-/** A forbidden pair with its measured ratio, which must stay below 4.5. */
-export type Forbidden = ForbiddenRule & { ratio: number };
-
-/**
- * 011 decision 11: the ban is kept as a rule. `measured` rows are its
- * witnesses, each recomputed and below 4.5; `ruleOnly` pairs are forbidden
- * whatever they measure.
- */
-export type ForbiddenSet = { measured: Forbidden[]; ruleOnly: ForbiddenRule[] };
 
 /** An elevated surface's edge against a ground under the scrim (002 decision 7). */
 export type ScrimRow = {
@@ -205,10 +178,8 @@ export type Tokens = {
   expressive: Expressive;
   contrast: {
     text: [string, string][];
-    tints: TintPair[];
     nonText: [string, string][];
     exceptions: Exception[];
-    forbidden: ForbiddenSet;
     scrim: ScrimRow[];
     field: FieldRow[];
     glass: GlassRow[];
@@ -803,6 +774,25 @@ function tenths(value: Json, key: string): number {
 }
 
 /**
+ * An opaque colour at a whole number of tenths over an opaque ground, each
+ * channel rounded half up in integers: `compositeTenths` in
+ * `scripts/contrast.ts`, which imports this file, so it is written here
+ * again. `tests/unit/tokens-dtcg.test.ts` checks the two agree on every
+ * composite primitive.
+ */
+function compositeHex(colour: string, ground: string, alpha: number): string {
+  const k = Math.round(alpha * 10);
+  const channel = (hex: string, i: number) =>
+    parseInt(hex.slice(1 + 2 * i, 3 + 2 * i), 16);
+  const out = [0, 1, 2].map((i) =>
+    Math.floor(
+      (2 * (channel(colour, i) * k + channel(ground, i) * (10 - k)) + 10) / 20,
+    ),
+  );
+  return `#${out.map((n) => n.toString(16).toUpperCase().padStart(2, "0")).join("")}`;
+}
+
+/**
  * The files' Kuiper rules, then the lowering (021 decisions 3 to 7 and 12).
  * Every rule of the old validator is kept, each with its reason, on the DTCG
  * paths.
@@ -889,6 +879,7 @@ export function lowerTokens(files: TokenFiles): Tokens {
   // primitive: literal colours, each hex and alpha once.
   const primitives: Record<string, string> = {};
   const seen = new Map<string, string>();
+  const composites: [name: string, at: string, recipe: Json][] = [];
   for (const name of s.members("primitive")) {
     const p = `primitive.${name}`;
     const at = s.typed(p, "color");
@@ -907,6 +898,29 @@ export function lowerTokens(files: TokenFiles): Tokens {
       );
     seen.set(hex, name);
     primitives[name] = hex;
+    const own = vendorOf(at.token, s.where(p), "color");
+    if ("composite" in own) composites.push([name, s.where(p), own.composite]);
+  }
+  // 029 decision 10: a primitive made by compositing one primitive over
+  // another records how, and must equal that composite, so its value cannot
+  // drift from its parts. Its alpha is whole tenths (001 decision 12).
+  for (const [name, at, recipe] of composites) {
+    if (!isObject(recipe))
+      throw new TokenError(at, "its composite must be an object");
+    for (const part of ["of", "over"] as const)
+      if (typeof recipe[part] !== "string" || !(recipe[part] in primitives))
+        throw new TokenError(at, `its composite's ${part} must be a primitive`);
+    const alpha = tenths(recipe.alpha, `${at}: composite.alpha`);
+    const made = compositeHex(
+      primitives[recipe.of as string],
+      primitives[recipe.over as string],
+      alpha,
+    );
+    if (made !== primitives[name])
+      throw new TokenError(
+        at,
+        `must equal ${recipe.of} at ${alpha} over ${recipe.over}, ${made}`,
+      );
   }
 
   // role: each aliases a primitive, never a literal, in each scheme.
@@ -1320,10 +1334,8 @@ function checkContrast(raw: Json, semantic: Set<string>): Tokens["contrast"] {
   };
   for (const part of [
     "text",
-    "tints",
     "nonText",
     "exceptions",
-    "forbidden",
     "scrim",
     "field",
     "glass",
@@ -1345,14 +1357,6 @@ function checkContrast(raw: Json, semantic: Set<string>): Tokens["contrast"] {
     });
   pairs(raw.text, "text");
   pairs(raw.nonText, "nonText");
-  array(raw.tints, "tints").forEach((value, i) => {
-    const k = `tints[${i}]`;
-    const tint = object(value, k);
-    for (const f of ["text", "tint", "over"])
-      semanticName(tint[f], `${k}.${f}`);
-    const alpha = object(tint.alpha, `${k}.alpha`);
-    for (const t of THEMES) tenths(alpha[t], key(`${k}.alpha.${t}`));
-  });
   array(raw.exceptions, "exceptions").forEach((value, i) => {
     const k = `exceptions[${i}]`;
     const exception = object(value, k);
@@ -1360,23 +1364,14 @@ function checkContrast(raw: Json, semantic: Set<string>): Tokens["contrast"] {
     pairs([exception.pair], `${k}.pair`);
     string(exception.why, `${k}.why`);
   });
-  const forbidden = object(raw.forbidden, "forbidden");
-  for (const part of ["measured", "ruleOnly"] as const)
-    array(forbidden[part], `forbidden.${part}`).forEach((value, i) => {
-      const k = `forbidden.${part}[${i}]`;
-      const row = object(value, k);
-      theme(row.theme, `${k}.theme`);
-      for (const f of ["text", "tint", "over"])
-        semanticName(row[f], `${k}.${f}`);
-      tenths(row.alpha, key(`${k}.alpha`));
-      if (part === "measured") positive(row.ratio, `${k}.ratio`);
-      else if ("ratio" in row)
-        throw new TokenError(
-          key(`${k}.ratio`),
-          "a rule-only pair holds no ratio",
-        );
-      string(row.why, `${k}.why`);
-    });
+  // 029: the tints and forbidden rows retired with alert's translucent
+  // tints; a file that still holds them is out of date.
+  for (const gone of ["tints", "forbidden"])
+    if (gone in raw)
+      throw new TokenError(
+        key(gone),
+        "retired by 029: alert's tints are solid roles, and pairs in text",
+      );
   array(raw.scrim, "scrim").forEach((value, i) => {
     const k = `scrim[${i}]`;
     const row = object(value, k);

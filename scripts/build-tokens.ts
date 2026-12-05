@@ -93,27 +93,74 @@ const FIELD_ROLES = [
 const SURFACE_ROLES = [...FIELD_ROLES, "primary-foreground", "border"] as const;
 
 /**
- * 011 decisions 6 and 8: the per-theme brand variables. A field's fill and
- * legend; the `--surface-*` copies, each `var(--<role>)` so that it is
- * substituted where it is declared, on `:root` or `.dark`, and inherits as
- * the theme's own value into a field that resets the role; and the glass.
+ * 029 decision 1: a colour's value in both schemes, as one variable. One
+ * lower-case hex when the two agree; otherwise `light-dark(<light>,
+ * <dark>)`, which the browser resolves by the used colour scheme of the
+ * element that paints with it.
  */
-function brandTheme(tokens: Tokens, theme: Theme): Record<string, string> {
+export function pair(light: string, dark: string): string {
+  const [l, d] = [light.toLowerCase(), dark.toLowerCase()];
+  return l === d ? l : `light-dark(${l}, ${d})`;
+}
+
+/** A role's hex in one scheme, lower case. */
+const hexOf = (tokens: Tokens, theme: Theme, role: string) =>
+  resolveColor(tokens, theme, role).toLowerCase();
+
+/** The scheme's own colours beyond the roles: each field and legend, and the glass. */
+function brandHexes(tokens: Tokens, theme: Theme): Vars {
   const { field, glass } = tokens.expressive;
-  const out: Record<string, string> = {};
+  const out: Vars = {};
   for (const name of FIELDS) {
     const [fill, legend] = field[theme][name];
-    out[`--${name}`] = tokens.primitives[fill];
-    out[`--${name}-foreground`] = tokens.primitives[legend];
+    out[`--${name}`] = tokens.primitives[fill].toLowerCase();
+    out[`--${name}-foreground`] = tokens.primitives[legend].toLowerCase();
   }
-  for (const role of SURFACE_ROLES) out[`--surface-${role}`] = `var(--${role})`;
   const own = glass[theme];
   for (const part of ["tint", "rim", "edge", "fallback", "light"] as const)
-    out[`--glass-${part}`] = resolveExpressive(tokens, own[part]);
-  const [near, far] = own.shadow.map((c) => resolveExpressive(tokens, c));
-  out["--glass-shadow"] = `0 1px 0 ${near}, 0 16px 32px -16px ${far}`;
+    out[`--glass-${part}`] = resolveExpressive(tokens, own[part]).toLowerCase();
   return out;
 }
+
+/** The glass's shadow's two colours, near and far, in one scheme. */
+const shadowOf = (tokens: Tokens, theme: Theme) =>
+  tokens.expressive.glass[theme].shadow.map((c) =>
+    resolveExpressive(tokens, c).toLowerCase(),
+  );
+const glassShadow = (near: string, far: string) =>
+  `0 1px 0 ${near}, 0 16px 32px -16px ${far}`;
+
+/**
+ * 011 decisions 6 and 8, and 029 decision 1: the brand variables, each a
+ * pair. A field's fill and legend; the `--surface-*` copies, each
+ * `var(--<role>)`, declared once on `:root`: the copy holds the role's whole
+ * pair, so it resolves where it is painted, in any scope; and the glass,
+ * whose shadow holds a pair at each colour, since `light-dark()` takes
+ * colours only. `--surface-background` is the eighth copy, read only by the
+ * scope rule (decision 2), not by `surface-plain` or a field.
+ */
+function brandPairs(tokens: Tokens): Vars {
+  const [light, dark] = [
+    brandHexes(tokens, "light"),
+    brandHexes(tokens, "dark"),
+  ];
+  const out: Vars = {};
+  for (const name of Object.keys(light)) {
+    if (name.startsWith("--glass-")) continue;
+    out[name] = pair(light[name], dark[name]);
+  }
+  for (const role of SURFACE_ROLES) out[`--surface-${role}`] = `var(--${role})`;
+  out["--surface-background"] = "var(--background)";
+  for (const name of Object.keys(light))
+    if (name.startsWith("--glass-")) out[name] = pair(light[name], dark[name]);
+  const [nearL, farL] = shadowOf(tokens, "light");
+  const [nearD, farD] = shadowOf(tokens, "dark");
+  out["--glass-shadow"] = glassShadow(pair(nearL, nearD), pair(farL, farD));
+  return out;
+}
+
+/** The roles a scope restores: `--surface-*`'s seven, then its own ground (029 decision 2). */
+const SCOPE_ROLES = [...SURFACE_ROLES, "background"] as const;
 
 /** The roles of `surface-plain`, restored from the `--surface-*` copies. */
 function surfacePlain(): Record<string, string> {
@@ -122,9 +169,30 @@ function surfacePlain(): Record<string, string> {
   );
 }
 
-/** The mark's four variables set from four hexes, in the mark's order. */
-function marks(hexes: readonly string[]): Record<string, string> {
-  return Object.fromEntries(hexes.map((hex, i) => [`--mark-${i + 1}`, hex]));
+/** The mark's four variables set from four values, in the mark's order. */
+function marks(values: readonly string[]): Record<string, string> {
+  return Object.fromEntries(values.map((v, i) => [`--mark-${i + 1}`, v]));
+}
+
+/** A mode's four mark colours in one scheme (009 decision 7, 011 decision 3, 021 decision 6). */
+function modeMarks(
+  tokens: Tokens,
+  mode: "productive" | "expressive",
+  theme: Theme,
+): string[] {
+  if (mode === "expressive" && theme === "dark")
+    return tokens.expressiveDarkMarks.map((name) =>
+      tokens.primitives[name].toLowerCase(),
+    );
+  // The light expressive mark is the light roles' copy (021 decision 6).
+  return [1, 2, 3, 4].map((n) => hexOf(tokens, theme, `mark-${n}`));
+}
+
+/** A mode's four marks as pairs (029 decision 3). */
+function markPairs(tokens: Tokens, mode: "productive" | "expressive"): Vars {
+  const light = modeMarks(tokens, mode, "light");
+  const dark = modeMarks(tokens, mode, "dark");
+  return marks(light.map((l, i) => pair(l, dark[i])));
 }
 
 /**
@@ -153,10 +221,11 @@ const px = (n: number) => `${n}px`;
 const clamp = ({ minPx, vw, maxPx }: Fluid) =>
   `clamp(${rem(minPx)}, ${vw}vw, ${rem(maxPx)})`;
 
-function colours(tokens: Tokens, theme: (typeof THEMES)[number]): Vars {
+/** Every role as its pair (029 decision 1), in the token files' order. */
+function colours(tokens: Tokens): Vars {
   const out: Vars = {};
-  for (const name of Object.keys(tokens.themes[theme]))
-    out[name] = resolveColor(tokens, theme, name);
+  for (const name of Object.keys(tokens.themes.light))
+    out[name] = pair(hexOf(tokens, "light", name), hexOf(tokens, "dark", name));
   return out;
 }
 
@@ -199,23 +268,31 @@ export function themeCssVars(tokens: Tokens): {
   theme["animate-exit"] = `kuiper-exit var(--motion-micro) ${curve} forwards`;
 
   // 004 decision 5 and 007 decision 4: the code slots. Each is a reference to
-  // a semantic colour and each becomes a utility. The references are written
-  // into both theme blocks: a `var()` inside a custom property is substituted
-  // on the element that declares it, so a slot declared on `:root` alone
-  // computes to the light colour there and that colour inherits into a `.dark`
-  // subtree. Repeated in `.dark`, the slot is re-substituted on the subtree's
-  // root with the dark values.
+  // a semantic colour and each becomes a utility. 029 decision 1: a `var()`
+  // inside a custom property is substituted where it is declared, so before
+  // 029 a slot was repeated in `.dark` to take the dark colour there. Now
+  // the role it names holds both colours as a pair, the copy on `:root`
+  // holds the whole pair, and the browser picks where the slot is painted:
+  // one declaration serves every scope.
   const code: Vars = {};
   for (const [slot, semantic] of Object.entries(tokens.code)) {
     code[`code-${slot}`] = `var(--${semantic})`;
     theme[`color-code-${slot}`] = `var(--code-${slot})`;
   }
+  // 029 decision 7: a colour utility for every role, from the item. The CLI
+  // treats a value as a colour only if it starts with a hex or a colour
+  // function it knows, and `light-dark(` is not one, so it would write no
+  // `--color-<name>` of its own.
+  const roles = colours(tokens);
+  for (const name of Object.keys(roles))
+    theme[`color-${name}`] = `var(--${name})`;
 
-  return {
-    light: { radius, ...colours(tokens, "light"), ...code },
-    dark: { ...colours(tokens, "dark"), ...code },
-    theme,
-  };
+  // 029 decision 4: `.dark`, the alias, restates every variable with the
+  // same pair until 0.15.0, so the CLI overwrites an installed app's old
+  // dark hexes.
+  const light = { radius, ...roles, ...code };
+  const { radius: _radius, ...dark } = light;
+  return { light, dark, theme };
 }
 
 /**
@@ -257,21 +334,152 @@ function expressiveRoot(tokens: Tokens): Record<string, string> {
   // A hero under a sticky bar fills the screen.
   out["--size-hero-fill"] = "calc(100svh - var(--size-bar))";
   out["--gutter-stage"] = clamp(gutter);
-  // 011 decisions 6 and 8: the light theme's fields, surface copies and glass,
-  // then the glass's blur, the same in both themes. Frost only: no lens
-  // (decisions.md, 2026-11-07).
-  Object.assign(out, brandTheme(tokens, "light"));
+  // 011 decisions 6 and 8: the fields, surface copies and glass, as pairs
+  // (029 decision 1), then the glass's blur, the same in both themes. Frost
+  // only: no lens (decisions.md, 2026-11-07).
+  Object.assign(out, brandPairs(tokens));
   out["--glass-blur"] = px(tokens.expressive.glass.blur);
   return out;
+}
+
+/**
+ * 029 decision 3: the ink ground of a light scope, the dark `background`,
+ * and of a dark scope, the dark `card` ("ink on a light page, card on a dark
+ * one", 007). Each scope writes its own as a hex; the ink surface never
+ * does, so it inherits its parent scope's. Private: not a token.
+ */
+const inkGrounds = (tokens: Tokens) => ({
+  light: hexOf(tokens, "dark", "background"),
+  dark: hexOf(tokens, "dark", "card"),
+});
+
+/** 029 decision 2: the two rules that make any element a scope, unlayered at (0,1,1). */
+function schemeRules(): CssTree {
+  return Object.fromEntries(
+    THEMES.map((theme) => [
+      `html[data-scheme="${theme}"], html [data-scheme="${theme}"]`,
+      { "color-scheme": theme },
+    ]),
+  );
+}
+
+/**
+ * 029 decision 2: the scope rule, at no weight. It restores the roles a
+ * field resets, and the ground an ink surface sets, from the copies on
+ * `:root`, then paints the scope's ground and text, since an inherited
+ * `color` keeps its parent's resolved value.
+ */
+function scopeRule(list: string[]): CssTree {
+  return {
+    [`:where(${list.join(", ")})`]: {
+      ...Object.fromEntries(
+        SCOPE_ROLES.map((role) => [`--${role}`, `var(--surface-${role})`]),
+      ),
+      color: "var(--foreground)",
+      "background-color": "var(--background)",
+    },
+  };
+}
+const SCOPES = [
+  '[data-scheme="light"]',
+  '[data-scheme="dark"]',
+  ".dark",
+  ".surface-ink",
+];
+
+/** 029 decision 3: each scope's ink ground, and the system's for a root with neither. */
+function inkRules(tokens: Tokens): CssTree {
+  const ground = inkGrounds(tokens);
+  return {
+    "@media (prefers-color-scheme: dark)": {
+      "html:not([data-scheme], .dark)": { "--ink-ground": ground.dark },
+    },
+    // The light rule prints after the dark one, so on an element with both
+    // the class and the attribute, the attribute wins (decision 2).
+    'html:is([data-scheme="dark"], .dark), html :is([data-scheme="dark"], .dark):not(.surface-ink)':
+      { "--ink-ground": ground.dark },
+    'html[data-scheme="light"], html [data-scheme="light"]:not(.surface-ink)': {
+      "--ink-ground": ground.light,
+    },
+  };
+}
+
+/** 007 decision 8 and 029 decision 3: the ink surface's ground, a light `background` in a light scope inside it. */
+const inkBackground = (tokens: Tokens) =>
+  `light-dark(${hexOf(tokens, "light", "background")}, var(--ink-ground))`;
+
+/**
+ * 029 decision 4: the three selectors v0.11.0 shipped with hexes, by their
+ * exact text, restated with the values their new rules hold, so the CLI
+ * overwrites an installed app's hexes. Until 0.15.0.
+ */
+export const LEGACY_SELECTORS = {
+  ink: ".dark .surface-ink",
+  expressive: '.dark [data-mode="expressive"], [data-mode="expressive"].dark',
+  productive: '.dark [data-mode="productive"], [data-mode="productive"].dark',
+} as const;
+
+export const FALLBACK = "@supports not (color: light-dark(#000, #fff))";
+
+/**
+ * 029 decision 6: the CSS of a browser without `light-dark()`, in which
+ * every pair is invalid. Each scheme's every variable as its hex, with the
+ * copies redeclared, as each scheme's own block wrote them before 0.13.0,
+ * extended to the attribute and to
+ * nesting. The dark set first; the light set wins over it by order on an
+ * element with both the class and the attribute. `kuiper.css` takes it
+ * without the ink surface and the mode, which are the theme's.
+ */
+function fallback(tokens: Tokens, theme = true): CssTree {
+  const set = (scheme: Theme): Vars => {
+    const out: Vars = {};
+    for (const role of Object.keys(tokens.themes.light))
+      out[`--${role}`] = hexOf(tokens, scheme, role);
+    Object.assign(out, brandHexes(tokens, scheme));
+    out["--glass-shadow"] = glassShadow(
+      ...(shadowOf(tokens, scheme) as [string, string]),
+    );
+    for (const [slot, semantic] of Object.entries(tokens.code))
+      out[`--code-${slot}`] = `var(--${semantic})`;
+    for (const role of SCOPE_ROLES) out[`--surface-${role}`] = `var(--${role})`;
+    if (theme)
+      for (const mode of ["productive", "expressive"] as const)
+        modeMarks(tokens, mode, scheme).forEach(
+          (hex, i) => (out[`--_mark-${mode}-${i + 1}`] = hex),
+        );
+    return out;
+  };
+  const darkScopes = [".dark", '[data-scheme="dark"]'];
+  const below = theme ? [...darkScopes, ".surface-ink"] : darkScopes;
+  const out: CssTree = {
+    [`html:root:is(${darkScopes.join(", ")}), html :is(${below.join(", ")})`]:
+      set("dark"),
+    'html:root, html [data-scheme="light"]': set("light"),
+    // An older engine with scripts off reads the light set, so its root is
+    // light too, not the system's (decision 6, item 3).
+    "html:root:not([data-scheme], .dark)": theme
+      ? { "color-scheme": "light", "--ink-ground": inkGrounds(tokens).light }
+      : { "color-scheme": "light" },
+  };
+  if (!theme) return { [FALLBACK]: out };
+  // The legacy selectors are listed, so the fallback wins over their pairs,
+  // which an older engine reads as invalid, by order at equal weight.
+  out[`html .surface-ink, ${LEGACY_SELECTORS.ink}`] = {
+    "--background": "var(--ink-ground)",
+  };
+  for (const mode of ["productive", "expressive"] as const)
+    out[
+      `[data-mode="${mode}"], .dark [data-mode="${mode}"], [data-mode="${mode}"].dark`
+    ] = Object.fromEntries(
+      [1, 2, 3, 4].map((n) => [`--mark-${n}`, `var(--_mark-${mode}-${n})`]),
+    );
+  return { [FALLBACK]: out };
 }
 
 /** `kuiper-theme`'s `css`. No rule nested in an at-rule may use `:root` or `.dark` (001 decision 14). */
 export function themeCss(tokens: Tokens): CssTree {
   const { mark, motion, line, focus } = tokens;
   const steps = tokens.expressive.display.steps;
-  const darkMark = [1, 2, 3, 4].map((n) =>
-    resolveColor(tokens, "dark", `mark-${n}`),
-  );
   return {
     ":root": {
       "--mark-dot": em(mark.dot),
@@ -298,10 +506,15 @@ export function themeCss(tokens: Tokens): CssTree {
       "--focus-width": px(focus.width),
       "--focus-offset": px(focus.offset),
       ...expressiveRoot(tokens),
-      "color-scheme": "light",
+      // 029 decision 3: the root's ink ground, for a light page.
+      "--ink-ground": inkGrounds(tokens).light,
+      // 029 decision 1: a page with no data-scheme follows the system,
+      // before any script and with scripts off.
+      "color-scheme": "light dark",
     },
+    // 029 decision 4: the alias, until 0.15.0. The same pairs as :root.
     ".dark": {
-      ...brandTheme(tokens, "dark"),
+      ...brandPairs(tokens),
       "color-scheme": "dark",
     },
     "@media (prefers-reduced-motion: reduce)": {
@@ -439,45 +652,46 @@ export function themeCss(tokens: Tokens): CssTree {
         ]),
       ),
     },
-    // 007 decision 8: the ink surface, `class="dark surface-ink"` on any
-    // element. Two plain rules, not an `@utility`: a utility is layered and
-    // loses to the unlayered `.dark` on the same element. The first rule wins
-    // over `.dark` by source order (equal specificity), so it is printed after
-    // the theme blocks; the second wins by specificity. The code ground and
-    // the editor's ground go flush with the surface; the active line is
-    // `muted`, one step above the ground on either page. On a dark page the
-    // surface is `card`, the raised step, since ink on ink is invisible.
+    // 029 decision 2: data-scheme makes any element a scope; the nearest
+    // scope wins, since color-scheme inherits.
+    ...schemeRules(),
+    ...inkRules(tokens),
+    // 007 decision 8 and 029 decision 3: the ink surface, a dark scope of its
+    // own, so `class="surface-ink"` alone is enough. A plain rule, not an
+    // `@utility`: a utility is layered and loses to the unlayered `.dark` on
+    // `class="dark surface-ink"`, which keeps working while the alias does;
+    // printed after the theme blocks, it wins over `.dark` by order. Its
+    // ground is its parent scope's ink ground, and a light scope inside it
+    // is light again. The code ground and the editor's ground go flush with
+    // the surface; the active line is `muted`, one step above the ground.
     ".surface-ink": {
+      "color-scheme": "dark",
+      "--background": inkBackground(tokens),
       "--code-background": "var(--background)",
       "--code-active-line": "var(--muted)",
       "background-color": "var(--background)",
       color: "var(--foreground)",
     },
-    ".dark .surface-ink": {
-      "--background": "var(--card)",
-    },
+    [LEGACY_SELECTORS.ink]: { "--background": inkBackground(tokens) },
     // 009 decision 7: the mode. `data-mode="expressive"` sets the mode's
     // values for its subtree and `data-mode="productive"` resets them, so a
     // productive island inside a stage stays productive: a variable inherits
     // from its nearest ancestor. 011 decision 5 (H1): the action radius is the
-    // case radius in both modes; the rule stays, so a later decision can move
-    // a value into the mode.
+    // case radius in both modes. 011 decision 3 and 029 decision 3: the
+    // marks, as pairs on the mode element, so a dark scope inside a stage
+    // shows the lifted four, at any depth. Printed after `.dark`, so the
+    // mode wins on an element that carries both.
     '[data-mode="productive"]': {
       "--radius-action": "var(--radius)",
+      ...markPairs(tokens, "productive"),
     },
     '[data-mode="expressive"]': {
       "--radius-action": "var(--radius)",
+      ...markPairs(tokens, "expressive"),
     },
-    // 011 decision 3: in the dark theme an expressive subtree shows the four
-    // colours as the lifted four; after it, a productive island goes back to
-    // the dark theme's paper. Plain rules at (0,2,0): they beat the `.dark`
-    // block on the element that carries both. 021 decision 6: the four are
-    // the dark scheme's `expressive-mark` tokens.
-    '.dark [data-mode="expressive"], [data-mode="expressive"].dark': marks(
-      tokens.expressiveDarkMarks.map((name) => tokens.primitives[name]),
-    ),
-    '.dark [data-mode="productive"], [data-mode="productive"].dark':
-      marks(darkMark),
+    [LEGACY_SELECTORS.expressive]: markPairs(tokens, "expressive"),
+    [LEGACY_SELECTORS.productive]: markPairs(tokens, "productive"),
+    ...fallback(tokens),
     // 009 decision 7: the action radius. The fallback keeps 8 px corners in
     // an app that re-installs button but declines the theme update.
     "@utility rounded-action": {
@@ -600,6 +814,10 @@ export function themeCss(tokens: Tokens): CssTree {
     },
     "@keyframes kuiper-mark-fade": { from: { opacity: "0" } },
     "@layer base": {
+      // 029 decision 2: the scope rule. In the base layer and inside
+      // `:where()`, so a utility on the same element wins, and on <html>
+      // the unlayered :root and .dark win over its restorations.
+      ...scopeRule(SCOPES),
       body: { "@apply bg-background text-foreground": {} },
       "h1, h2, h3, h4, h5, h6": { "@apply font-heading": {} },
       ":focus-visible": {
@@ -743,13 +961,9 @@ export function appCss(tokens: Tokens): string {
   const fontTheme: Vars = {};
   for (const family of families)
     fontTheme[family.variable.replace(/^--/, "")] = family.family;
-  // A colour utility for each theme variable. The code slots' utilities are
-  // already in `vars.theme`, which the registry item carries, so they are
-  // not written a second time.
-  const colourTheme: Vars = {};
-  for (const name of Object.keys(vars.dark))
-    if (!(`color-${name}` in vars.theme))
-      colourTheme[`color-${name}`] = `var(--${name})`;
+  // Every colour's utility is in `vars.theme`, which the item carries (029
+  // decision 7), so an app gets them from `add` and this file writes none
+  // of its own.
 
   const { ":root": rootRules, ".dark": darkRules, ...rest } = css;
   // A font rule on a selector the theme already styles joins that rule.
@@ -792,7 +1006,6 @@ export function appCss(tokens: Tokens): string {
     "@theme inline {",
     ...declarationsOf(vars.theme),
     ...declarationsOf(fontTheme),
-    ...declarationsOf(colourTheme),
     ...printTree(keyframes, ""),
     "}",
     ...Object.entries(others).flatMap(([key, value]) => [
@@ -835,12 +1048,18 @@ async function format(text: string, file: string): Promise<string> {
   return prettier.format(text, { ...config, filepath: file });
 }
 
+/** 029 decision 14: the layer `kuiper.css`'s scope rule sits in, declared first. */
+export const SCOPE_LAYER = "kuiper.scope";
+
 /**
- * 021 decision 11: `kuiper.css`, the tokens as plain custom properties for
- * any stack. `:root` holds the theme's own `:root`, then the token-made
- * values the theme keeps in `@theme inline`; `.dark` the theme's `.dark`,
- * then `--shadow-elevation` again; then the reduced-motion durations. No
- * rule, utility or Tailwind variable: those stay in the theme item.
+ * 021 decision 11, amended by 029 decision 14: `kuiper.css`, the tokens as
+ * plain custom properties for any stack, and the scheme switch. Seven
+ * blocks: the layer statement; `:root`, with the theme's own `:root` less
+ * the ink ground, then the token-made values the theme keeps in `@theme
+ * inline`; `.dark`, the alias; the two data-scheme rules; the scope rule in
+ * its layer; the fallback, less the ink surface and the mode; and the
+ * reduced-motion durations. No utility or Tailwind variable: those stay in
+ * the theme item.
  */
 export function kuiperCss(
   tokens: Tokens,
@@ -849,8 +1068,13 @@ export function kuiperCss(
 ): string {
   const vars = themeCssVars(tokens);
   const css = themeCss(tokens);
-  const { "color-scheme": lightScheme, ...rootRules } = css[":root"] as CssTree;
+  const {
+    "color-scheme": lightScheme,
+    "--ink-ground": _ink,
+    ...rootRules
+  } = css[":root"] as CssTree;
   const { "color-scheme": darkScheme, ...darkRules } = css[".dark"] as CssTree;
+  const scope = scopeRule(SCOPES.filter((s) => s !== ".surface-ink"));
   const reduced = (css["@media (prefers-reduced-motion: reduce)"] as CssTree)[
     "html:root"
   ] as CssTree;
@@ -876,9 +1100,20 @@ export function kuiperCss(
     ` * Source: ${source}`,
     " * With Tailwind and the shadcn-svelte CLI, add the kuiper-theme item instead:",
     " * it holds these values and the theme's rules.",
-    " * The dark scheme is the dark class, on the root or on any subtree.",
+    ' * Each colour holds both schemes in one light-dark(). data-scheme="light" or',
+    ' * "dark" on <html> or on any element sets the scheme of its subtree; the',
+    " * dark class is an alias of the dark one until 0.15.0. With neither, the",
+    " * page follows the reader's system.",
+    " * Import this file before any stylesheet that declares layers, such as",
+    ` * Tailwind's, or put @layer ${SCOPE_LAYER}; at the top of your first stylesheet.`,
+    " * Imported after them, its scope rule wins over their utilities.",
+    " * A build that lowers light-dark(), such as Vite 8's default CSS minifier,",
+    " * removes the schemes' scoping: exclude that lowering (for Lightning CSS,",
+    " * Features.LightDark).",
     ` * It loads no font: the theme item loads ${packages}.`,
     " */",
+    `@layer ${SCOPE_LAYER};`,
+    "",
     ":root {",
     ...declarationsOf(vars.light),
     ...printTree(rootRules, ""),
@@ -886,14 +1121,19 @@ export function kuiperCss(
     `color-scheme: ${lightScheme};`,
     "}",
     "",
+    // 029 decision 14: the alias restates the pairs; each derived value, the
+    // elevation included, holds them already, so nothing else is repeated.
     ".dark {",
     ...declarationsOf(vars.dark),
     ...printTree(darkRules, ""),
-    // A var() in a custom property is substituted where it is declared, so a
-    // dark subtree declares the elevation again to take its own hairline.
-    `--shadow-elevation: ${made["shadow-elevation"]};`,
     `color-scheme: ${darkScheme};`,
     "}",
+    "",
+    ...printTree(schemeRules(), ""),
+    "",
+    ...printTree({ [`@layer ${SCOPE_LAYER}`]: scope }, ""),
+    "",
+    ...printTree(fallback(tokens, false), ""),
     "",
     "@media (prefers-reduced-motion: reduce) {",
     ...printTree({ "html:root": reduced }, ""),

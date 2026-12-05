@@ -23,8 +23,8 @@
   {/snippet}
   {#snippet donts()}
     <li>
-      Place an alert inside a muted or accent inset, a tinted panel. Its tint
-      fails contrast there. Put it on the page or a plain panel.
+      Place an alert inside a muted or accent inset, a tinted panel: two tints
+      side by side blur its edge. Put it on the page, a card or a plain panel.
     </li>
     <li>Tell the state by colour or icon alone.</li>
     <li>Use an alert to ask for a choice. Use an alert dialog.</li>
@@ -41,5 +41,10 @@
       summary can take focus after a failed submit.
     </li>
     <li>The title says the state in words; colour and icon are second cues.</li>
+    <li>
+      Destructive and success text read 5.10:1 and 5.09:1 on their tints in
+      light, 5.21:1 and 5.19:1 in dark. Each tint is solid, so the ground behind
+      an alert does not change them.
+    </li>
   {/snippet}
 </Component>
