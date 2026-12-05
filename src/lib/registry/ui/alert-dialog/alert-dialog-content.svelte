@@ -65,7 +65,7 @@
     data-size={size}
     onOpenAutoFocus={focusCancel}
     class={cn(
-      "group/alert-dialog-content fixed top-1/2 left-1/2 z-50 grid w-full -translate-x-1/2 -translate-y-1/2 gap-6 rounded bg-popover p-6 text-popover-foreground shadow-elevation data-[size=default]:max-w-xs data-[size=sm]:max-w-xs data-[size=default]:sm:max-w-md data-open:animate-enter data-closed:animate-exit",
+      "group/alert-dialog-content fixed top-1/2 left-1/2 z-50 grid w-full -translate-x-1/2 -translate-y-1/2 gap-6 rounded bg-popover p-6 text-popover-foreground shadow-elevation data-[size=default]:max-w-xs data-[size=sm]:max-w-xs data-[size=default]:sm:max-w-md data-open:animate-enter data-closed:animate-exit forced-colors:border-(length:--focus-width)",
       className,
     )}
     {...restProps}

@@ -6,6 +6,7 @@
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "../test.ts";
 import { notIn } from "./engines.ts";
+import { FORCED_WEBKIT_GAP } from "../status/interactive.ts";
 import { contrastRatio } from "../../scripts/contrast.ts";
 import { coloursOf, openExample } from "./batch-a.ts";
 import { settled } from "./pages.ts";
@@ -286,10 +287,8 @@ test.describe(
       "40. a pressable tag keeps its check under forced colours",
       tag("forced-colors"),
       async ({ page }, info) => {
-        notIn(
-          "webkit",
-          "forced colours: Playwright's WebKit does not emulate forcedColors",
-        );
+        // 028 decision 15: WebKit repaints nothing; its `no-user` gap.
+        notIn("webkit", FORCED_WEBKIT_GAP.reason);
         await page.emulateMedia({ forcedColors: "active" });
         await openExample(page, info, ITEM, "pressable");
         const first = page.getByRole("button", { name: "Archived" });

@@ -116,9 +116,9 @@
     "outputHash": "67b6685c60a3cfc6a165e21ebdbabcdbfffdf61cd4008a2903e4f22b98e3ad55"
   },
   "catalogue": {
-    "js": 379373,
-    "css": 16839,
-    "sumOfAlone": { "js": 1126389, "css": 64128 }
+    "js": 380301,
+    "css": 18214,
+    "sumOfAlone": { "js": 1129631, "css": 69590 }
   },
   "items": {
     "utils": {
@@ -165,16 +165,16 @@
       "cases": {}
     },
     "theme": {
-      "hash": "9d0a0e79de7ea253cec11c710ff741d83ae930e5e12a26b2750664031c863e85",
+      "hash": "9d4fe5bca78f33ac9b8ecfd3981b5290cf1f858516949566d95e872fb48ba13f",
       "runtimeHash": "a16375636468b460e7aa01080d298504c2cc6b1b50b3b06b7d160a93a3ca9b22",
-      "outputHash": "26692b7ac8331a2634458cbe633c9ce5e27b6251340c6f607d19c10a71ccb862",
+      "outputHash": "2eb8a1221459da15589ad3fc98eea6f7820c62ff53aa03dcc88c3ea34be53546",
       "run": "2026-11-16T06:27:03.737Z",
       "size": {
-        "js": 12449,
-        "css": 911,
+        "js": 12527,
+        "css": 1029,
         "lazy": 0,
         "assets": 0,
-        "brotli": { "js": 10943, "css": 787 }
+        "brotli": { "js": 10990, "css": 917 }
       },
       "hydrate": { "ms": 22.5, "spread": [-15.7, 32.4], "settledMs": null },
       "interaction": {
@@ -189,12 +189,12 @@
       },
       "route": "/",
       "breakdown": [
-        { "source": "package:tailwind-variants", "js": 4285 },
-        { "source": "runtime", "js": 3916 },
-        { "source": "package:phosphor-svelte", "js": 2777 },
-        { "source": "own", "js": 681 },
-        { "source": "item:button", "js": 577 },
-        { "source": "item:spinner", "js": 213 }
+        { "source": "package:tailwind-variants", "js": 4293 },
+        { "source": "runtime", "js": 3924 },
+        { "source": "package:phosphor-svelte", "js": 2782 },
+        { "source": "own", "js": 682 },
+        { "source": "item:button", "js": 632 },
+        { "source": "item:spinner", "js": 214 }
       ],
       "cases": {}
     },
@@ -242,16 +242,16 @@
       "cases": {}
     },
     "button": {
-      "hash": "9aaa2db34696dfba25dd4510f211ce9d5e82a779a4b06bdd0480c9c6f9a6dbe0",
+      "hash": "536745aa22455ef3d4816cf880c7066c14b225c0b4f9f64480273a7f8be35c18",
       "runtimeHash": "846bad8641985142622fd4fdb2e485a0fe45f7a4b572435fa871eeb14918eef1",
-      "outputHash": "06ed1487880727b0bf7da2011519b58f5f50ce6a54d4f3754d9428af27c206ee",
+      "outputHash": "c2188feb9d41a1623b16a4f853ebd337176ee8559c03d65fa735c08e6d17a43a",
       "run": "2026-11-16T06:27:03.737Z",
       "size": {
-        "js": 9960,
-        "css": 911,
+        "js": 10038,
+        "css": 1029,
         "lazy": 0,
         "assets": 0,
-        "brotli": { "js": 8971, "css": 787 }
+        "brotli": { "js": 8962, "css": 917 }
       },
       "hydrate": { "ms": 15.8, "spread": [11.3, 48], "settledMs": null },
       "interaction": {
@@ -266,25 +266,25 @@
       },
       "route": "/",
       "breakdown": [
-        { "source": "package:tailwind-variants", "js": 4287 },
-        { "source": "runtime", "js": 3770 },
-        { "source": "package:phosphor-svelte", "js": 995 },
-        { "source": "own", "js": 695 },
-        { "source": "item:spinner", "js": 213 }
+        { "source": "package:tailwind-variants", "js": 4297 },
+        { "source": "runtime", "js": 3779 },
+        { "source": "package:phosphor-svelte", "js": 997 },
+        { "source": "own", "js": 751 },
+        { "source": "item:spinner", "js": 214 }
       ],
       "cases": {}
     },
     "tooltip": {
-      "hash": "e5a61b7f4b81c85e2b26cffee9101ba6fffc6b8cdb38e4d2a95557745ca89bb2",
+      "hash": "0d140553344f676a0459a7d0ad89fe9ffdd71d02b11a8144eee185ed8fe08144",
       "runtimeHash": "949ebcafd55e8aba3d789321e38220aeb857bf8f291b5a0d3431dfe713fc5451",
-      "outputHash": "11009b6f867a7f4fe76993b938b3178993f94b51b46a70cf83aa6abc1df10b31",
+      "outputHash": "4d2f01422b0c1721d91a3aa3d2a2371e8f3090071527aff7903fcda4e53f5ec6",
       "run": "2026-11-16T06:27:03.737Z",
       "size": {
-        "js": 32652,
-        "css": 362,
+        "js": 32678,
+        "css": 405,
         "lazy": 0,
         "assets": 0,
-        "brotli": { "js": 29038, "css": 299 }
+        "brotli": { "js": 29029, "css": 341 }
       },
       "hydrate": { "ms": 31.4, "spread": [17.1, 48.7], "settledMs": null },
       "interaction": {
@@ -299,15 +299,15 @@
       },
       "route": "/",
       "breakdown": [
-        { "source": "package:bits-ui", "js": 15947 },
-        { "source": "runtime", "js": 3975 },
-        { "source": "package:@floating-ui/core", "js": 2711 },
-        { "source": "package:@floating-ui/dom", "js": 2544 },
-        { "source": "package:svelte-toolbelt", "js": 1806 },
-        { "source": "package:tabbable", "js": 1697 },
-        { "source": "package:runed", "js": 1346 },
-        { "source": "package:@floating-ui/utils", "js": 1174 },
-        { "source": "own", "js": 919 },
+        { "source": "package:bits-ui", "js": 15957 },
+        { "source": "runtime", "js": 3977 },
+        { "source": "package:@floating-ui/core", "js": 2713 },
+        { "source": "package:@floating-ui/dom", "js": 2546 },
+        { "source": "package:svelte-toolbelt", "js": 1807 },
+        { "source": "package:tabbable", "js": 1698 },
+        { "source": "package:runed", "js": 1347 },
+        { "source": "package:@floating-ui/utils", "js": 1175 },
+        { "source": "own", "js": 925 },
         { "source": "package:inline-style-parser", "js": 451 },
         { "source": "package:style-to-object", "js": 82 }
       ],
@@ -335,16 +335,16 @@
       "cases": {}
     },
     "toggle": {
-      "hash": "9fbf17ef21b9ee055ea59ee9d8c28482236159c896828e5e85077fea59713c39",
+      "hash": "7f2668f3ae73850b58dbf5b7badca39d063c3b98fc2650c49311d0266b4704bf",
       "runtimeHash": "534ff0eae6d6023f151bc3d9c45185907cc23dff2ff242ae45fb5416a08d70df",
-      "outputHash": "928361cf527ece8417fcb3c010f3f7339c81a62e772248cd118bc1f39235e813",
+      "outputHash": "9c5663a74e6a3ad9ce3961d9d5318dd381394260f8155728c8d1f1e1ebc62384",
       "run": "2026-11-16T06:27:03.737Z",
       "size": {
-        "js": 10714,
-        "css": 503,
+        "js": 10805,
+        "css": 665,
         "lazy": 0,
         "assets": 0,
-        "brotli": { "js": 9654, "css": 437 }
+        "brotli": { "js": 9676, "css": 581 }
       },
       "hydrate": { "ms": 19.6, "spread": [14.1, 40.5], "settledMs": null },
       "interaction": {
@@ -359,27 +359,27 @@
       },
       "route": "/",
       "breakdown": [
-        { "source": "package:tailwind-variants", "js": 4205 },
-        { "source": "runtime", "js": 3487 },
-        { "source": "package:svelte-toolbelt", "js": 1413 },
-        { "source": "package:bits-ui", "js": 689 },
+        { "source": "package:tailwind-variants", "js": 4210 },
+        { "source": "runtime", "js": 3491 },
+        { "source": "package:svelte-toolbelt", "js": 1414 },
+        { "source": "package:bits-ui", "js": 690 },
         { "source": "package:inline-style-parser", "js": 492 },
-        { "source": "own", "js": 339 },
+        { "source": "own", "js": 419 },
         { "source": "package:style-to-object", "js": 89 }
       ],
       "cases": {}
     },
     "toggle-group": {
-      "hash": "5e135e6c96c32c1fb2fa2c0c64d680408398c3656895ecb77f48d60c05b7fa2f",
+      "hash": "efe927888b0bb88bf22fe5617e229426a195008069994a404aac28d4aa7012b0",
       "runtimeHash": "d7443e8fea70973cc48cad7103e6b768c84398ba7b913460bb8c1d8fe940e1a1",
-      "outputHash": "f4b1be7df6662deb30e15a430b6d80b86c0d8f6347f26d483389e0e605085a3b",
+      "outputHash": "65e195579a699ba2972df26adf39c4a9311eb9a3b5bcf803dbb2f86f28eccb49",
       "run": "2026-11-16T06:27:03.737Z",
       "size": {
-        "js": 13655,
-        "css": 839,
+        "js": 13744,
+        "css": 997,
         "lazy": 0,
         "assets": 0,
-        "brotli": { "js": 12312, "css": 739 }
+        "brotli": { "js": 12472, "css": 885 }
       },
       "hydrate": { "ms": 30.6, "spread": [26.8, 45.7], "settledMs": null },
       "interaction": {
@@ -394,14 +394,14 @@
       },
       "route": "/",
       "breakdown": [
-        { "source": "package:tailwind-variants", "js": 4010 },
-        { "source": "runtime", "js": 3554 },
-        { "source": "package:bits-ui", "js": 2224 },
-        { "source": "package:svelte-toolbelt", "js": 1565 },
-        { "source": "package:runed", "js": 1001 },
-        { "source": "own", "js": 641 },
-        { "source": "package:inline-style-parser", "js": 469 },
-        { "source": "item:toggle", "js": 106 },
+        { "source": "package:tailwind-variants", "js": 4014 },
+        { "source": "runtime", "js": 3557 },
+        { "source": "package:bits-ui", "js": 2226 },
+        { "source": "package:svelte-toolbelt", "js": 1566 },
+        { "source": "package:runed", "js": 1002 },
+        { "source": "own", "js": 642 },
+        { "source": "package:inline-style-parser", "js": 470 },
+        { "source": "item:toggle", "js": 182 },
         { "source": "package:style-to-object", "js": 85 }
       ],
       "cases": {}
@@ -516,16 +516,16 @@
       }
     },
     "tabs": {
-      "hash": "f53ffb9865514275ff9313f8e71cbdf35fc466c5806393d9ab02b1f3fab0a5cd",
+      "hash": "fb115929a3e2c82758482b8e64da9275ac6eb857ce5fe191c2119c972b324a58",
       "runtimeHash": "11e315678d0b20a8af05c99c77da4f47e81f67ed53dedd87309127e6d2a6bbc3",
-      "outputHash": "edb157b64d76db874b52fa7b97197cc4a6d8aa960b8aaae4a845d2c2c072d575",
+      "outputHash": "f69345302116c4809f56519ad8c15cd570a985d0934ab632cc2d78ada31bff7f",
       "run": "2026-11-16T06:27:03.737Z",
       "size": {
-        "js": 14406,
-        "css": 849,
+        "js": 14513,
+        "css": 1086,
         "lazy": 0,
         "assets": 0,
-        "brotli": { "js": 12911, "css": 726 }
+        "brotli": { "js": 12996, "css": 937 }
       },
       "hydrate": { "ms": 32.4, "spread": [25.6, 56.6], "settledMs": null },
       "interaction": {
@@ -540,13 +540,13 @@
       },
       "route": "/",
       "breakdown": [
-        { "source": "runtime", "js": 3948 },
-        { "source": "package:tailwind-variants", "js": 3898 },
-        { "source": "package:bits-ui", "js": 2593 },
-        { "source": "package:svelte-toolbelt", "js": 1521 },
-        { "source": "package:runed", "js": 973 },
-        { "source": "own", "js": 934 },
-        { "source": "package:inline-style-parser", "js": 456 },
+        { "source": "runtime", "js": 3953 },
+        { "source": "package:tailwind-variants", "js": 3903 },
+        { "source": "package:bits-ui", "js": 2596 },
+        { "source": "package:svelte-toolbelt", "js": 1523 },
+        { "source": "own", "js": 1023 },
+        { "source": "package:runed", "js": 975 },
+        { "source": "package:inline-style-parser", "js": 457 },
         { "source": "package:style-to-object", "js": 83 }
       ],
       "cases": {}
@@ -613,16 +613,16 @@
       "cases": {}
     },
     "popover": {
-      "hash": "2e26bab7a99694d6e649eab30051220e5ea9b906693a03466008b3846b4875ef",
+      "hash": "f9b11da339a789bf4949b3ece0c371c809bddf04cdff534d2f4d0250df982055",
       "runtimeHash": "8d3165f2809ce54d87e9b1020155e24d57ace31463d7ce655170c31791ca2c67",
-      "outputHash": "0010631e79013926cce73c19c85149a811a53667a4888c3f0d203d1fc778eb5e",
+      "outputHash": "f30132792b23376f638b4a7a6174ac3896c263fc05038e9daa323d5a95b39c3a",
       "run": "2026-11-16T06:27:03.737Z",
       "size": {
-        "js": 31696,
-        "css": 590,
+        "js": 31720,
+        "css": 630,
         "lazy": 0,
         "assets": 0,
-        "brotli": { "js": 28201, "css": 499 }
+        "brotli": { "js": 28179, "css": 519 }
       },
       "hydrate": { "ms": 27.3, "spread": [24, 43.9], "settledMs": null },
       "interaction": {
@@ -637,31 +637,31 @@
       },
       "route": "/",
       "breakdown": [
-        { "source": "package:bits-ui", "js": 14595 },
-        { "source": "runtime", "js": 4275 },
-        { "source": "package:@floating-ui/core", "js": 2674 },
-        { "source": "package:@floating-ui/dom", "js": 2510 },
-        { "source": "package:svelte-toolbelt", "js": 1786 },
-        { "source": "package:tabbable", "js": 1709 },
-        { "source": "package:runed", "js": 1328 },
-        { "source": "package:@floating-ui/utils", "js": 1158 },
-        { "source": "own", "js": 1135 },
+        { "source": "package:bits-ui", "js": 14603 },
+        { "source": "runtime", "js": 4277 },
+        { "source": "package:@floating-ui/core", "js": 2676 },
+        { "source": "package:@floating-ui/dom", "js": 2511 },
+        { "source": "package:svelte-toolbelt", "js": 1787 },
+        { "source": "package:tabbable", "js": 1710 },
+        { "source": "package:runed", "js": 1329 },
+        { "source": "package:@floating-ui/utils", "js": 1159 },
+        { "source": "own", "js": 1142 },
         { "source": "package:inline-style-parser", "js": 445 },
         { "source": "package:style-to-object", "js": 81 }
       ],
       "cases": {}
     },
     "accordion": {
-      "hash": "3c8adf64ac8b19f6e8ea78c50779ef0567a96a07f37d89dfbb38e5b5b20d6a63",
+      "hash": "963f4f230fc4687aa983e203fc2e944f08cc66aa4b1bf0217530c5f7e47be393",
       "runtimeHash": "ddc6afc4763fdfd33883776f6bfc298249cf108fa4b37a5bf44cc7833223f921",
-      "outputHash": "fca4f55e5e891a154200272b2eb9aa333ca7e225006261919651951c15461621",
+      "outputHash": "fc30d89b3180d39454d576436db38bfe0267200b390c787a508675aa611bffef",
       "run": "2026-11-16T06:27:03.737Z",
       "size": {
-        "js": 13009,
-        "css": 627,
+        "js": 13065,
+        "css": 671,
         "lazy": 0,
         "assets": 0,
-        "brotli": { "js": 11663, "css": 555 }
+        "brotli": { "js": 11626, "css": 590 }
       },
       "hydrate": { "ms": 40.5, "spread": [36.6, 75.2], "settledMs": null },
       "interaction": {
@@ -676,13 +676,13 @@
       },
       "route": "/",
       "breakdown": [
-        { "source": "package:bits-ui", "js": 4310 },
-        { "source": "runtime", "js": 3752 },
-        { "source": "package:svelte-toolbelt", "js": 1624 },
-        { "source": "own", "js": 1173 },
-        { "source": "package:runed", "js": 1012 },
-        { "source": "package:phosphor-svelte", "js": 577 },
-        { "source": "package:inline-style-parser", "js": 475 },
+        { "source": "package:bits-ui", "js": 4321 },
+        { "source": "runtime", "js": 3761 },
+        { "source": "package:svelte-toolbelt", "js": 1628 },
+        { "source": "own", "js": 1199 },
+        { "source": "package:runed", "js": 1015 },
+        { "source": "package:phosphor-svelte", "js": 579 },
+        { "source": "package:inline-style-parser", "js": 476 },
         { "source": "package:style-to-object", "js": 86 }
       ],
       "cases": {}
@@ -710,16 +710,16 @@
       "cases": {}
     },
     "alert-dialog": {
-      "hash": "6baec72be95bd36821454772c7071eb6e6a57fb23a2b2564211c71e6db25b3ad",
+      "hash": "3de5ef415b9e22f43a9f7fc534b1ef399ada45c0b60d4879ae49a621d29bb6f8",
       "runtimeHash": "d02d15a8651f47ef85dafcc2a0b53b97c3e1219050d5d66c98646c3b4b36d99a",
-      "outputHash": "70b13a3cf051acd90ccba6c251b15e0b931cba64b95546537473cc09cc36e0ae",
+      "outputHash": "13d6389377065cc87f16f29b5e53ae3d57dbb6507606466949766c38b1578c57",
       "run": "2026-11-16T06:27:03.737Z",
       "size": {
-        "js": 22988,
-        "css": 2023,
+        "js": 23062,
+        "css": 2155,
         "lazy": 0,
         "assets": 0,
-        "brotli": { "js": 20422, "css": 1759 }
+        "brotli": { "js": 20487, "css": 1872 }
       },
       "hydrate": { "ms": 25.5, "spread": [17.9, 27.1], "settledMs": null },
       "interaction": {
@@ -734,15 +734,15 @@
       },
       "route": "/",
       "breakdown": [
-        { "source": "package:bits-ui", "js": 8713 },
-        { "source": "runtime", "js": 3874 },
-        { "source": "package:tailwind-variants", "js": 3757 },
-        { "source": "package:svelte-toolbelt", "js": 1721 },
-        { "source": "package:tabbable", "js": 1655 },
-        { "source": "own", "js": 1624 },
-        { "source": "package:runed", "js": 939 },
-        { "source": "package:inline-style-parser", "js": 439 },
-        { "source": "item:button", "js": 186 },
+        { "source": "package:bits-ui", "js": 8721 },
+        { "source": "runtime", "js": 3878 },
+        { "source": "package:tailwind-variants", "js": 3760 },
+        { "source": "package:svelte-toolbelt", "js": 1722 },
+        { "source": "package:tabbable", "js": 1656 },
+        { "source": "own", "js": 1631 },
+        { "source": "package:runed", "js": 940 },
+        { "source": "package:inline-style-parser", "js": 440 },
+        { "source": "item:button", "js": 234 },
         { "source": "package:style-to-object", "js": 80 }
       ],
       "cases": {}
@@ -889,110 +889,110 @@
       "cases": {}
     },
     "label": {
-      "hash": "36eea0c0f7b1f5744d94c2788c40a51bf15ddea22f8eb27ef091b871f47e7616",
+      "hash": "cf30544ab15d60a6b5e868bc62e51654f3cd48a998b3237a25ae164eaf84efe9",
       "runtimeHash": "96bfa86d6e5cfd9082ba2eaf61556a3393d2ec0879bf71b552cb7acf2efcde24",
-      "outputHash": "4dfbac4be9ad4900e47c2fd4bb74d848dca27f77d4834e921df49e8fde224f18",
+      "outputHash": "26b7fac372d5a7a19a1cfbe0764be76f8b55c333eae2505cdb881707e3b2d37c",
       "run": "2026-11-16T06:27:03.737Z",
       "size": {
-        "js": 6945,
-        "css": 192,
+        "js": 6982,
+        "css": 266,
         "lazy": 0,
         "assets": 0,
-        "brotli": { "js": 6221, "css": 160 }
+        "brotli": { "js": 6284, "css": 225 }
       },
       "hydrate": { "ms": 14.5, "spread": [11.2, 26.9], "settledMs": null },
       "interaction": null,
       "route": "/",
       "breakdown": [
-        { "source": "runtime", "js": 3908 },
-        { "source": "package:svelte-toolbelt", "js": 1583 },
-        { "source": "package:inline-style-parser", "js": 551 },
+        { "source": "runtime", "js": 3910 },
+        { "source": "package:svelte-toolbelt", "js": 1584 },
+        { "source": "package:inline-style-parser", "js": 552 },
         { "source": "package:bits-ui", "js": 540 },
-        { "source": "own", "js": 263 },
+        { "source": "own", "js": 296 },
         { "source": "package:style-to-object", "js": 100 }
       ],
       "cases": {}
     },
     "field": {
-      "hash": "bbde48807a21679c3ab24fb20729f6a9f1918a6d167b3cc617a480e6da8893fe",
+      "hash": "068128bc37e99ad01474e2c472168168ae587e91ab9406f3fdaa0b7a495620ff",
       "runtimeHash": "30678c5ff6f74956b3433eb9056331059a05daf124d63438704cc1045ea3c265",
-      "outputHash": "7d246b8e4e099d9a9b2dde9eb3bf9c4abb79ad8297b85b303a6e0c19fc948317",
+      "outputHash": "5163bc0dc7fe84d1852bb728d092513fadc5ba92cb387fe8c2435c56d878bfa2",
       "run": "2026-11-16T06:27:03.737Z",
       "size": {
-        "js": 13393,
-        "css": 1133,
+        "js": 13443,
+        "css": 1232,
         "lazy": 0,
         "assets": 0,
-        "brotli": { "js": 12079, "css": 962 }
+        "brotli": { "js": 12128, "css": 1075 }
       },
       "hydrate": { "ms": 27.2, "spread": [22.3, 36], "settledMs": null },
       "interaction": null,
       "route": "/",
       "breakdown": [
-        { "source": "runtime", "js": 5243 },
-        { "source": "package:tailwind-variants", "js": 4048 },
-        { "source": "own", "js": 1576 },
+        { "source": "runtime", "js": 5245 },
+        { "source": "package:tailwind-variants", "js": 4049 },
+        { "source": "own", "js": 1594 },
         { "source": "package:svelte-toolbelt", "js": 1360 },
-        { "source": "package:inline-style-parser", "js": 473 },
+        { "source": "package:inline-style-parser", "js": 474 },
         { "source": "package:bits-ui", "js": 464 },
-        { "source": "item:label", "js": 143 },
+        { "source": "item:label", "js": 171 },
         { "source": "package:style-to-object", "js": 86 }
       ],
       "cases": {}
     },
     "input": {
-      "hash": "a1912143569bd160990b132862138b22528d34a19d58ec57810beed973662e8d",
+      "hash": "da12c943af57bbeed71e3322a5c1d80dbd0cd8d980463dc6c831d21ecfe38882",
       "runtimeHash": "c5af8806178b469019151979e5b0ebd9f7bfee169be89fec01eeae72cfb00400",
-      "outputHash": "4e0656da092c9319b3463b2947e304e918323944b95d541614192d30cd91eeeb",
+      "outputHash": "b14b0223f8fb33392175bd9921485bcce63a503e648faecf9e6760fc50867f29",
       "run": "2026-11-16T06:27:03.737Z",
       "size": {
-        "js": 4208,
-        "css": 410,
+        "js": 4267,
+        "css": 507,
         "lazy": 0,
         "assets": 0,
-        "brotli": { "js": 3874, "css": 346 }
+        "brotli": { "js": 3910, "css": 442 }
       },
       "hydrate": { "ms": 9.2, "spread": [6.5, 26.8], "settledMs": null },
       "interaction": null,
       "route": "/",
       "breakdown": [
-        { "source": "runtime", "js": 3806 },
-        { "source": "own", "js": 402 }
+        { "source": "runtime", "js": 3828 },
+        { "source": "own", "js": 439 }
       ],
       "cases": {}
     },
     "textarea": {
-      "hash": "5a1c70e5d2eaef71475e9514fcae442a692ea7df7f7212c536756938dc12fc06",
+      "hash": "643b1a2862db6bc26512cf18127ca7d2d238aadf26ed57dd194771e492ae434a",
       "runtimeHash": "c636fa5de7b253232a75d0f0d9d3592e56b5eda95e409e0f9e5ab9dcca875eaa",
-      "outputHash": "d14146125d93c7faa85e9359145b4d2d5903ba663ca8f05248743652849a50e4",
+      "outputHash": "8a00361adc235ba03a0b83c10008169f467bd50232581bb1cb3b6674a23cb322",
       "run": "2026-11-16T06:27:03.737Z",
       "size": {
-        "js": 4042,
-        "css": 297,
+        "js": 4098,
+        "css": 396,
         "lazy": 0,
         "assets": 0,
-        "brotli": { "js": 3679, "css": 279 }
+        "brotli": { "js": 3699, "css": 374 }
       },
       "hydrate": { "ms": 10.6, "spread": [6.5, 18], "settledMs": null },
       "interaction": null,
       "route": "/",
       "breakdown": [
-        { "source": "runtime", "js": 3785 },
-        { "source": "own", "js": 257 }
+        { "source": "runtime", "js": 3805 },
+        { "source": "own", "js": 293 }
       ],
       "cases": {}
     },
     "input-group": {
-      "hash": "d148bb21b11193e3e8f8e99cbe5b0a8a17d4914b51862d0ad378c2201cbd2d3b",
+      "hash": "8d03400e383cbcd45d0f8c1c08a02381e6c5fe41b09e132f6fb15b04087d819d",
       "runtimeHash": "c438becfc3783451bb1ff8ca6d35eec2a6d6404f033c0a1eb6b631f541082136",
-      "outputHash": "826e22531676bbdb57a44fa21f98e5406ba67191ca7833a443f830252c1c4f4d",
+      "outputHash": "a5e74101ea34514e3d2fdb1df54c70cfbe29e3fc5a69e14ae9310de7d0ad4ff0",
       "run": "2026-11-16T06:27:03.737Z",
       "size": {
-        "js": 11752,
-        "css": 1649,
+        "js": 11858,
+        "css": 1826,
         "lazy": 0,
         "assets": 0,
-        "brotli": { "js": 10421, "css": 1448 }
+        "brotli": { "js": 10536, "css": 1601 }
       },
       "hydrate": { "ms": 31.2, "spread": [7.9, 49.3], "settledMs": null },
       "interaction": {
@@ -1007,49 +1007,49 @@
       },
       "route": "/",
       "breakdown": [
-        { "source": "package:tailwind-variants", "js": 4249 },
-        { "source": "runtime", "js": 4205 },
-        { "source": "own", "js": 1174 },
-        { "source": "package:phosphor-svelte", "js": 986 },
-        { "source": "item:button", "js": 572 },
-        { "source": "item:input", "js": 354 },
-        { "source": "item:spinner", "js": 212 }
+        { "source": "package:tailwind-variants", "js": 4243 },
+        { "source": "runtime", "js": 4199 },
+        { "source": "own", "js": 1209 },
+        { "source": "package:phosphor-svelte", "js": 985 },
+        { "source": "item:button", "js": 624 },
+        { "source": "item:input", "js": 387 },
+        { "source": "item:spinner", "js": 211 }
       ],
       "cases": {}
     },
     "native-select": {
-      "hash": "5d6a5b04d875cc60a7bf9ca16a7042aea7118dbed2fbaa27220efa9570db4f85",
+      "hash": "56965a4b7c1aa00d0b9f1cf4735987ffc2f6f9ffeefe6f56e2c02c2bb555dcf1",
       "runtimeHash": "a511e606a5690c1391953a765d7fcb82dadab8cfcec515faecb50411b15b75b1",
-      "outputHash": "9b9d1db6a6019b508d1af14f3609663d35f73717e45a0f26d7e395ce9e896941",
+      "outputHash": "c3a696deaac1a5484fc19f62925464046a434f693f57476e6940cfc460f188b2",
       "run": "2026-11-16T06:27:03.737Z",
       "size": {
-        "js": 5538,
-        "css": 535,
+        "js": 5639,
+        "css": 669,
         "lazy": 0,
         "assets": 0,
-        "brotli": { "js": 4962, "css": 467 }
+        "brotli": { "js": 5068, "css": 580 }
       },
       "hydrate": { "ms": 17.4, "spread": [15.5, 28.3], "settledMs": null },
       "interaction": null,
       "route": "/",
       "breakdown": [
-        { "source": "runtime", "js": 4223 },
-        { "source": "package:phosphor-svelte", "js": 664 },
-        { "source": "own", "js": 651 }
+        { "source": "runtime", "js": 4251 },
+        { "source": "own", "js": 720 },
+        { "source": "package:phosphor-svelte", "js": 668 }
       ],
       "cases": {}
     },
     "checkbox": {
-      "hash": "825200139528fce9b65a5d940788a2bfb8c0d1994306e98e49df0659794a1e7a",
+      "hash": "34fd65d3301985772cb68fc0211baad69207088461598d0ecf8cffecf46ceb81",
       "runtimeHash": "541a724fb7c1182d29cd845b8006a7dc51fd911f637e7fded60843b0928609bc",
-      "outputHash": "6c2908658b97ab95e24a7d3dbce772fc5268e4ad514ea3eabf852dd17d2ebaa5",
+      "outputHash": "76c84bfda5b8cfde10026183334332345cf960c2fde3e6c353803546cea84e7d",
       "run": "2026-11-16T06:27:03.737Z",
       "size": {
-        "js": 10920,
-        "css": 446,
+        "js": 11042,
+        "css": 669,
         "lazy": 0,
         "assets": 0,
-        "brotli": { "js": 9721, "css": 385 }
+        "brotli": { "js": 9860, "css": 581 }
       },
       "hydrate": { "ms": 14.4, "spread": [12.6, 19.8], "settledMs": null },
       "interaction": {
@@ -1064,28 +1064,28 @@
       },
       "route": "/",
       "breakdown": [
-        { "source": "runtime", "js": 4318 },
-        { "source": "package:bits-ui", "js": 1838 },
-        { "source": "package:svelte-toolbelt", "js": 1469 },
-        { "source": "package:phosphor-svelte", "js": 1171 },
-        { "source": "package:runed", "js": 1050 },
-        { "source": "package:inline-style-parser", "js": 493 },
-        { "source": "own", "js": 492 },
-        { "source": "package:style-to-object", "js": 89 }
+        { "source": "runtime", "js": 4329 },
+        { "source": "package:bits-ui", "js": 1843 },
+        { "source": "package:svelte-toolbelt", "js": 1473 },
+        { "source": "package:phosphor-svelte", "js": 1174 },
+        { "source": "package:runed", "js": 1053 },
+        { "source": "own", "js": 586 },
+        { "source": "package:inline-style-parser", "js": 494 },
+        { "source": "package:style-to-object", "js": 90 }
       ],
       "cases": {}
     },
     "radio-group": {
-      "hash": "3bdf55ed30ac72d2f872bd8f64689a61a7d1df3cc271ce0e293d94595e953f80",
+      "hash": "9548d44ef3e7ef62c67dc267c366ea1051a3f201c7b62daf5cb64c7af078bd77",
       "runtimeHash": "0cfc00b7b6bc83639b19a3eb51bf1f34c037b826b738165af2d0160e2a3a9b0f",
-      "outputHash": "030bde4921891ea77fd009e6a08525ced6533acc7e8379d529dd1fce17a65cb5",
+      "outputHash": "f36348dfff2f1b053ca984c7126566565fe27a3b28f8d319877f47228ef9a95a",
       "run": "2026-11-16T06:27:03.737Z",
       "size": {
-        "js": 10537,
-        "css": 387,
+        "js": 10618,
+        "css": 552,
         "lazy": 0,
         "assets": 0,
-        "brotli": { "js": 9454, "css": 345 }
+        "brotli": { "js": 9547, "css": 491 }
       },
       "hydrate": { "ms": 19.7, "spread": [16.7, 24.9], "settledMs": null },
       "interaction": {
@@ -1100,27 +1100,27 @@
       },
       "route": "/",
       "breakdown": [
-        { "source": "runtime", "js": 3787 },
-        { "source": "package:bits-ui", "js": 2743 },
-        { "source": "package:svelte-toolbelt", "js": 1722 },
-        { "source": "package:runed", "js": 1066 },
-        { "source": "own", "js": 628 },
-        { "source": "package:inline-style-parser", "js": 500 },
+        { "source": "runtime", "js": 3794 },
+        { "source": "package:bits-ui", "js": 2748 },
+        { "source": "package:svelte-toolbelt", "js": 1725 },
+        { "source": "package:runed", "js": 1068 },
+        { "source": "own", "js": 691 },
+        { "source": "package:inline-style-parser", "js": 501 },
         { "source": "package:style-to-object", "js": 91 }
       ],
       "cases": {}
     },
     "switch": {
-      "hash": "b8e13a29ac9fcf542c9cd5a0ac469b8bbe9403f5dc8dcd16babbec32e95f1e7e",
+      "hash": "9b8738e250787f014bde8a7e5e48f228d17601fe36cc6cf7a5d56a8a1cb64902",
       "runtimeHash": "fd46b53ff5e65114102baf1b191df3afd20575d3b25d443ea3760e368881ace5",
-      "outputHash": "88a44c7432ff5909c7721b1749195c85182e42ffe0ed9c4dd7ed2c44eaebaa91",
+      "outputHash": "e250e123d8259478e563b1c6cfac2ef162ccb3d700ac2aba66dc837324ce8826",
       "run": "2026-11-16T06:27:03.737Z",
       "size": {
-        "js": 8703,
-        "css": 487,
+        "js": 8819,
+        "css": 768,
         "lazy": 0,
         "assets": 0,
-        "brotli": { "js": 7815, "css": 427 }
+        "brotli": { "js": 7935, "css": 657 }
       },
       "hydrate": { "ms": 13.7, "spread": [12.1, 24.2], "settledMs": null },
       "interaction": {
@@ -1135,27 +1135,27 @@
       },
       "route": "/",
       "breakdown": [
-        { "source": "runtime", "js": 3682 },
-        { "source": "package:bits-ui", "js": 1579 },
-        { "source": "package:svelte-toolbelt", "js": 1450 },
-        { "source": "package:runed", "js": 1037 },
-        { "source": "package:inline-style-parser", "js": 486 },
-        { "source": "own", "js": 381 },
+        { "source": "runtime", "js": 3698 },
+        { "source": "package:bits-ui", "js": 1586 },
+        { "source": "package:svelte-toolbelt", "js": 1456 },
+        { "source": "package:runed", "js": 1041 },
+        { "source": "package:inline-style-parser", "js": 488 },
+        { "source": "own", "js": 462 },
         { "source": "package:style-to-object", "js": 88 }
       ],
       "cases": {}
     },
     "input-otp": {
-      "hash": "fc5aa1937799e228818cd2b7dbc3fc725cb695d0dca782348a52ac330fd33697",
+      "hash": "6e08bbc50eb995e897ad88d156f83ba92fde45f0a03301c0081506cc6f8a8bbc",
       "runtimeHash": "397a5bc25080e17f3bc6153f1e349a7f00e8818204877ee86bee6e57497cfed4",
-      "outputHash": "63719ea5b0dc8cbdf45c58f2e7604221ac85f4dc0114fe70b8240f6dcfff7420",
+      "outputHash": "ef80269a7b329a247b2b9dbb6d32db2d21e4471b1f8ed4bdf4e89f742f0d161e",
       "run": "2026-11-16T06:27:03.737Z",
       "size": {
-        "js": 13509,
-        "css": 627,
+        "js": 13599,
+        "css": 799,
         "lazy": 0,
         "assets": 0,
-        "brotli": { "js": 12227, "css": 561 }
+        "brotli": { "js": 12311, "css": 725 }
       },
       "hydrate": { "ms": 32.4, "spread": [29.1, 42.7], "settledMs": null },
       "interaction": {
@@ -1170,27 +1170,27 @@
       },
       "route": "/",
       "breakdown": [
-        { "source": "runtime", "js": 5584 },
-        { "source": "package:bits-ui", "js": 3445 },
-        { "source": "package:svelte-toolbelt", "js": 1903 },
+        { "source": "runtime", "js": 5588 },
+        { "source": "package:bits-ui", "js": 3448 },
+        { "source": "package:svelte-toolbelt", "js": 1905 },
         { "source": "package:runed", "js": 1077 },
-        { "source": "own", "js": 896 },
-        { "source": "package:inline-style-parser", "js": 511 },
+        { "source": "own", "js": 976 },
+        { "source": "package:inline-style-parser", "js": 512 },
         { "source": "package:style-to-object", "js": 93 }
       ],
       "cases": {}
     },
     "code-block": {
-      "hash": "039ca53ef4595429a8a04dca4a5e04c5a8525a6d11c51f3b19d14420ebcf5e85",
+      "hash": "0772d9aaf56b30fe758c0b24ef93c300cb1ac3af096b2a6180bc83fbdf08618d",
       "runtimeHash": "67f605a7fc71e7b23d3a5cb4b31b523162266d812c1e5d450cc1f952f45c22f2",
-      "outputHash": "636e2856d5dc947be6d5845630cdcb66e9569420a81dd7cfc3722fd875da2b34",
+      "outputHash": "045cf7dbfa57ab0d254bcab934fc8f4e498fb1483645d9ba3cf5e8ed947d6b62",
       "run": "2026-11-16T06:27:03.737Z",
       "size": {
-        "js": 25573,
-        "css": 2444,
+        "js": 25658,
+        "css": 2574,
         "lazy": 382311,
         "assets": 2147405,
-        "brotli": { "js": 22402, "css": 2134 }
+        "brotli": { "js": 22505, "css": 2267 }
       },
       "hydrate": { "ms": 59.3, "spread": [50.6, 75.2], "settledMs": 347.3 },
       "interaction": {
@@ -1205,14 +1205,14 @@
       },
       "route": "/",
       "breakdown": [
-        { "source": "item:highlighter", "js": 8615 },
-        { "source": "runtime", "js": 6230 },
-        { "source": "package:tailwind-variants", "js": 4631 },
+        { "source": "item:highlighter", "js": 8617 },
+        { "source": "runtime", "js": 6231 },
+        { "source": "package:tailwind-variants", "js": 4632 },
         { "source": "package:phosphor-svelte", "js": 2423 },
-        { "source": "own", "js": 2360 },
-        { "source": "item:button", "js": 624 },
+        { "source": "own", "js": 2382 },
+        { "source": "item:button", "js": 682 },
         { "source": "item:use-highlighted-code", "js": 317 },
-        { "source": "item:spinner", "js": 230 },
+        { "source": "item:spinner", "js": 231 },
         { "source": "item:status", "js": 143 }
       ],
       "cases": {}
@@ -1384,37 +1384,37 @@
       "cases": {}
     },
     "meter": {
-      "hash": "dc297aa737c512a20bcf9e20b06f2898cc2dd7a26cfbca422893092228887363",
+      "hash": "19d3799e0572d24e8f0e68e7d7b27bccffe1158fc2920cac2e2bf4a912067c1a",
       "runtimeHash": "37df136823a2f5409c1da4deb36e6fd514aa8ad9fa22375f537bf97483786268",
-      "outputHash": "88308adcd72f5a77c6c42de79228bbab3ce695a68d0f13d1cbe2ae6f84b2be7f",
+      "outputHash": "6a7c34b5aa5c30c631bf039b6b96544fa650ed0df85cdb8d86e35788e75dd309",
       "run": "2026-11-16T06:27:03.737Z",
       "size": {
-        "js": 3408,
-        "css": 37,
+        "js": 3496,
+        "css": 155,
         "lazy": 0,
         "assets": 0,
-        "brotli": { "js": 3152, "css": 18 }
+        "brotli": { "js": 3236, "css": 139 }
       },
       "hydrate": { "ms": 7.2, "spread": [-12.3, 9.6], "settledMs": null },
       "interaction": null,
       "route": "/",
       "breakdown": [
-        { "source": "runtime", "js": 3237 },
-        { "source": "own", "js": 171 }
+        { "source": "runtime", "js": 3270 },
+        { "source": "own", "js": 226 }
       ],
       "cases": {}
     },
     "dropdown-menu": {
-      "hash": "40ab7c3e21df3385b20289af9b0cb6b60922c4b9a496b9e1bd7beba6a3c32b6f",
+      "hash": "d398abd406f25d10a4dddce32cb01c61e7c81268bedca52d1c961d7921b04130",
       "runtimeHash": "8c92980b46852d3a313d089ad6b3deff7d877394b35eb9b2de9c749f1805ef9d",
-      "outputHash": "2f936beb33cff039d7f970f6dfdc8dce0fd8744de368477daf263b6cb95cb3ea",
+      "outputHash": "aa99cdf7adfc9f2865517974fe1e3e419e95f3ebb3e46020706601f1cfc0723a",
       "run": "2026-11-16T06:27:03.737Z",
       "size": {
-        "js": 35176,
-        "css": 1346,
+        "js": 35247,
+        "css": 1462,
         "lazy": 0,
         "assets": 0,
-        "brotli": { "js": 31110, "css": 1167 }
+        "brotli": { "js": 31167, "css": 1282 }
       },
       "hydrate": { "ms": 31.5, "spread": [27.2, 68.4], "settledMs": null },
       "interaction": {
@@ -1429,31 +1429,31 @@
       },
       "route": "/",
       "breakdown": [
-        { "source": "package:bits-ui", "js": 18104 },
-        { "source": "runtime", "js": 4020 },
-        { "source": "package:@floating-ui/core", "js": 2741 },
-        { "source": "package:@floating-ui/dom", "js": 2573 },
-        { "source": "package:svelte-toolbelt", "js": 1981 },
-        { "source": "package:tabbable", "js": 1752 },
-        { "source": "package:runed", "js": 1361 },
-        { "source": "package:@floating-ui/utils", "js": 1188 },
-        { "source": "own", "js": 917 },
+        { "source": "package:bits-ui", "js": 18118 },
+        { "source": "runtime", "js": 4023 },
+        { "source": "package:@floating-ui/core", "js": 2744 },
+        { "source": "package:@floating-ui/dom", "js": 2575 },
+        { "source": "package:svelte-toolbelt", "js": 1982 },
+        { "source": "package:tabbable", "js": 1753 },
+        { "source": "package:runed", "js": 1362 },
+        { "source": "package:@floating-ui/utils", "js": 1189 },
+        { "source": "own", "js": 962 },
         { "source": "package:inline-style-parser", "js": 456 },
         { "source": "package:style-to-object", "js": 83 }
       ],
       "cases": {}
     },
     "sheet": {
-      "hash": "cc892b58abb0d8790ade2913a2fc6a18afd07b4178ec41875737a30b44fd295f",
+      "hash": "0b20d6b1fb089a98707214c9a3b75c540fd11f9e701f602658055ce37c4320c5",
       "runtimeHash": "c3d86b5e6eb02fca4fc12f80e38f557ddcc1ff730accbce362ff2b80962dff3a",
-      "outputHash": "18a5dd9eaa9238255eb8091de9bb043488ced573a71e703d160c4921f8304190",
+      "outputHash": "1cc969c3d4e13192f44a1a38cdf0751477e9282d47e49aa3bfff3da9858c9c0d",
       "run": "2026-11-16T06:27:03.737Z",
       "size": {
-        "js": 25313,
-        "css": 1744,
+        "js": 25395,
+        "css": 1873,
         "lazy": 0,
         "assets": 0,
-        "brotli": { "js": 22427, "css": 1492 }
+        "brotli": { "js": 22546, "css": 1626 }
       },
       "hydrate": { "ms": 25.8, "spread": [23.5, 31.9], "settledMs": null },
       "interaction": {
@@ -1468,32 +1468,32 @@
       },
       "route": "/",
       "breakdown": [
-        { "source": "package:bits-ui", "js": 8728 },
-        { "source": "runtime", "js": 4179 },
-        { "source": "package:tailwind-variants", "js": 3908 },
-        { "source": "package:svelte-toolbelt", "js": 1772 },
-        { "source": "package:tabbable", "js": 1721 },
-        { "source": "package:phosphor-svelte", "js": 1512 },
-        { "source": "own", "js": 1255 },
-        { "source": "package:runed", "js": 977 },
-        { "source": "item:button", "js": 527 },
+        { "source": "package:bits-ui", "js": 8738 },
+        { "source": "runtime", "js": 4183 },
+        { "source": "package:tailwind-variants", "js": 3912 },
+        { "source": "package:svelte-toolbelt", "js": 1774 },
+        { "source": "package:tabbable", "js": 1723 },
+        { "source": "package:phosphor-svelte", "js": 1514 },
+        { "source": "own", "js": 1262 },
+        { "source": "package:runed", "js": 978 },
+        { "source": "item:button", "js": 576 },
         { "source": "package:inline-style-parser", "js": 457 },
-        { "source": "item:spinner", "js": 194 },
+        { "source": "item:spinner", "js": 195 },
         { "source": "package:style-to-object", "js": 83 }
       ],
       "cases": {}
     },
     "dialog": {
-      "hash": "114762a6faf18983aa1ea475af0d81d6b47927ab80d2f0fcce7cc1c7c257a890",
+      "hash": "a89082d22bdbc02bcb49836613e60f27b5ca6bd40f1e3fc44502b86def61344a",
       "runtimeHash": "8d9035ae5052a017754a14092277b5d0d618435b34aba2d250adbe07effd27f1",
-      "outputHash": "9966d286975898e6bf8aae7854165e51d4ed39863afd4b490ee848b05cf4602c",
+      "outputHash": "2ca10557be66fd7330e28ad7372631a1fc3a1a5b70cf678726b8412089eee4e3",
       "run": "2026-11-16T06:27:03.737Z",
       "size": {
-        "js": 25457,
-        "css": 1589,
+        "js": 25539,
+        "css": 1714,
         "lazy": 0,
         "assets": 0,
-        "brotli": { "js": 22552, "css": 1350 }
+        "brotli": { "js": 22611, "css": 1507 }
       },
       "hydrate": { "ms": 26.9, "spread": [21.6, 47.5], "settledMs": null },
       "interaction": {
@@ -1508,16 +1508,16 @@
       },
       "route": "/",
       "breakdown": [
-        { "source": "package:bits-ui", "js": 8655 },
-        { "source": "runtime", "js": 4143 },
-        { "source": "package:tailwind-variants", "js": 3874 },
-        { "source": "package:svelte-toolbelt", "js": 1757 },
-        { "source": "package:tabbable", "js": 1706 },
-        { "source": "own", "js": 1602 },
-        { "source": "package:phosphor-svelte", "js": 1500 },
-        { "source": "package:runed", "js": 969 },
-        { "source": "item:button", "js": 523 },
-        { "source": "package:inline-style-parser", "js": 453 },
+        { "source": "package:bits-ui", "js": 8665 },
+        { "source": "runtime", "js": 4148 },
+        { "source": "package:tailwind-variants", "js": 3878 },
+        { "source": "package:svelte-toolbelt", "js": 1758 },
+        { "source": "package:tabbable", "js": 1708 },
+        { "source": "own", "js": 1610 },
+        { "source": "package:phosphor-svelte", "js": 1501 },
+        { "source": "package:runed", "js": 970 },
+        { "source": "item:button", "js": 572 },
+        { "source": "package:inline-style-parser", "js": 454 },
         { "source": "item:spinner", "js": 193 },
         { "source": "package:style-to-object", "js": 82 }
       ],
@@ -1546,16 +1546,16 @@
       "cases": {}
     },
     "sidebar": {
-      "hash": "a1c644be160e995dbf0c15dca875d009d6f7619b47567d31345c10d7db169d67",
+      "hash": "a5bdc32f554715add8e4130a90d3ba0aaa41723e61c12225feecf92eeee572bd",
       "runtimeHash": "a7fbd59749c83900da496d4d38fb05e6fa760c315187c5838d150e0e02ac4fc5",
-      "outputHash": "de9b9689a06ac84691510eaf154650d1696e2ac84d6fc06696dd11574da5ef32",
+      "outputHash": "e67e65770f07768fb69ebd51e70494b95487a0632ca165ba8a170305ac63d743",
       "run": "2026-11-16T06:27:03.737Z",
       "size": {
-        "js": 45687,
-        "css": 3491,
+        "js": 45806,
+        "css": 3656,
         "lazy": 0,
         "assets": 0,
-        "brotli": { "js": 39791, "css": 3004 }
+        "brotli": { "js": 39917, "css": 3171 }
       },
       "hydrate": { "ms": 66.4, "spread": [55.2, 75.6], "settledMs": null },
       "interaction": {
@@ -1570,20 +1570,20 @@
       },
       "route": "/",
       "breakdown": [
-        { "source": "package:bits-ui", "js": 18173 },
-        { "source": "runtime", "js": 4467 },
+        { "source": "package:bits-ui", "js": 18176 },
+        { "source": "runtime", "js": 4468 },
         { "source": "package:tailwind-variants", "js": 3697 },
-        { "source": "own", "js": 3414 },
+        { "source": "own", "js": 3467 },
         { "source": "package:@floating-ui/core", "js": 2601 },
         { "source": "package:@floating-ui/dom", "js": 2441 },
-        { "source": "package:phosphor-svelte", "js": 1983 },
-        { "source": "package:svelte-toolbelt", "js": 1732 },
-        { "source": "package:tabbable", "js": 1628 },
+        { "source": "package:phosphor-svelte", "js": 1984 },
+        { "source": "package:svelte-toolbelt", "js": 1733 },
+        { "source": "package:tabbable", "js": 1629 },
         { "source": "package:runed", "js": 1293 },
         { "source": "package:@floating-ui/utils", "js": 1127 },
-        { "source": "item:sheet", "js": 1053 },
-        { "source": "item:tooltip", "js": 738 },
-        { "source": "item:button", "js": 499 },
+        { "source": "item:sheet", "js": 1059 },
+        { "source": "item:tooltip", "js": 744 },
+        { "source": "item:button", "js": 546 },
         { "source": "package:inline-style-parser", "js": 433 },
         { "source": "item:spinner", "js": 185 },
         { "source": "item:kbd", "js": 116 },
@@ -1614,26 +1614,26 @@
       "cases": {}
     },
     "message-log": {
-      "hash": "6ca9f21b6dd12ba12cd7e63f83cd752a21fc53b07519ec48600705ae34caddff",
+      "hash": "b2467673cf344a11a2c888f31bb963dfd55e1ee304c7f907c137a91ffa2d861d",
       "runtimeHash": "c04ed6f158f3cdffa02d1298969b549a510d94823651df55b986d159bbf29fa0",
-      "outputHash": "43f4ec91a687d80876973836e6288c063c954e2ca3a1e948dd232dfe1183317c",
+      "outputHash": "5eccee2c52d587883d92a35a8fa47d57c1113c84bbe9794b5e172dd1a31b35de",
       "run": "2026-11-16T06:27:03.737Z",
       "size": {
-        "js": 11409,
-        "css": 1064,
+        "js": 11487,
+        "css": 1181,
         "lazy": 0,
         "assets": 0,
-        "brotli": { "js": 10165, "css": 934 }
+        "brotli": { "js": 10210, "css": 1047 }
       },
       "hydrate": { "ms": 21, "spread": [17, 27.9], "settledMs": null },
       "interaction": null,
       "route": "/",
       "breakdown": [
-        { "source": "package:tailwind-variants", "js": 4339 },
-        { "source": "runtime", "js": 3794 },
-        { "source": "package:phosphor-svelte", "js": 1616 },
-        { "source": "own", "js": 860 },
-        { "source": "item:button", "js": 584 },
+        { "source": "package:tailwind-variants", "js": 4348 },
+        { "source": "runtime", "js": 3801 },
+        { "source": "package:phosphor-svelte", "js": 1620 },
+        { "source": "own", "js": 862 },
+        { "source": "item:button", "js": 640 },
         { "source": "item:spinner", "js": 216 }
       ],
       "cases": {}
@@ -1683,16 +1683,16 @@
       "cases": {}
     },
     "composer": {
-      "hash": "951b45c88468e048f1ba3011d127484a97df003517a991b9020ec1050e9a8fd8",
+      "hash": "7b38a799fea966a07cdef3c38ec5eab36ee806ef381b486c9f9db0df84d34dd2",
       "runtimeHash": "ba3efe6d6e81d13321bc6d4e7968e24646cea07b2aca7bcbd7b3556cb6ead442",
-      "outputHash": "c6e57093302762f19d4d14126d4495234cf407b6dfb5257293d097463ff0218c",
+      "outputHash": "cfbe2acf49c26c15e5f84762f9ee8cebe7f5d0bc2dabf4052ed2dbaaa26dd1ff",
       "run": "2026-11-16T06:27:03.737Z",
       "size": {
-        "js": 19203,
-        "css": 2672,
+        "js": 19348,
+        "css": 2931,
         "lazy": 0,
         "assets": 0,
-        "brotli": { "js": 17080, "css": 2317 }
+        "brotli": { "js": 17185, "css": 2518 }
       },
       "hydrate": { "ms": 67.5, "spread": [59.3, 85.6], "settledMs": null },
       "interaction": {
@@ -1707,21 +1707,21 @@
       },
       "route": "/",
       "breakdown": [
-        { "source": "runtime", "js": 5952 },
-        { "source": "package:tailwind-variants", "js": 4123 },
-        { "source": "package:phosphor-svelte", "js": 2131 },
-        { "source": "item:field", "js": 1468 },
-        { "source": "package:svelte-toolbelt", "js": 1385 },
-        { "source": "own", "js": 1164 },
-        { "source": "item:input-group", "js": 569 },
-        { "source": "item:button", "js": 556 },
+        { "source": "runtime", "js": 5946 },
+        { "source": "package:tailwind-variants", "js": 4118 },
+        { "source": "package:phosphor-svelte", "js": 2129 },
+        { "source": "item:field", "js": 1484 },
+        { "source": "package:svelte-toolbelt", "js": 1384 },
+        { "source": "own", "js": 1163 },
+        { "source": "item:button", "js": 607 },
+        { "source": "item:input-group", "js": 604 },
         { "source": "package:inline-style-parser", "js": 482 },
-        { "source": "package:bits-ui", "js": 473 },
-        { "source": "item:spinner", "js": 206 },
-        { "source": "item:textarea", "js": 205 },
-        { "source": "item:label", "js": 145 },
+        { "source": "package:bits-ui", "js": 472 },
+        { "source": "item:textarea", "js": 237 },
+        { "source": "item:spinner", "js": 205 },
+        { "source": "item:label", "js": 174 },
         { "source": "item:kbd", "js": 129 },
-        { "source": "item:status", "js": 128 },
+        { "source": "item:status", "js": 127 },
         { "source": "package:style-to-object", "js": 87 }
       ],
       "cases": {}
@@ -1748,16 +1748,16 @@
       "cases": {}
     },
     "stage-card": {
-      "hash": "999f44496721b1a5e1950e0ebf78db24b5cdcf8b0054454e5a3b47bfcb7af768",
+      "hash": "f610c45d31107268c893a340052a087e1acac4f9b43351930b0a9ace9de46c0e",
       "runtimeHash": "c93e9483f5e8ee3aa15165f357de088c4ba5c7a92c49179b97fa9f6bd319dafb",
-      "outputHash": "d568d418fb4ef295fca59fc04cbc1749a3004844bb931422e37e68d9fe3265bb",
+      "outputHash": "20fd19e02a836bc84bc69342a11b4d8419e74e2abb0cdd305ba5e2e16f7097f1",
       "run": "2026-11-16T06:27:03.737Z",
       "size": {
-        "js": 26983,
-        "css": 2629,
+        "js": 27084,
+        "css": 2764,
         "lazy": 382311,
         "assets": 2147405,
-        "brotli": { "js": 23126, "css": 2292 }
+        "brotli": { "js": 23164, "css": 2404 }
       },
       "hydrate": { "ms": 60.5, "spread": [55.5, 96.1], "settledMs": 335.9 },
       "interaction": {
@@ -1772,13 +1772,13 @@
       },
       "route": "/",
       "breakdown": [
-        { "source": "item:highlighter", "js": 8804 },
-        { "source": "runtime", "js": 6367 },
-        { "source": "package:tailwind-variants", "js": 4735 },
-        { "source": "package:phosphor-svelte", "js": 2478 },
-        { "source": "item:code-block", "js": 2143 },
-        { "source": "own", "js": 1110 },
-        { "source": "item:button", "js": 639 },
+        { "source": "item:highlighter", "js": 8811 },
+        { "source": "runtime", "js": 6372 },
+        { "source": "package:tailwind-variants", "js": 4738 },
+        { "source": "package:phosphor-svelte", "js": 2480 },
+        { "source": "item:code-block", "js": 2166 },
+        { "source": "own", "js": 1111 },
+        { "source": "item:button", "js": 699 },
         { "source": "item:use-highlighted-code", "js": 324 },
         { "source": "item:spinner", "js": 236 },
         { "source": "item:status", "js": 147 }
@@ -1786,16 +1786,16 @@
       "cases": {}
     },
     "marketing-bar": {
-      "hash": "878e7cf1d663c7ec10dd282884a6d747eb99cda9022b8d4c009c799d5af2de1a",
+      "hash": "9ef5cf28c100e030de436fc4f2abfb80ebcf8b855d04776319b9d5a0a839cb15",
       "runtimeHash": "13f83aa24249939795f479eefbe3683c408e2410be9718f605b945e6f6a6ef93",
-      "outputHash": "1c633fe8543533ee424fc61986248e1b3650b87b5a5d8438ffe2dc188e28950e",
+      "outputHash": "e331b51b3e06bf46987346ec0fe9796ace407392868f81c3f446a18edcb55705",
       "run": "2026-11-16T06:27:03.737Z",
       "size": {
-        "js": 29175,
-        "css": 2402,
+        "js": 29291,
+        "css": 2531,
         "lazy": 0,
         "assets": 0,
-        "brotli": { "js": 25486, "css": 2075 }
+        "brotli": { "js": 25625, "css": 2209 }
       },
       "hydrate": { "ms": 45.4, "spread": [39.4, 55.4], "settledMs": null },
       "interaction": {
@@ -1810,18 +1810,18 @@
       },
       "route": "/",
       "breakdown": [
-        { "source": "package:bits-ui", "js": 8849 },
-        { "source": "runtime", "js": 5903 },
-        { "source": "package:tailwind-variants", "js": 3958 },
-        { "source": "package:phosphor-svelte", "js": 2117 },
-        { "source": "package:svelte-toolbelt", "js": 1795 },
-        { "source": "package:tabbable", "js": 1743 },
-        { "source": "own", "js": 1217 },
-        { "source": "item:sheet", "js": 1099 },
-        { "source": "package:runed", "js": 992 },
-        { "source": "item:button", "js": 535 },
-        { "source": "package:inline-style-parser", "js": 463 },
-        { "source": "item:spinner", "js": 197 },
+        { "source": "package:bits-ui", "js": 8867 },
+        { "source": "runtime", "js": 5915 },
+        { "source": "package:tailwind-variants", "js": 3966 },
+        { "source": "package:phosphor-svelte", "js": 2121 },
+        { "source": "package:svelte-toolbelt", "js": 1799 },
+        { "source": "package:tabbable", "js": 1747 },
+        { "source": "own", "js": 1220 },
+        { "source": "item:sheet", "js": 1108 },
+        { "source": "package:runed", "js": 994 },
+        { "source": "item:button", "js": 585 },
+        { "source": "package:inline-style-parser", "js": 464 },
+        { "source": "item:spinner", "js": 198 },
         { "source": "item:liquid-glass", "js": 158 },
         { "source": "package:style-to-object", "js": 84 },
         { "source": "item:read-token", "js": 65 }
@@ -1829,27 +1829,27 @@
       "cases": {}
     },
     "stage-hero": {
-      "hash": "d7e5d5a17b6dec5d0b44428b5a572ba7cb20345496d4cb655881b6c16783248d",
+      "hash": "83351621a815dfd60fe326731bab74d1e9aed671412677094023d2b4dd9889d8",
       "runtimeHash": "f1686cc838949a87fb01c10f032736ebb2118a44740c91e223a1a3c09e86a6e6",
-      "outputHash": "d176609c30b0ed2591b3a847f45a1c41d1dbf144514d37156e25b9db83a7a400",
+      "outputHash": "5916f2848f708ef45868f641e02f21c830e5e6c098f1b9daec8653af16720b87",
       "run": "2026-11-16T06:27:03.737Z",
       "size": {
-        "js": 13252,
-        "css": 2115,
+        "js": 13329,
+        "css": 2238,
         "lazy": 0,
         "assets": 0,
-        "brotli": { "js": 11738, "css": 1772 }
+        "brotli": { "js": 11811, "css": 1894 }
       },
       "hydrate": { "ms": 30.5, "spread": [26.3, 68.7], "settledMs": null },
       "interaction": null,
       "route": "/",
       "breakdown": [
-        { "source": "runtime", "js": 6014 },
-        { "source": "package:tailwind-variants", "js": 4330 },
-        { "source": "package:phosphor-svelte", "js": 1008 },
-        { "source": "own", "js": 857 },
-        { "source": "item:button", "js": 584 },
-        { "source": "item:spinner", "js": 215 },
+        { "source": "runtime", "js": 6024 },
+        { "source": "package:tailwind-variants", "js": 4337 },
+        { "source": "package:phosphor-svelte", "js": 1010 },
+        { "source": "own", "js": 859 },
+        { "source": "item:button", "js": 639 },
+        { "source": "item:spinner", "js": 216 },
         { "source": "item:liquid-glass", "js": 173 },
         { "source": "item:read-token", "js": 71 }
       ],
@@ -1878,16 +1878,16 @@
       "cases": {}
     },
     "live-console": {
-      "hash": "fe48f27f63b8ed82abd3008d132ccb768ccd81a13f4c312fae627144eb0f52ef",
+      "hash": "8f2f5daae83d1d1481d5222556bf0e857e05d28792a4b375d084b2f8439ccf86",
       "runtimeHash": "8dee81d3cd48522547dfba8dfd21c7f72638512ce46ef35f441db6f3734b16fb",
-      "outputHash": "0f76a8c2d9923c92ad28130fc79047a85f01b967658d26578c72e3ae576730ff",
+      "outputHash": "b7713446168b75ff553096a1ebe3de7d3bfff1ec587cced085a96c6c0836fe42",
       "run": "2026-11-16T06:27:03.737Z",
       "size": {
-        "js": 33159,
-        "css": 3104,
+        "js": 33416,
+        "css": 3551,
         "lazy": 382311,
         "assets": 2147405,
-        "brotli": { "js": 29103, "css": 2707 }
+        "brotli": { "js": 29289, "css": 3036 }
       },
       "hydrate": { "ms": 79.6, "spread": [75.1, 98.9], "settledMs": 344.8 },
       "interaction": {
@@ -1902,23 +1902,23 @@
       },
       "route": "/",
       "breakdown": [
-        { "source": "item:highlighter", "js": 8511 },
-        { "source": "runtime", "js": 6941 },
-        { "source": "package:tailwind-variants", "js": 4577 },
-        { "source": "package:bits-ui", "js": 3044 },
-        { "source": "package:svelte-toolbelt", "js": 1786 },
-        { "source": "own", "js": 1602 },
-        { "source": "item:code-block", "js": 1266 },
+        { "source": "item:highlighter", "js": 8516 },
+        { "source": "runtime", "js": 6945 },
+        { "source": "package:tailwind-variants", "js": 4579 },
+        { "source": "package:bits-ui", "js": 3046 },
+        { "source": "package:svelte-toolbelt", "js": 1787 },
+        { "source": "own", "js": 1603 },
+        { "source": "item:code-block", "js": 1288 },
         { "source": "package:runed", "js": 1143 },
-        { "source": "package:phosphor-svelte", "js": 1065 },
-        { "source": "item:tabs", "js": 801 },
-        { "source": "item:button", "js": 618 },
-        { "source": "package:inline-style-parser", "js": 535 },
+        { "source": "package:phosphor-svelte", "js": 1066 },
+        { "source": "item:tabs", "js": 905 },
+        { "source": "item:button", "js": 676 },
+        { "source": "package:inline-style-parser", "js": 536 },
         { "source": "item:read-token", "js": 355 },
         { "source": "item:use-highlighted-code", "js": 313 },
         { "source": "item:spinner", "js": 228 },
+        { "source": "item:meter", "js": 191 },
         { "source": "item:status", "js": 142 },
-        { "source": "item:meter", "js": 135 },
         { "source": "package:style-to-object", "js": 97 }
       ],
       "cases": {}
@@ -1945,27 +1945,27 @@
       "cases": {}
     },
     "cta-band": {
-      "hash": "5077c58065b3a4b2a3d61ff4e92f8c351014b7287c4f503b640bc5df2fda7413",
+      "hash": "214b1c56dd434bc2f357c98b29ac727a3f785b4f399955c4e0ff9e1bd19da734",
       "runtimeHash": "39b7a2e2d7b53a841ae4fad13a196415860ba93b6ed1f17d548bf3e4e3e607f3",
-      "outputHash": "501c4d68f6c2467f9e7f71e4ce74f67acffa359e6bebe40eed44ccc867f9fce5",
+      "outputHash": "0f013fc95d525d7b7fa46bf6a24cb3db245aab74945d66671280b85f7582e5bf",
       "run": "2026-11-16T06:27:03.737Z",
       "size": {
-        "js": 12262,
-        "css": 1111,
+        "js": 12337,
+        "css": 1228,
         "lazy": 0,
         "assets": 0,
-        "brotli": { "js": 10983, "css": 986 }
+        "brotli": { "js": 11052, "css": 1065 }
       },
       "hydrate": { "ms": 36.7, "spread": [26.1, 41.3], "settledMs": null },
       "interaction": null,
       "route": "/",
       "breakdown": [
-        { "source": "runtime", "js": 5888 },
-        { "source": "package:tailwind-variants", "js": 4207 },
-        { "source": "package:phosphor-svelte", "js": 977 },
-        { "source": "item:button", "js": 567 },
-        { "source": "own", "js": 414 },
-        { "source": "item:spinner", "js": 209 }
+        { "source": "runtime", "js": 5898 },
+        { "source": "package:tailwind-variants", "js": 4214 },
+        { "source": "package:phosphor-svelte", "js": 979 },
+        { "source": "item:button", "js": 621 },
+        { "source": "own", "js": 415 },
+        { "source": "item:spinner", "js": 210 }
       ],
       "cases": {}
     },
@@ -1991,41 +1991,41 @@
       "cases": {}
     },
     "hero": {
-      "hash": "93ebbae3e770faf3bc54a8b68d317044c29a98ec2c71c4b381478a4d38c05246",
+      "hash": "3e6fbcd9714af7ebcefce7398e8f867248aef8a3bfc7df5068e7d651f7da32ce",
       "runtimeHash": "5fe3bcb7e5f4221f533868f06035558677a82999425dede532c336692b04230a",
-      "outputHash": "94ebd2959e832d088442f2301256a5722edfebe157bfb2b5cd12ee8f1762d739",
+      "outputHash": "c573dbdd56876a75f3a13ada21b2c8f675c8eb7d20d132752b1efb60b89344f8",
       "run": "2026-11-16T06:27:03.737Z",
       "size": {
-        "js": 13008,
-        "css": 1395,
+        "js": 13083,
+        "css": 1515,
         "lazy": 240,
         "assets": 0,
-        "brotli": { "js": 11718, "css": 1216 }
+        "brotli": { "js": 11762, "css": 1333 }
       },
       "hydrate": { "ms": 62, "spread": [28.1, 89.4], "settledMs": null },
       "interaction": null,
       "route": "/hero",
       "breakdown": [
-        { "source": "runtime", "js": 5846 },
-        { "source": "package:tailwind-variants", "js": 4403 },
-        { "source": "package:phosphor-svelte", "js": 1023 },
-        { "source": "own", "js": 923 },
-        { "source": "item:button", "js": 594 },
+        { "source": "runtime", "js": 5855 },
+        { "source": "package:tailwind-variants", "js": 4410 },
+        { "source": "package:phosphor-svelte", "js": 1024 },
+        { "source": "own", "js": 925 },
+        { "source": "item:button", "js": 650 },
         { "source": "item:spinner", "js": 219 }
       ],
       "cases": {}
     },
     "sign-in": {
-      "hash": "9245b1d62e794af0a350a3785a622ff67c0bfb1485f0e6616e00b5240446d6b0",
+      "hash": "51b1ebb38b42a23eec3635f4b060147221f302a3887dda8bdc792a5328b78c08",
       "runtimeHash": "ad89d2f52126bcd6dda906dfe6b54f723195c250ca3c276f350ca3770b762f16",
-      "outputHash": "f76d0bdf879d047996efd9106643eb31a8f689ee12fa798cccfe19717ab92785",
+      "outputHash": "17629e3401149677e9f277bace6fc48f93418348e61a5eb0873dedb8f840d79f",
       "run": "2026-11-16T06:27:03.737Z",
       "size": {
-        "js": 22030,
-        "css": 3518,
+        "js": 22169,
+        "css": 3814,
         "lazy": 248,
         "assets": 0,
-        "brotli": { "js": 19638, "css": 3041 }
+        "brotli": { "js": 19796, "css": 3268 }
       },
       "hydrate": { "ms": 60.9, "spread": [54.1, 98.4], "settledMs": null },
       "interaction": {
@@ -2040,38 +2040,38 @@
       },
       "route": "/sign-in",
       "breakdown": [
-        { "source": "runtime", "js": 6586 },
-        { "source": "package:tailwind-variants", "js": 4114 },
-        { "source": "package:phosphor-svelte", "js": 1585 },
-        { "source": "own", "js": 1502 },
-        { "source": "item:field", "js": 1464 },
-        { "source": "package:svelte-toolbelt", "js": 1381 },
-        { "source": "item:input-group", "js": 1078 },
-        { "source": "item:error-summary", "js": 865 },
-        { "source": "item:card", "js": 770 },
-        { "source": "item:button", "js": 555 },
+        { "source": "runtime", "js": 6578 },
+        { "source": "package:tailwind-variants", "js": 4109 },
+        { "source": "package:phosphor-svelte", "js": 1583 },
+        { "source": "own", "js": 1500 },
+        { "source": "item:field", "js": 1480 },
+        { "source": "package:svelte-toolbelt", "js": 1380 },
+        { "source": "item:input-group", "js": 1112 },
+        { "source": "item:error-summary", "js": 864 },
+        { "source": "item:card", "js": 769 },
+        { "source": "item:button", "js": 606 },
         { "source": "package:inline-style-parser", "js": 481 },
-        { "source": "package:bits-ui", "js": 472 },
-        { "source": "item:input", "js": 343 },
+        { "source": "package:bits-ui", "js": 471 },
+        { "source": "item:input", "js": 374 },
         { "source": "item:alert", "js": 270 },
         { "source": "item:spinner", "js": 205 },
-        { "source": "item:label", "js": 145 },
+        { "source": "item:label", "js": 173 },
         { "source": "item:status", "js": 127 },
         { "source": "package:style-to-object", "js": 87 }
       ],
       "cases": {}
     },
     "sign-up": {
-      "hash": "60e017e604dff13642da0d77026ec5fb0d9714c9bfd834000dfee42e6d27694e",
+      "hash": "54db989b36ac2e3a95804e28c3343d10731e4eb0ff545f5ae2cb525568774e65",
       "runtimeHash": "0cb64080b94998901cf2420e882231a959c395abd75b5cc9121470977f4bdd1f",
-      "outputHash": "6fd5a596d51aa20d17936b5ff409e342b577dd5d0bf76a4f41e13b2173409a3b",
+      "outputHash": "f015488b2f89a4ddef19b4070a9742581818c4a29077b2350d42074cf2015cef",
       "run": "2026-11-16T06:27:03.737Z",
       "size": {
-        "js": 29726,
-        "css": 3808,
+        "js": 30007,
+        "css": 4210,
         "lazy": 245,
         "assets": 0,
-        "brotli": { "js": 25907, "css": 3272 }
+        "brotli": { "js": 26062, "css": 3605 }
       },
       "hydrate": { "ms": 64, "spread": [56.8, 81.7], "settledMs": null },
       "interaction": {
@@ -2086,66 +2086,66 @@
       },
       "route": "/sign-up",
       "breakdown": [
-        { "source": "runtime", "js": 6482 },
-        { "source": "package:tailwind-variants", "js": 4014 },
-        { "source": "own", "js": 3836 },
-        { "source": "package:bits-ui", "js": 3474 },
-        { "source": "package:phosphor-svelte", "js": 2069 },
-        { "source": "package:svelte-toolbelt", "js": 1747 },
-        { "source": "item:field", "js": 1431 },
-        { "source": "item:input-group", "js": 1053 },
-        { "source": "package:runed", "js": 990 },
-        { "source": "item:input-otp", "js": 870 },
-        { "source": "item:error-summary", "js": 845 },
-        { "source": "item:card", "js": 753 },
-        { "source": "item:button", "js": 542 },
+        { "source": "runtime", "js": 6492 },
+        { "source": "package:tailwind-variants", "js": 4020 },
+        { "source": "own", "js": 3842 },
+        { "source": "package:bits-ui", "js": 3479 },
+        { "source": "package:phosphor-svelte", "js": 2072 },
+        { "source": "package:svelte-toolbelt", "js": 1750 },
+        { "source": "item:field", "js": 1451 },
+        { "source": "item:input-group", "js": 1090 },
+        { "source": "package:runed", "js": 991 },
+        { "source": "item:input-otp", "js": 944 },
+        { "source": "item:error-summary", "js": 847 },
+        { "source": "item:card", "js": 754 },
+        { "source": "item:button", "js": 593 },
         { "source": "package:inline-style-parser", "js": 470 },
-        { "source": "item:input", "js": 335 },
+        { "source": "item:input", "js": 367 },
         { "source": "item:alert", "js": 264 },
-        { "source": "item:spinner", "js": 200 },
-        { "source": "item:label", "js": 142 },
-        { "source": "item:status", "js": 124 },
+        { "source": "item:spinner", "js": 201 },
+        { "source": "item:label", "js": 170 },
+        { "source": "item:status", "js": 125 },
         { "source": "package:style-to-object", "js": 85 }
       ],
       "cases": {}
     },
     "page-states": {
-      "hash": "c580a3ff3b1b2b9282d66cf29c02109160413898f2d8ab68a9d8b93b8b0715a6",
+      "hash": "2282802c70c1eecde68e36378080009ac9d3ce3a1b1fdacfb713a5f4511848a7",
       "runtimeHash": "7f9dbc18c22f7a6452d5610153c073f18a1b09115631803d224fbc0f55d891be",
-      "outputHash": "8a72c519cd8be298ebb3cc8513aa4e0882ba625c166f8d8f216a018f5c81f0d8",
+      "outputHash": "9137444f87774cf1cf9162e266cacdd8e8e46c50ef92d29fe4e0d6104a3e1de6",
       "run": "2026-11-16T06:27:03.737Z",
       "size": {
-        "js": 14344,
-        "css": 1478,
-        "lazy": 1122,
+        "js": 14421,
+        "css": 1596,
+        "lazy": 1123,
         "assets": 0,
-        "brotli": { "js": 12744, "css": 1293 }
+        "brotli": { "js": 12775, "css": 1398 }
       },
       "hydrate": { "ms": 48.8, "spread": [38.7, 76.8], "settledMs": null },
       "interaction": null,
       "route": "/page-states",
       "breakdown": [
-        { "source": "runtime", "js": 4415 },
-        { "source": "package:tailwind-variants", "js": 4289 },
-        { "source": "package:phosphor-svelte", "js": 2852 },
-        { "source": "own", "js": 1184 },
-        { "source": "item:empty", "js": 813 },
-        { "source": "item:button", "js": 578 },
-        { "source": "item:spinner", "js": 213 }
+        { "source": "runtime", "js": 4422 },
+        { "source": "package:tailwind-variants", "js": 4296 },
+        { "source": "package:phosphor-svelte", "js": 2856 },
+        { "source": "own", "js": 1186 },
+        { "source": "item:empty", "js": 814 },
+        { "source": "item:button", "js": 633 },
+        { "source": "item:spinner", "js": 214 }
       ],
       "cases": {}
     },
     "settings": {
-      "hash": "4807def4474abc4d151aa7a961745088af832731f76feb73364450b20e7bce44",
+      "hash": "5ad296c8dc1ecea4b134d06ae8eee4c95a27406c8fa7b35b0975a6a4d7cb1b11",
       "runtimeHash": "5abfd70dc3e1af9ebb91edf514148c4998a4a0bd832248e69ccb5f8b66d51aa1",
-      "outputHash": "e39f841b9f4a07cc80a040fc8d8d6a35034b0abf33753c454f7d1928859871ec",
+      "outputHash": "60f8531eaa2d2979ccc3ba2d3721cc76f09c56de4df3d76437d32e9fff1e3b92",
       "run": "2026-11-16T06:27:03.737Z",
       "size": {
-        "js": 40702,
-        "css": 3985,
+        "js": 40957,
+        "css": 4381,
         "lazy": 240,
         "assets": 0,
-        "brotli": { "js": 35674, "css": 3429 }
+        "brotli": { "js": 35874, "css": 3761 }
       },
       "hydrate": { "ms": 121.6, "spread": [99.9, 139.1], "settledMs": null },
       "interaction": {
@@ -2160,42 +2160,42 @@
       },
       "route": "/settings",
       "breakdown": [
-        { "source": "package:bits-ui", "js": 12288 },
-        { "source": "runtime", "js": 7007 },
-        { "source": "package:tailwind-variants", "js": 3644 },
-        { "source": "own", "js": 3161 },
-        { "source": "package:phosphor-svelte", "js": 2886 },
-        { "source": "item:field", "js": 1955 },
-        { "source": "package:svelte-toolbelt", "js": 1881 },
-        { "source": "package:tabbable", "js": 1605 },
-        { "source": "item:alert-dialog", "js": 1431 },
-        { "source": "package:runed", "js": 911 },
-        { "source": "item:error-summary", "js": 767 },
-        { "source": "item:button", "js": 492 },
-        { "source": "item:radio-group", "js": 439 },
+        { "source": "package:bits-ui", "js": 12273 },
+        { "source": "runtime", "js": 6999 },
+        { "source": "package:tailwind-variants", "js": 3639 },
+        { "source": "own", "js": 3157 },
+        { "source": "package:phosphor-svelte", "js": 2883 },
+        { "source": "item:field", "js": 1969 },
+        { "source": "package:svelte-toolbelt", "js": 1879 },
+        { "source": "package:tabbable", "js": 1603 },
+        { "source": "item:alert-dialog", "js": 1434 },
+        { "source": "package:runed", "js": 910 },
+        { "source": "item:error-summary", "js": 766 },
+        { "source": "item:button", "js": 537 },
+        { "source": "item:radio-group", "js": 491 },
+        { "source": "item:checkbox", "js": 465 },
+        { "source": "item:native-select", "js": 429 },
         { "source": "package:inline-style-parser", "js": 426 },
-        { "source": "item:checkbox", "js": 385 },
-        { "source": "item:native-select", "js": 380 },
-        { "source": "item:input", "js": 304 },
+        { "source": "item:input", "js": 332 },
         { "source": "item:alert", "js": 239 },
         { "source": "item:spinner", "js": 182 },
-        { "source": "item:label", "js": 129 },
+        { "source": "item:label", "js": 154 },
         { "source": "item:status", "js": 113 },
         { "source": "package:style-to-object", "js": 77 }
       ],
       "cases": {}
     },
     "app-shell": {
-      "hash": "6460f75977f5ffdb8777fe06eaf33f162130d8d43b48f1dd03388eb3c1192c87",
+      "hash": "a6416d32c6993ca05556a3204b969edaddffea0697feaee1a652db753da14a4b",
       "runtimeHash": "0842e62d272a88549339bd99c6f279978d3237e772d26dac594bf84f33a5e138",
-      "outputHash": "113ecdeb65b43a3026769cce31194f480bf37897f550d8b181ad5c7877bea3ea",
+      "outputHash": "1053c6be6b2b9828e5da3c81788e757d550a5adada6effbcf4d91bba8ab329ce",
       "run": "2026-11-16T09:45:50.723Z",
       "size": {
-        "js": 85452,
-        "css": 6013,
+        "js": 85682,
+        "css": 6242,
         "lazy": 256,
         "assets": 0,
-        "brotli": { "js": 71667, "css": 5061 }
+        "brotli": { "js": 71897, "css": 5261 }
       },
       "hydrate": { "ms": 79.9, "spread": [74.5, 84.1], "settledMs": null },
       "interaction": {
@@ -2210,27 +2210,27 @@
       },
       "route": "/app-shell",
       "breakdown": [
-        { "source": "package:bits-ui", "js": 29079 },
-        { "source": "package:phosphor-svelte", "js": 11397 },
+        { "source": "package:bits-ui", "js": 29080 },
+        { "source": "package:phosphor-svelte", "js": 11398 },
         { "source": "runtime", "js": 7978 },
         { "source": "own", "js": 6571 },
-        { "source": "item:toast", "js": 4621 },
-        { "source": "item:sidebar", "js": 3841 },
+        { "source": "item:toast", "js": 4627 },
+        { "source": "item:sidebar", "js": 3930 },
         { "source": "package:tailwind-variants", "js": 3812 },
         { "source": "package:@floating-ui/core", "js": 2682 },
         { "source": "package:@floating-ui/dom", "js": 2517 },
         { "source": "package:svelte-toolbelt", "js": 1961 },
         { "source": "package:tabbable", "js": 1714 },
         { "source": "package:runed", "js": 1332 },
-        { "source": "item:sheet", "js": 1183 },
+        { "source": "item:sheet", "js": 1189 },
         { "source": "package:@floating-ui/utils", "js": 1162 },
-        { "source": "item:dropdown-menu", "js": 953 },
+        { "source": "item:dropdown-menu", "js": 996 },
         { "source": "item:breadcrumb", "js": 764 },
-        { "source": "item:tooltip", "js": 674 },
+        { "source": "item:tooltip", "js": 680 },
         { "source": "item:theme", "js": 631 },
-        { "source": "item:button", "js": 512 },
+        { "source": "item:button", "js": 560 },
         { "source": "package:inline-style-parser", "js": 446 },
-        { "source": "item:input", "js": 319 },
+        { "source": "item:input", "js": 349 },
         { "source": "item:collapsible", "js": 314 },
         { "source": "item:avatar", "js": 309 },
         { "source": "item:spinner", "js": 190 },
@@ -2242,16 +2242,16 @@
       "cases": {}
     },
     "chat": {
-      "hash": "1a8b82175c0dc3f0ddba3e7ac82a7e2582e7f1501a00c1927572d8c25ddb02dd",
+      "hash": "a88dee1569601cdb6598d21888d7c1e81a647837b06c47fac34f2d3624061c6d",
       "runtimeHash": "465b34e0242ba4e1523a8b07bca8501f593ebeab0b649c600bc89981a15d0538",
-      "outputHash": "eb18649441cdd55dabddcbe942b14f5ae6f8f2c6e789b49eaf5310d424b1a881",
+      "outputHash": "9653a186665a30c1fffce68790423208cdd3f8945d8575c5746313a8a643f463",
       "run": "2026-11-16T06:27:03.737Z",
       "size": {
-        "js": 38600,
-        "css": 4906,
+        "js": 38804,
+        "css": 5187,
         "lazy": 382558,
         "assets": 2147405,
-        "brotli": { "js": 33477, "css": 4193 }
+        "brotli": { "js": 33603, "css": 4412 }
       },
       "hydrate": { "ms": 106.9, "spread": [89.7, 123], "settledMs": null },
       "interaction": {
@@ -2266,28 +2266,28 @@
       },
       "route": "/chat",
       "breakdown": [
-        { "source": "item:highlighter", "js": 7900 },
-        { "source": "runtime", "js": 6841 },
-        { "source": "package:phosphor-svelte", "js": 4631 },
-        { "source": "package:tailwind-variants", "js": 4247 },
-        { "source": "own", "js": 2795 },
-        { "source": "item:code-block", "js": 1928 },
-        { "source": "item:field", "js": 1513 },
-        { "source": "package:svelte-toolbelt", "js": 1427 },
-        { "source": "item:composer", "js": 1111 },
+        { "source": "item:highlighter", "js": 7903 },
+        { "source": "runtime", "js": 6843 },
+        { "source": "package:phosphor-svelte", "js": 4632 },
+        { "source": "package:tailwind-variants", "js": 4248 },
+        { "source": "own", "js": 2796 },
+        { "source": "item:code-block", "js": 1948 },
+        { "source": "item:field", "js": 1532 },
+        { "source": "package:svelte-toolbelt", "js": 1428 },
+        { "source": "item:composer", "js": 1112 },
         { "source": "item:message-log", "js": 759 },
-        { "source": "item:input-group", "js": 587 },
-        { "source": "item:button", "js": 573 },
-        { "source": "item:message", "js": 570 },
+        { "source": "item:button", "js": 627 },
+        { "source": "item:input-group", "js": 624 },
+        { "source": "item:message", "js": 571 },
         { "source": "item:empty", "js": 568 },
         { "source": "item:alert", "js": 536 },
         { "source": "package:inline-style-parser", "js": 497 },
         { "source": "package:bits-ui", "js": 487 },
         { "source": "item:marker", "js": 412 },
         { "source": "item:use-highlighted-code", "js": 290 },
+        { "source": "item:textarea", "js": 244 },
         { "source": "item:spinner", "js": 212 },
-        { "source": "item:textarea", "js": 211 },
-        { "source": "item:label", "js": 150 },
+        { "source": "item:label", "js": 180 },
         { "source": "item:kbd", "js": 133 },
         { "source": "item:status", "js": 132 },
         { "source": "package:style-to-object", "js": 90 }
@@ -2295,108 +2295,108 @@
       "cases": {}
     },
     "product-home": {
-      "hash": "76e724a8a635354b4e7a914a97567d7ab112c03de9f09f0e3b9fda55ddc3c99a",
+      "hash": "39d2b16a4e223d8a4063c5e5b412a9172e5670d5e0643aa9fb5fcfeb92452383",
       "runtimeHash": "759bbdb71cd83d6dd90f202e64b1c11f5d73cebf44c9fd8efce7d6a244835bf4",
-      "outputHash": "8789e2ebb3f7eb9b034a05c6cc2bab0aeb2c8f622d2d2259fdd5eeaddbabcd93",
+      "outputHash": "d5c3e7097955dee02065b2e44de537a4b25e5006f68aef7db72edb50a7ee632d",
       "run": "2026-11-16T06:27:03.737Z",
       "size": {
-        "js": 53941,
-        "css": 5673,
+        "js": 54220,
+        "css": 6096,
         "lazy": 382551,
         "assets": 2147405,
-        "brotli": { "js": 45739, "css": 4712 }
+        "brotli": { "js": 45988, "css": 5101 }
       },
       "hydrate": { "ms": 190.5, "spread": [178.4, 220.1], "settledMs": null },
       "interaction": null,
       "route": "/product-home",
       "breakdown": [
-        { "source": "package:bits-ui", "js": 12007 },
-        { "source": "item:highlighter", "js": 7873 },
-        { "source": "runtime", "js": 7056 },
-        { "source": "package:tailwind-variants", "js": 4234 },
-        { "source": "package:phosphor-svelte", "js": 3498 },
-        { "source": "package:svelte-toolbelt", "js": 2113 },
-        { "source": "item:code-block", "js": 1924 },
-        { "source": "package:tabbable", "js": 1864 },
-        { "source": "item:live-console", "js": 1366 },
-        { "source": "item:marketing-bar", "js": 1198 },
-        { "source": "item:sheet", "js": 1177 },
-        { "source": "package:runed", "js": 1061 },
-        { "source": "item:marketing-footer", "js": 953 },
-        { "source": "own", "js": 918 },
-        { "source": "item:stage-card", "js": 907 },
-        { "source": "item:stage-hero", "js": 778 },
-        { "source": "item:tabs", "js": 742 },
-        { "source": "item:proof-band", "js": 656 },
-        { "source": "item:button", "js": 572 },
-        { "source": "package:inline-style-parser", "js": 495 },
+        { "source": "package:bits-ui", "js": 12019 },
+        { "source": "item:highlighter", "js": 7880 },
+        { "source": "runtime", "js": 7063 },
+        { "source": "package:tailwind-variants", "js": 4238 },
+        { "source": "package:phosphor-svelte", "js": 3502 },
+        { "source": "package:svelte-toolbelt", "js": 2115 },
+        { "source": "item:code-block", "js": 1945 },
+        { "source": "package:tabbable", "js": 1866 },
+        { "source": "item:live-console", "js": 1367 },
+        { "source": "item:marketing-bar", "js": 1199 },
+        { "source": "item:sheet", "js": 1185 },
+        { "source": "package:runed", "js": 1062 },
+        { "source": "item:marketing-footer", "js": 954 },
+        { "source": "own", "js": 919 },
+        { "source": "item:stage-card", "js": 908 },
+        { "source": "item:tabs", "js": 838 },
+        { "source": "item:stage-hero", "js": 779 },
+        { "source": "item:proof-band", "js": 657 },
+        { "source": "item:button", "js": 626 },
+        { "source": "package:inline-style-parser", "js": 496 },
         { "source": "item:four-dot", "js": 478 },
         { "source": "item:cta-band", "js": 369 },
         { "source": "item:read-token", "js": 329 },
         { "source": "item:use-highlighted-code", "js": 290 },
         { "source": "item:spinner", "js": 211 },
         { "source": "item:stage", "js": 209 },
+        { "source": "item:meter", "js": 178 },
         { "source": "item:liquid-glass", "js": 169 },
         { "source": "item:name-strip", "js": 147 },
         { "source": "item:status", "js": 132 },
-        { "source": "item:meter", "js": 125 },
         { "source": "package:style-to-object", "js": 90 }
       ],
       "cases": {}
     },
     "button-group": {
-      "hash": "cf1797dd8165143c5dab8a200bd74fec444445f7270950fcce8e816c2378b269",
+      "hash": "a919bc7dcd689cd3c73b0b786c9534d3abf13b6e59870560b508ab5d075d05e9",
       "runtimeHash": "61cf12097704f133a932df9712bbde051f234d572982f67d4f31b1580af28f28",
-      "outputHash": "56cb8dbfc2bdf236556ef5c90d40127464c54e908d8e4cb73112744177836404",
+      "outputHash": "a213443939b1c13159f55801d27a47edd95ba849d04bea576e09d64bfbd8077d",
       "run": "2026-11-16T06:27:03.737Z",
       "size": {
-        "js": 3647,
-        "css": 1150,
+        "js": 3645,
+        "css": 1264,
         "lazy": 0,
         "assets": 0,
-        "brotli": { "js": 3318, "css": 990 }
+        "brotli": { "js": 3315, "css": 1115 }
       },
       "hydrate": { "ms": 7.9, "spread": [-0.2, 31.4], "settledMs": null },
       "interaction": null,
       "route": "/",
       "breakdown": [
-        { "source": "runtime", "js": 3335 },
-        { "source": "own", "js": 312 }
+        { "source": "runtime", "js": 3334 },
+        { "source": "own", "js": 311 }
       ],
       "cases": {}
     },
     "progress": {
-      "hash": "7f7ca722227adb7053b6758e6ca101b5b20c230238ddf205709a9ae9da56b6cd",
+      "hash": "c31d6150894f77962c52abacfed2c19a2d7fa0d73f2da55d94b0f370035faa99",
       "runtimeHash": "936463e86e238dc63d19cdd77a0cf2ba60ad8245ffdbf3823a15c9404e61c6a3",
-      "outputHash": "f8ab817021a10087400e2b2e47336dab5701f96795b1a974ccb6184eb41e0f7b",
+      "outputHash": "12360b34ca81e2c889f86f3db9f36eff9f6888c326d4665809540f60db6f2e4f",
       "run": "2026-11-16T06:27:03.737Z",
       "size": {
-        "js": 3562,
-        "css": 157,
+        "js": 3601,
+        "css": 231,
         "lazy": 0,
         "assets": 0,
-        "brotli": { "js": 3292, "css": 122 }
+        "brotli": { "js": 3307, "css": 222 }
       },
       "hydrate": { "ms": 7.1, "spread": [1, 13.3], "settledMs": null },
       "interaction": null,
       "route": "/",
       "breakdown": [
-        { "source": "runtime", "js": 3307 },
-        { "source": "own", "js": 255 }
+        { "source": "runtime", "js": 3316 },
+        { "source": "own", "js": 285 }
       ],
       "cases": {}
     },
     "toast": {
-      "hash": "b9a72efd06e2bc7cf9012019663a7df516e96e0c02209e32a574dd4799033197",
+      "hash": "12344dea6caa146a33c1e4b2a9bbd976491bbb0b779f41c97441c9d7f466719d",
       "runtimeHash": "6d4aca4dd8c7dd272fbc09e12509d1a5d52b53deea78fb22b5ac13315612232f",
-      "outputHash": "84108114aa641b2b5750810a5674cbaf64ed3b1d1759a31deb71779e3e587b25",
+      "outputHash": "8f78fe6724581e22735a3d8aafbb6803f16da0d759d37deda77fc3187151ed2f",
       "run": "2026-11-16T06:27:03.737Z",
       "size": {
-        "js": 21704,
-        "css": 2075,
+        "js": 21789,
+        "css": 2198,
         "lazy": 0,
         "assets": 0,
-        "brotli": { "js": 19110, "css": 1824 }
+        "brotli": { "js": 19193, "css": 1929 }
       },
       "hydrate": { "ms": 15.4, "spread": [7.2, 26.3], "settledMs": null },
       "interaction": {
@@ -2411,26 +2411,26 @@
       },
       "route": "/",
       "breakdown": [
-        { "source": "runtime", "js": 6345 },
-        { "source": "own", "js": 5367 },
-        { "source": "package:phosphor-svelte", "js": 4680 },
-        { "source": "package:tailwind-variants", "js": 4370 },
-        { "source": "item:button", "js": 589 },
-        { "source": "item:spinner", "js": 217 },
+        { "source": "runtime", "js": 6352 },
+        { "source": "own", "js": 5380 },
+        { "source": "package:phosphor-svelte", "js": 4685 },
+        { "source": "package:tailwind-variants", "js": 4374 },
+        { "source": "item:button", "js": 644 },
+        { "source": "item:spinner", "js": 218 },
         { "source": "item:status", "js": 136 }
       ],
       "cases": {
         "burst": {
-          "hash": "73e0d21d7fb960a25f676e4e2cc36d634e05b4c518cdd9918b28add182f39883",
+          "hash": "0f4ed0ecd503b4d8e025cbf2bc329c4d7637a35ec95987eace6fe1964a992442",
           "runtimeHash": "91ae81349ab6a296f4a39c1d5528e0e00c267d8b9fc94c89a4913e34fb5ab63c",
-          "outputHash": "dcc90ffcf9a73a3be45ccd1bfe9f7613aaf549df4ae7371b2ffc80fbeb472577",
+          "outputHash": "6362b829c18dd390dbe7b2b9ada039fbe90e33ba6e8e498069abf86178e083f3",
           "run": "2026-11-16T06:27:03.737Z",
           "size": {
-            "js": 21726,
-            "css": 2075,
+            "js": 21809,
+            "css": 2198,
             "lazy": 0,
             "assets": 0,
-            "brotli": { "js": 19099, "css": 1824 }
+            "brotli": { "js": 19195, "css": 1929 }
           },
           "hydrate": { "ms": 18.4, "spread": [1.2, 44.8], "settledMs": null },
           "interaction": {
@@ -2445,16 +2445,16 @@
           }
         },
         "progress": {
-          "hash": "ccf0cddcaed665b8e59fc4e80205dc8b0d166e3a80d9cf8df958025e2f113d0a",
+          "hash": "643be6af0a51037bc858230eb86a219af5afb5d7edba9fee5587c8bdf0aae350",
           "runtimeHash": "ca761628bef5a0deafe8d96b66cda8c857ffdf65104be7a3c6228c82820e9bcd",
-          "outputHash": "e1c8ec782c0631f63e18507ade61cdee3da51c11eedee848eeea66661a8e5542",
+          "outputHash": "66033c39b3466baed90b7ad2c2747ce6377fb7de6121cee442727764d2bb36d9",
           "run": "2026-11-16T06:27:03.737Z",
           "size": {
-            "js": 21736,
-            "css": 2075,
+            "js": 21821,
+            "css": 2198,
             "lazy": 0,
             "assets": 0,
-            "brotli": { "js": 19140, "css": 1824 }
+            "brotli": { "js": 19209, "css": 1929 }
           },
           "hydrate": { "ms": 19.3, "spread": [17.8, 24], "settledMs": null },
           "interaction": {
@@ -2493,16 +2493,16 @@
       "cases": {}
     },
     "tag": {
-      "hash": "3658ccf0f728fe95babb2c7ecbfb20b3b1dbe1e7f361dd325c7f2c901655699c",
+      "hash": "10e9fc6ec5f90395b2a789b02404b8a64f5e94a0b6da979650532286aab8ec0e",
       "runtimeHash": "3d24a4b2fdd78d81ca2f46cfa954db7d5fe1af470306bccd8b3311b95c56de20",
-      "outputHash": "e2ba8d5435702f6a844103341aedcf84f23bd82718f8b9b63edad7ac36c9065a",
+      "outputHash": "60efa326f107a604289b442ff43e1d0fda85e45fccc2ab9737028096b3b553b4",
       "run": "2026-11-16T10:13:18.680Z",
       "size": {
-        "js": 14107,
-        "css": 1186,
+        "js": 14225,
+        "css": 1369,
         "lazy": 0,
         "assets": 0,
-        "brotli": { "js": 12489, "css": 1053 }
+        "brotli": { "js": 12599, "css": 1216 }
       },
       "hydrate": { "ms": 28.3, "spread": [22.8, 31.8], "settledMs": null },
       "interaction": {
@@ -2517,26 +2517,26 @@
       },
       "route": "/",
       "breakdown": [
-        { "source": "runtime", "js": 5667 },
-        { "source": "package:tailwind-variants", "js": 4007 },
-        { "source": "package:phosphor-svelte", "js": 2680 },
-        { "source": "own", "js": 1013 },
-        { "source": "item:button", "js": 540 },
+        { "source": "runtime", "js": 5680 },
+        { "source": "package:tailwind-variants", "js": 4017 },
+        { "source": "package:phosphor-svelte", "js": 2687 },
+        { "source": "own", "js": 1049 },
+        { "source": "item:button", "js": 592 },
         { "source": "item:spinner", "js": 200 }
       ],
       "cases": {}
     },
     "search-field": {
-      "hash": "af93c2cb609c60744743e5bd6814b0726e2afaf0c37708d4284c87df136000d0",
+      "hash": "3d7e52a2a449d838dfca401e5bc7210b5b3897aac0de29f4bccdc3f84c55e436",
       "runtimeHash": "4e8b59e329390f651f0aaaabda86e3e1b58f3cf5ae06af2607e9b7d91757655c",
-      "outputHash": "72639291333b967a6fb515487d6edd837b5223ac233a60849bf0ae3672e4b5a5",
+      "outputHash": "f8ce947112befb7c2f410502de925658130998ae4a5cb96aafb68d62798dce78",
       "run": "2026-11-16T10:13:18.680Z",
       "size": {
-        "js": 13393,
-        "css": 1700,
+        "js": 13508,
+        "css": 1876,
         "lazy": 0,
         "assets": 0,
-        "brotli": { "js": 11868, "css": 1478 }
+        "brotli": { "js": 11962, "css": 1640 }
       },
       "hydrate": { "ms": 27, "spread": [25.9, 29.9], "settledMs": null },
       "interaction": {
@@ -2551,29 +2551,29 @@
       },
       "route": "/",
       "breakdown": [
-        { "source": "package:tailwind-variants", "js": 4176 },
-        { "source": "runtime", "js": 4154 },
-        { "source": "package:phosphor-svelte", "js": 2221 },
+        { "source": "package:tailwind-variants", "js": 4174 },
+        { "source": "runtime", "js": 4152 },
+        { "source": "package:phosphor-svelte", "js": 2220 },
         { "source": "own", "js": 842 },
-        { "source": "item:input-group", "js": 753 },
-        { "source": "item:button", "js": 562 },
-        { "source": "item:input", "js": 348 },
+        { "source": "item:input-group", "js": 789 },
+        { "source": "item:button", "js": 614 },
+        { "source": "item:input", "js": 380 },
         { "source": "item:spinner", "js": 208 },
         { "source": "item:status", "js": 129 }
       ],
       "cases": {}
     },
     "pagination": {
-      "hash": "0684b6b23950dc256ef0e250fd1bb124684604e44e9a723241a66b5ff622fd45",
+      "hash": "22f15d3953f3076c4e70c8781589c91925c6ac441b1d1ab9ae7a76f7b4808373",
       "runtimeHash": "0307e487095336f7753513f83cefc4c9c828be478d8bd5a7e2346dfa4bb2db01",
-      "outputHash": "43cff93823c9bda9e5714f7f980475eb7ddbf2a6de87e8c10284989be18f24d3",
+      "outputHash": "9b6902bf71f70a99dbf088caa5358c33edf1065f741cb2dd241a24be7381e125",
       "run": "2026-11-16T10:13:18.680Z",
       "size": {
-        "js": 12580,
-        "css": 1262,
+        "js": 12650,
+        "css": 1371,
         "lazy": 0,
         "assets": 0,
-        "brotli": { "js": 11251, "css": 1108 }
+        "brotli": { "js": 11365, "css": 1214 }
       },
       "hydrate": { "ms": 45.9, "spread": [39.6, 57.9], "settledMs": null },
       "interaction": {
@@ -2588,11 +2588,11 @@
       },
       "route": "/",
       "breakdown": [
-        { "source": "runtime", "js": 5086 },
-        { "source": "package:tailwind-variants", "js": 4106 },
-        { "source": "own", "js": 1924 },
-        { "source": "package:phosphor-svelte", "js": 1133 },
-        { "source": "item:button", "js": 204 },
+        { "source": "runtime", "js": 5094 },
+        { "source": "package:tailwind-variants", "js": 4112 },
+        { "source": "own", "js": 1926 },
+        { "source": "package:phosphor-svelte", "js": 1135 },
+        { "source": "item:button", "js": 256 },
         { "source": "item:status", "js": 127 }
       ],
       "cases": {}

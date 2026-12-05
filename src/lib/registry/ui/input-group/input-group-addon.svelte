@@ -1,7 +1,7 @@
 <script lang="ts" module>
   import { tv, type VariantProps } from "tailwind-variants/lite";
   export const inputGroupAddonVariants = tv({
-    base: "flex h-auto cursor-text items-center justify-center gap-2 py-2 text-sm font-medium text-muted-foreground select-none group-data-[disabled=true]/input-group:opacity-50 [&>svg:not([class*='size-'])]:size-4",
+    base: "flex h-auto cursor-text items-center justify-center gap-2 py-2 text-sm font-medium text-muted-foreground select-none group-data-[disabled=true]/input-group:opacity-50 [&>svg:not([class*='size-'])]:size-4 forced-colors:group-data-[disabled=true]/input-group:text-[GrayText] forced-colors:group-data-[disabled=true]/input-group:opacity-100",
     variants: {
       align: {
         "inline-start": "order-first pl-3 has-[>button]:-ml-1",

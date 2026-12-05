@@ -40,7 +40,7 @@
   const LOOK =
     "inline-flex h-8 items-center gap-1 rounded border border-input bg-card px-2 text-sm whitespace-nowrap text-foreground";
   const PRESSABLE =
-    "cursor-pointer transition-[color,background-color,border-color] select-none hover:not-aria-pressed:bg-accent hover:not-aria-pressed:text-accent-foreground aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground";
+    "cursor-pointer transition-[color,background-color,border-color] select-none hover:not-aria-pressed:bg-accent hover:not-aria-pressed:text-accent-foreground aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground forced-colors:aria-pressed:border-[CanvasText] forced-colors:aria-pressed:bg-[CanvasText] forced-colors:aria-pressed:text-[Canvas] forced-colors:aria-pressed:forced-color-adjust-none forced-colors:aria-pressed:[--ring:CanvasText]";
 </script>
 
 <script lang="ts">

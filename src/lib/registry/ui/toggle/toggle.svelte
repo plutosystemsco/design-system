@@ -5,10 +5,14 @@
    * A two-state button. Pressed is inverted, the recipe the tooltip uses, so
    * the state is told at a glance and never by a faint tint. `data-state`, not `aria-pressed`: a toggle
    * group's single mode marks its items `aria-checked`, and bits-ui sets
-   * `data-state="on"` in both modes.
+   * `data-state="on"` in both modes. Under forced colours,
+   * pressed is the user's own pair inverted, CanvasText under Canvas, kept
+   * out of the forced palette so Chromium draws no backplate behind its
+   * label, with a CanvasText focus indicator; disabled is GrayText at full
+   * opacity.
    */
   export const toggleVariants = tv({
-    base: "group/toggle inline-flex items-center justify-center gap-2 rounded font-medium whitespace-nowrap transition-[color,background-color,border-color] hover:bg-accent hover:text-accent-foreground disabled:pointer-events-none disabled:opacity-50 data-[state=on]:bg-foreground data-[state=on]:text-background [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+    base: "group/toggle inline-flex items-center justify-center gap-2 rounded font-medium whitespace-nowrap transition-[color,background-color,border-color] hover:bg-accent hover:text-accent-foreground disabled:pointer-events-none disabled:opacity-50 data-[state=on]:bg-foreground data-[state=on]:text-background [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 forced-colors:data-[state=on]:bg-[CanvasText] forced-colors:data-[state=on]:text-[Canvas] forced-colors:data-[state=on]:border-[CanvasText] forced-colors:data-[state=on]:forced-color-adjust-none forced-colors:data-[state=on]:[--ring:CanvasText] forced-colors:disabled:border-[GrayText] forced-colors:disabled:opacity-100 forced-colors:disabled:text-[GrayText] forced-colors:disabled:data-[state=on]:bg-[GrayText] forced-colors:disabled:data-[state=on]:text-[Canvas] forced-colors:disabled:data-[state=on]:border-[GrayText]",
     variants: {
       variant: {
         default: "bg-transparent",

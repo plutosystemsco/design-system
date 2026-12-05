@@ -1,10 +1,13 @@
 /**
  * 027a: the progress bar, tests 47 to 49, on its example views in the
- * project's scheme. Test 48 runs in every engine; its forced-colours half
- * runs where Playwright emulates forced colours, Chromium and Firefox.
+ * project's scheme. Test 48 runs in every engine; its forced-colours half,
+ * its own test since 028 (decision 15), runs where the engine repaints the
+ * mode, Chromium and Firefox.
  */
 import { expect, test } from "../test.ts";
-import { adaptsIn } from "./engines.ts";
+import { notIn } from "./engines.ts";
+import { FORCED_WEBKIT_GAP } from "../status/interactive.ts";
+import { CHANGED } from "./forced/pixels.ts";
 import { contrastRatio } from "../../scripts/contrast.ts";
 import { near, openExample, pixelOf, token } from "./batch-a.ts";
 
@@ -75,24 +78,34 @@ test.describe(
         expect(near(at90, muted), `90%: ${at90} vs ${muted}`).toBe(true);
         const bad = await pixelOf(page, failed, 0.1);
         expect(near(bad, destructive), `${bad} vs ${destructive}`).toBe(true);
+      },
+    );
 
-        // 022: WebKit checks the bar's own colours only; its forced half
-        // is counted in ENGINE_ONLY (adaptsIn), for 028's WebKit gap.
-        if (
-          adaptsIn(
-            "webkit",
-            "forced colours: Playwright's WebKit does not emulate forcedColors",
-          )
-        )
-          return;
+    test(
+      "48. forced colours: the 10% and 90% pixels differ",
+      {
+        annotation: [
+          { type: "check", description: "structure" },
+          { type: "check", description: "forced-colors" },
+        ],
+      },
+      async ({ page }, info) => {
+        // 028 decision 15: WebKit repaints nothing; its `no-user` gap.
+        notIn("webkit", FORCED_WEBKIT_GAP.reason);
         await page.emulateMedia({ forcedColors: "active" });
-        // The bar keeps its own colours: the system does not repaint it.
+        await openExample(page, info, ITEM, "states");
+        const bar = page.getByTestId("progress-40").locator("progress");
+        // 028 decisions 5 and 7: the user's palette draws the bar, a
+        // CanvasText fill on a Canvas track, so the two ends differ.
         const f10 = await pixelOf(page, bar, 0.1);
         const f90 = await pixelOf(page, bar, 0.9);
-        expect(near(f10, primary), `forced 10%: ${f10} vs ${primary}`).toBe(
-          true,
+        const sum = (hex: string) =>
+          [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+        const [a, b] = [sum(f10), sum(f90)];
+        const diff = a.reduce((s, c, i) => s + Math.abs(c - b[i]!), 0);
+        expect(diff, `forced 10% ${f10} against 90% ${f90}`).toBeGreaterThan(
+          CHANGED,
         );
-        expect(near(f90, muted), `forced 90%: ${f90} vs ${muted}`).toBe(true);
       },
     );
 
