@@ -16,23 +16,48 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import type { Page, Route } from "@playwright/test";
 
-/** The page's query: none, the form-level message, or no focus move. */
+/**
+ * The 019f set's queries: none, the form-level message, or no focus move.
+ * 022ak: a set may name its own; a mode is "" or a query, from its "?".
+ */
 export type ProbeMode = "" | "?message" | "?nofocus";
 
 /** The 019f memo's §8.3: the insertion, the second submit, the links, the alert alone. */
 export type ProbeCheck = "K1" | "K2" | "K3" | "K4";
 
-export type ProbeCase = { check: ProbeCheck; page: string; mode: ProbeMode };
+/** 022ak: its checks, one per page's question (its spec, fix 3). */
+export type Check022ak =
+  | "pagination"
+  | "tooltip"
+  | "status"
+  | "spinner"
+  | "two-regions"
+  | "alert-names"
+  | "insertion"
+  | "second-submit"
+  | "at-load";
 
-export type ProbeSet = {
+/** One case: a check, on a page, in a mode. */
+export type ProbeCase<C extends string = string, M extends string = string> = {
+  check: C;
+  page: string;
+  mode: M;
+};
+
+export type ProbeSet<C extends string = string, M extends string = string> = {
   /** The memo's evidence folder, from the repository's root. */
   folder: string;
   /** Its pages, each `<name>.html` in the folder. */
   pages: string[];
-  cases: ProbeCase[];
+  cases: ProbeCase<C, M>[];
+  /** 022ak: each case runs this many times (the config's `repeatEach`). */
+  repeats: number;
 };
 
-const both = (check: ProbeCheck, pages: string[]): ProbeCase[] =>
+const both = (
+  check: ProbeCheck,
+  pages: string[],
+): ProbeCase<ProbeCheck, ProbeMode>[] =>
   pages.flatMap((page) => [
     { check, page, mode: "" as const },
     { check, page, mode: "?message" as const },
@@ -46,7 +71,27 @@ const E = "e-list-text-only";
 const G = "g-list-named-root";
 const H = "h-combined";
 
-export const PROBES: Record<string, ProbeSet> = {
+/** 022ak's pages, in its folder (its spec's table). */
+const PAGINATION = "pagination-end-words";
+const TOOLTIP = "tooltip-described";
+const STATUS = "status-repeat";
+const SPINNER = "spinner-label";
+const REGIONS = "two-regions";
+const NAMES = "alert-names";
+const I = "i-described-named-root";
+const AT_LOAD = "summary-at-load";
+
+const modes = (
+  check: Check022ak,
+  page: string,
+  ms: string[],
+): ProbeCase<Check022ak>[] => ms.map((mode) => ({ check, page, mode }));
+
+/**
+ * Each set, by name. Typed by its own literal, so a set's file sees its
+ * own checks; `SETS` is the same object, read by a name from outside.
+ */
+export const PROBES = {
   /** [The 019f memo](../../context/research/2026-12-04-an-error-summary-every-reader-reads-once.md), §8. */
   "019f": {
     folder:
@@ -70,8 +115,55 @@ export const PROBES: Record<string, ProbeSet> = {
         mode: "?nofocus" as const,
       })),
     ],
-  },
+    repeats: 3,
+  } satisfies ProbeSet<ProbeCheck, ProbeMode>,
+  /**
+   * [022ak](../../context/specifications/022ak-a-probe-set-for-run-9s-rows.md):
+   * run 9's rows 2, 5, 6, 18, 20, 21, 23 and 24, page I (C with G) and the
+   * summary at load. 28 cases, three repeats: 84 runs a pair, 17 a
+   * VoiceOver shard and 28 an NVDA shard (its spec's arithmetic).
+   */
+  "022ak": {
+    folder: "context/research/2026-12-05-a-probe-set-for-run-9s-rows",
+    pages: [PAGINATION, TOOLTIP, STATUS, SPINNER, REGIONS, NAMES, I, AT_LOAD],
+    cases: [
+      // Row 5: Kuiper's end words, the space outside, variant J.
+      ...modes("pagination", PAGINATION, ["?a", "?b", "?j"]),
+      // Row 6: the description before focus, at focus, later (calibration).
+      ...modes("tooltip", TOOLTIP, ["?before", "?atfocus", "?later"]),
+      // Rows 18 and 20: W0 (calibration), W1, W2, W3, a different count.
+      ...modes("status", STATUS, ["", "?w1", "?w2", "?w3", "?different"]),
+      // Row 21: the same label (calibration), a different one.
+      ...modes("spinner", SPINNER, ["", "?different"]),
+      // Rows 23 and 24: an alert and a status set in one task.
+      ...modes("two-regions", REGIONS, [""]),
+      // Row 2: each form alone, all five, and in the error summary's shape.
+      ...modes("alert-names", NAMES, [
+        "?only=1",
+        "?only=2",
+        "?only=3",
+        "?only=4",
+        "?only=5",
+        "",
+        "?summary",
+      ]),
+      // Page I, the markup 019f builds: the insertion, the second submit.
+      ...modes("insertion", I, ["", "?message"]),
+      ...modes("second-submit", I, [""]),
+      // 019f decision 4: the summary at load, focused; the described root.
+      ...modes("at-load", AT_LOAD, [
+        "?a",
+        "?cg",
+        "?cg&describe-root",
+        "?cg&describe-root&message",
+      ]),
+    ],
+    repeats: 3,
+  } satisfies ProbeSet<Check022ak>,
 };
+
+/** Every set, read by a name the config or a request gives. */
+export const SETS: Record<string, ProbeSet> = PROBES;
 
 /** The dispatch input's value for a normal run. */
 export const NO_PROBE = "none";
@@ -86,9 +178,9 @@ export function probeSet(
 ): string | null {
   const given = env.SR_PROBE ?? "";
   if (given === "" || given === NO_PROBE) return null;
-  if (!Object.hasOwn(PROBES, given))
+  if (!Object.hasOwn(SETS, given))
     throw new Error(
-      `SR_PROBE names no probe set: ${JSON.stringify(given)}; the sets are ${Object.keys(PROBES).join(", ")}`,
+      `SR_PROBE names no probe set: ${JSON.stringify(given)}; the sets are ${Object.keys(SETS).join(", ")}`,
     );
   return given;
 }
@@ -123,7 +215,7 @@ export function probeResponse(
     contentType: "text/plain; charset=utf-8",
     body: "not a probe page",
   };
-  const probe = PROBES[set];
+  const probe = SETS[set];
   if (!probe) return missing;
   const { pathname } = new URL(url);
   if (!pathname.startsWith(prefix(set))) return missing;

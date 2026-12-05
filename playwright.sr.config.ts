@@ -1,6 +1,6 @@
 import { withGuidepup } from "@guidepup/playwright";
 import { defineConfig, devices } from "@playwright/test";
-import { probeMatch, probeSet, SUITE_MATCH } from "./tests/sr/probe.ts";
+import { probeMatch, probeSet, SETS, SUITE_MATCH } from "./tests/sr/probe.ts";
 import { reader } from "./tests/sr/reader.ts";
 import { WAIT_MS } from "./tests/sr/sr.ts";
 import { BASE_URL, server } from "./tests/server.ts";
@@ -21,8 +21,9 @@ import { BASE_URL, server } from "./tests/server.ts";
  * actions, and nothing about speech.
  *
  * 022ag: `SR_PROBE=<set>` (a `matrix` dispatch's `probe` input) loads only
- * that set's `probe-<set>.probe.ts`, each test three times with no retries,
- * so timing noise shows as a split; and no web server, since the probe
+ * that set's `probe-<set>.probe.ts`, each test its set's `repeats` times
+ * (022ak; three for both sets) with no retries, so timing noise shows as
+ * a split; and no web server, since the probe
  * pages are routed (`tests/sr/probe.ts`). Unset, empty or `none`, nothing
  * changes: the suite's `.sr.ts` files alone, so a normal run loads no probe.
  */
@@ -47,7 +48,7 @@ const config = withGuidepup({
   // 022 decision 18: speech timing on shared runners. A retried pass is
   // listed as flaky; on a release run it is ledgered (Q2).
   retries: PROBE ? 0 : CI ? 2 : 0,
-  ...(PROBE ? { repeatEach: 3 } : {}),
+  ...(PROBE ? { repeatEach: SETS[PROBE]!.repeats } : {}),
   // 022l: `list` prints each test and its time as it ends, so even a
   // cancelled shard's log shows its pace.
   reporter: CI ? [["blob"], ["list"]] : "list",

@@ -9,6 +9,7 @@
 # 022ag: a probe run hears a research memo's bare-HTML pages under the four
 # reader and browser pairs, and judges nothing (tests/sr/probe.ts):
 #   gh workflow run matrix.yml --ref release/0.13.0 -f probe=019f
+# 022ak: a second set, run 9's rows: -f probe=022ak.
 # It skips checks, browsers and perf, has its own concurrency group, and
 # never qualifies for the release check (its event and its title).
 # 022as: VoiceOver's attempts are recorded (tests/sr/record.ts). What the
@@ -38,7 +39,7 @@ on:
       probe:
         description: "Run a probe set from tests/sr/probe.ts under the readers, and judge nothing"
         type: choice
-        options: [none, "019f"]
+        options: [none, "019f", "022ak"]
         default: none
       record:
         description: "Record VoiceOver's attempts: auto (all on a probe run, failed otherwise), off, failed or all"

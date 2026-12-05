@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>022ak probe: a trigger's description, before and at focus</title>
+<!--
+  022ak probe page tooltip-described.html.
+  Question: is a button's description ("Deploys main to production")
+  spoken with its focus under NVDA with Firefox when aria-describedby is
+  set before focus, or in the focus event's own task? Today N-ff says only
+  "Deploy, button" (tooltip T1, every attempt since run 5). bits-ui 2.20.2
+  opens the tooltip in the trigger's focus handler; the trigger's
+  aria-describedby reaches the DOM at Svelte's next flush, a microtask
+  later, in the same task (the change review, finding 1: seen on
+  /example/tooltip/states/ in all three engines).
+  Rows: 6 (N-ff, tooltip T1), and every pair, since 022an builds the
+  description before focus only if it is read in every pair.
+  From: ../2026-12-04-the-ninth-matrix-run.md, section 4.5.
+  Modes:
+    ?before   the tip and aria-describedby are in the page from load; the
+              tip is shown (opacity) while the trigger has focus
+    ?atfocus  both are added in the focus event's handler
+    ?later    both are added one microtask after the focus handler
+              (queueMicrotask), in the same task: Kuiper's timing. The
+              calibration, which should say "Deploy, button" under N-ff
+  No query is ?before. Blur removes what focus added.
+  Bare HTML, no framework, no Kuiper code: the item's structure, not its source.
+-->
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 2rem; }
+  #tip { display: inline-block; margin-left: .5rem; padding: .25rem .5rem; border: 1px solid #333; opacity: 0; }
+  #trigger:focus + #tip, #tip.open { opacity: 1; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Deploy</h1>
+  <p id="slot"><button type="button" id="trigger">Deploy</button></p>
+</main>
+<script>
+  const q = new URLSearchParams(location.search);
+  const mode = q.has("atfocus") ? "atfocus" : q.has("later") ? "later" : "before";
+  const trigger = document.getElementById("trigger");
+  document.body.setAttribute("data-mode", mode);
+
+  function open() {
+    if (document.getElementById("tip")) return;
+    const tip = document.createElement("div");
+    tip.id = "tip";
+    tip.setAttribute("role", "tooltip");
+    tip.className = "open";
+    tip.textContent = "Deploys main to production";
+    trigger.after(tip);
+    trigger.setAttribute("aria-describedby", "tip");
+  }
+  function close() {
+    document.getElementById("tip")?.remove();
+    trigger.removeAttribute("aria-describedby");
+  }
+
+  if (mode === "before") {
+    const tip = document.createElement("div");
+    tip.id = "tip";
+    tip.setAttribute("role", "tooltip");
+    tip.textContent = "Deploys main to production";
+    trigger.after(tip);
+    trigger.setAttribute("aria-describedby", "tip");
+  } else {
+    trigger.addEventListener("focus", () => {
+      if (mode === "atfocus") open();
+      else queueMicrotask(open);
+    });
+    trigger.addEventListener("blur", close);
+  }
+  document.body.setAttribute("data-view-ready", "");
+</script>
+</body>
+</html>

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>022ak probe: an error summary in the page at load, focused</title>
+<!--
+  022ak probe page summary-at-load.html.
+  Question: a summary in the page at load (announce={false}: no alert, no
+  description on its content), which the app focuses: what does each pair
+  say as focus lands on its root? Today's nameless root gives VoiceOver's
+  group phrase, which carries the title; 019f's named root gives "Error
+  summary group" alone. Does a root described by its title (and message),
+  only while there is no alert, bring the title back to the focus phrase?
+  Rows: none of run 9's; 019f decision 4's accepted cost and its review's
+  finding 3 (condition a). Every pair.
+  From: ../../specifications/019f-an-error-summary-every-reader-reads-once.md,
+  decision 4 and its Landing notes; ../2026-12-05-the-019f-probe-run.md,
+  section 4.4.
+  The summary is built before the ready mark, as a server-rendered page
+  would hold it. The probe focuses the root by script once the page has
+  settled, so the focus phrase is heard apart from the reader's reading of
+  a new page (run 9's row 22). Modes:
+    ?a                today's markup: the root nameless, with no role
+    ?cg               019f's: the root role="group", aria-label "Error summary"
+    &describe-root    the candidate: the root also aria-describedby the
+                      title (and the message), as only a summary with
+                      announce={false} would have it
+    &message          the form-level message paragraph
+  Every case's content node has no role and no aria-describedby. No query
+  is ?a.
+  Bare HTML, no framework, no Kuiper code: the item's structure, not its source.
+-->
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 2rem; max-width: 40rem; }
+  .summary { border: 2px solid #a00; padding: 1rem; margin-bottom: 1.5rem; }
+  .summary:focus-visible { outline: 3px solid #000; outline-offset: 2px; }
+  .summary h2 { font-size: 1.125rem; margin: 0 0 .5rem; }
+  .summary ul { margin: 0; padding: 0; list-style: none; display: grid; gap: .25rem; }
+  .summary p { margin: 0 0 .5rem; }
+  label { display: block; margin-top: 1rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Create a project</h1>
+  <form id="form" novalidate>
+    <div id="slot"></div>
+    <label for="name">Project name</label>
+    <input id="name" name="name">
+    <label for="email">Owner email</label>
+    <input id="email" name="email" type="email">
+    <button type="submit">Create project</button>
+  </form>
+</main>
+<script>
+  const params = new URLSearchParams(location.search);
+  const NAMED = params.has("cg");
+  const DESCRIBED = NAMED && params.has("describe-root");
+  const WITH_MESSAGE = params.has("message");
+  const TITLE = "There is a problem";
+  const MESSAGE = "We could not create your project. Try again.";
+  const ERRORS = [
+    { id: "name", message: "Enter a project name" },
+    { id: "email", message: "Enter the owner's email address" },
+  ];
+
+  function el(tag, attrs = {}, children = []) {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+    for (const c of children) n.append(c);
+    return n;
+  }
+
+  const root = el("div", { id: "summary", class: "summary", tabindex: "-1", "data-slot": "root" });
+  if (NAMED) {
+    root.setAttribute("role", "group");
+    root.setAttribute("aria-label", "Error summary");
+  }
+  // announce={false}: the content node has no role and no description.
+  const content = el("div", { "data-slot": "content" });
+  content.append(el("h2", { id: "summary-title" }, [TITLE]));
+  const body = el("div");
+  const describedBy = ["summary-title"];
+  if (WITH_MESSAGE) {
+    body.append(el("p", { id: "summary-message" }, [MESSAGE]));
+    describedBy.push("summary-message");
+  }
+  const ul = el("ul");
+  for (const e of ERRORS)
+    ul.append(el("li", {}, [el("a", { href: "#" + e.id }, [e.message])]));
+  body.append(ul);
+  content.append(body);
+  root.append(content);
+  if (DESCRIBED) root.setAttribute("aria-describedby", describedBy.join(" "));
+  document.getElementById("slot").append(root);
+
+  document.body.setAttribute("data-view-ready", "");
+</script>
+</body>
+</html>

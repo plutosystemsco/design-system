@@ -361,3 +361,207 @@ describe("022ag: a normal run selects no probe", () => {
     );
   }, 60_000);
 });
+
+/**
+ * 022ak: a probe set for run 9's rows. Its eight pages, 28 cases and three
+ * repeats; the routes; the config; the listing and its shards.
+ */
+const AK = "022ak";
+const AK_FOLDER = "context/research/2026-12-05-a-probe-set-for-run-9s-rows";
+/** Each page, and the modes its cases open it in. */
+const AK_PAGES: Record<string, string[]> = {
+  "pagination-end-words": ["?a", "?b", "?j"],
+  "tooltip-described": ["?before", "?atfocus", "?later"],
+  "status-repeat": ["", "?w1", "?w2", "?w3", "?different"],
+  "spinner-label": ["", "?different"],
+  "two-regions": [""],
+  "alert-names": [
+    "?only=1",
+    "?only=2",
+    "?only=3",
+    "?only=4",
+    "?only=5",
+    "",
+    "?summary",
+  ],
+  "i-described-named-root": ["", "?message"],
+  "summary-at-load": [
+    "?a",
+    "?cg",
+    "?cg&describe-root",
+    "?cg&describe-root&message",
+  ],
+};
+const AK_CASES = [
+  ...AK_PAGES["pagination-end-words"]!.map(
+    (m) => `pagination pagination-end-words${m}`,
+  ),
+  ...AK_PAGES["tooltip-described"]!.map((m) => `tooltip tooltip-described${m}`),
+  ...AK_PAGES["status-repeat"]!.map((m) => `status status-repeat${m}`),
+  ...AK_PAGES["spinner-label"]!.map((m) => `spinner spinner-label${m}`),
+  "two-regions two-regions",
+  ...AK_PAGES["alert-names"]!.map((m) => `alert-names alert-names${m}`),
+  "insertion i-described-named-root",
+  "insertion i-described-named-root?message",
+  "second-submit i-described-named-root",
+  ...AK_PAGES["summary-at-load"]!.map((m) => `at-load summary-at-load${m}`),
+];
+
+describe("022ak: the set resolves every page and mode", () => {
+  const set = () => PROBES[AK]!;
+
+  test("its folder holds its eight pages, each stating its question, rows and memo", () => {
+    expect(set().folder).toBe(AK_FOLDER);
+    expect(set().pages).toEqual(Object.keys(AK_PAGES));
+    for (const p of set().pages) {
+      const file = path.join(AK_FOLDER, `${p}.html`);
+      expect(existsSync(file), p).toBe(true);
+      const head = readFileSync(file, "utf8").match(/<!--([\s\S]*?)-->/)?.[1];
+      expect(head, p).toContain(`022ak probe page ${p}.html`);
+      expect(head, p).toMatch(/Question: \S/);
+      expect(head, p).toMatch(/Rows?: \S/);
+      expect(head, p).toMatch(/From: \.\.\/\S+\.md/);
+      expect(readFileSync(file, "utf8"), p).toContain("data-view-ready");
+    }
+  });
+
+  test("its cases are the 28 of the spec, each a page of the set in one of its modes, none twice; three repeats", () => {
+    expect(set().cases.map(key)).toEqual(AK_CASES);
+    expect(set().cases).toHaveLength(28);
+    for (const c of set().cases) expect(AK_PAGES[c.page]).toContain(c.mode);
+    expect(new Set(set().cases.map(key)).size).toBe(set().cases.length);
+    expect(set().repeats).toBe(3);
+  });
+
+  test("019f's set is unchanged: 27 cases, three repeats", () => {
+    expect(PROBES[SET]!.cases).toHaveLength(27);
+    expect(PROBES[SET]!.repeats).toBe(3);
+  });
+
+  test("022ak is a set; its URLs are under /probe/022ak/", () => {
+    expect(probeSet({ SR_PROBE: AK })).toBe(AK);
+    expect(
+      probeUrl(AK, {
+        check: "at-load",
+        page: "summary-at-load",
+        mode: "?cg&describe-root",
+      }),
+    ).toBe("/probe/022ak/summary-at-load.html?cg&describe-root");
+  });
+});
+
+describe("022ak: the routes serve each file", () => {
+  const base = "http://127.0.0.1:4173";
+
+  test("every page, in each of its modes, is served whole as HTML", () => {
+    for (const [p, modes] of Object.entries(AK_PAGES))
+      for (const m of modes) {
+        const r = probeResponse(AK, `${base}/probe/022ak/${p}.html${m}`);
+        expect(r.status, `${p}${m}`).toBe(200);
+        expect(r.contentType).toBe("text/html; charset=utf-8");
+        expect(r.body).toBe(
+          readFileSync(path.join(AK_FOLDER, `${p}.html`), "utf8"),
+        );
+      }
+  });
+
+  test("another name, a 019f page, a traversal or another path is 404", () => {
+    for (const url of [
+      `${base}/probe/022ak/missing.html`,
+      `${base}/probe/022ak/a-list.html`,
+      `${base}/probe/022ak/status-repeat`,
+      `${base}/probe/022ak/../../../package.json`,
+      `${base}/probe/022ak/%2e%2e%2fpackage.json`,
+      `${base}/probe/022ak/sub/status-repeat.html`,
+      `${base}/probe/019f/status-repeat.html`,
+      `${base}/example/status/variants/`,
+    ])
+      expect(probeResponse(AK, url).status, url).toBe(404);
+    // And 019f's routes do not serve 022ak's pages.
+    expect(
+      probeResponse(SET, `${base}/probe/019f/status-repeat.html`).status,
+    ).toBe(404);
+  });
+
+  test("serveProbe routes only /probe/022ak/", async () => {
+    const routes: { match: (u: URL) => boolean }[] = [];
+    await serveProbe(
+      {
+        route: async (match: unknown) => {
+          routes.push({ match: match as never });
+        },
+      } as never,
+      AK,
+    );
+    expect(routes).toHaveLength(1);
+    const { match } = routes[0]!;
+    expect(match(new URL(`${base}/probe/022ak/alert-names.html?only=2`))).toBe(
+      true,
+    );
+    expect(match(new URL(`${base}/probe/019f/a-list.html`))).toBe(false);
+    expect(match(new URL(`${base}/`))).toBe(false);
+  });
+
+  test("the probe file's afterEach asks for no fixture (022aw)", () => {
+    const source = readFileSync("tests/sr/probe-022ak.probe.ts", "utf8");
+    const hooks = [
+      ...source.matchAll(/test\.afterEach\(\s*async\s*\(([^)]*)\)/g),
+    ];
+    expect(hooks).toHaveLength(1);
+    expect(hooks[0]![1]!.replace(/\s+/g, "")).toBe("{},info");
+  });
+});
+
+describe("022ak: the config and the listing", () => {
+  test("SR_PROBE=022ak: only its probe file, no retries, three repeats, no server, one worker", () => {
+    for (const env of [
+      { CI: "1", SR_READER: "voiceover", SR_PROBE: AK },
+      { SR_PROBE: AK },
+    ]) {
+      const c = ok(load(env));
+      expect(c.testMatch).toEqual(["/probe-022ak\\.probe\\.ts$/"]);
+      expect(c.retries).toBe(0);
+      expect(c.repeatEach).toBe(3);
+      expect(c.webServer).toBe(false);
+      expect(c.workers).toBe(1);
+    }
+  });
+
+  /** `playwright test --list` of the speech config, one project, one shard. */
+  const listed = (project: string, shard?: string) => {
+    const base = { ...process.env };
+    for (const k of ["CI", "SR_READER", "SR_PROBE"]) delete base[k];
+    const r = Bun.spawnSync(
+      [
+        "bun",
+        "--bun",
+        "playwright",
+        "test",
+        "-c",
+        "playwright.sr.config.ts",
+        "--list",
+        `--project=${project}`,
+        ...(shard ? [`--shard=${shard}`] : []),
+      ],
+      { env: { ...base, SR_DRY: "1", SR_PROBE: AK } },
+    );
+    expect(r.exitCode, r.stderr.toString()).toBe(0);
+    return r.stdout
+      .toString()
+      .split("\n")
+      .filter((l) => l.includes(`[${project}] ›`));
+  };
+
+  test("the listing holds the 84 runs of probe-022ak.probe.ts and nothing else", () => {
+    const lines = listed("chromium");
+    expect(lines).toHaveLength(84);
+    expect(lines.every((l) => l.includes("probe-022ak.probe.ts"))).toBe(true);
+  }, 60_000);
+
+  test("CI's shards cut them 17, 17, 17, 17, 16 for VoiceOver and 28, 28, 28 for NVDA", () => {
+    const vo = [1, 2, 3, 4, 5].map((k) => listed("webkit", `${k}/5`).length);
+    expect(vo).toEqual([17, 17, 17, 17, 16]);
+    const nvda = [1, 2, 3].map((k) => listed("firefox", `${k}/3`).length);
+    expect(nvda).toEqual([28, 28, 28]);
+  }, 120_000);
+});

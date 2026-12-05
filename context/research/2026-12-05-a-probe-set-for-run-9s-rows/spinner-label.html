@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>022ak probe: the labelled spinner, its label written back and changed</title>
+<!--
+  022ak probe page spinner-label.html.
+  Question: is a spinner's status label spoken when it is emptied and
+  written back the same ("Loading runs"), and when it is written as
+  different words ("Loading builds")? spinner.sr.ts writes the same label
+  back, which is row 18's case, not a change; if the different label is
+  not spoken under VO chr either, row 21 has a second cause.
+  Rows: 21 (spinner, VO chr), and every pair as a control.
+  From: ../2026-12-04-chromiums-part-in-voiceover-with-chrome.md, sections
+  2.8 and 5.2; ../2026-12-04-the-ninth-matrix-run.md, section 4.8.
+  The probe empties the label outside any window and writes it as the
+  window's action, by script, as spinner.sr.ts does. Modes:
+    (none)      the same label, "Loading runs": the calibration, which
+                should fail under VO chr as row 21 does
+    ?different  "Loading builds"
+  The page itself ignores the query.
+  Bare HTML, no framework, no Kuiper code: the item's structure, not its source.
+-->
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 2rem; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border-width: 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Spinner</h1>
+  <!-- Kuiper's labelled spinner, as it renders. -->
+  <span data-slot="spinner" role="status" style="display:inline-flex;align-items:center"><svg aria-hidden="true" width="16" height="16"></svg><span id="l" class="sr-only">Loading runs</span></span>
+</main>
+<script>
+  document.body.setAttribute("data-view-ready", "");
+</script>
+</body>
+</html>
