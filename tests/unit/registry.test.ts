@@ -2817,3 +2817,111 @@ describe("029 T18: the changelog's bullets for scoped schemes", () => {
       expect(text, word).toContain(word);
   });
 });
+
+/**
+ * 019f criterion 10: the error-summary page and the item's header comment
+ * say the root is a named group and the alert is described. The page's
+ * markup is read as text: `<code>` as backticks, tags dropped.
+ */
+describe("019f: the page and the comment", () => {
+  const source = readFileSync(
+    "src/routes/(site)/components/error-summary/+page.svelte",
+    "utf8",
+  );
+  const text = (markup: string) =>
+    markup
+      .replace(/\{"(\{[^}]*\})"\}/g, "$1")
+      .replace(/<code>([\s\S]*?)<\/code>/g, "`$1`")
+      .replace(/<[^>]+>/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  const part = (head: string) => {
+    const at = source.indexOf(`<strong>${head}</strong>`);
+    if (at < 0) return "";
+    return text(source.slice(at, source.indexOf("</ul>", at)));
+  };
+
+  test.each(["group named", "described by its title"])(
+    "What Kuiper provides holds %p",
+    (line) => {
+      expect(part("What Kuiper provides.")).toContain(line);
+    },
+  );
+
+  test.each([
+    "name it with `label`",
+    "`aria-labelledby`",
+    "Never pass an empty one",
+    "names the box as focus lands",
+    "its own row",
+  ])("Your part holds %p", (line) => {
+    expect(part("Your part.")).toContain(line);
+  });
+
+  test("the item's header comment names label and says the alert is described", () => {
+    const item = readFileSync(
+      "src/lib/registry/ui/error-summary/error-summary.svelte",
+      "utf8",
+    );
+    const markup = item.slice(item.lastIndexOf("</script>"));
+    const comment = /<!--([\s\S]*?)-->/.exec(markup)?.[1] ?? "";
+    expect(comment).toContain("`label`");
+    expect(comment).toContain("described by its title");
+  });
+});
+
+/**
+ * 019f criterion 11: the 0.13.0 entry's bullet for the named group and the
+ * description, the folded 019 bullet's new sentence, and the upgrade step.
+ */
+describe("019f: the changelog and the migration note", () => {
+  const log = readFileSync("CHANGELOG.md", "utf8");
+  const { first, second } = foldedParts(log);
+  const lines = first.split("\n");
+  const OPENING =
+    "- `error-summary`: **interface change.** A new optional prop, `label`";
+  const ours = lines.filter((l) => l.startsWith(OPENING));
+
+  test("one bullet, right after 022t's two, naming what an app must know, and ending with See also", () => {
+    expect(ours).toHaveLength(1);
+    const blocks = lines.findIndex((l) =>
+      l.startsWith("- `sign-in`, `sign-up`, `settings`: no interface change."),
+    );
+    expect(blocks).toBeGreaterThan(-1);
+    expect(lines.indexOf(ours[0]!)).toBe(blocks + 1);
+    for (const word of [
+      "`label`",
+      "`aria-describedby`",
+      "`aria-labelledby`",
+      '"Error summary"',
+      '`getByRole("group"',
+      "`exact: true`",
+      "`announce={false}`",
+      "320 px",
+      "`add error-summary`",
+    ])
+      expect(ours[0], word).toContain(word);
+    expect(ours[0]).toEndWith(
+      ' See also `error-summary` under "Also since 0.11.0", below.',
+    );
+  });
+
+  test("the folded 019 bullet no longer says the root has no role, and names label", () => {
+    const folded = second
+      .split("\n")
+      .filter((l) => l.startsWith("- `error-summary`: "));
+    expect(folded).toHaveLength(1);
+    expect(folded[0]).not.toContain("has no role");
+    expect(folded[0]).toContain("`label`");
+  });
+
+  test("the upgrade step for error-summary names label, role group and exact: true", async () => {
+    const { SECTIONS } = await import("../../src/lib/site/upgrade/0.13.0.ts");
+    const step = SECTIONS.flatMap((s) => s.steps).filter((s) =>
+      s.text.startsWith("`error-summary`:"),
+    );
+    expect(step).toHaveLength(1);
+    for (const word of ["`label`", '`role="group"`', "`exact: true`"])
+      expect(step[0]!.text, word).toContain(word);
+  });
+});
