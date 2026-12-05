@@ -1,0 +1,107 @@
+# Probe run 47479479248: counts per window. Made by tables.py.
+#
+# Counts: title/m1/m2/m3[/paragraph], one cell per repeat 0, 1, 2; "-" a repeat with no record.
+# m1 "Enter a project name", m2 "Enter the owner's email address", m3 "Choose who can see the project",
+# paragraph "We could not create your project. Try again." (?message only).
+# "*" the window holds "There is a problem and N more item(s) group" (the title in the focus phrase).
+# "+" the window holds "Error summary group" (the named root's focus phrase).
+# Columns: page and mode | N-chr | N-ff | VO chr | VO wk
+
+== K1, window "after"
+| a-list | 1/1/1/1 1/1/1/1 1/1/1/1 | 1/2/2/2 1/2/2/2 1/2/2/2 | 1/2/2/2 1/2/2/0 1/2/2/2 | 1/1/1/1 1/1/1/1 1/1/1/1 |
+| a-list?message | 0/1/1/1/1 0/1/1/1/1 0/1/1/1/1 | 0/1/1/1/1 0/1/1/1/1 0/1/1/1/1 | 2/2/2/2/1* 1/2/2/2/1 2/2/2/2/1* | 1/1/1/1/1 1/1/1/1/1 1/1/1/1/1 |
+| b-box | 0/3/3/3 0/3/3/3 0/3/3/3 | 0/3/3/3 0/3/3/3 0/3/3/3 | 1/2/2/2 1/2/2/2 2/2/2/2* | - 1/1/1/1 1/1/1/1 |
+| b-box?message | 0/3/3/3/1 0/3/3/3/1 0/3/3/3/1 | 0/3/3/3/1 0/3/3/3/1 0/3/3/3/1 | 2/2/2/2/1* 2/2/2/2/1* 1/2/2/2/1 | 1/1/1/1/1 1/1/1/1/1 1/1/1/1/1 |
+| c-list-described | 1/1/1/1 1/1/1/1 1/1/1/1 | 1/1/1/1 1/1/1/1 1/1/1/1 | 1/2/2/2 1/2/2/0 1/0/0/0 | 1/1/1/1 1/1/1/1 1/1/1/1 |
+| c-list-described?message | 1/1/1/1/1 1/1/1/1/1 1/1/1/1/1 | 1/1/1/1/1 1/1/1/1/1 1/1/1/1/1 | 1/2/2/2/1 1/2/2/2/1 1/2/2/2/1 | 1/1/1/1/1 1/1/0/0/1 1/1/1/1/1 |
+| d-list-described-labelled-links | 1/1/1/1 1/1/1/1 1/1/1/1 | 1/1/1/1 1/1/1/1 1/1/1/1 | 1/2/0/0 1/2/2/2 1/2/2/2 | 1/2/2/2 1/2/2/2 1/2/2/2 |
+| d-list-described-labelled-links?message | 1/1/1/1/1 1/1/1/1/1 1/1/1/1/1 | 1/1/1/1/1 1/1/1/1/1 1/1/1/1/1 | 1/2/2/2/1 2/2/2/2/1* 1/2/2/2/1 | 1/2/2/2/1 1/2/2/2/1 1/2/2/2/1 |
+| e-list-text-only | 1/0/0/0 1/0/0/0 1/0/0/0 | 1/1/1/1 1/1/1/1 1/1/1/1 | 1/1/1/1 1/1/1/1 1/1/1/1 | 1/1/1/1 1/1/1/1 1/1/1/1 |
+| e-list-text-only?message | 0/0/0/0/1 0/0/0/0/1 0/0/0/0/1 | 0/0/0/0/1 0/0/0/0/1 0/0/0/0/1 | 1/1/1/1/1 1/1/1/1/1 2/1/1/1/1* | 1/1/1/1/1 1/1/1/1/1 1/1/1/1/1 |
+| g-list-named-root | 1/1/1/1 1/1/1/1 1/1/1/1 | 1/2/2/2 1/2/2/2 1/2/2/2 | 1/2/2/2 1/2/2/2 1/2/2/2 | 1/1/1/1 1/1/1/1 1/1/1/1 |
+| g-list-named-root?message | 0/1/1/1/1 0/1/1/1/1 0/1/1/1/1 | 0/1/1/1/1 0/1/1/1/1 0/1/1/1/1 | 1/2/2/2/1+ 1/2/2/2/1+ 1/2/2/2/1 | 1/1/1/1/1 1/1/1/1/1 1/1/1/1/1 |
+| h-combined | 1/1/1/1 1/1/1/1 1/1/1/1 | 1/1/1/1 1/1/1/1 1/1/1/1 | 1/2/2/2 1/2/2/2 1/2/2/2 | 1/2/2/2 1/2/2/2 1/2/2/2 |
+| h-combined?message | 1/1/1/1/1 1/1/1/1/1 1/1/1/1/1 | 1/1/1/1/1 1/1/1/1/1 1/1/1/1/1 | 1/2/2/2/1 1/2/2/2/1 1/2/2/2/1 | 1/2/2/2/1 1/2/2/2/1 1/2/2/2/1 |
+
+== K2, window "first"
+| a-list | 1/1/1/1 1/1/1/1 1/1/1/1 | 1/2/2/2 1/2/2/2 1/2/2/2 | 2/2/2/2* 1/2/2/2 1/2/2/2 | 1/1/1/1 1/1/1/1 1/1/1/1 |
+| a-list?message | 0/1/1/1/1 0/1/1/1/1 0/1/1/1/1 | 0/1/1/1/1 0/1/1/1/1 0/1/1/1/1 | 1/2/2/2/1 1/2/2/2/1 1/2/2/2/1 | 1/1/1/1/1 1/1/1/1/1 1/1/1/1/1 |
+| c-list-described | 1/1/1/1 1/1/1/1 1/1/1/1 | 1/1/1/1 1/1/1/1 1/1/1/1 | 1/2/2/2 1/2/2/2 1/2/2/2 | 1/1/1/1 1/1/1/1 1/1/1/1 |
+| c-list-described?message | 1/1/1/1/1 1/1/1/1/1 1/1/1/1/1 | 1/1/1/1/1 1/1/1/1/1 1/1/1/1/1 | 1/2/2/2/1 1/2/2/2/1 1/2/2/2/1 | 1/1/1/1/1 1/1/1/1/1 1/1/1/1/1 |
+| d-list-described-labelled-links | 1/1/1/1 1/1/1/1 1/1/1/1 | 1/1/1/1 1/1/1/1 1/1/1/1 | 1/2/2/2 1/2/2/2 1/2/2/2 | 1/2/2/2 1/2/2/2 1/2/2/2 |
+| d-list-described-labelled-links?message | 1/1/1/1/1 1/1/1/1/1 1/1/1/1/1 | 1/1/1/1/1 1/1/1/1/1 1/1/1/1/1 | 1/2/2/2/1 1/2/2/2/1 1/2/2/2/1 | 1/2/2/2/1 1/2/2/2/1 1/2/2/2/1 |
+| h-combined | 1/1/1/1 1/1/1/1 1/1/1/1 | 1/1/1/1 1/1/1/1 1/1/1/1 | 1/2/2/2+ 1/2/2/2+ 1/2/2/2 | 1/2/2/2 1/2/2/2 1/2/2/2 |
+| h-combined?message | 1/1/1/1/1 1/1/1/1/1 1/1/1/1/1 | 1/1/1/1/1 1/1/1/1/1 1/1/1/1/1 | 1/2/2/2/1 1/2/2/2/1 1/2/2/2/1 | 1/2/2/2/1 1/2/2/2/1 1/2/2/2/1 |
+
+== K2, window "second"
+| a-list | 1/1/1/1 1/1/1/1 1/1/1/1 | 1/2/2/2 1/2/2/2 1/2/2/2 | 1/2/2/2 1/2/2/2 1/2/2/2 | 1/1/1/1 1/1/1/1 1/1/1/1 |
+| a-list?message | 0/1/1/1/1 0/1/1/1/1 0/1/1/1/1 | 0/1/1/1/1 0/1/1/1/1 0/1/1/1/1 | 1/2/2/2/1 1/2/2/2/1 1/2/2/2/1 | 1/1/1/1/1 1/1/1/1/1 1/1/1/1/1 |
+| c-list-described | 1/1/1/1 1/1/1/1 1/1/1/1 | 1/1/1/1 1/1/1/1 1/1/1/1 | 1/2/2/2 1/2/2/2 1/2/2/2 | 1/1/1/1 1/1/1/1 1/1/1/1 |
+| c-list-described?message | 1/1/1/1/1 1/1/1/1/1 1/1/1/1/1 | 1/1/1/1/1 1/1/1/1/1 1/1/1/1/1 | 1/2/2/2/1 1/2/2/2/1 1/2/2/2/1 | 1/1/1/1/1 1/1/1/1/1 1/1/1/1/1 |
+| d-list-described-labelled-links | 1/1/1/1 1/1/1/1 1/1/1/1 | 1/1/1/1 1/1/1/1 1/1/1/1 | 1/2/2/2 1/2/2/2 2/2/2/2* | 1/2/2/2 1/2/2/2 1/2/2/2 |
+| d-list-described-labelled-links?message | 1/1/1/1/1 1/1/1/1/1 1/1/1/1/1 | 1/1/1/1/1 1/1/1/1/1 1/1/1/1/1 | 1/0/0/0/0 1/2/2/2/1 1/2/2/2/1 | 1/2/2/2/1 1/2/2/2/1 1/2/2/2/1 |
+| h-combined | 1/1/1/1 1/1/1/1 1/1/1/1 | 1/1/1/1 1/1/1/1 1/1/1/1 | 1/2/2/2 1/2/2/2 1/2/2/2 | 1/2/2/2 1/2/2/2 1/2/2/2 |
+| h-combined?message | 1/1/1/1/1 1/1/1/1/1 1/1/1/1/1 | 1/1/1/1/1 1/1/1/1/1 1/1/1/1/1 | 1/2/2/2/1 1/2/2/2/1+ 1/0/0/0/0 | 1/2/2/2/1 1/2/2/2/1 1/2/2/2/1 |
+
+== K3, window "insertion"
+| a-list | 1/1/1/1 1/1/1/1 1/1/1/1 | 1/2/2/2 1/2/2/2 1/2/2/2 | 1/2/2/2 1/2/2/2 1/2/2/2 | 1/1/1/1 1/1/1/1 1/1/1/1 |
+| d-list-described-labelled-links | 1/1/1/1 1/1/1/1 1/1/1/1 | 1/1/1/1 1/1/1/1 1/1/1/1 | 1/2/2/2 1/2/2/2 2/2/2/2* | 1/2/2/2 1/2/2/2 1/2/2/2 |
+| h-combined | 1/1/1/1 1/1/1/1 1/1/1/1 | 1/1/1/1 1/1/1/1 1/1/1/1 | 1/2/2/2 1/2/2/2 1/2/2/2 | 1/2/2/2 1/2/2/2 1/2/2/2 |
+
+== K4, window "after"
+| a-list?nofocus | 1/1/1/1 1/1/1/1 1/1/1/1 | 1/2/2/2 1/2/2/2 1/2/2/2 | 1/2/2/2 1/2/2/2 1/2/2/2 | 1/1/1/1 1/1/1/1 1/1/1/1 |
+| c-list-described?nofocus | 1/1/1/1 1/1/1/1 1/1/1/1 | 1/1/1/1 1/1/1/1 1/1/1/1 | 1/2/2/2 1/2/2/2 1/2/2/2 | 1/1/1/1 1/1/1/1 1/1/1/1 |
+
+# Advisory verdicts: runs with no advisory fault, of runs, and the rules that faulted.
+# Columns: check | page and mode | N-chr | N-ff | VO chr | VO wk
+| K1 | a-list | 3/3  | 0/3 L3 | 0/3 L1,L3 | 3/3  |
+| K1 | a-list?message | 0/3 L1 | 0/3 L1 | 0/3 L3 | 3/3  |
+| K1 | b-box | 0/3 L1,L3 | 0/3 L1,L3 | 0/3 L3 | 2/2  |
+| K1 | b-box?message | 0/3 L1,L3 | 0/3 L1,L3 | 0/3 L3 | 3/3  |
+| K1 | c-list-described | 3/3  | 3/3  | 0/3 L1,L3 | 3/3  |
+| K1 | c-list-described?message | 3/3  | 3/3  | 0/3 L3 | 2/3 L1 |
+| K1 | d-list-described-labelled-links | 3/3  | 3/3  | 0/3 L1,L3 | 0/3 L3 |
+| K1 | d-list-described-labelled-links?message | 3/3  | 3/3  | 0/3 L3 | 0/3 L3 |
+| K1 | e-list-text-only | 0/3 L1 | 3/3  | 3/3  | 3/3  |
+| K1 | e-list-text-only?message | 0/3 L1 | 0/3 L1 | 2/3 L3 | 3/3  |
+| K1 | g-list-named-root | 3/3  | 0/3 L3 | 0/3 L3 | 3/3  |
+| K1 | g-list-named-root?message | 0/3 L1 | 0/3 L1 | 0/3 L3 | 3/3  |
+| K1 | h-combined | 3/3  | 3/3  | 0/3 L3 | 0/3 L3 |
+| K1 | h-combined?message | 3/3  | 3/3  | 0/3 L3 | 0/3 L3 |
+| K2 | a-list | 3/3  | 0/3 L3 | 0/3 L3 | 3/3  |
+| K2 | a-list?message | 0/3 L1 | 0/3 L1 | 0/3 L3 | 3/3  |
+| K2 | c-list-described | 3/3  | 3/3  | 0/3 L3 | 3/3  |
+| K2 | c-list-described?message | 3/3  | 3/3  | 0/3 L3 | 3/3  |
+| K2 | d-list-described-labelled-links | 3/3  | 3/3  | 0/3 L3 | 0/3 L3 |
+| K2 | d-list-described-labelled-links?message | 3/3  | 3/3  | 0/3 L1,L3 | 0/3 L3 |
+| K2 | h-combined | 3/3  | 3/3  | 0/3 L3 | 0/3 L3 |
+| K2 | h-combined?message | 3/3  | 3/3  | 0/3 L1,L3 | 0/3 L3 |
+| K3 | a-list | 3/3  | 3/3  | 3/3  | 3/3  |
+| K3 | d-list-described-labelled-links | 3/3  | 3/3  | 3/3  | 3/3  |
+| K3 | h-combined | 3/3  | 3/3  | 3/3  | 3/3  |
+| K4 | a-list?nofocus | 3/3  | 0/3 L3 | 0/3 L3 | 3/3  |
+| K4 | c-list-described?nofocus | 3/3  | 3/3  | 0/3 L3 | 3/3  |
+
+# The title fault (019c) and lost messages, over every insertion window.
+('N-chr', 'named root') windows=27 title-in-group-phrase=0 error-summary-group=0 lost-a-message=0
+('N-chr', 'nameless root') windows=72 title-in-group-phrase=0 error-summary-group=0 lost-a-message=0
+('N-chr', 'nofocus') windows=6 title-in-group-phrase=0 error-summary-group=0 lost-a-message=0
+('N-ff', 'named root') windows=27 title-in-group-phrase=0 error-summary-group=0 lost-a-message=0
+('N-ff', 'nameless root') windows=72 title-in-group-phrase=0 error-summary-group=0 lost-a-message=0
+('N-ff', 'nofocus') windows=6 title-in-group-phrase=0 error-summary-group=0 lost-a-message=0
+('VO chr', 'named root') windows=27 title-in-group-phrase=0 error-summary-group=5 lost-a-message=1
+('VO chr', 'nameless root') windows=72 title-in-group-phrase=10 error-summary-group=0 lost-a-message=5
+     K1 d-list-described-labelled-links?message r1 after
+     K1 a-list?message r0 after
+     K1 b-box?message r0 after
+     K2 a-list r0 first
+     K1 a-list?message r2 after
+     K1 b-box r2 after
+     K1 e-list-text-only?message r2 after
+     K1 b-box?message r1 after
+     K2 d-list-described-labelled-links r2 second
+     K3 d-list-described-labelled-links r2 insertion
+('VO chr', 'nofocus') windows=6 title-in-group-phrase=0 error-summary-group=0 lost-a-message=0
+('VO wk', 'named root') windows=27 title-in-group-phrase=0 error-summary-group=0 lost-a-message=0
+('VO wk', 'nameless root') windows=71 title-in-group-phrase=0 error-summary-group=0 lost-a-message=1
+('VO wk', 'nofocus') windows=6 title-in-group-phrase=0 error-summary-group=0 lost-a-message=0
