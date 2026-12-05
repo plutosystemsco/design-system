@@ -36,19 +36,20 @@ describe("018 decision 4: Updated", () => {
 
   // 020: kuiper-theme is named in the 0.13.0 entry, as renamed. 023 names
   // button too (its doc comments). 020d test 9: the 0.13.0 entry holds every
-  // change since 0.11.0, so kbd, error-summary and product-home read 0.13.0, and meter,
-  // which arrived in 0.4.0 and never changed after, stands for an older release.
-  test("a changed item reads its newest release: kuiper-theme, kbd, error-summary and product-home 0.13.0; meter 0.4.0", () => {
+  // change since 0.11.0, so kbd, error-summary and product-home read 0.13.0.
+  // 028 changed meter (drawn under forced colours), so status, which
+  // arrived in 0.3.0 and never changed after, stands for an older release.
+  test("a changed item reads its newest release: kuiper-theme, kbd, error-summary, product-home and meter 0.13.0; status 0.3.0", () => {
     expect(updated["kuiper-theme"]).toBe("0.13.0");
-    for (const name of ["kbd", "error-summary", "product-home"])
+    for (const name of ["kbd", "error-summary", "product-home", "meter"])
       expect(updated[name], name).toBe("0.13.0");
-    expect(updated.meter).toBe("0.4.0");
+    expect(updated.status).toBe("0.3.0");
   });
 
   // 020: tooltip changed in 0.13.0 (its context key). 023 changed card's
-  // source, so label stands for an item that never changed.
-  test("a never-changed item reads the release it arrived in: label 0.2.0; tooltip, changed in 0.13.0, reads 0.13.0", () => {
-    expect(updated.label).toBe("0.2.0");
+  // source, and 028 label's, so skeleton stands for an item that never changed.
+  test("a never-changed item reads the release it arrived in: skeleton 0.2.0; tooltip, changed in 0.13.0, reads 0.13.0", () => {
+    expect(updated.skeleton).toBe("0.2.0");
     expect(updated.tooltip).toBe("0.13.0");
   });
 

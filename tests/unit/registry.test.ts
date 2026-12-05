@@ -2727,3 +2727,53 @@ describe("022t: the changelog", () => {
     expect(lines.indexOf(blocks[0]!)).toBe(lines.indexOf(item[0]!) + 1);
   });
 });
+
+/**
+ * 028 criterion 14: one bullet per item whose source 028 changed, in
+ * decision 18's form, and no section in the upgrade guide, which holds
+ * interface changes alone.
+ */
+describe("028: the changelog", () => {
+  const log = readFileSync("CHANGELOG.md", "utf8");
+  const entry = foldedParts(log).first;
+  const forced = entry
+    .split("\n")
+    .filter((l) => /^- `[a-z-]+`: drawn under forced colours \(/.test(l));
+  // pagination carried its forced-colours mark from 027b, before 028.
+  const BEFORE_028 = ["pagination"];
+
+  // An item new in 0.13.0 has one bullet (026 test 38, 027 test 2); its
+  // forced-colours look is a sentence in it.
+  const NEW_IN_0130 = ["progress", "toast", "tag"];
+
+  test("each item 028 changed has one bullet, and no other item has one", async () => {
+    const { CHANGED_ITEMS } = await import("../e2e/forced/cases.ts");
+    const named = forced.map((l) => /^- `([a-z-]+)`/.exec(l)![1]!);
+    expect(new Set(named).size).toBe(named.length);
+    expect([...named].sort()).toEqual(
+      CHANGED_ITEMS.filter(
+        (i) => !BEFORE_028.includes(i) && !NEW_IN_0130.includes(i),
+      ).sort(),
+    );
+    for (const name of NEW_IN_0130) {
+      const own = entry
+        .split("\n")
+        .filter((l) => l.startsWith(`- \`${name}\`: new, a \`registry:ui\`.`));
+      expect(own, name).toHaveLength(1);
+      expect(own[0], name).toContain("Under forced colours");
+    }
+  });
+
+  test("each bullet says no interface change", () => {
+    for (const l of forced) {
+      expect(l, l.slice(0, 40)).toContain("; no interface change.");
+      expect(l).not.toContain("**interface change.**");
+    }
+  });
+
+  test("the upgrade guide has no forced-colours section", () => {
+    const guide = readFileSync("src/lib/site/upgrade/0.13.0.ts", "utf8");
+    expect(guide.toLowerCase()).not.toContain("forced colours");
+    expect(guide.toLowerCase()).not.toContain("forced-colors");
+  });
+});
