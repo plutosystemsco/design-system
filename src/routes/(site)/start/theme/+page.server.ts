@@ -15,10 +15,14 @@ export const load: PageServerLoad = () => {
   ) as unknown as Theme;
   const keys = Object.keys(item.css);
   const families = readTokens().type.families;
+  // 029d decision 7: the `initial` lines make no utility, so they are counted apart.
+  const theme = Object.values(item.cssVars.theme);
+  const initial = theme.filter((value) => value === "initial").length;
   return {
     light: Object.keys(item.cssVars.light).length,
     dark: Object.keys(item.cssVars.dark).length,
-    theme: Object.keys(item.cssVars.theme).length,
+    theme: theme.length - initial,
+    initial,
     utilities: keys
       .filter((k) => k.startsWith("@utility "))
       .map((k) => k.slice("@utility ".length)),

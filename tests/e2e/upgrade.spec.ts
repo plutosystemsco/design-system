@@ -340,7 +340,7 @@ test.describe("020b: the guide fits its column", () => {
 
 /**
  * 029 T18, decision 18: the guide's section `029`, after 020's, its twelve
- * steps in decision 18's order.
+ * steps in decision 18's order, and `029d`'s one step after the sixth.
  */
 test.describe("029 T18: the guide's section on light and dark", () => {
   const STEPS = [
@@ -350,6 +350,8 @@ test.describe("029 T18: the guide's section on light and dark", () => {
     /^If your app allows the head script by a Content Security Policy hash/,
     /^Nothing this release adds to your CSS needs deleting yet/,
     /^Make a part of the page light or dark with `?data-scheme`?/,
+    // 029d decision 6: its one step, in this section.
+    /^The update also replaces each `?--code-…: var\(--code-…\)`? line/,
     /^A `?\.dark`? or `?data-scheme`? element now paints/,
     /^Your own `?dark:`? classes keep working until 0\.15\.0/,
     /^Overlays opened inside a scoped part open in the page's scheme/,
@@ -358,7 +360,7 @@ test.describe("029 T18: the guide's section on light and dark", () => {
     /^With scripts off, pages now follow the reader's system/,
   ];
 
-  test("it follows 020's, and holds the twelve steps in order", async ({
+  test("it follows 020's, and holds the thirteen steps in order", async ({
     page,
   }) => {
     await page.goto(GUIDE);
@@ -369,9 +371,9 @@ test.describe("029 T18: the guide's section on light and dark", () => {
     const texts = (
       await page.locator('[data-section="029"] [data-step]').allTextContents()
     ).map((t) => t.replace(/\s+/g, " ").trim());
-    expect(texts).toHaveLength(12);
+    expect(texts).toHaveLength(13);
     texts.forEach((t, i) => expect(t, `step ${i + 1}`).toMatch(STEPS[i]));
     expect(texts[1]).toContain("Features.LightDark");
-    expect(texts[9]).toContain("lower-case");
+    expect(texts[10]).toContain("lower-case");
   });
 });
