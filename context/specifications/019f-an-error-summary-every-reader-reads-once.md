@@ -525,3 +525,9 @@ The item's page, taken whole, differs in all 12 pairs, and only by its words: th
 #### Finding 3, for run B: what it must show
 
 As criteria 13 to 15 state, in each pair: the new test passes in all four; the five summary tests pass under N-chr, N-ff and VO wk; under VO chr each fails with exactly one L3 per message it judges and nothing else, inside decision 8's lost-message bounds; the three link tests pass; 0 title faults and 0 group phrases under VO chr. NVDA's insertion phrase is expected to begin "Error summary, grouping. alert, There is a problem". The dry facts do not affect a real run: `Sr.judge` checks them only when dry.
+
+#### The change review's fixes for landing B (the lane-I builder)
+
+- **B1:** "Your part" now says "Never pass an empty one: VoiceOver with Chrome may then say the title twice." The evidence is VoiceOver with Chrome's group phrase in 10 of 72 nameless windows, not every window or every browser. Decision 15's quoted sentence is read in this form.
+- **B2:** the folded `019` bullet now says "No export or class name changes, and the box looks the same; the new props are `attempt` and `label` (above)." Against 0.11.0, both props are new.
+- **B4:** the Status line is the design lead's to set at merge. Nothing in these notes says landing B has landed.

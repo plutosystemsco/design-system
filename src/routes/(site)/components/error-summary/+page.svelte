@@ -101,8 +101,8 @@
         </li>
         <li>
           Pass <code>label</code> in the page's language. Never pass an empty one:
-          a nameless summary makes VoiceOver say the title twice. A page with two
-          summaries may name each.
+          VoiceOver with Chrome may then say the title twice. A page with two summaries
+          may name each.
         </li>
         <li>
           Give the summary its own row: beside a wide sibling, its words may
