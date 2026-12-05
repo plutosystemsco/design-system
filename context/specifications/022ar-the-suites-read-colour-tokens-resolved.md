@@ -1,6 +1,6 @@
 # 022ar — the suites read colour tokens resolved
 
-- **Status:** built 2026-12-04, for its change review. Lane E (the shared harness, `tests/e2e/pages.ts`, and the browser specs' reads).
+- **Status:** landed 2026-12-04, after its change review (land). Lane E (the shared harness, `tests/e2e/pages.ts`, and the browser specs' reads).
 - **Date:** 2026-12-04
 - **Author:** a lane-E builder
 - **Kind:** small change (`context/README.md`: a fix with no interface change, no new token or dependency). It changes how the browser suites read a colour token, and no item, token or page. No research memo of its own and no spec review. Its check is seen failing first, and the built change is reviewed by someone who did not write it (constitution §5).
@@ -93,3 +93,5 @@ The same 4 fail before and after: `code.spec.ts` E6 and E7, in each project. The
 **Interface.** None for an app: test files only. Inside the suites, `cssVar()` is gone; a branch built before this that calls it fails `bun run check`, so it shows at merge.
 
 **The scorecard:** no row moves (a harness change). It unblocks `029`'s criterion 19.
+
+**The change review** ([`../reviews/022ar-the-suites-read-colour-tokens-resolved-pr-2026-12-04.md`](../reviews/022ar-the-suites-read-colour-tokens-resolved-pr-2026-12-04.md)): land, 0 High, 0 Medium, 7 Low. The reviewer re-ran both proofs and matched the builder's figures (on `029`'s tree, 328 failures to 17, all `029`'s own or E6 and E7). The Lows stand as notes for a later lane-E small change: the helper should throw under forced colours, where Chromium paints a scope's dark arm but the probe reads the light (1); a token holding `currentColor`, or an author `!important` rule matching the probe, resolves wrongly without throwing, though neither exists today (2); the `.dark` and frame test cases are narrower than `029`'s (3, 4); `colourToHex` clamps and rounds instead of refusing (5); the count is 58 `cssVar` calls, not 57 (6); undisposed handles and an idle ternary (7). For `029`: `expectRingOutline`'s grounds lack `[data-scheme]`, which matters only if a focus stop sits inside a scope.
