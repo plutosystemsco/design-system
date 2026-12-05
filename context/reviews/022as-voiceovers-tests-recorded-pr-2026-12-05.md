@@ -1,7 +1,7 @@
 # Review of 022as — VoiceOver's tests recorded, per attempt
 
 - **Date:** 2026-12-05
-- **Status:** in review. Lands with fixes: findings 1 and 2 (Medium) are fixed, or answered in writing, before it merges. The five Lows may follow in a later lane-E change.
+- **Status:** dispositioned; lands. The first review found 2 Medium and 5 Low, and asked for both Mediums to be fixed before merging. The builder's answer (`c7b2274`, `ba6b912`, `e94e71e`) closes all seven, by the Re-check below. That re-check finds five new Lows (R1 to R5), none of which stands in the way.
 - **Reviewer:** a reviewer; not the author
 - **Reviewed:** `18ad647` on `eb11f10` (`release/0.13.0`), branch `worktree-agent-a077dff0702a3e47b`, with [its specification](../specifications/022as-voiceovers-tests-recorded.md) and [the memo it stands on](../research/2026-12-04-voiceovers-tests-recorded.md). I also read `022`, `022i`, `022l`, `022q` (decisions 7 to 9), `022aa`, `022ad`, `022ag` and `022ai`, and the `voiceover`, `report` and `gate` jobs in `matrix.yml`. For the sources, I read `@guidepup/playwright` 0.21.0's `screenReaderTest`, Playwright 1.64.1's fixture runner and test loop (`lib/worker/workerProcessEntry.js`), and VoiceOver's own `VoiceOver.sdef` on macOS 26.5.2.
 - **Re-ran:** in the worktree, macOS 26.5.2 on Apple silicon, Bun 1.4.4, Playwright 1.64.1. The ffmpeg binary was present, and its SHA-256 is `022i`'s (`a90e3db6…`).
@@ -161,6 +161,117 @@ The `display` field is read from ffmpeg's input line, so it is in captured pixel
 
 Lands with fixes: the build does what its specification says, every check passes and was seen failing first, and no dependency is added. But a degenerate capture can add up past the 40-minute deadline (finding 1), and the observer effect has no same-tree baseline (finding 2). Fix both, or answer finding 2 in writing, before it merges. The Lows may follow.
 
+
 ## Disposition
 
-_To be filled in after the author answers._
+The builder answered every finding in the specification's "Review response (2026-12-05)", in commit `c7b2274`. It merged `release/0.13.0` at `bd96698` (`ba6b912`, clean), then recorded the response (`e94e71e`). Each finding is closed; see the Re-check for the evidence.
+
+1. The deadline: **fixed.** There is now a breaker for the whole shard, and an ffmpeg with no frame gets 1 s for `q`.
+2. The observer effect: **fixed, and answered in writing.** There is a `record` dispatch input, and a plan to run the same commit with recording off. Starting that full dispatch is the owner's call.
+3. The unexpected pass: **fixed.**
+4. The orphan: **fixed**, by another route than the one I proposed. The route is sound, with R1.
+5. The fixture's throws: **fixed**, and unit tested.
+6. The landing notes: **corrected.**
+7. The mutation run's size: **estimated.**
+
+## Re-check (2026-12-05)
+
+- **Reviewed:** `18ad647..e94e71e`, the 022as files only. The `028` files arrive by the merge and are not part of this change. I read `tests/sr/record.ts`, `tests/sr/fixtures.ts`, `matrix.yml`, `scripts/ci/bootstrap-matrix.yml`, the two unit files, and the specification's response. I also read Playwright 1.64.1's fixture slots (`workerProcessEntry.js:132–144`, `:206`, `:380–383`) and its "clear output" task (`runner/index.js:6586–6606`, and `:7039`).
+- **Re-ran, on `e94e71e`** (macOS 26.5.2, Bun 1.4.4, Playwright 1.64.1; the machine was shared, at load average 15 to 18):
+  - `bun run check` → 2454 files, 0 errors, 0 warnings, exit 0.
+  - `bun run lint` → clean, exit 0.
+  - `bun test ./tests/unit` → 2224 pass, 4 fail, 76 files, 135 s.
+    - All four failures are in `thumbnails.test.ts`, which `022as` does not touch. Each failed only on the 5 s timeout.
+    - Re-run alone with `--timeout 30000` → 10 pass, 0 fail.
+    - So the suite holds: 2228 pass. `sr-record.test.ts` with `workflow.test.ts` → 79 pass, the real-binary case included.
+  - `bun scripts/site/release-check.ts --before-ci` → exit 0, with its four named CI-only skips.
+  - `SR_DRY=1 bun run test:sr`, `SR_RECORD` unset:
+    - `chromium` → 87 passed, 1.4 min.
+    - `webkit` → 87 passed, 1.4 min.
+    - Neither log has an `[sr:record]` line, and nothing was written under `test-results/`: no clip, no `recording.json`, no `.sr-record`.
+  - **The pattern, the whole WebKit suite** (`SR_RECORD=all SR_RECORD_SOURCE=pattern`) → 87 passed, 1.8 min, exit 0.
+    - 87 clips, 13 MB. Every first frame was read, every stop was by `q`, there were no notes, and every window ends inside its clip.
+    - The breaker did not trip. `.sr-record/pids/` was empty at the end, and no ffmpeg was left running.
+  - **The keep rule again**, with a throwaway file (deleted after; `failed`, `--retries=1`):
+    - A `test.fail()` test that passes now keeps both attempts, as `unexpected`.
+    - An expected failure is kept as `failed`.
+    - A first-try pass and a skip keep nothing.
+  - **The breaker in Playwright.** With the binary moved aside (and put back after; its SHA-256 still `a90e3db6…`), I ran `status.sr.ts` and `tooltip.sr.ts` with `failed`:
+    - 3 passed.
+    - The log has one "ffmpeg not found" line and one "recording stops for this shard" line.
+    - The first attempt kept a `recording.json` as `breaker`. The other two attempts spawned nothing.
+  - **No leak between runs.** I wrote a stale `test-results/.sr-record/breaker` by hand, then ran `status.sr.ts` → it recorded (`kept (all)`). The file was gone, because Playwright's "clear output" step removes the whole output folder, dot-folders included, at each run's start.
+  - **The pid check.** I wrote a pid file naming a live process that is not ffmpeg, a `node` whose command line holds the clip's path, then called `startAttempt` → it killed that process (R1).
+  - **`ps`'s width.** `ps -p <pid> -o command=` through a pipe returned a 338-character command line whole, with and without `COLUMNS=80`. So the match does not miss a leftover because the line was cut short.
+  - **`SR_RECORD`'s expression**, evaluated with the same operators:
+
+    | Event or inputs | `SR_RECORD` |
+    |---|---|
+    | push or pull request (no inputs) | `failed` |
+    | `probe=none`, `record=auto` | `failed` |
+    | `probe=none`, `record=off` | `off` |
+    | `probe=none`, `record=failed` | `failed` |
+    | `probe=none`, `record=all` | `all` |
+    | `probe=019f`, `record=auto` | `all` |
+    | `probe=019f`, `record=off` | `off` |
+    | `probe=019f`, `record=failed` | `failed` |
+    | `probe=019f`, `record=all` | `all` |
+
+    Each row is right. A mutate dispatch with `auto` gives `failed`. `record` is a choice input and goes only into `env:`, so there is no injection. `workflow.test.ts` pins the expression's text, not its value. The table above is the value's evidence.
+  - **The scorecard.** No row moves. The only count to move since the first review is `specifications`, which comes from the merge, not from this fix.
+
+### Each finding
+
+1. **Closed.**
+   - The breaker is a file. Unit tested: it holds when a new process starts, as after a worker restart. EXECUTED in Playwright above.
+   - The worst case is one attempt a shard: about 31 s with no frame, about 40 s with a frame and a deaf `q`. That is against 11.7 minutes of headroom.
+   - While the breaker is tripped, `recording` is null, so the caption read does not run either.
+   - **Can it leak?**
+     - Not between shards: each `voiceover` job runs on its own runner.
+     - Not between runs: Playwright clears the folder at each run's start (EXECUTED, above).
+     - Not between browsers in one local run: they share one output folder, so one breaker covers both. That is harmless.
+     - It can leak in one place: UI and watch mode keep the output folder (`preserveOutputDir: true`, `runner/index.js:7039`). That is R5.
+   - **What it costs.** A single slow start now ends recording for the whole shard (R2).
+2. **Closed.**
+   - The input works for every combination (the table above). The bootstrap holds the same input.
+   - The plan names the comparison, and what to do if one pair of runs is too noisy to read.
+   - Starting the full dispatch is the owner's call (roadmap §6 Q9). That answer stands.
+   - The two runs are hard to tell apart in the run list (R4).
+3. **Closed:** EXECUTED, above.
+4. **Closed. The builder's alternative is sound.**
+   - **The fixture's own slot.** READ, Playwright 1.64.1: a fixture's `timeout` gives it its own slot (`workerProcessEntry.js:136`). Its teardown is checked against that slot (`:206`, `:381`). So an earlier teardown that used up the test's time can no longer make Playwright skip this one. The builder's mutation shows it (EXECUTED by the builder; READ here).
+   - **Why not a process group.** A process group would not help when the parent is killed outright. Spawning ffmpeg detached would also stop a Ctrl-C from reaching it. I agree with that reasoning.
+   - **The pid files.** They cover the case I found: a worker killed outright. `-t 900` is still the backstop for the shard's last attempt.
+   - One error in wording: the setup slot and the teardown slot are one object, so they share the 90 s, not "apart" (R3). The sum still fits.
+   - The pid check is a little too loose (R1).
+5. **Closed.** `startAttempt` and `finishAttempt` are each wrapped whole, `outputPath` included. They are unit tested with a throwing `outputPath` and a throwing `attach`.
+6. **Closed.** All four sentences are corrected in place, each marked as corrected after the review.
+7. **Closed.** The mutation run's size is estimated: about 0.2 to 0.3 GB for `main` (INFERRED). `record=off` is the way out if that is too much.
+
+### New findings
+
+- **R1. Low. A leftover pid is matched loosely** (`tests/sr/record.ts`, `killLeftovers`).
+  - The check is `command.includes(out)`. So any process whose command line holds the clip's path is killed.
+  - Failure: EXECUTED. A `node` process naming the clip, listed in a stale pid file, was killed by `startAttempt`. In a real run, this needs a dead ffmpeg's pid to be reused by a process that names that same clip, such as an `ffprobe` of it. That is very unlikely, but "never kills another process" does not strictly hold.
+  - Fix: write ffmpeg's whole argument list (`FFMPEG` and `args`) into the pid file. Kill only when `ps`'s command line equals it.
+- **R2. Low. The breaker trips on the first slow start** (`finishAttempt`).
+  - One "no frame within 10 s" ends recording for the whole shard. It can come from the shard's first test, as VoiceOver and the browser start together on 3 cores. Then a shard loses the evidence the change exists for, on one hiccup.
+  - The headroom (about 11.7 minutes) easily allows two or three worst-case attempts.
+  - Fix: trip on the second such attempt, or on a time budget for the shard (say, 3 minutes of recording overhead).
+  - The next run shows whether this matters: count the "recording stops for this shard" lines, and which attempt and reason tripped each.
+  - A note, not a separate finding: a caption read that errors on every attempt does not trip the breaker. It costs at most 5 to 10 s an attempt, which fits inside the headroom.
+- **R3. Low. The 90 s slot is shared, and nothing pins its sum** (`tests/sr/record.ts`, `ATTEMPT_MS`).
+  - READ, `workerProcessEntry.js:136–144`: the teardown description copies the setup's, and the slot is the same object. So set-up and teardown share 90 s, not 90 s each as the comment says.
+  - The worst use is about 10 s + 40 s + the keep, which fits. But if a later change raised a bound past the slot, the fixture's own timeout would fail the test, which is a verdict.
+  - Fix: correct the comment. Add a unit assertion that `FIRST_FRAME_MS` + the sum of `STOP_MS` + a margin is less than `ATTEMPT_MS`.
+- **R4. Low. The recording-off run looks like a push run** (`matrix.yml`, `run-name`).
+  - A `record=off` dispatch is titled `matrix`, the same as a push run. Only its event tells them apart.
+  - Fix: add `|| inputs.record == 'off' && 'matrix (record off)'` to `run-name`, before the plain `'matrix'`. `qualify.ts` already refuses the dispatch on its event, so the title is only for people.
+- **R5. Low. The breaker can last across runs in UI or watch mode** (Playwright's `preserveOutputDir`).
+  - Playwright's UI and watch modes keep `test-results/` between runs. So a breaker tripped in one local UI run silently stops recording in the next.
+  - CI never runs those modes, so this is local only.
+  - Fix: write the run's start time into the breaker file, and ignore a breaker older than the current run (Playwright's `config` gives no run id, so the main process's start time can serve). Or say in the specification that UI mode is unsupported with `SR_RECORD`.
+
+### Re-check verdict
+
+Lands. All seven findings are closed. Nothing new is above Low, and no new finding can change a verdict on CI. R1 to R5 can wait for a later lane-E small change. R2 is best decided from the first recorded run's breaker lines.
