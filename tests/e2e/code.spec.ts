@@ -766,8 +766,11 @@ test.describe("the ink surface", () => {
     const light = scheme(info) === "light";
     await open(page, PAGE);
     const s = surface(page);
-    await expect(s).toHaveClass(/\bdark\b/);
+    // 029 decisions 3 and 15: surface-ink is a dark scope of its own; the
+    // example no longer writes the alias.
+    await expect(s).not.toHaveClass(/\bdark\b/);
     await expect(s).toHaveClass(/\bsurface-ink\b/);
+    await expect(s).toHaveCSS("color-scheme", "dark");
     // 024d: the editor's place is a still specimen, a numbered block with
     // one highlighted line. The editor reads the same two slots by name,
     // --code-background and --code-active-line, and G2 proves it on its own
