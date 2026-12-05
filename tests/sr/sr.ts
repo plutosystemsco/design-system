@@ -128,9 +128,16 @@ export const OSASCRIPT_TIMEDOUT = /^spawnSync \/usr\/bin\/osascript ETIMEDOUT$/;
  * (READ: 12.1 s); each test's next attempt, a fresh worker seconds later,
  * started. So the retry waits a little first (INFERRED: it may not need
  * to).
+ *
+ * 022ay: the retry's bound is 120 s, not 60. guidepup tries twice, and an
+ * attempt can take 65.5 s (osascript 5 s, `waitForReady` 30 s, 0.5 s,
+ * `waitForRunning` 30 s), so a retry whose first try timed out and whose
+ * second started slowly needs 70.5 s, and 60 s failed a start that worked.
+ * Before the first window: a matched first start (at most 70.5 s), the
+ * pause and this bound, 200.5 s, inside the suite's 5-minute timeout.
  */
 export const START_PAUSE_MS = 5_000;
-export const START_RETRY_MS = 60_000;
+export const START_RETRY_MS = 120_000;
 
 /** An error's message, if it has one. */
 const messageOf = (e: unknown): string | null =>
@@ -159,17 +166,19 @@ function chainText(e: unknown): string {
 
 /**
  * 022aw: whether `e` is the start failure seen: `CANNOT_START`, wrapped as
- * guidepup wraps it (once or more, each link exactly `CANNOT_START`), around
- * `OSASCRIPT_TIMEDOUT` alone. Any other link, wording or cause is not.
+ * guidepup wraps it (022ay: once or twice, as the spec says: `start.js`
+ * wraps the timeout, `VoiceOver.js` wraps that), each link exactly
+ * `CANNOT_START`, around `OSASCRIPT_TIMEDOUT` alone. Any other link,
+ * wording or cause is not; a cause under the timeout is one more link, so
+ * the length refuses it.
  */
 export function startTimedOut(e: unknown): boolean {
   const chain = causes(e);
   const last = chain.at(-1);
   return (
-    chain.length >= 2 &&
+    (chain.length === 2 || chain.length === 3) &&
     chain.slice(0, -1).every((l) => messageOf(l) === CANNOT_START) &&
     last instanceof Error &&
-    last.cause === undefined &&
     OSASCRIPT_TIMEDOUT.test(last.message)
   );
 }

@@ -481,6 +481,19 @@ export function keysBefore(
   return calls.slice(0, until < 0 ? undefined : until).map((c) => c.arg);
 }
 
+/**
+ * 022ay: a test's body, comments left out, from its title to its first
+ * press of `key` (or to the next top-level `test(` if it has none).
+ */
+export function codeBefore(source: string, title: string, key: string): string {
+  const from = source.indexOf(JSON.stringify(title));
+  if (from < 0) throw new Error(`no test titled ${JSON.stringify(title)}`);
+  const next = source.indexOf("\ntest(", from);
+  const body = source.slice(from, next < 0 ? undefined : next);
+  const at = keyCalls(body).find((c) => !c.text && c.arg === key);
+  return codeOnly(body).slice(0, at?.start);
+}
+
 describe("022ax: the sub-menu test reaches its parent item without walking past a sibling", () => {
   const f = "dropdown-menu.sr.ts";
   const source = readFileSync(path.join(DIR, f), "utf8");
@@ -491,10 +504,36 @@ describe("022ax: the sub-menu test reaches its parent item without walking past 
   // "Sign out", and focus went back to it after ArrowUp, 6 of 6 attempts.
   test("no key is pressed before ArrowRight; the parent item is focused directly", () => {
     expect(keysBefore(source, title, "ArrowRight")).toEqual([]);
-    const body = source.slice(source.indexOf(JSON.stringify(title)));
-    expect(body).toMatch(/parent\(page\)\.focus\(\)/);
+    // 022ay, from 022aw and 022ax's review, finding 5: the focus is looked
+    // for before ArrowRight, not anywhere after the title.
+    expect(codeBefore(source, title, "ArrowRight")).toMatch(
+      /parent\(page\)\.focus\(\)/,
+    );
     expect(source).toMatch(
       /const parent = \(page: Page\) =>\s*menu\(page\)\.locator\('\[data-slot="dropdown-menu-sub-trigger"\]'/,
+    );
+  });
+
+  // 022ay, from the review's finding 7: whether the sub-menu was already
+  // open before ArrowRight, recorded beside the windows and judged by
+  // nothing, so the next run can tell the pointer (it opens the sub-menu
+  // by hover) from VoiceOver moving focus.
+  test("the sub-menu's open state is recorded before ArrowRight, unjudged", () => {
+    const before = codeBefore(source, title, "ArrowRight");
+    expect(before).toMatch(/sr\.windows\["parent: expanded"\] =/);
+    expect(before).toMatch(/aria-expanded/);
+    expect(before).toMatch(/dropdown-menu-sub-content/);
+    // Not a fact: a dry run asserts facts, and this one may be either.
+    expect(before).not.toMatch(/sr\.fact\([^)]*expanded/);
+  });
+
+  test("codeBefore stops at the key's first press, comments left out (fixture)", () => {
+    const fixture = `test("a", x, async () => {\n  // parent(page).focus()\n  await page.keyboard.press("ArrowRight");\n  await parent(page).focus();\n});\n`;
+    expect(codeBefore(fixture, "a", "ArrowRight")).not.toMatch(
+      /parent\(page\)\.focus\(\)/,
+    );
+    expect(codeBefore(fixture, "a", "Escape")).toMatch(
+      /parent\(page\)\.focus\(\)/,
     );
   });
 
@@ -558,6 +597,35 @@ describe("022at: no wait in tests/sr/ reads focus through :focus", () => {
       focusSelectors(`declared("toast", ["F1"], ["toast:focus"])`),
     ).toEqual([]);
     expect(focusSelectors(`// page.locator("a:focus")`)).toEqual([]);
+  });
+});
+
+/**
+ * 022ay, from 022aw and 022ax's review, finding 6: Playwright loads the
+ * speech suite under Node when it runs as `bunx playwright` (its `cli.js`
+ * is `#!/usr/bin/env node`), so a file it loads uses `import.meta.dirname`
+ * (Node 20.11 and Bun), never Bun's own `import.meta.dir`, which is
+ * undefined under Node: `MUTATE=true` failed to list there.
+ */
+describe("022ay: no file Playwright loads for the speech suite is Bun-only", () => {
+  const BUN_DIR = /\bimport\.meta\.dir(?![\w$])/;
+  test("tests/sr/, the shared harness and the speech config name no import.meta.dir", () => {
+    const files = [
+      ...FILES.map((f) => path.join(DIR, f)),
+      "tests/ledger.ts",
+      "tests/fault-ledger.ts",
+      "tests/server.ts",
+      "playwright.sr.config.ts",
+    ];
+    const found = files.filter((f) =>
+      BUN_DIR.test(codeOnly(readFileSync(f, "utf8"), true)),
+    );
+    expect(found).toEqual([]);
+  });
+  test("the pattern sees import.meta.dir, and not import.meta.dirname (fixture)", () => {
+    expect(BUN_DIR.test("path.join(import.meta.dir, 'x')")).toBe(true);
+    expect(BUN_DIR.test("path.join(import.meta.dirname, 'x')")).toBe(false);
+    expect(BUN_DIR.test("import.meta.dir;")).toBe(true);
   });
 });
 

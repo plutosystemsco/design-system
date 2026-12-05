@@ -103,7 +103,8 @@ const READER = reader();
  * The review's finding 1: on a `mutate` dispatch (`MUTATE=true`), the set's
  * expected failures join the ledger, so a perfect mutation run's reader
  * jobs succeed and `gate` can pass. `report` still compares every test's
- * faults with `expected.json`.
+ * faults with `expected.json`. 022ay: `import.meta.dirname`, which Node
+ * and Bun both give, so the suite lists under `bunx playwright` (Node).
  */
 const MUTATION_LINES: LedgerLine[] =
   process.env.MUTATE === "true"
@@ -112,7 +113,7 @@ const MUTATION_LINES: LedgerLine[] =
           JSON.parse(
             readFileSync(
               path.join(
-                import.meta.dir,
+                import.meta.dirname,
                 "mutations",
                 process.env.MUTATION_SET || "main",
                 "expected.json",

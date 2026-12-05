@@ -107,6 +107,22 @@ test(
       `focus on the parent item "${PARENT}" before ArrowRight`,
       before.onParent,
     );
+    // 022ay, from 022aw and 022ax's review, finding 7: whether the sub-menu
+    // was already open before ArrowRight. A pointer resting on the parent
+    // opens it by hover; VoiceOver moving focus does not. Recorded beside
+    // the windows, in phrases.json, and judged by nothing: not a fact,
+    // since a dry run asserts facts and this may be either.
+    sr.windows["parent: expanded"] = [
+      await page.evaluate(() => {
+        const trigger = document.querySelector(
+          '[data-slot="dropdown-menu-sub-trigger"]',
+        );
+        const open = !!document.querySelector(
+          '[data-slot="dropdown-menu-sub-content"]',
+        );
+        return `aria-expanded=${trigger?.getAttribute("aria-expanded") ?? "(none)"}; sub-menu ${open ? "open" : "closed"}`;
+      }),
+    ];
     let opened = true;
     await sr.after(async () => {
       await page.keyboard.press("ArrowRight");

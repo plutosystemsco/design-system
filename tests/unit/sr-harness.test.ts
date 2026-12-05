@@ -1103,10 +1103,42 @@ describe('022aw: "VoiceOver cannot be started" by osascript\'s timeout is retrie
 
   test("the bounds: a first start, the pause and a bounded retry fit inside the suite's 5-minute timeout", () => {
     expect(START_PAUSE_MS).toBe(5_000);
-    expect(START_RETRY_MS).toBe(60_000);
-    // guidepup's own start: two attempts of about 5 s of osascript each
-    // (READ: the failures took 12.1 s); a minute is generous.
-    expect(60_000 + START_PAUSE_MS + START_RETRY_MS).toBeLessThan(5 * 60_000);
+    // 022ay, from 022aw's review, finding 3: guidepup 0.40.0 tries twice
+    // (`VoiceOver.js`, `#START_ATTEMPTS`). An attempt asks by osascript
+    // (5 s, `start.js`), waits for VoiceOver to answer (`waitForReady`,
+    // 30 s), pauses 0.5 s, then waits for it to run (`waitForRunning`,
+    // 30 s). A retry whose first try times out at osascript and whose
+    // second starts slowly needs 70.5 s; 60 s failed it. 120 s does not.
+    const attempt = 5_000 + 30_000 + 500 + 30_000;
+    const slowRetry = 5_000 + attempt;
+    expect(START_RETRY_MS).toBe(120_000);
+    expect(slowRetry).toBeLessThanOrEqual(START_RETRY_MS);
+    // A first start that matches: its last try timed out at osascript
+    // (5 s), its first may have run whole. Then the pause and the retry's
+    // bound: 200.5 s before the first window, inside the 5 minutes.
+    const firstStart = attempt + 5_000;
+    expect(firstStart + START_PAUSE_MS + START_RETRY_MS).toBeLessThan(
+      5 * 60_000,
+    );
+  });
+
+  // 022ay, from 022aw's review, finding 4: the spec says one wrap or two.
+  test("one wrap or two match, as guidepup wraps; three do not", () => {
+    const chain = (wraps: number) => {
+      let e: Error = osascript();
+      for (let i = 0; i < wraps; i++) e = new Error(CANNOT_START, { cause: e });
+      return e;
+    };
+    expect(startTimedOut(chain(1))).toBe(true);
+    expect(startTimedOut(chain(2))).toBe(true);
+    expect(startTimedOut(chain(3))).toBe(false);
+    expect(startTimedOut(chain(7))).toBe(false);
+    // A cause below the timeout is one more link, so it is refused too.
+    const deeper = osascript();
+    deeper.cause = new Error("EAGAIN");
+    expect(startTimedOut(new Error(CANNOT_START, { cause: deeper }))).toBe(
+      false,
+    );
   });
 
   test("onceWrapped: the first call goes to the wrapper, the next to the original; restore leaves the object as it was", async () => {
