@@ -1,6 +1,6 @@
 # 022be — The status re-probe with words between
 
-- **Status:** built 2026-12-05; waits for its change review. Lane E.
+- **Status:** built 2026-12-05; held by its change review, fixed the same day; waits for its re-check. Lane E.
 - **Date:** 2026-12-05
 - **Author:** a lane-E builder
 - **Kind:** small change (`context/README.md`: no interface change, no new token or dependency). It adds a third probe set to `022ag`'s job, as `022ak` added the second: three bare-HTML pages in a dated evidence folder, their nine cases, one probe file, and one more choice on `matrix.yml`'s `probe` input. No item, block or site page changes. No research memo of its own and no spec review. Its check is seen failing first, and the built change is reviewed by someone who did not write it (constitution §5).
@@ -40,11 +40,11 @@ So W0, the calibration, is unreadable, not failed, and no workaround (W1 to W3) 
 **The deadlines hold, with recording on (the arithmetic).** 9 cases × 5 repeats = 45 runs a pair.
 
 - **VoiceOver, five shards of 9 runs.** The memo's run (READ, its §1.1 and `runs.txt`), every attempt recorded: the slowest VoiceOver test step was VO chr shard 4, 17 runs in 15.9 minutes, **56.1 s a run**, setup, recording and the run's events included; its job took 17.3 minutes, so 1.4 minutes sit outside the step.
-  - This set's status case has 6 s more window than `022ak`'s (`between`): 2 + 6 + 6 + 6 = 20 s, against 14 s. Its other cases' windows are `022ak`'s (8 s). Taking every run as the status case: 56.1 + 6 = **62.1 s a run**.
-  - 9 runs × 62.1 s = **9.3 minutes**.
-  - Events beyond the average: one `022ad` restart (about 80 s, 1.3 minutes) and one `022aw` start retry at its worst since `022ba` (the 12.1 s first start, the 5 s pause and the 190 s bound: 207 s, 3.5 minutes). 9.3 + 1.3 + 3.5 = **14.1 minutes** for the test step, inside its 40-minute global timeout (`--global-timeout=2400000`); 15.5 minutes of job time, inside the job's 45.
-  - The slack, 25.9 minutes, holds about seven more worst-case retries. Every run at its 5-minute test timeout would not fit (45 minutes); no run of either earlier set came near it.
-- **NVDA, three shards of 15 runs.** The memo's run: NVDA test steps 9.6 to 10.7 minutes for 28 runs, **22.9 s a run** at the slowest. With the status case's 6 s: 28.9 s × 15 = **7.2 minutes**. NVDA records nothing.
+  - This set's status case has one more window than `022ak`'s, `between`: its action (two bounded focus waits and the 1.5 s rest on Filter, about 1.6 s) runs before its 6 s wait, so it adds about **7.6 s**: 2 + 6 + 7.6 + 6 = 21.6 s of windows, against 14 s. (Corrected after the change review, finding 6: the first build counted 6 s.) Its other cases' windows are `022ak`'s (8 s). Taking every run as the status case: 56.1 + 7.6 = **63.7 s a run**.
+  - 9 runs × 63.7 s = **9.6 minutes**.
+  - Events beyond the average: one `022ad` restart (about 80 s, 1.3 minutes) and one `022aw` start retry at its worst since `022ba` (the 12.1 s first start, the 5 s pause and the 190 s bound: 207 s, 3.5 minutes). 9.6 + 1.3 + 3.5 = **14.4 minutes** for the test step, inside its 40-minute global timeout (`--global-timeout=2400000`); 15.8 minutes of job time, inside the job's 45.
+  - The slack, 25.6 minutes, holds about seven more worst-case retries. Every run at its 5-minute test timeout would not fit (45 minutes); no run of either earlier set came near it.
+- **NVDA, three shards of 15 runs.** The memo's run: NVDA test steps 9.6 to 10.7 minutes for 28 runs, **22.9 s a run** at the slowest. With the status case's 7.6 s: 30.5 s × 15 = **7.6 minutes**. NVDA records nothing.
 - **A later set** that needs more cases lowers `repeats` first, as `022ak` said.
 
 ## The check
@@ -89,6 +89,14 @@ Each failing run still printed its `[probe 022be]` line. So the dry facts read t
 - The pattern recording, `SR_RECORD=all SR_RECORD_SOURCE=pattern SR_DRY=1`, WebKit, ffmpeg-static's binary present (SHA-256 `a90e3db6…`, `022i`'s): 87 of 87 (1.7 min). 87 `kept (all)` lines, 87 clips and 87 `recording.json`s, 12 MB; every first frame read, every stop by `q`, no note written. No `recording degraded`, `stops for this shard` or `killed an ffmpeg` line; `test-results/.sr-record/` held only an empty `pids/` and no `shard.json`; no ffmpeg left running.
 - `bun scripts/bench/kuiper.ts`: governance reads 97 specifications (94 before these three) and 110 reviews.
 
+**The change review** ([`../reviews/022ba-022bc-022be-pr-2026-12-05.md`](../reviews/022ba-022bc-022be-pr-2026-12-05.md)): `022be` does not land yet, 1 High, 1 Medium and 2 Lows for it. All four fixed the same day, on the branch rebased onto `release/0.13.0` (`022bc` and `022ba` already there):
+
+- **High, W2's no-break space:** the first build wrote a plain space (0x20) after "3 results" in both the page and the probe, so W2 was a second W0 in Chromium's tree, and the dry fact compared the page with the same wrong text. Both now write U+00A0 as an escape (` `), so no editor can lose it, and the page's comment says so. A new check, "022be: the status page writes 022ak's texts", reads both status pages' `SECOND` texts as JavaScript reads them and requires `022be`'s to equal `022ak`'s, W2 ending in U+00A0, and both probes to expect it. **Seen failing first (EXECUTED):** on the old page and probe, 2 of 2 failed (`Expected: "3 results ", Received: "3 results "`).
+- **Medium, the reading rule:** "What to read" now credits W1, W2 or W3 only in a pair where, in the same probe run, W0 missed the repeat and `?different` read its count; if W0 reads under VO chr, the page does not reproduce rows 18 and 20, and no candidate, and no `022af` evidence, comes from it.
+- **Low, the arithmetic:** `between` adds about 7.6 s, not 6: 63.7 s a run, 9.6 minutes for 9 runs, **14.4 minutes** of the 40 with the two events; NVDA 7.6 minutes.
+- **Low, the words between pinned:** a new check, "022be: the status body says other words between the writes", requires the status body to take `first`, then a `between` window that focuses Filter and waits for it, then Save and waits for it, then `again`, with the two advisory F1s. **Seen failing (EXECUTED):** with the `between` window deleted from the probe file, it failed, 45 pass and 1 fail; restored, 46 of 46.
+- **After the fixes (EXECUTED):** `sr-probe.test.ts`, `workflow.test.ts` and `sr-static.test.ts`: 114 of 114. The dry run, `SR_PROBE=022be SR_DRY=1 bun run test:sr --project=<browser>`: 45 of 45 in Chromium (2.0 min), WebKit (2.1 min) and Firefox (2.2 min), 45 `[probe 022be]` lines each and no fact false; W2's fact now reads "3 results" and U+00A0. Under Node, the normal listing: "Total: 264 tests in 32 files" with and without `MUTATE=true` (264 on `release/0.13.0`'s head; this change adds no `.sr.ts` test); `SR_PROBE=022be` lists 135 in one file. `bun run check`: 2462 files, 0 errors; `bun run lint`: clean.
+
 **How the probe run is dispatched,** once this change is reviewed and pushed to `release/0.13.0`, when no push run is waiting for the five macOS runners (`022ag`'s review). The design lead dispatches it (roadmap §6 Q12):
 
 ```
@@ -100,11 +108,14 @@ It is titled `matrix (probe 022be)`, in its own concurrency group. It runs `buil
 **What to read from it.**
 
 - `gh run view <id> --log | grep '\[probe 022be\]'`: one JSON line per run, 45 a pair, 180 in all. A record whose `status` is not `passed`, or whose `error` is not null, is not a run (`022ak`'s rule): drop it before counting, and count it apart as lost, with its error.
-- Each shard's test step inside 40 minutes. VoiceOver's longest is expected near 14 minutes, NVDA's near 7.
+- Each shard's test step inside 40 minutes. VoiceOver's longest is expected near 14.4 minutes, NVDA's near 7.6.
 - The clips, `video-voiceover-<browser>-<shard>`, with each attempt's `recording.json` for its windows' times. A phrase the clip shows and the log lacks is the capture's loss (the memo §2.4).
 - **Status, first the precondition:** in `between`, each pair says "Filter" and then "Save" (`advisory.between` empty), and under VoiceOver the panel's last caption before `again` is Save's name or its hint, not "3 results". A run where it is not cannot read its `again` window, and is counted apart.
-- **Status, the calibration:** `?different` reads "4 results" in `again` in every pair. W0 under VO chr should miss "3 results" in `again`, as rows 18 and 20 do; under VoiceOver now a miss shows as Save's words, not as "3 results", in the log and the panel alike. If W0 reads the repeat under VO chr, with words between, the rows' cause is not the repeat alone: record it so.
-- **Status, the answer:** any of W1, W2 or W3 read in `again` in all four pairs, every run, is `022ac`'s candidate, making rows 18 and 20 Kuiper's. If none, the third test of `022af` decision 3 is met for a `chromium` line, with this run as its evidence.
+- **Status, the calibration, per pair:** `?different` reads "4 results" in `again`, and W0 misses "3 results" in `again`, as rows 18 and 20 do under VO chr. Under VoiceOver a miss now shows as Save's words, not as "3 results", in the log and the panel alike. A pair where both hold, in this probe run, is _calibrated_.
+- **Status, the answer** (rewritten after the change review, finding 2):
+  - A workaround (W1, W2 or W3) is a candidate for `022ac` only in a calibrated pair: one where, in this same probe run, W0 missed the repeat and `?different` read its count. W1 to W3 read in a pair where W0 also read prove nothing about them.
+  - **If W0 reads the repeat under VO chr,** this page does not reproduce rows 18 and 20 (the words between, or the focus move, changed what Chromium posts or VoiceOver says). Record that. Take no candidate from the page, and do not count it toward `022af` decision 3's third test either way.
+  - **If VO chr is calibrated,** a workaround read in `again` there in every run is `022ac`'s candidate, making rows 18 and 20 Kuiper's, if it also reads in `again` in every run of the other three pairs, so it costs no pair the repeat it already reads (NVDA read W0 in `022ak`'s run, so its pairs may not be calibrated, and need not be). If VO chr is calibrated and no workaround reads there, the third test of `022af` decision 3 is met for a `chromium` line, with this run as its evidence.
 - **Two regions:** `""` should repeat the memo's split (VoiceOver: the error alone most runs; clips first). `?rewrite`: is "Success: Record A saved" heard, in each pair, after the error, and is it the first write or the rewrite (the clip's time, against `recording.json`'s `after` window: the rewrite lands about 1 s in)? If VoiceOver speaks the rewrite, the toaster's rewrite is what rows 23 and 24 lack in the item's tests, and the capture's loss is the rest.
 - **Spinner:** `?different` reads "Loading builds" in every pair (the calibration, as in `022ak`). `?insert`: if a pair is silent, the item's own path (a spinner that appears with its label) is not spoken there, a finding for a lane-I specification of the spinner, not for this suite's test, which writes into a region already present (`022bc`).
 

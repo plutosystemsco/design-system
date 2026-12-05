@@ -29,7 +29,8 @@
                 is set): "3 results" again. The calibration: it should
                 fail under VO chr as rows 18 and 20 do
     ?w1         W1, the same region with aria-relevant="additions text removals"
-    ?w2         W2, "3 results" and a trailing no-break space
+    ?w2         W2, "3 results" and a trailing no-break space (U+00A0,
+                written as an escape, so no editor can lose it)
     ?w3         W3, two such regions, alternating: the second press writes
                 the other one
     ?different  a control: "4 results"
@@ -62,7 +63,7 @@
   const SECOND = {
     w0: "3 results",
     w1: "3 results",
-    w2: "3 results ",
+    w2: "3 results\u00a0",
     w3: "3 results",
     different: "4 results",
   };

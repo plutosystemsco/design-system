@@ -109,7 +109,7 @@ const status: Body = async (page, sr, c, advisory) => {
     state: "attached",
   });
   const written = mode === "w3" ? s2 : s1;
-  const want = mode === "w2" ? `${FIRST} ` : second;
+  const want = mode === "w2" ? `${FIRST}\u00a0` : second;
   sr.fact(
     `the ${mode === "w3" ? "second" : "same"} region says ${JSON.stringify(want)}`,
     (await text(written)) === want,

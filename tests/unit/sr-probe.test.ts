@@ -634,6 +634,80 @@ describe("022be: the set resolves every page and mode", () => {
   });
 });
 
+/**
+ * 022be's review, finding 1 (High): W2's trailing no-break space was lost
+ * as a plain space in both the page and the probe, so W2 read as W0. The
+ * status page's second texts are 022ak's, character for character, and
+ * the probe expects W2's as 022ak's probe does.
+ */
+describe("022be: the status page writes 022ak's texts", () => {
+  /** A page's `SECOND` texts, each string literal read as JavaScript reads it. */
+  const secondTexts = (file: string): Record<string, string> => {
+    const block =
+      /const SECOND = \{([\s\S]*?)\};/.exec(readFileSync(file, "utf8"))?.[1] ??
+      "";
+    return Object.fromEntries(
+      [...block.matchAll(/(\w+):\s*("(?:\\.|[^"\\])*")/g)].map((m) => [
+        m[1]!,
+        JSON.parse(m[2]!) as string,
+      ]),
+    );
+  };
+  /** What a probe file expects the region to say under W2. */
+  const w2Want = (file: string): string => {
+    const m = /mode === "w2" \? `([^`]*)`/.exec(readFileSync(file, "utf8"));
+    return JSON.parse(`"${(m?.[1] ?? "").replace("${FIRST}", "3 results")}"`);
+  };
+
+  test("W0 to W3 and the control write 022ak's texts; W2 ends in U+00A0", () => {
+    const ak = secondTexts(path.join(AK_FOLDER, "status-repeat.html"));
+    const be = secondTexts(path.join(BE_FOLDER, "status-words-between.html"));
+    expect(Object.keys(be)).toEqual(["w0", "w1", "w2", "w3", "different"]);
+    expect(be).toEqual(ak);
+    expect(be.w2).toBe("3 results\u00a0");
+    expect(be.w2).not.toBe(be.w0 + " ");
+  });
+
+  test("the probe expects W2's no-break space, as 022ak's does", () => {
+    expect(w2Want("tests/sr/probe-022ak.probe.ts")).toBe("3 results\u00a0");
+    expect(w2Want("tests/sr/probe-022be.probe.ts")).toBe("3 results\u00a0");
+  });
+});
+
+/**
+ * 022be's review, finding 7: the change's one new idea, the words between
+ * the writes, is pinned. The status body records a `between` window after
+ * `first` and before `again`, and in it waits for focus on Filter, then on
+ * Save.
+ */
+describe("022be: the status body says other words between the writes", () => {
+  test("first, then a between window that focuses Filter and then Save, then again", () => {
+    const source = readFileSync("tests/sr/probe-022be.probe.ts", "utf8");
+    const from = source.indexOf("const status: Body");
+    const to = source.indexOf("\n};", from);
+    expect(from).toBeGreaterThan(0);
+    const body = source.slice(from, to).replace(/^\s*\/\/.*$/gm, "");
+    const at = (re: RegExp) => {
+      const m = re.exec(body);
+      expect(m, String(re)).not.toBeNull();
+      return m!.index;
+    };
+    const first = at(/enter\(page, sr, "first"\)/);
+    const opens = at(/sr\.after\(async \(\) => \{/);
+    const filter = at(/await filter\.focus\(\);\s*await focusArrives\(filter,/);
+    const save = at(/await save\.focus\(\);\s*await focusArrives\(save,/);
+    const named = at(/\}, "between"\);/);
+    const again = at(/enter\(page, sr, "again"\)/);
+    expect(first < opens).toBe(true);
+    expect(opens < filter && filter < save && save < named).toBe(true);
+    expect(named < again).toBe(true);
+    // Its words are recorded beside the windows, as advisory F1s.
+    expect(body).toMatch(
+      /advisory\.between = \[\s*\.\.\.F1\(between, "Filter"\),\s*\.\.\.F1\(between, "Save"\),?\s*\]/,
+    );
+  });
+});
+
 describe("022be: the routes serve each file", () => {
   const base = "http://127.0.0.1:4173";
 
