@@ -103,6 +103,18 @@ describe("018 decision 13: the thumbnails", () => {
       expect(cut).toEqual([]);
     });
 
+    // 031a's visual re-check, R2, the design lead's rule: a paragraph or a
+    // heading that loses words at a line ends at that line.
+    test("no patched line has a following visible line in the same block", () => {
+      const all = crops() as Record<string, Crop & { runOn?: string[] }>;
+      for (const [n, c] of Object.entries(all))
+        expect(Array.isArray(c.runOn), n).toBe(true);
+      const runOn = Object.entries(all)
+        .filter(([, c]) => c.runOn?.length)
+        .map(([n, c]) => `${n}: ${c.runOn!.join("; ")}`);
+      expect(runOn).toEqual([]);
+    });
+
     test("no picture cuts a word or a control at its edge", () => {
       const cut = Object.entries(crops())
         .filter(([, c]) => c.cut.length)

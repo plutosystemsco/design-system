@@ -153,6 +153,7 @@ async function fitClip(
   cut: string[];
   hidden: string[];
   trimmed: [number, number];
+  runOn: string[];
 }> {
   return page.evaluate(
     ([sel, clip, box]) => {
@@ -385,7 +386,131 @@ async function fitClip(
         const left = all.filter((j) => inside(j) && !doomed.has(j));
         if (left.length === 1 && left.length < all.length) doomed.add(left[0]!);
       }
+      // The design lead's rule (031a's visual re-check, R2): when a line
+      // must lose words, the picture ends its whole paragraph or heading at
+      // that line. Nothing after the cut stays visible, so no line reads on
+      // into the next; no ellipsis. In code a cut line goes whole, and the
+      // block that ends is the code's list or panel, so no expression shows
+      // cut.
+      const blockOf = (e: Element): Element => {
+        for (let a: Element | null = e; a && a !== root; a = a.parentElement)
+          if (!/^(inline|contents)/.test(getComputedStyle(a).display)) return a;
+        return root;
+      };
+      const ends: {
+        block: Element;
+        below: number;
+        from: number;
+        cutTop: number;
+        cutHeight: number;
+        label: string;
+      }[] = [];
+      for (const i of [...doomed]) {
+        if (!i.word || !i.range) continue;
+        const e = i.range.startContainer.parentElement!;
+        const code = e.closest("code, pre, kbd, .cm-content");
+        const block = code
+          ? (code.closest("ul, ol, pre, .cm-content") ?? blockOf(code))
+          : blockOf(e);
+        if (code)
+          for (const j of items)
+            if (
+              j.word &&
+              j.range &&
+              block.contains(j.range.startContainer) &&
+              j.t < i.b - 1 &&
+              j.b > i.t + 1
+            )
+              doomed.add(j);
+        // A later line is one whose top lies more than half a line below
+        // the cut word's: a heading's tight leading overlaps their boxes.
+        const later = items.filter(
+          (j) =>
+            j.word &&
+            j.range &&
+            block.contains(j.range.startContainer) &&
+            j.t > i.t + (i.b - i.t) / 2,
+        );
+        const next = later.length ? Math.min(...later.map((j) => j.t)) : i.b;
+        // In code, the cut line's own painted box (a list item's card)
+        // goes with it, from its top.
+        let top = i.t;
+        if (code)
+          for (
+            let a: Element | null = code;
+            a && a !== block;
+            a = a.parentElement
+          ) {
+            const cs = getComputedStyle(a);
+            if (
+              !/rgba\(0, 0, 0, 0\)|transparent/.test(cs.backgroundColor) ||
+              parseFloat(cs.borderTopWidth) > 0
+            )
+              top = Math.min(top, a.getBoundingClientRect().top + scrollY);
+          }
+        ends.push({
+          block,
+          below: Math.max(0, ...later.map((j) => j.b)),
+          from: code ? top : Math.max(next, i.t + (i.b - i.t) / 2),
+          cutTop: i.t,
+          cutHeight: i.b - i.t,
+          label: i.label,
+        });
+      }
       for (const i of items) if (doomed.has(i)) hide(i);
+      // Everything in a block below its cut line, patched in the block's
+      // own ground, its painted boxes included.
+      const ended: { l: number; t: number; r: number; b: number }[] = [];
+      for (const { block, from, below } of ends) {
+        const rc = block.getBoundingClientRect();
+        const box = {
+          l: rc.left + scrollX,
+          t: from,
+          r: rc.right + scrollX,
+          b: Math.max(rc.bottom + scrollY, below),
+        };
+        if (box.b - box.t < 1) continue;
+        const patch = document.createElement("div");
+        patch.dataset.thumbHidden = "";
+        Object.assign(patch.style, {
+          position: "absolute",
+          left: `${box.l}px`,
+          top: `${box.t}px`,
+          width: `${box.r - box.l}px`,
+          height: `${box.b - box.t}px`,
+          background: groundOf(block),
+          zIndex: "2147483647",
+          pointerEvents: "none",
+        });
+        document.body.append(patch);
+        ended.push(box);
+      }
+      // What would read on: a visible word on a later line of a block a cut
+      // ended (the check behind the rule).
+      const covered = (i: Item) =>
+        ended.some(
+          (b) =>
+            i.l >= b.l - 1 &&
+            i.r <= b.r + 1 &&
+            i.t >= b.t - 1 &&
+            i.b <= b.b + 1,
+        );
+      const runOn: string[] = [];
+      for (const { block, cutTop, cutHeight, label } of ends)
+        for (const j of items)
+          if (
+            j.label &&
+            j.word &&
+            j.range &&
+            block.contains(j.range.startContainer) &&
+            j.t > cutTop + cutHeight / 2 &&
+            !covered(j) &&
+            j.t < bottom() &&
+            j.l < right()
+          ) {
+            runOn.push(`${label} … ${j.label}`);
+            break;
+          }
       const cut: string[] = [];
       for (const i of items) {
         if (!i.label || !small(i)) continue;
@@ -402,6 +527,7 @@ async function fitClip(
         clip: { x, y, width: w, height: h },
         cut: [...new Set(cut)],
         hidden,
+        runOn,
       };
     },
     [sel, clip, box] as const,
@@ -435,6 +561,8 @@ type Crop = {
   hidden: string[];
   /** How much of the crop's width and height stepping back took. */
   trimmed: [number, number];
+  /** A block a cut ended that still shows a later line: none may. */
+  runOn: string[];
 };
 const cropsPath = path.join(ROOT, THUMBNAILS, "crops.json");
 const crops: Record<string, Crop> = existsSync(cropsPath)
@@ -476,8 +604,9 @@ try {
         stage.kind === "example"
           ? `${origin}/components/${name}/`
           : `${origin}${stage.url}`;
-      const narrow = state && "open" in state ? state.open.width : undefined;
       const viewPage = state && "page" in state ? state.page : undefined;
+      const narrow =
+        state && "open" in state ? state.open.width : viewPage?.width;
       await page.setViewportSize(
         stage.kind === "example"
           ? { width: narrow ?? 1000, height: 900 }
@@ -509,6 +638,7 @@ try {
           // baseline to the bottom, so "Aa" and the line sit alike in each.
           e.innerHTML = `<div data-thumb-box style="box-sizing: content-box; width: 360px; height: 200px; padding: 0; font-family: var(${face}); color: var(--foreground); display: grid; align-content: start; gap: 28px"><div style="font-size: 112px; line-height: 1; text-box: trim-both cap alphabetic">Aa</div><div style="font-size: 22px; line-height: 1; text-box: trim-both cap alphabetic">Work runs on data.</div></div>`;
         }, state.face);
+      if (state && "crop" in state) capture = `${stageSel} ${state.crop}`;
       if (state && "open" in state) {
         const t = el.locator(state.open.trigger).first();
         if (state.open.hover) await t.hover();
@@ -596,9 +726,8 @@ try {
           sel === "body"
             ? getComputedStyle(document.body).backgroundColor
             : getComputedStyle(
-                root.matches('[data-slot="frame-stage"]')
-                  ? root
-                  : document.body,
+                // An element cropped within a stage sits on the stage.
+                root.closest('[data-slot="frame-stage"]') ?? document.body,
               ).backgroundColor;
         return {
           l: l + scrollX,
@@ -657,6 +786,7 @@ try {
         cut: fitted.cut,
         hidden: fitted.hidden,
         trimmed: fitted.trimmed,
+        runOn: fitted.runOn,
       };
       sizes[`${name}-${scheme}`] = box.minFont
         ? +(box.minFont * s * SHOWN).toFixed(2)

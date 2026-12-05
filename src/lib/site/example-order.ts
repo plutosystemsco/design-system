@@ -167,17 +167,34 @@ export type ThumbState =
     }
   | { face: string }
   /**
-   * A view photographed on a narrower page, where its first screen at 800
-   * px lies past what the picture can hold at the 9 px floor (031a's
-   * visual review, M2).
+   * A view, or an example's page, photographed at another size, where at
+   * its own the picture cannot hold it whole at the 9 px floor (031a's
+   * visual review, M2, and its re-check, R3 and R4).
    */
-  | { page: { width: number; height: number } };
+  | { page: { width: number; height: number } }
+  /**
+   * An example cropped to one element's content, within its stage, where
+   * the example's own box is mostly empty (031a's visual re-check, R3).
+   */
+  | { crop: string };
 
 export const THUMB_STATE: Record<string, ThumbState> = {
   // At 800 px the chat's empty state sits past a 9 px crop; at a phone's
   // width it, the header and the composer share the first screen.
   chat: { page: { width: 360, height: 640 } },
-  dialog: { open: { trigger: "button", capture: '[role="dialog"]' } },
+  // On a 420 px page the dialog narrows to 388 px, inside the picture's
+  // width at the 9 px floor, so no edge cuts it (031a's visual re-check,
+  // R3). It is 341 px tall against 237, so the picture keeps its foot, the
+  // field and both actions; its title and close button lie above it.
+  dialog: {
+    open: { trigger: "button", capture: '[role="dialog"]', width: 420 },
+  },
+  // The empty state's own content, not its mostly empty frame.
+  empty: { crop: '[data-slot="empty"]' },
+  // On a narrow page the footer's title fits whole (R3).
+  "marketing-footer": { page: { width: 360, height: 640 } },
+  // The sizes wrap on a narrow page, so the largest mark shows (R4).
+  "four-dot": { page: { width: 420, height: 900 } },
   "alert-dialog": {
     // Below sm the dialog is 320 px wide and its actions stack, so the
     // picture holds it whole, its title's start and its actions both.
