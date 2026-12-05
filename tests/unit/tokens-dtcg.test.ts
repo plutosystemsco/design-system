@@ -262,17 +262,18 @@ describe("021 T2: every token conforms", () => {
   // 021 criterion 2: 48 primitives, 61 roles in each scheme, 16 code slots,
   // 8 field colours and 7 glass colours in each scheme, and the 4
   // expressive-mark colours in each scheme. 029 decision 10 adds the four
-  // tint primitives and the two tint roles per scheme: 52 and 63.
-  test("holds 232 colours: 52 + 63 × 2 + 16 + 8 × 2 + 7 × 2 + 4 × 2", () => {
+  // tint primitives and the two tint roles per scheme: 52 and 63. 031a
+  // decision 1 adds the two sunken primitives and one role: 54 and 64.
+  test("holds 236 colours: 54 + 64 × 2 + 16 + 8 × 2 + 7 × 2 + 4 × 2", () => {
     const colours = (file: string, group: string) =>
       walk(files[file]).tokens.filter(
         (t) => t.token.$type === "color" && t.path.startsWith(`${group}.`),
       ).length;
-    expect(colours(BASE, "primitive")).toBe(52);
+    expect(colours(BASE, "primitive")).toBe(54);
     expect(colours(BASE, "code")).toBe(16);
     for (const scheme of THEMES) {
       const f = SCHEME_FILE(scheme);
-      expect(colours(f, "role"), scheme).toBe(63);
+      expect(colours(f, "role"), scheme).toBe(64);
       expect(colours(f, "field"), scheme).toBe(8);
       expect(colours(f, "glass"), scheme).toBe(7);
       expect(colours(f, "expressive-mark"), scheme).toBe(4);
@@ -280,7 +281,7 @@ describe("021 T2: every token conforms", () => {
     const all = TOKEN_FILES.flatMap((f) =>
       walk(files[f]).tokens.filter((t) => t.token.$type === "color"),
     );
-    expect(all).toHaveLength(52 + 63 * 2 + 16 + 8 * 2 + 7 * 2 + 4 * 2);
+    expect(all).toHaveLength(54 + 64 * 2 + 16 + 8 * 2 + 7 * 2 + 4 * 2);
   });
 
   test("every role and code slot is an alias", () => {
@@ -298,7 +299,7 @@ describe("021 T2: every token conforms", () => {
         n++;
         expect(aliasOf(token), `${scheme}: ${p}`).toBeDefined();
       }
-    expect(n).toBe(16 + 63 * 2);
+    expect(n).toBe(16 + 64 * 2);
   });
 
   // 021 decision 5 and criterion 3: no 2025.10 type carries em or vw, so each
@@ -432,7 +433,7 @@ describe("021 T4: the schemes match", () => {
       scheme(s)
         .filter((t) => t.path.startsWith("role."))
         .map((t) => [t.path, t.token.$description]);
-    expect(words("light")).toHaveLength(63);
+    expect(words("light")).toHaveLength(64);
     expect(words("dark")).toEqual(words("light"));
   });
 
@@ -450,22 +451,23 @@ describe("021 T5: roles and code are described", () => {
     readFileSync("tests/fixtures/021-before/words.json", "utf8"),
   ) as { roles: Record<string, string>; code: Record<string, string> };
 
-  // 029 decision 10's two tint roles are described from birth, not from
-  // the site's words; the 61 that were keep theirs verbatim.
-  const TINT_ROLES = ["destructive-tint", "success-tint"];
+  // 029 decision 10's two tint roles, and 031a decision 1's sunken, are
+  // described from birth, not from the site's words; the 61 that were keep
+  // theirs verbatim.
+  const TINT_ROLES = ["destructive-tint", "success-tint", "sunken"];
   const without029 = (roles: Record<string, unknown>) =>
     Object.fromEntries(
       Object.entries(roles).filter(([name]) => !TINT_ROLES.includes(name)),
     );
 
-  test("61 roles have a $description equal to the words the site held, verbatim; 029's two are described too", () => {
+  test("61 roles have a $description equal to the words the site held, verbatim; 029's two and 031a's one are described too", () => {
     for (const s of THEMES) {
       const roles = Object.fromEntries(
         walk(files[SCHEME_FILE(s)])
           .tokens.filter((t) => t.path.startsWith("role."))
           .map((t) => [t.path.slice("role.".length), t.token.$description]),
       );
-      expect(Object.keys(roles), s).toHaveLength(63);
+      expect(Object.keys(roles), s).toHaveLength(64);
       expect(without029(roles), s).toEqual(before.roles);
       for (const w of Object.values(roles)) expect(w).toMatch(/^[A-Z].*\.$/);
     }
@@ -578,6 +580,153 @@ describe("029 T8: the tints are tokens", () => {
         cssVariable: `--${role}`,
         since: "0.13.0",
       });
+    }
+  });
+});
+
+/**
+ * 031a test 1 (decisions 1 and 1b): `sunken` is a public role, the ground
+ * below the page. Two primitives, one role per scheme with the same words,
+ * one pair on `:root` and a line in each of the fallback's hex sets, a
+ * colour utility, `kuiper.css`'s value and the copyable list in its header,
+ * and `surface-sunken`: `surface-plain`'s restorations less the roles the
+ * well sets itself, then its ground and its text, in that order.
+ */
+describe("031a test 1: sunken is a role, and surface-sunken is its list", () => {
+  const base = read(BASE);
+  const primitive = base.primitive as Record<string, Json>;
+  const WORDS =
+    "The ground below the page, for a well or an inset region. Paint it with surface-sunken. On it, set text in foreground, muted-foreground or primary. Set status messages, controls, badges and charts on a surface-plain card inside the well.";
+  const PAIR = "light-dark(#dcd7ca, #0b0a07)";
+  /** surface-plain's restorations, in SURFACE_ROLES' order (011 decision 6). */
+  const PLAIN = [
+    "foreground",
+    "muted-foreground",
+    "card-foreground",
+    "primary",
+    "ring",
+    "primary-foreground",
+    "border",
+  ];
+  /** The roles the well sets itself: none until 031b (decision 1b). */
+  const WELL_SETS: string[] = [];
+  const SUNKEN_LIST: [string, string][] = [
+    ...PLAIN.filter((r) => !WELL_SETS.includes(r)).map(
+      (r): [string, string] => [`--${r}`, `var(--surface-${r})`],
+    ),
+    ["background-color", "var(--sunken)"],
+    ["color", "var(--foreground)"],
+  ];
+
+  test.each([
+    ["paper-sunken", "#DCD7CA", [0.8627, 0.8431, 0.7922]],
+    ["ink-sunken", "#0B0A07", [0.0431, 0.0392, 0.0275]],
+  ] as const)(
+    "primitive.%s is %s, described, from 0.13.0",
+    (name, hex, components) => {
+      const token = primitive[name];
+      expect(isObject(token), name).toBe(true);
+      expect(token.$type).toBe("color");
+      expect(token.$value).toEqual({ colorSpace: "srgb", components, hex });
+      expect(typeof token.$description).toBe("string");
+      expect((token.$description as string).length).toBeGreaterThan(0);
+      expect((token.$extensions as Json)[VENDOR]).toEqual({ since: "0.13.0" });
+    },
+  );
+
+  test("role.sunken aliases them in both schemes, with the same words", () => {
+    const light = read(SCHEME_FILE("light")).role as Record<string, Json>;
+    const dark = read(SCHEME_FILE("dark")).role as Record<string, Json>;
+    expect(light.sunken?.$value).toBe("{primitive.paper-sunken}");
+    expect(dark.sunken?.$value).toBe("{primitive.ink-sunken}");
+    expect(light.sunken.$description).toBe(WORDS);
+    expect(dark.sunken.$description).toBe(WORDS);
+    for (const role of [light.sunken, dark.sunken])
+      expect((role.$extensions as Json)[VENDOR]).toEqual({
+        cssVariable: "--sunken",
+        since: "0.13.0",
+      });
+  });
+
+  type Item = {
+    name: string;
+    cssVars: Record<string, Record<string, string>>;
+    css: Record<string, unknown>;
+  };
+  const theme = (
+    JSON.parse(readFileSync("registry.json", "utf8")).items as Item[]
+  ).find((i) => i.name === "kuiper-theme")!;
+
+  test("kuiper-theme carries --sunken as one pair, and its colour utility", () => {
+    expect(theme.cssVars.light.sunken).toBe(PAIR);
+    expect(theme.cssVars.dark.sunken).toBe(PAIR);
+    expect(theme.cssVars.theme["color-sunken"]).toBe("var(--sunken)");
+  });
+
+  test("src/app.css declares the pair on :root, and each fallback set its hex", async () => {
+    const postcss = (await import("postcss")).default;
+    const root = postcss.parse(readFileSync("src/app.css", "utf8"));
+    const found: [string, string][] = [];
+    root.walkDecls("--sunken", (d) => {
+      const rule = d.parent as { selector?: string };
+      found.push([(rule.selector ?? "?").replace(/\s+/g, " "), d.value]);
+    });
+    const at = (start: string) =>
+      found.filter(([s]) => s.startsWith(start)).map(([, v]) => v);
+    expect(at(":root")).toEqual([PAIR]);
+    expect(at(".dark")).toEqual([PAIR]);
+    expect(at('html:root:is(.dark, [data-scheme="dark"])')).toEqual([
+      "#0b0a07",
+    ]);
+    expect(at('html:root, html [data-scheme="light"]')).toEqual(["#dcd7ca"]);
+  });
+
+  /** A utility's declarations, in order, from the generated CSS. */
+  async function utility(css: string, name: string) {
+    const postcss = (await import("postcss")).default;
+    const out: [string, string][] = [];
+    postcss.parse(css).walkAtRules("utility", (at) => {
+      if (at.params !== name) return;
+      at.each((node) => {
+        if (node.type === "decl") out.push([node.prop, node.value]);
+      });
+    });
+    return out;
+  }
+
+  test("surface-sunken is surface-plain's restorations, then the ground and its text, in order", async () => {
+    const app = readFileSync("src/app.css", "utf8");
+    expect(await utility(app, "surface-sunken")).toEqual(SUNKEN_LIST);
+    // Generated from the same list as surface-plain, so the two cannot drift.
+    const plain = await utility(app, "surface-plain");
+    expect(plain.map(([p]) => p)).toEqual(PLAIN.map((r) => `--${r}`));
+    expect(SUNKEN_LIST.slice(0, -2)).toEqual(
+      plain.filter(([p]) => !WELL_SETS.includes(p.slice(2))),
+    );
+    // The item carries the same list, in the same order.
+    expect(
+      Object.entries(
+        (theme.css["@utility surface-sunken"] ?? {}) as Record<string, string>,
+      ),
+    ).toEqual(SUNKEN_LIST);
+  });
+
+  test("kuiper.css carries the role, and its header gives surface-sunken's list to copy", () => {
+    for (const file of [
+      "static/r/tokens/kuiper.css",
+      "static/v0.13.0/r/tokens/kuiper.css",
+    ]) {
+      const css = readFileSync(file, "utf8");
+      expect(css, file).toContain(`--sunken: ${PAIR};`);
+      const header = css.slice(0, css.indexOf("*/"));
+      expect(header, file).toContain("surface-sunken");
+      // Each declaration of the list, in order, in the header comment.
+      let at = header.indexOf("surface-sunken");
+      for (const [prop, value] of SUNKEN_LIST) {
+        const next = header.indexOf(`${prop}: ${value};`, at);
+        expect(next, `${file}: ${prop}`).toBeGreaterThan(at);
+        at = next;
+      }
     }
   });
 });

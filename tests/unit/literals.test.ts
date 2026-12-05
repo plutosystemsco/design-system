@@ -791,6 +791,171 @@ describe("L26: no forced-color-adjust-none in an item", () => {
  * 029 T21, decision 11: L27, the one style write `readToken` makes: its
  * probe's `color`, set to the token it reads. (028 took L25 and L26.)
  */
+/**
+ * 031a test 12 (decisions 1a and 1b), L28: an item paints `sunken` only
+ * through `surface-sunken`, and puts nothing restricted in a well. The
+ * restricted classes come from the contrast file's `restricted` block; the
+ * restricted items from the registry, through dependencies.
+ */
+describe("031a test 12, L28: sunken only through surface-sunken, and nothing restricted in a well", () => {
+  const DIR = "tests/unit/fixtures/031a-sunken";
+  const lint = (file: string, items: readonly string[] = ["fixture"]) =>
+    lintText(
+      readFileSync(path.join(DIR, file), "utf8"),
+      path.join(DIR, file),
+      rules,
+      ["productive"],
+      items,
+    ).filter((v) => v.rule.startsWith("L28"));
+  const found = (file: string) =>
+    lint(file).map((v) => [v.rule, v.text] as const);
+  const OUTSIDE = "L28 sunken outside surface-sunken";
+  const INSIDE = "L28 restricted in a well";
+
+  test("bg-sunken fails under any variant prefix", () => {
+    expect(found("form-bg-variants.svelte")).toEqual([
+      [OUTSIDE, "bg-sunken"],
+      [OUTSIDE, "hover:bg-sunken"],
+      [OUTSIDE, "dark:md:bg-sunken"],
+      [OUTSIDE, "data-[state=open]:bg-sunken/80"],
+    ]);
+  });
+
+  test("a gradient stop in sunken fails", () => {
+    expect(found("form-gradient.svelte")).toEqual([
+      [OUTSIDE, "from-sunken"],
+      [OUTSIDE, "via-sunken"],
+      [OUTSIDE, "to-sunken"],
+    ]);
+  });
+
+  test("sunken as any other paint fails", () => {
+    expect(found("form-paint.svelte").map(([, t]) => t)).toEqual([
+      "fill-sunken",
+      "stroke-sunken",
+      "border-sunken",
+      "border-t-sunken",
+      "text-sunken",
+      "ring-sunken",
+      "outline-sunken",
+      "shadow-sunken",
+    ]);
+  });
+
+  test("the variable forms fail", () => {
+    expect(found("form-variable.svelte")).toEqual([
+      [OUTSIDE, "bg-(--sunken)"],
+      [OUTSIDE, "bg-[var(--sunken)]"],
+      [OUTSIDE, "bg-(--color-sunken)"],
+    ]);
+  });
+
+  test("var(--sunken) in a quoted string of a .ts file fails", () => {
+    expect(found("form-string.ts")).toEqual([
+      [OUTSIDE, '"var(--sunken)"'],
+      [OUTSIDE, '"var(--color-sunken)"'],
+    ]);
+  });
+
+  test("kuiper-theme's own files are exempt; surface-sunken itself passes", () => {
+    expect(lint("form-bg-variants.svelte", ["kuiper-theme"])).toEqual([]);
+    expect(
+      lintText('<div class="surface-sunken"></div>', "x.svelte", rules),
+    ).toEqual([]);
+  });
+
+  test("status text in a well fails, naming the class", () => {
+    expect(found("well-status-text.svelte")).toEqual([
+      [INSIDE, "text-destructive"],
+    ]);
+  });
+
+  test("a status fill and a chart colour in a well fail", () => {
+    expect(found("well-fill.svelte")).toEqual([
+      [INSIDE, "bg-caution"],
+      [INSIDE, "fill-chart-3"],
+    ]);
+  });
+
+  test("a restricted item's component in a well fails, naming the item", () => {
+    expect(found("well-badge.svelte")).toEqual([[INSIDE, "<Badge> (badge)"]]);
+    expect(found("well-control.svelte")).toEqual([
+      [INSIDE, "<InputGroup.Root> (input-group)"],
+      [INSIDE, "<InputGroup.Input> (input-group)"],
+    ]);
+  });
+
+  test("what a well may hold passes, and restricted parts outside it pass", () => {
+    expect(found("well-allowed.svelte")).toEqual([]);
+  });
+
+  test("the restricted classes come from the restricted block", () => {
+    const roles = rules.sunken.restrictedRoles;
+    expect(roles).toEqual([
+      "destructive",
+      "success",
+      "caution-text",
+      "input",
+      "caution",
+      "destructive-fill",
+      "success-fill",
+      "chart-1",
+      "chart-2",
+      "chart-3",
+      "chart-4",
+      "chart-5",
+    ]);
+    // The role's own forms only: a neighbour's name is not the role.
+    for (const ok of [
+      "text-destructive-foreground",
+      "bg-destructive-tint",
+      "bg-success-tint",
+      "text-caution-foreground",
+      "bg-primary",
+      "text-muted-foreground",
+    ])
+      expect(
+        lintText(`<div class="surface-sunken ${ok}"></div>`, "x.svelte", rules),
+        ok,
+      ).toEqual([]);
+  });
+
+  test("the restricted items are derived from the registry, through dependencies", () => {
+    const restricted = rules.sunken.restrictedItems;
+    for (const name of [
+      "badge",
+      "button",
+      "toggle",
+      "tabs",
+      "input-group",
+      "code-block",
+      "live-console",
+      "sidebar",
+      "stage-card",
+      "chart",
+      // every form control
+      "input",
+      "textarea",
+      "checkbox",
+      "radio-group",
+      "switch",
+      "native-select",
+      "input-otp",
+      "search-field",
+    ])
+      expect(restricted, name).toContain(name);
+    // The theme's own files never make an item restricted.
+    expect(restricted).not.toContain("kuiper-theme");
+    expect(restricted).not.toContain("utils");
+  });
+
+  test("no item paints sunken but through surface-sunken, or puts anything restricted in a well", () => {
+    expect(
+      lintFiles(itemFiles(), rules).filter((v) => v.rule.startsWith("L28")),
+    ).toEqual([]);
+  });
+});
+
 describe("L27, the readToken probe's colour", () => {
   const FILE = "src/lib/registry/lib/read-token.ts";
   const CALL =
