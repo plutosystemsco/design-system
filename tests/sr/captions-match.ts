@@ -308,7 +308,14 @@ export function resolves(
     opening,
     ...inWindow.filter((c) => c.atMs < first.caption.atMs),
   ];
-  if (upTo.some((c) => !unread(c) && holds(c.text!, f.then!)))
+  // The change review's Low 2: an unread caption here may have said `then`,
+  // so it blocks, as an unread earlier caption does (condition 5).
+  const unknown = upTo.find(unread);
+  if (unknown)
+    return {
+      why: `then may be captioned before first (unread at ${unknown.atMs} ms)`,
+    };
+  if (upTo.some((c) => holds(c.text!, f.then!)))
     return { why: "then is captioned before first" };
   return { caption: first.caption, opening, then: then.caption };
 }

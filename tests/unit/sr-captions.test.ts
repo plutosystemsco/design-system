@@ -12,12 +12,14 @@
 import { afterAll, describe, expect, test } from "bun:test";
 import { spawnSync } from "node:child_process";
 import {
+  chmodSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
   readdirSync,
   readFileSync,
   rmSync,
+  writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -39,7 +41,12 @@ import {
   heldRuns,
   holds,
   joinLines,
+  resolves,
   wordsMatch,
+  type CaptionRecord,
+  type CaptionWindow,
+  type JudgedFault,
+  type Resolution,
 } from "../sr/captions-match.ts";
 import { FFMPEG } from "../sr/record.ts";
 import { normalise, type Spoken } from "../sr/rules.ts";
@@ -96,6 +103,106 @@ export function readPng(file: string): {
     }
   }
   return { width, height, data: out };
+}
+
+/** Where the string literal opening at `i` ends (the index after its quote). */
+function stringEnd(s: string, i: number): number {
+  const q = s[i]!;
+  for (let j = i + 1; j < s.length; j++) {
+    if (s[j] === "\\") j++;
+    else if (s[j] === q) return j + 1;
+  }
+  return s.length;
+}
+
+/** `src` with its comments blanked, its strings kept. */
+function withoutComments(src: string): string {
+  let out = "";
+  for (let i = 0; i < src.length;) {
+    const c = src[i]!;
+    if (c === '"' || c === "'" || c === "`") {
+      const end = stringEnd(src, i);
+      out += src.slice(i, end);
+      i = end;
+    } else if (src.startsWith("//", i)) {
+      const end = src.indexOf("\n", i);
+      i = end < 0 ? src.length : end;
+    } else if (src.startsWith("/*", i)) {
+      const end = src.indexOf("*/", i + 2);
+      i = end < 0 ? src.length : end + 2;
+    } else {
+      out += c;
+      i++;
+    }
+  }
+  return out;
+}
+
+/** The top-level arguments of the call whose `(` ends just before `start`. */
+function argsAt(code: string, start: number): string[] {
+  const args: string[] = [];
+  let depth = 0;
+  let from = start;
+  for (let i = start; i < code.length;) {
+    const c = code[i]!;
+    if (c === '"' || c === "'" || c === "`") {
+      i = stringEnd(code, i);
+      continue;
+    }
+    if ("([{".includes(c)) depth++;
+    else if (")]}".includes(c)) {
+      if (depth === 0) {
+        args.push(code.slice(from, i));
+        return args;
+      }
+      depth--;
+    } else if (c === "," && depth === 0) {
+      args.push(code.slice(from, i));
+      from = i + 1;
+    }
+    i++;
+  }
+  return args;
+}
+
+/** A string literal's value, or null. */
+function literal(a: string): string | null {
+  const t = a.trim();
+  if (/^"(?:[^"\\]|\\.)*"$/.test(t)) return JSON.parse(t) as string;
+  if (/^'(?:[^'\\]|\\.)*'$/.test(t))
+    return t.slice(1, -1).replace(/\\(.)/g, "$1");
+  if (/^`[^`$\\]*`$/.test(t)) return t.slice(1, -1);
+  return null;
+}
+
+/**
+ * The change review's Low 5: every text a speech file passes to L1, F1, O1
+ * or B1 that the source alone gives: a string literal, a list of them, or
+ * a `const` bound to one in the same file. Run-time values (S8's page
+ * title) only the dry run gives, so they are not read here.
+ */
+function presenceTexts(src: string): string[] {
+  const code = withoutComments(src);
+  const consts = new Map<string, string[]>();
+  for (const m of code.matchAll(
+    /\bconst\s+([A-Za-z_$][\w$]*)\s*=\s*("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`[^`$\\]*`)\s*[;,\n]/g,
+  ))
+    consts.set(m[1]!, [...(consts.get(m[1]!) ?? []), literal(m[2]!)!]);
+  const out: string[] = [];
+  for (const m of code.matchAll(/\b(?:L1|F1|O1|B1)\(/g))
+    for (const a of argsAt(code, m.index + m[0].length).slice(1)) {
+      const t = a.trim();
+      const one = literal(t);
+      if (one !== null) out.push(one);
+      else if (t.startsWith("[") && t.endsWith("]"))
+        out.push(
+          ...argsAt(t, 1)
+            .map(literal)
+            .filter((x): x is string => x !== null),
+        );
+      else out.push(...(consts.get(t) ?? []));
+    }
+  return out;
 }
 
 describe("022bf 1.1: the band", () => {
@@ -363,6 +470,51 @@ describe("022bf 1.3: the helper, on macOS", () => {
     },
     120_000,
   );
+
+  test.skipIf(!MAC)(
+    "the review's Low 8: an unreadable frame reads as not read, alone; every frame unreadable fails the read",
+    async () => {
+      if (!existsSync(bin)) build();
+      const good = path.join(dir, "good.png");
+      writePng(new Uint8Array(100 * 20), 100, 20, good);
+      const bad = path.join(dir, "bad.png");
+      writeFileSync(bad, "not a png");
+      const mixed = spawnSync(bin, [good, bad], { encoding: "utf8" });
+      expect(mixed.status).toBe(0);
+      expect(mixed.stdout.split("\n").filter(Boolean)).toEqual([
+        `${good}\t3\t`,
+        `${bad}\t-\t`,
+      ]);
+      expect(mixed.stderr).toContain(`${bad}: unreadable`);
+      const all = spawnSync(bin, [bad, bad], { encoding: "utf8" });
+      expect(all.status).toBe(2);
+      const read = await readOcr({ bin, record: {} }, [good, bad], 60_000);
+      expect("texts" in read && Object.fromEntries(read.texts)).toEqual({
+        [good]: { revision: 3, text: "" },
+        [bad]: { revision: null, text: null },
+      });
+      expect(await readOcr({ bin, record: {} }, [bad], 60_000)).toEqual({
+        error: `the helper exited 2: ${bad}: unreadable`,
+      });
+    },
+    120_000,
+  );
+});
+
+describe("022bf: the helper's output, read", () => {
+  test("a frame the helper could not read is text null, not read; the others keep their text", async () => {
+    const bin = path.join(dir, "fake-ocr.sh");
+    writeFileSync(
+      bin,
+      `#!/bin/sh\nprintf '%s\\t3\\tPage 12\\037of 12\\n' "$1"\nprintf '%s\\t-\\t\\n' "$2"\n`,
+    );
+    chmodSync(bin, 0o755);
+    const read = await readOcr({ bin, record: {} }, ["a.png", "b.png"], 5_000);
+    expect("texts" in read && Object.fromEntries(read.texts)).toEqual({
+      "a.png": { revision: 3, text: "Page 12 of 12" },
+      "b.png": { revision: null, text: null },
+    });
+  });
 });
 
 describe("022bf 1.4: matching", () => {
@@ -476,6 +628,45 @@ describe("022bf 1.4: matching", () => {
       expect(all).toContain("Route");
     });
 
+    test("the review's Low 5: judged.json is fresh: every text the speech files pass to L1, F1, O1 or B1 is in it", () => {
+      const all = new Set(judged.texts.flatMap(forms));
+      const missing: string[] = [];
+      let seen = 0;
+      for (const f of readdirSync("tests/sr").filter((f) =>
+        f.endsWith(".sr.ts"),
+      ))
+        for (const t of presenceTexts(readFileSync(`tests/sr/${f}`, "utf8"))) {
+          seen++;
+          if (!all.has(t)) missing.push(`${f}: ${JSON.stringify(t)}`);
+        }
+      // The scanner reads the suite's literals and constants: P2's "Page 12",
+      // not "Page 12 of 12" inside sr.without(), which is no judged text.
+      expect(seen).toBeGreaterThan(40);
+      expect(missing).toEqual([]);
+    });
+
+    test("the freshness scanner reads literals, constants and lists, at the call's top level only (fixture)", () => {
+      const src = `
+        const NAME = "Edit profile";
+        const message = 'Page 6 of 12';
+        // F1(after, "a comment");
+        await sr.judge(F1(sr.without(after, "Page 12 of 12"), "Page 12"));
+        await sr.judge(O1(after, NAME), L1(after, message), L2(before, after, "not presence"));
+        await sr.judge(B1(after, title, "Success: Project created"));
+        await sr.judge(L1(after, ["F8", "F 8"]), F1(after, link.field));
+      `;
+      expect(presenceTexts(src).sort()).toEqual(
+        [
+          "Page 12",
+          "Edit profile",
+          "Page 6 of 12",
+          "Success: Project created",
+          "F8",
+          "F 8",
+        ].sort(),
+      );
+    });
+
     test("among the judged texts, the tolerance makes no text hold another it does not hold exactly", () => {
       const made: string[] = [];
       for (const a of judged.texts.flatMap(forms))
@@ -525,5 +716,287 @@ describe("022bf 1.4: matching", () => {
               }).toEqual({ run, text: t, exact: false });
       }
     });
+  });
+});
+
+/**
+ * The change review's Medium 1: decision 8's conditions, one case each,
+ * criterion 2.3's shapes brought into landing 1. Each case differs from a
+ * case that resolves by one thing, and names the condition it fails, so
+ * removing any one check, even one another check backs up, fails a test.
+ */
+describe("022bf decision 8: when a caption resolves a fault, condition by condition", () => {
+  const cap = (
+    atMs: number,
+    text: string | null,
+    more: Partial<CaptionRecord> = {},
+  ): CaptionRecord => ({
+    atMs,
+    holdMs: 100,
+    text,
+    ink: text !== "",
+    sameAs: null,
+    frame: `captions/after-${atMs}.png`,
+    ...more,
+  });
+  const MAIN = "You are currently on a main, inside of web content.";
+  /** P2 VO chr r0's window: F1 "Page 12", focus on Next page in "Invoice pages". */
+  const p2 = (more: Partial<CaptionWindow> = {}): CaptionWindow => ({
+    name: "after",
+    startMs: 20_000,
+    endMs: 26_000,
+    focusNames: ["Next page", "Invoice pages"],
+    leadIn: [],
+    opening: cap(-200, MAIN),
+    captions: [
+      cap(670, "Page 12, current page, button, list 6 items"),
+      cap(4130, "Page 12 of 12"),
+    ],
+    ...more,
+  });
+  const F1f: JudgedFault = {
+    rule: "F1",
+    text: "Page 12",
+    window: "after",
+    without: ["Page 12 of 12"],
+    dom: [{ fact: "focus on Page 12", holds: true }],
+  };
+  /** S8 VO wk r0's window: B1, "Route" before the toast. */
+  const s8 = (more: Partial<CaptionWindow> = {}): CaptionWindow => ({
+    name: "after",
+    startMs: 20_000,
+    endMs: 26_000,
+    focusNames: ["Create project"],
+    leadIn: [],
+    opening: cap(-200, MAIN),
+    captions: [cap(600, "Route"), cap(1030, "Success: Project created.")],
+    ...more,
+  });
+  const B1f: JudgedFault = {
+    rule: "B1",
+    text: "Route",
+    then: "Success: Project created",
+    window: "after",
+    dom: [],
+  };
+  /** An earlier window of the same attempt. */
+  const before = (captions: CaptionRecord[]): CaptionWindow => ({
+    name: "before",
+    startMs: 12_000,
+    endMs: 14_000,
+    focusNames: ["Next page", "Invoice pages"],
+    leadIn: [],
+    opening: cap(-200, MAIN),
+    captions,
+  });
+  const judge = (
+    w: CaptionWindow,
+    f: JudgedFault,
+    o: { windows?: CaptionWindow[]; phrases?: Record<string, string[]> } = {},
+  ): Resolution =>
+    resolves(w, f, { windows: o.windows ?? [w], phrases: o.phrases ?? {} });
+  const why = (r: Resolution) =>
+    "why" in r ? r.why : `resolves at ${r.caption.atMs}`;
+
+  test("the controls resolve: P2's F1 at 0.67 s, S8's B1 at 0.60 s", () => {
+    expect(why(judge(p2(), F1f))).toBe("resolves at 670");
+    expect(why(judge(s8(), B1f))).toBe("resolves at 600");
+  });
+
+  test("3: the opening caption holds the text, though a later caption holds it too", () => {
+    const w = p2({ opening: cap(-200, "Page 12, current page, button") });
+    expect(why(judge(w, F1f))).toBe('the opening caption holds "Page 12"');
+  });
+
+  test("3: no opening caption", () => {
+    expect(why(judge(p2({ opening: null }), F1f))).toBe("no opening caption");
+  });
+
+  test("3: an unread opening caption (ink, no text), or one never read", () => {
+    expect(why(judge(p2({ opening: cap(-200, "", { ink: true }) }), F1f))).toBe(
+      "the opening caption is unread",
+    );
+    expect(why(judge(p2({ opening: cap(-200, null) }), F1f))).toBe(
+      "the opening caption is unread",
+    );
+  });
+
+  test("6: the focus names were not read", () => {
+    expect(why(judge(p2({ focusNames: null }), F1f))).toBe(
+      "the focus names were not read",
+    );
+  });
+
+  test('6, T3\'s shape: F1 "Filters", the list around the focused remove button, captioned in the window', () => {
+    const w = p2({
+      focusNames: ["Remove Writing", "Filters"],
+      captions: [cap(400, "Filters, list 3 items")],
+    });
+    const f = { ...F1f, text: "Filters", without: [] };
+    expect(why(judge(w, f))).toBe('a focus name holds "Filters"');
+  });
+
+  test("6, S9's shape: B1's first, \"Delete project\", the button focused as the window opens, captioned at 0.3 s", () => {
+    const w = s8({
+      focusNames: ["Delete project", "Delete pluto-sandbox?"],
+      captions: [
+        cap(300, "Delete project, button"),
+        cap(1030, "Success: Project deleted."),
+      ],
+    });
+    const f = {
+      ...B1f,
+      text: "Delete project",
+      then: "Success: Project deleted",
+    };
+    expect(why(judge(w, f))).toBe('first: a focus name holds "Delete project"');
+  });
+
+  test("7: F1 with no DOM fact recorded", () => {
+    expect(why(judge(p2(), { ...F1f, dom: [] }))).toBe(
+      "no DOM fact was recorded",
+    );
+    expect(why(judge(p2(), { ...F1f, dom: undefined }))).toBe(
+      "no DOM fact was recorded",
+    );
+  });
+
+  test("7: F1 with a DOM fact that fails: the composer's Send message, focus left on the button", () => {
+    const w = p2({
+      focusNames: ["Stop response"],
+      opening: cap(-300, "Estimate pi"),
+      captions: [cap(330, "Send message, button")],
+    });
+    const f: JudgedFault = {
+      rule: "F1",
+      text: "Message",
+      window: "after",
+      dom: [
+        { fact: "the composer is streaming", holds: true },
+        { fact: "focus on the textbox", holds: false },
+      ],
+    };
+    expect(why(judge(w, f))).toBe(
+      "a DOM fact does not hold: focus on the textbox",
+    );
+    // The same with the fact holding resolves: the condition alone decides.
+    f.dom![1]!.holds = true;
+    expect(why(judge(w, f))).toBe("resolves at 330");
+  });
+
+  test("4: the misread opening; a later caption of the same pixels, read well", () => {
+    const w = p2({
+      opening: cap(-200, "Paqe I2, current paqe, button"),
+      captions: [
+        cap(670, "Page 12, current page, button", {
+          sameAs: { window: "after", atMs: -200 },
+        }),
+      ],
+    });
+    expect(holds("Paqe I2, current paqe, button", "Page 12")).toBe(false);
+    expect(why(judge(w, F1f))).toBe(
+      'no new caption in the window holds "Page 12"',
+    );
+  });
+
+  test("5, the carry-over: an earlier window's caption holds the text", () => {
+    const b = before([cap(300, "Page 12, current page, button")]);
+    const w = p2();
+    expect(why(judge(w, F1f, { windows: [b, w] }))).toBe(
+      'an earlier caption holds "Page 12"',
+    );
+  });
+
+  test("5: an earlier caption is unread, so what it said is unknown", () => {
+    const b = before([cap(300, "", { ink: true })]);
+    const w = p2();
+    expect(why(judge(w, F1f, { windows: [b, w] }))).toBe(
+      "an earlier caption is unread (at 300 ms)",
+    );
+  });
+
+  test("5, the carry-over: an earlier window's log phrase holds the text", () => {
+    const b = before([cap(300, "Next page, button")]);
+    const w = p2();
+    expect(
+      why(
+        judge(w, F1f, {
+          windows: [b, w],
+          phrases: { before: ["Page 12, button, current page"], after: [] },
+        }),
+      ),
+    ).toBe('an earlier window\'s log holds "Page 12"');
+  });
+
+  test("1: a caption after the window's end, or before its start, resolves nothing", () => {
+    const late = p2({ captions: [cap(6100, "Page 12, current page")] });
+    expect(why(judge(late, F1f))).toBe(
+      'no new caption in the window holds "Page 12"',
+    );
+    const early = p2({ captions: [cap(-100, "Page 12, current page")] });
+    expect(why(judge(early, F1f))).toBe('an earlier caption holds "Page 12"');
+  });
+
+  test("B1: then only in the opening caption, with first captioned in the window", () => {
+    const w = s8({
+      opening: cap(-200, "Success: Project created."),
+      captions: [cap(600, "Route")],
+    });
+    expect(why(judge(w, B1f))).toBe(
+      'then: the opening caption holds "Success: Project created"',
+    );
+  });
+
+  test("B1: then not captioned in the window", () => {
+    expect(why(judge(s8({ captions: [cap(600, "Route")] }), B1f))).toBe(
+      'then: no new caption in the window holds "Success: Project created"',
+    );
+  });
+
+  test("B1: then captioned before first", () => {
+    const w = s8({
+      captions: [cap(400, "Success: Project created."), cap(900, "Route")],
+    });
+    expect(why(judge(w, B1f))).toBe("first is not captioned before then");
+  });
+
+  test("B1: one caption holds both, then's words first", () => {
+    const w = s8({ captions: [cap(600, "Success: Project created. Route")] });
+    expect(why(judge(w, B1f))).toBe(
+      "first does not come before then in its caption",
+    );
+    const ok = s8({ captions: [cap(600, "Route. Success: Project created.")] });
+    expect(why(judge(ok, B1f))).toBe("resolves at 600");
+  });
+
+  test("B1: then on pixels seen before, captioned before first, though new pixels show it after", () => {
+    // The toast misread in an earlier window, then read well on the same
+    // pixels before "Route": not new speech, yet said before first.
+    const b = before([cap(500, "5ucce55: Pr0ject created.")]);
+    const w = s8({
+      captions: [
+        cap(200, "Success: Project created.", {
+          sameAs: { window: "before", atMs: 500 },
+        }),
+        cap(600, "Route"),
+        cap(1030, "Success: Project created!"),
+      ],
+    });
+    expect(why(judge(w, B1f, { windows: [b, w] }))).toBe(
+      "then is captioned before first",
+    );
+  });
+
+  test("B1, the review's Low 2: an unread caption before first may have said then", () => {
+    const w = s8({
+      captions: [
+        cap(300, "", { ink: true }),
+        cap(600, "Route"),
+        cap(1030, "Success: Project created."),
+      ],
+    });
+    expect(why(judge(w, B1f))).toBe(
+      "then may be captioned before first (unread at 300 ms)",
+    );
   });
 });
