@@ -137,17 +137,107 @@ test.describe("029 T10: nested schemes", () => {
       expect(levelMismatches(await allLevels(page), refs)).toEqual([]);
     });
 
-  test("axe finds no violation", async ({ page }) => {
-    await openFixture(page, "light");
-    const results = await new AxeBuilder({ page })
-      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
-      .analyze();
-    expect(
-      results.violations.map(
-        (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`,
-      ),
-    ).toEqual([]);
-  });
+  // Criterion 10: 0 axe violations with the system light and dark, and on a
+  // dark page (the change review, Low 2).
+  for (const { name, system, stored } of PAGES)
+    test(`axe finds no violation, on ${name}`, async ({ page }) => {
+      await openFixture(page, system, { stored });
+      expect(await violations(page)).toEqual([]);
+    });
+
+  /**
+   * The visual review's major 2: a focus ring inside a scope. Decision 2
+   * restores `--ring` on every scope, so the ring of a focused button at each
+   * level is that level's scheme's ring, and meets 3:1 against the level's
+   * own ground (WCAG 1.4.11, 2.4.11).
+   */
+  for (const { name, system, stored } of PAGES)
+    test(`a focused button's ring meets 3:1 on its level's ground, at every level, on ${name}`, async ({
+      page,
+    }) => {
+      await openFixture(page, system, { stored });
+      const refs = {
+        light: rgb("light", "ring"),
+        dark: rgb("dark", "ring"),
+      };
+      // A keypress first, so a programmatic focus shows :focus-visible.
+      await page.keyboard.press("Shift");
+      const found: string[] = [];
+      for (const level of ["page", ...LEVELS]) {
+        const button = page.locator(
+          `[data-level="${level}"] > [data-sampler] [data-s="button"]`,
+        );
+        await button.focus();
+        const r = await button.evaluate((el) => {
+          const s = getComputedStyle(el);
+          // The ground the ring is drawn over: the nearest painted ancestor.
+          let g: Element | null = el.parentElement;
+          let ground = "rgba(0, 0, 0, 0)";
+          while (g) {
+            const bg = getComputedStyle(g).backgroundColor;
+            if (!/rgba\(\d+, \d+, \d+, 0\)|transparent/.test(bg)) {
+              ground = bg;
+              break;
+            }
+            g = g.parentElement;
+          }
+          return {
+            style: s.outlineStyle,
+            colour: s.outlineColor,
+            ground,
+          };
+        });
+        const scheme =
+          level === "page"
+            ? ((stored ?? system) as Theme)
+            : LEVEL_SCHEME[level as (typeof LEVELS)[number]];
+        const ratio = contrast(r.colour, r.ground);
+        if (r.style === "none" || r.colour !== refs[scheme] || ratio < 3)
+          found.push(
+            `${level} (${scheme}): ${r.style} ${r.colour} on ${r.ground}, ${ratio.toFixed(2)}:1`,
+          );
+      }
+      expect(found).toEqual([]);
+    });
+});
+
+/** WCAG's contrast ratio of two computed rgb() colours. */
+function contrast(a: string, b: string): number {
+  const lum = (c: string) => {
+    const [r, g, bl] = (c.match(/[\d.]+/g) ?? []).slice(0, 3).map((n) => {
+      const v = Number(n) / 255;
+      return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+  };
+  const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
+  return (x + 0.05) / (y + 0.05);
+}
+
+async function violations(page: Page): Promise<string[]> {
+  const results = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+    .analyze();
+  return results.violations.map(
+    (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`,
+  );
+}
+
+/**
+ * Criterion 16: the theme page, which shows "A part of the page in the other
+ * scheme" inline, scanned at 1440 and 390 in each scheme (the change
+ * review, Low 2; `axe.spec.ts` scans it at 360, 768 and 1280).
+ */
+test.describe("029 criterion 16: the new example's page at 1440 and 390", () => {
+  for (const width of [1440, 390])
+    test(`axe finds no violation on the theme page at ${width}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("/components/kuiper-theme/");
+      await page.locator("button[aria-pressed][data-ready]").first().waitFor();
+      expect(await violations(page)).toEqual([]);
+    });
 });
 
 /**
