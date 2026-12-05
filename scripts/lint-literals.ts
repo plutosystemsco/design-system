@@ -766,9 +766,9 @@ export const ROLE_COLOURS = new Set([
  */
 export const INTERACTION =
   /^(?:group-|peer-)?(?:hover|active|focus|focus-visible|focus-within|visited)(?:\/[\w-]+)?$/;
-/** 028: variants that hold no state: breakpoints, pseudo-elements, structure, media. */
+/** 028: variants that hold no state: breakpoints, pseudo-elements, structure (a part named by its slot, an ancestor), media. */
 export const NOT_STATE =
-  /^(?:sm|md|lg|xl|2xl|max-.+|min-.+|@.+|before|after|placeholder|file|marker|selection|first-line|first-letter|backdrop|\*|\*\*|\[&.+\]|first|last|only|odd|even|not-first|not-last|motion-safe|motion-reduce|print|supports-.+|starting|rtl|ltr|in-data-numbered|forced-colors|dark)$/;
+  /^(?:sm|md|lg|xl|2xl|max-.+|min-.+|@.+|before|after|placeholder|file|marker|selection|first-line|first-letter|backdrop|\*|\*\*|\[&.+\]|first|last|only|odd|even|not-first|not-last|motion-safe|motion-reduce|print|supports-.+|starting|rtl|ltr|in-data-numbered|in-\[.+\]|(?:group-|peer-)?data-\[slot=[^\]]+\](?:\/[\w-]+)?|forced-colors|dark)$/;
 /** 028: a variant that names a state, such as `data-[state=on]` or `disabled`. */
 export function isStateVariant(variant: string): boolean {
   return !INTERACTION.test(variant) && !NOT_STATE.test(variant);

@@ -755,6 +755,9 @@ describe("L26: no forced-color-adjust-none in an item", () => {
     "forced-colors:hover:forced-color-adjust-none",
     "forced-colors:before:forced-color-adjust-none",
     "md:forced-colors:forced-color-adjust-none",
+    // The change re-check's R3: a part or an ancestor is not a state.
+    "forced-colors:**:data-[slot=x]:forced-color-adjust-none",
+    "forced-colors:in-[.x]:forced-color-adjust-none",
   ])("fails %s in an item file", (cls) => {
     expect(rulesOf(cls)).toEqual(["forced-color-adjust-none"]);
   });
