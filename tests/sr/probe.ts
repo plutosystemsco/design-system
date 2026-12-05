@@ -1,0 +1,157 @@
+/**
+ * 022ag: the screen-reader probe job's sets. A probe set is the bare-HTML
+ * pages one research memo asks a reader to hear, and the cases it runs on
+ * them. A `matrix` dispatch with `-f probe=<set>` sets `SR_PROBE`, and the
+ * speech config then loads only that set's file, `probe-<set>.probe.ts`
+ * (`playwright.sr.config.ts`). A normal run never loads one.
+ *
+ * The pages are served by `page.route` from the memo's own folder, so the
+ * site and its build do not change. A probe judges nothing: it records
+ * what the reader said.
+ *
+ * This file imports only Node's `fs` and `path`, and Playwright's types, so
+ * the config and the unit tests load it alone.
+ */
+import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
+import type { Page, Route } from "@playwright/test";
+
+/** The page's query: none, the form-level message, or no focus move. */
+export type ProbeMode = "" | "?message" | "?nofocus";
+
+/** The 019f memo's §8.3: the insertion, the second submit, the links, the alert alone. */
+export type ProbeCheck = "K1" | "K2" | "K3" | "K4";
+
+export type ProbeCase = { check: ProbeCheck; page: string; mode: ProbeMode };
+
+export type ProbeSet = {
+  /** The memo's evidence folder, from the repository's root. */
+  folder: string;
+  /** Its pages, each `<name>.html` in the folder. */
+  pages: string[];
+  cases: ProbeCase[];
+};
+
+const both = (check: ProbeCheck, pages: string[]): ProbeCase[] =>
+  pages.flatMap((page) => [
+    { check, page, mode: "" as const },
+    { check, page, mode: "?message" as const },
+  ]);
+
+const A = "a-list";
+const B = "b-box";
+const C = "c-list-described";
+const D = "d-list-described-labelled-links";
+const E = "e-list-text-only";
+const G = "g-list-named-root";
+const H = "h-combined";
+
+export const PROBES: Record<string, ProbeSet> = {
+  /** [The 019f memo](../../context/research/2026-12-04-an-error-summary-every-reader-reads-once.md), §8. */
+  "019f": {
+    folder:
+      "context/research/2026-12-04-an-error-summary-every-reader-reads-once",
+    pages: [A, B, C, D, E, G, H],
+    cases: [
+      // K1, the insertion: every page, plain and with the message.
+      ...both("K1", [A, B, C, D, E, G, H]),
+      // K2, the unchanged second submit.
+      ...both("K2", [A, C, D, H]),
+      // K3, the links: A the control, D and H the labelled links.
+      ...[A, D, H].map((page) => ({
+        check: "K3" as const,
+        page,
+        mode: "" as const,
+      })),
+      // K4, the alert alone: H2's diagnostic.
+      ...[A, C].map((page) => ({
+        check: "K4" as const,
+        page,
+        mode: "?nofocus" as const,
+      })),
+    ],
+  },
+};
+
+/** The dispatch input's value for a normal run. */
+export const NO_PROBE = "none";
+
+/**
+ * Which set this run serves, from `SR_PROBE`, or null for a normal run
+ * (unset, empty, or `none`). An unknown set throws, so a typo fails the
+ * job, not silently runs the suite.
+ */
+export function probeSet(
+  env: Record<string, string | undefined> = process.env,
+): string | null {
+  const given = env.SR_PROBE ?? "";
+  if (given === "" || given === NO_PROBE) return null;
+  if (!Object.hasOwn(PROBES, given))
+    throw new Error(
+      `SR_PROBE names no probe set: ${JSON.stringify(given)}; the sets are ${Object.keys(PROBES).join(", ")}`,
+    );
+  return given;
+}
+
+/** The suite's own files, as before 022ag. */
+export const SUITE_MATCH = /\.sr\.ts$/;
+
+/** The one file a probe run loads. */
+export const probeMatch = (set: string): RegExp =>
+  new RegExp(`probe-${set}\\.probe\\.ts$`);
+
+const prefix = (set: string) => `/probe/${set}/`;
+
+/** The path a case opens. */
+export const probeUrl = (set: string, c: ProbeCase): string =>
+  `${prefix(set)}${c.page}.html${c.mode}`;
+
+/** The repository's root, which a set's folder is relative to. */
+const ROOT = path.resolve(import.meta.dir, "..", "..");
+
+/**
+ * The answer to one request under `/probe/<set>/`: a page of the set, whole,
+ * or 404. Only a name in `pages` is read, so no other file can be served.
+ */
+export function probeResponse(
+  set: string,
+  url: string,
+  root = ROOT,
+): { status: number; contentType: string; body: string } {
+  const missing = {
+    status: 404,
+    contentType: "text/plain; charset=utf-8",
+    body: "not a probe page",
+  };
+  const probe = PROBES[set];
+  if (!probe) return missing;
+  const { pathname } = new URL(url);
+  if (!pathname.startsWith(prefix(set))) return missing;
+  const name = pathname.slice(prefix(set).length);
+  const page = probe.pages.find((p) => `${p}.html` === name);
+  if (!page) return missing;
+  const file = path.join(root, probe.folder, `${page}.html`);
+  if (!existsSync(file)) return missing;
+  return {
+    status: 200,
+    contentType: "text/html; charset=utf-8",
+    body: readFileSync(file, "utf8"),
+  };
+}
+
+/** Route every request under `/probe/<set>/` to the set's folder. */
+export async function serveProbe(
+  page: Pick<Page, "route">,
+  set: string,
+  root = ROOT,
+): Promise<void> {
+  await page.route(
+    (url: URL) => url.pathname.startsWith(prefix(set)),
+    (route: Route) =>
+      route.fulfill(probeResponse(set, route.request().url(), root)),
+  );
+}
+
+/** The job log's line for one probe test: its set, then its record as JSON. */
+export const probeLine = (set: string, record: object): string =>
+  `[probe ${set}] ${JSON.stringify(record)}`;

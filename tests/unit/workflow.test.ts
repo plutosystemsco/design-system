@@ -12,6 +12,7 @@ import {
   type Job,
   type Workflow,
 } from "../../scripts/ci/workflow.ts";
+import { PROBES } from "../sr/probe.ts";
 
 const wf = readWorkflow(".github/workflows/matrix.yml");
 const boot = readWorkflow("scripts/ci/bootstrap-matrix.yml");
@@ -85,31 +86,37 @@ describe("022 test 3: matrix.yml", () => {
     for (const v of versions) expect(String(v)).toBe(want);
   });
 
-  test("the triggers: push and pull_request on main and release/**; workflow_dispatch with mutate and set", () => {
+  test("the triggers: push and pull_request on main and release/**; workflow_dispatch with mutate, set and probe", () => {
     expect(wf.on.push.branches).toEqual(["main", "release/**"]);
     expect(wf.on.pull_request.branches).toEqual(["main", "release/**"]);
     const inputs = wf.on.workflow_dispatch.inputs;
+    expect(Object.keys(inputs)).toEqual(["mutate", "set", "probe"]);
     expect(inputs.mutate.type).toBe("boolean");
     expect(inputs.mutate.default).toBe(false);
     expect(inputs.set.type).toBe("choice");
     expect(inputs.set.options).toEqual(["main", "double-read"]);
     expect(inputs.set.default).toBe("main");
+    // 022ag: the probe sets of tests/sr/probe.ts, none by default.
+    expect(inputs.probe.type).toBe("choice");
+    expect(inputs.probe.options).toEqual(["none", ...Object.keys(PROBES)]);
+    expect(inputs.probe.options).toEqual(["none", "019f"]);
+    expect(inputs.probe.default).toBe("none");
   });
 
   test("permissions are exactly contents: read and actions: read", () => {
     expect(wf.permissions).toEqual({ contents: "read", actions: "read" });
   });
 
-  test("the run name marks a mutation run", () => {
+  test("the run name marks a mutation run and a probe run (022ag)", () => {
     expect(wf["run-name"]).toBe(
-      "${{ inputs.mutate && format('matrix (mutation {0})', inputs.set) || 'matrix' }}",
+      "${{ inputs.mutate && format('matrix (mutation {0})', inputs.set) || inputs.probe && inputs.probe != 'none' && format('matrix (probe {0})', inputs.probe) || 'matrix' }}",
     );
   });
 
-  test("the concurrency group is decision 5's expression; only pull requests cancel", () => {
+  test("the concurrency group is decision 5's expression, a probe run in its own (022ag); only pull requests cancel", () => {
     const group = String(wf.concurrency!.group).replace(/\s+/g, " ").trim();
     expect(group).toBe(
-      "matrix-${{ github.event_name == 'pull_request' && format('pr-{0}', github.ref) || format('{0}-{1}', github.sha, inputs.mutate && format('mutation-{0}', inputs.set) || 'full') }}",
+      "matrix-${{ github.event_name == 'pull_request' && format('pr-{0}', github.ref) || format('{0}-{1}', github.sha, inputs.mutate && format('mutation-{0}', inputs.set) || inputs.probe && inputs.probe != 'none' && format('probe-{0}', inputs.probe) || 'full') }}",
     );
     expect(wf.concurrency!["cancel-in-progress"]).toBe(
       "${{ github.event_name == 'pull_request' }}",
@@ -360,6 +367,60 @@ describe("022 test 3: matrix.yml", () => {
       expect(fixture.jobs.map((j) => j.name)).toEqual(names);
       if (fixture.total_count !== undefined)
         expect(fixture.total_count).toBe(45);
+    }
+  });
+});
+
+describe("022ag: a probe run", () => {
+  const PROBING = "inputs.probe && inputs.probe != 'none'";
+  const NOT_PROBING = "(!inputs.probe || inputs.probe == 'none')";
+
+  test("checks, browsers and perf skip a probe run, as they skip a mutation run", () => {
+    for (const j of ["checks", "browsers", "perf"]) {
+      expect(wf.jobs[j]!.if, j).toContain("!inputs.mutate");
+      expect(wf.jobs[j]!.if, j).toContain(NOT_PROBING);
+    }
+    for (const j of ["build", "voiceover", "nvda", "report", "gate"])
+      expect(wf.jobs[j]!.if ?? "", j).not.toContain("inputs.probe");
+  });
+
+  test("each reader job passes the set to the suite as SR_PROBE; nothing else changes on its test step", () => {
+    for (const job of ["voiceover", "nvda"]) {
+      const s = steps(wf.jobs[job]!).filter((x) =>
+        (x.run ?? "").includes("test:sr"),
+      );
+      expect(s).toHaveLength(1);
+      expect(s[0]!.env?.SR_PROBE).toBe("${{ inputs.probe }}");
+      expect(s[0]!.run).not.toContain("probe");
+    }
+  });
+
+  test("build refuses mutate and probe together, before it installs", () => {
+    const b = steps(wf.jobs.build!);
+    const refuse = b.findIndex(
+      (s) => s.if === `\${{ inputs.mutate && ${PROBING} }}`,
+    );
+    expect(refuse).toBeGreaterThanOrEqual(0);
+    expect(b[refuse]!.run).toContain("exit 1");
+    const install = b.findIndex((s) => (s.run ?? "").startsWith("bun install"));
+    expect(refuse).toBeLessThan(install);
+  });
+
+  test("gate is told the probe set", () => {
+    const s = steps(wf.jobs.gate!).find((x) =>
+      (x.run ?? "").includes("gate.ts"),
+    )!;
+    expect(s.env?.PROBE).toBe("${{ inputs.probe }}");
+  });
+
+  test("the reader jobs keep their artifacts on every outcome", () => {
+    for (const job of ["voiceover", "nvda"]) {
+      const up = steps(wf.jobs[job]!).find((x) =>
+        x.uses?.startsWith("actions/upload-artifact@"),
+      )!;
+      expect(up.if).toBe("${{ always() }}");
+      expect(String(up.with?.path)).toContain("test-results/");
+      expect(String(up.with?.path)).toContain("blob-report/");
     }
   });
 });

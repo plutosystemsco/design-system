@@ -589,8 +589,12 @@ export class Sr {
    */
   back: string[] = [];
 
-  /** 022q decision 2: NVDA's walk starts in browse mode, by a key NVDA keeps. */
-  private async browseMode(name: string): Promise<void> {
+  /**
+   * 022q decision 2: NVDA's walk starts in browse mode, by a key NVDA keeps.
+   * 022ag: public, so a probe's walk (`probe-019f.probe.ts`, K5) starts as
+   * an overlay's does. Under any other reader it does nothing.
+   */
+  async browseMode(name: string): Promise<void> {
     if (this.options.reader !== "nvda") return;
     const toggle = async () => {
       await this.reader.clearSpokenPhraseLog();

@@ -1,0 +1,271 @@
+/**
+ * 022ag: the screen-reader probe job. The probe set resolves every page
+ * and mode, the routes serve each file, and a normal run selects no probe.
+ *
+ * The config is loaded in a child Bun process, as `matrix.test.ts` loads
+ * it, so `CI`, `SR_READER` and `SR_PROBE` are read at import time as in a
+ * real run.
+ */
+import { describe, expect, test } from "bun:test";
+import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
+import {
+  PROBES,
+  probeResponse,
+  probeSet,
+  probeUrl,
+  serveProbe,
+  type ProbeCase,
+} from "../sr/probe.ts";
+
+const SET = "019f";
+const FOLDER =
+  "context/research/2026-12-04-an-error-summary-every-reader-reads-once";
+const PAGES = [
+  "a-list",
+  "b-box",
+  "c-list-described",
+  "d-list-described-labelled-links",
+  "e-list-text-only",
+  "g-list-named-root",
+  "h-combined",
+];
+const MODES = ["", "?message", "?nofocus"];
+const key = (c: ProbeCase) => `${c.check} ${c.page}${c.mode}`;
+
+describe("022ag: the 019f probe set resolves every page and mode", () => {
+  const set = PROBES[SET]!;
+
+  test("its folder is the memo's, and holds each of its seven pages", () => {
+    expect(set.folder).toBe(FOLDER);
+    expect(set.pages).toEqual(PAGES);
+    for (const p of set.pages)
+      expect(existsSync(path.join(FOLDER, `${p}.html`)), p).toBe(true);
+  });
+
+  test("its cases are the memo's §8.3: K1 14, K2 8, K3 3, K4 2", () => {
+    const want = [
+      ...PAGES.flatMap((p) => [`K1 ${p}`, `K1 ${p}?message`]),
+      ...[
+        "a-list",
+        "c-list-described",
+        "d-list-described-labelled-links",
+        "h-combined",
+      ].flatMap((p) => [`K2 ${p}`, `K2 ${p}?message`]),
+      "K3 a-list",
+      "K3 d-list-described-labelled-links",
+      "K3 h-combined",
+      "K4 a-list?nofocus",
+      "K4 c-list-described?nofocus",
+    ];
+    expect(set.cases.map(key)).toEqual(want);
+  });
+
+  test("every case names a page of the set and a known mode; no case is listed twice", () => {
+    for (const c of set.cases) {
+      expect(set.pages).toContain(c.page);
+      expect(MODES).toContain(c.mode);
+    }
+    expect(new Set(set.cases.map(key)).size).toBe(set.cases.length);
+  });
+
+  test("a case's URL is under /probe/019f/", () => {
+    expect(
+      probeUrl(SET, {
+        check: "K1",
+        page: "c-list-described",
+        mode: "?message",
+      }),
+    ).toBe("/probe/019f/c-list-described.html?message");
+    expect(probeUrl(SET, { check: "K1", page: "a-list", mode: "" })).toBe(
+      "/probe/019f/a-list.html",
+    );
+  });
+});
+
+describe("022ag: the routes serve each file", () => {
+  const base = "http://127.0.0.1:4173";
+
+  test("every page, in every mode, is served whole as HTML", () => {
+    for (const p of PAGES)
+      for (const m of MODES) {
+        const r = probeResponse(SET, `${base}/probe/019f/${p}.html${m}`);
+        expect(r.status, `${p}${m}`).toBe(200);
+        expect(r.contentType).toBe("text/html; charset=utf-8");
+        expect(r.body).toBe(
+          readFileSync(path.join(FOLDER, `${p}.html`), "utf8"),
+        );
+      }
+  });
+
+  test("any other name, a traversal or another path is 404", () => {
+    for (const url of [
+      `${base}/probe/019f/f-missing.html`,
+      `${base}/probe/019f/a-list`,
+      `${base}/probe/019f/../../../package.json`,
+      `${base}/probe/019f/%2e%2e%2fpackage.json`,
+      `${base}/probe/019f/sub/a-list.html`,
+      `${base}/probe/019x/a-list.html`,
+      `${base}/example/error-summary/keyboard/`,
+    ])
+      expect(probeResponse(SET, url).status, url).toBe(404);
+  });
+
+  test("serveProbe routes only /probe/019f/, and fulfils from the folder", async () => {
+    const routes: {
+      match: (u: URL) => boolean;
+      handler: (r: unknown) => unknown;
+    }[] = [];
+    const page = {
+      route: async (match: unknown, handler: unknown) => {
+        routes.push({ match: match as never, handler: handler as never });
+      },
+    };
+    await serveProbe(page as never, SET);
+    expect(routes).toHaveLength(1);
+    const { match, handler } = routes[0]!;
+    expect(match(new URL(`${base}/probe/019f/a-list.html?nofocus`))).toBe(true);
+    expect(match(new URL(`${base}/example/error-summary/keyboard/`))).toBe(
+      false,
+    );
+    expect(match(new URL(`${base}/`))).toBe(false);
+    let fulfilled: { status?: number; body?: string } | undefined;
+    await handler({
+      request: () => ({ url: () => `${base}/probe/019f/b-box.html?message` }),
+      fulfill: async (r: { status: number; body: string }) => {
+        fulfilled = r;
+      },
+    });
+    expect(fulfilled?.status).toBe(200);
+    expect(fulfilled?.body).toBe(
+      readFileSync(path.join(FOLDER, "b-box.html"), "utf8"),
+    );
+  });
+});
+
+describe("022ag: which set a run serves", () => {
+  test("unset, empty and none are a normal run", () => {
+    expect(probeSet({})).toBeNull();
+    expect(probeSet({ SR_PROBE: "" })).toBeNull();
+    expect(probeSet({ SR_PROBE: "none" })).toBeNull();
+  });
+  test("019f is the set; an unknown set throws", () => {
+    expect(probeSet({ SR_PROBE: "019f" })).toBe("019f");
+    expect(() => probeSet({ SR_PROBE: "019g" })).toThrow(/019g/);
+  });
+});
+
+type Loaded = {
+  testMatch: string[];
+  retries?: number;
+  repeatEach?: number;
+  webServer: boolean;
+  workers?: number;
+};
+
+/** Load the speech config in a child process with `env`. */
+function load(
+  env: Record<string, string | undefined>,
+): Loaded | { error: string } {
+  const file = path.resolve("playwright.sr.config.ts");
+  const script = `
+    const c = (await import(${JSON.stringify(file)})).default;
+    const arr = (x) => (x === undefined ? [] : Array.isArray(x) ? x : [x]).map(String);
+    console.log(JSON.stringify({
+      testMatch: arr(c.testMatch),
+      retries: c.retries,
+      repeatEach: c.repeatEach,
+      webServer: !!c.webServer,
+      workers: c.workers,
+    }));
+  `;
+  const base = { ...process.env };
+  for (const k of ["CI", "SR_READER", "SR_PROBE", "SR_DRY"]) delete base[k];
+  for (const [k, v] of Object.entries(env)) {
+    if (v === undefined) delete base[k];
+    else base[k] = v;
+  }
+  const r = Bun.spawnSync(["bun", "-e", script], { env: base });
+  if (r.exitCode !== 0) return { error: r.stderr.toString() };
+  return JSON.parse(r.stdout.toString().trim().split("\n").pop()!);
+}
+const ok = (l: Loaded | { error: string }): Loaded => {
+  if ("error" in l) throw new Error(l.error);
+  return l;
+};
+
+describe("022ag: a normal run selects no probe", () => {
+  const SUITE = ["/\\.sr\\.ts$/"];
+  for (const probe of [undefined, "", "none"]) {
+    test(`CI, SR_PROBE ${JSON.stringify(probe)}: the suite as before`, () => {
+      const c = ok(load({ CI: "1", SR_READER: "voiceover", SR_PROBE: probe }));
+      expect(c.testMatch).toEqual(SUITE);
+      expect(c.retries).toBe(2);
+      expect(c.repeatEach ?? 1).toBe(1);
+      expect(c.webServer).toBe(true);
+    });
+    test(`locally, SR_PROBE ${JSON.stringify(probe)}: the suite as before`, () => {
+      const c = ok(load({ SR_PROBE: probe }));
+      expect(c.testMatch).toEqual(SUITE);
+      expect(c.retries).toBe(0);
+      expect(c.webServer).toBe(true);
+    });
+  }
+
+  test("SR_PROBE=019f: only the probe file, no retries, three repeats, no server, one worker", () => {
+    for (const env of [
+      { CI: "1", SR_READER: "nvda", SR_PROBE: "019f" },
+      { SR_PROBE: "019f" },
+    ]) {
+      const c = ok(load(env));
+      expect(c.testMatch).toEqual(["/probe-019f\\.probe\\.ts$/"]);
+      expect(c.retries).toBe(0);
+      expect(c.repeatEach).toBe(3);
+      expect(c.webServer).toBe(false);
+      expect(c.workers).toBe(1);
+    }
+  });
+
+  test("an unknown SR_PROBE throws at import", () => {
+    expect(
+      "error" in load({ CI: "1", SR_READER: "nvda", SR_PROBE: "019g" }),
+    ).toBe(true);
+  });
+
+  /** `playwright test --list` of the speech config, one project. */
+  const list = (env: Record<string, string>) => {
+    const base = { ...process.env };
+    for (const k of ["CI", "SR_READER", "SR_PROBE"]) delete base[k];
+    const r = Bun.spawnSync(
+      [
+        "bun",
+        "--bun",
+        "playwright",
+        "test",
+        "-c",
+        "playwright.sr.config.ts",
+        "--list",
+        "--project=chromium",
+      ],
+      { env: { ...base, SR_DRY: "1", ...env } },
+    );
+    const lines = r.stdout
+      .toString()
+      .split("\n")
+      .filter((l) => l.includes("[chromium] ›"));
+    return { code: r.exitCode, lines, err: r.stderr.toString() };
+  };
+
+  test("the normal listing holds no probe test; the probe listing holds the 81 probe runs and nothing else", () => {
+    const normal = list({});
+    expect(normal.code, normal.err).toBe(0);
+    expect(normal.lines.length).toBeGreaterThan(0);
+    expect(normal.lines.filter((l) => l.includes(".probe.ts"))).toEqual([]);
+    const probe = list({ SR_PROBE: "019f" });
+    expect(probe.code, probe.err).toBe(0);
+    expect(probe.lines).toHaveLength(PROBES[SET]!.cases.length * 3);
+    expect(probe.lines.every((l) => l.includes("probe-019f.probe.ts"))).toBe(
+      true,
+    );
+  }, 60_000);
+});
