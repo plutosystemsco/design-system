@@ -4,6 +4,7 @@
   import * as DropdownMenu from "#lib/registry/ui/dropdown-menu";
   import { FourDot } from "#lib/registry/ui/four-dot";
   import * as Popover from "#lib/registry/ui/popover";
+  import { readToken } from "#lib/registry/lib/read-token";
   import Sampler, { scope, type Way } from "./sampler.svelte";
 
   // 029 T10 to T14: a test surface, not a block's view. The sampler at the
@@ -15,6 +16,10 @@
   onMount(() => {
     if (new URLSearchParams(location.search).get("alias") === "1")
       way = "alias";
+    // 029 T19: the item's own readToken, for the test to call where it
+    // likes. A test surface only.
+    (window as unknown as { readToken: typeof readToken }).readToken =
+      readToken;
   });
   const ink = $derived(way === "alias" ? "dark surface-ink" : "surface-ink");
   type Level = { name: string; scheme: "light" | "dark" };

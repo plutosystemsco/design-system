@@ -2778,3 +2778,42 @@ describe("028: the changelog", () => {
     expect(guide.toLowerCase()).not.toContain("forced-colors");
   });
 });
+
+/**
+ * 029 T18, decision 17: the 0.13.0 entry's bullets for scoped schemes. The
+ * four items' bullets are each marked interface change; the tokens' bullet
+ * is additive. Together they name what an app must know.
+ */
+describe("029 T18: the changelog's bullets for scoped schemes", () => {
+  const entry = foldedParts(readFileSync("CHANGELOG.md", "utf8")).first;
+  const bullets = entry.split("\n").filter((l) => l.startsWith("- "));
+  const OPENINGS = [
+    "- `kuiper-theme`: **interface change.** Light and dark on any element",
+    "- `theme`: **interface change.** The head script and the store write the scheme in force as `data-scheme`",
+    "- `read-token`: **interface change.**",
+    "- `alert`: **interface change.**",
+    "- Tokens: four primitives",
+  ];
+  const ours = () =>
+    OPENINGS.map((o) => bullets.filter((b) => b.startsWith(o)));
+
+  test("the five bullets are there, once each", () => {
+    expect(ours().map((found) => found.length)).toEqual([1, 1, 1, 1, 1]);
+  });
+
+  test("together they name the attribute, the function, the alias and its term, the script, readToken's case, the tint and the build line", () => {
+    const text = ours().flat().join("\n");
+    for (const word of [
+      "`data-scheme`",
+      "`light-dark()`",
+      "`.dark`",
+      "0.15.0",
+      "`THEME_SCRIPT`",
+      "`readToken`",
+      "lower-case",
+      "`bg-destructive-tint`",
+      "`Features.LightDark`",
+    ])
+      expect(text, word).toContain(word);
+  });
+});

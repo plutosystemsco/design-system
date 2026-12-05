@@ -46,6 +46,14 @@
   <Alert.Root variant="success" data-s="alert-success">
     <Alert.Title>Success</Alert.Title>
   </Alert.Root>
+  <div class="grid gap-2 rounded bg-card p-2">
+    <Alert.Root variant="destructive" data-s="card-alert-destructive">
+      <Alert.Title>Destructive on a card</Alert.Title>
+    </Alert.Root>
+    <Alert.Root variant="success" data-s="card-alert-success">
+      <Alert.Title>Success on a card</Alert.Title>
+    </Alert.Root>
+  </div>
   <FourDot data-s="mark" />
   <div data-mode="expressive">
     <FourDot data-s="mark-expressive" />

@@ -58,13 +58,15 @@ describe("the item files", () => {
   });
 
   // 011 criterion 7: zero violations, zero exceptions, and L24's one
-  // counted allowance, in liquid-glass's pointer-light.ts.
-  test("hold 0 literal colours or sizes, and 1 counted allowance (L24)", () => {
+  // counted allowance, in liquid-glass's pointer-light.ts; 029 T21, L27's
+  // one, the readToken probe's colour.
+  test("hold 0 literal colours or sizes, and 2 counted allowances (L24, L27)", () => {
     const allowances: ReturnType<typeof lintFiles> = [];
     expect(lintFiles(files, rules, undefined, undefined, allowances)).toEqual(
       [],
     );
     expect(allowances.map((a) => [a.file, a.rule])).toEqual([
+      ["src/lib/registry/lib/read-token.ts", "L27"],
       ["src/lib/registry/ui/liquid-glass/pointer-light.ts", "L24"],
     ]);
   });
@@ -220,11 +222,8 @@ const BAD_002: Sample[] = [
   { cls: "border-2" },
   { cls: "w-11" },
 ];
+// 029 decision 9 retires 002's four sanctioned tints: they are BAD_029.
 const GOOD_002: Sample[] = [
-  { cls: "bg-destructive/10" },
-  { cls: "dark:bg-destructive/20" },
-  { cls: "bg-success/10" },
-  { cls: "dark:bg-success/20" },
   { cls: "shadow-elevation" },
   { cls: "bg-scrim" },
   { cls: "has-[:focus-visible]:focus-ring", file: "input-otp.svelte" },
@@ -335,9 +334,18 @@ const GOOD_014: Sample[] = [
   { cls: "bg-code-active-line" },
 ];
 
+// 029 T21: the four tints 002 sanctioned, now L1 and L2 like any other.
+const BAD_029: Sample[] = [
+  { cls: "bg-destructive/10" },
+  { cls: "dark:bg-destructive/20" },
+  { cls: "bg-success/10" },
+  { cls: "dark:bg-success/20" },
+];
+
 const BAD = [
   ...BAD_001,
   ...BAD_002,
+  ...BAD_029,
   ...BAD_ADDED,
   ...BAD_004,
   ...BAD_006,
@@ -374,10 +382,11 @@ describe("the lint itself", () => {
     },
   );
 
-  test("77 bad samples flagged and 0 of 52 good ones", () => {
-    expect(BAD).toHaveLength(77);
-    expect(GOOD).toHaveLength(52);
-    expect(BAD.filter((s) => lintSample(s).length > 0)).toHaveLength(77);
+  // 029 T21: the four tints move from good to bad: 77 and 52 become 81 and 48.
+  test("81 bad samples flagged and 0 of 48 good ones", () => {
+    expect(BAD).toHaveLength(81);
+    expect(GOOD).toHaveLength(48);
+    expect(BAD.filter((s) => lintSample(s).length > 0)).toHaveLength(81);
     expect(GOOD.filter((s) => lintSample(s).length > 0)).toHaveLength(0);
   });
 
@@ -775,5 +784,47 @@ describe("L26: no forced-color-adjust-none in an item", () => {
     const site = "src/lib/site/foundations/swatch.svelte";
     expect(readFileSync(site, "utf8")).toContain("forced-color-adjust-none");
     expect(itemFiles()).not.toContain(site);
+  });
+});
+
+/**
+ * 029 T21, decision 11: L27, the one style write `readToken` makes: its
+ * probe's `color`, set to the token it reads. (028 took L25 and L26.)
+ */
+describe("L27, the readToken probe's colour", () => {
+  const FILE = "src/lib/registry/lib/read-token.ts";
+  const CALL = 'probe.style.setProperty("color", `var(--${name})`);';
+
+  test("passes in read-token.ts, counted as an allowance", () => {
+    const allowances: ReturnType<typeof lintText> = [];
+    expect(
+      lintText(CALL, FILE, rules, ["productive"], ["read-token"], allowances),
+    ).toEqual([]);
+    expect(allowances.map((a) => [a.rule, a.line])).toEqual([["L27", 1]]);
+  });
+
+  test("fails the same call in another file, or in that file under another item", () => {
+    for (const [file, items] of [
+      ["src/lib/registry/lib/utils.ts", ["utils"]],
+      ["src/lib/registry/lib/read-token.ts", ["chart"]],
+    ] as const)
+      expect(
+        lintText(CALL, file, rules, ["productive"], items).map((v) => v.rule),
+        file,
+      ).toEqual(["style property"]);
+  });
+
+  test("allows no other style write in read-token.ts", () => {
+    for (const text of [
+      'probe.style.setProperty("background-color", `var(--${name})`);',
+      'probe.style.setProperty("color", "red");',
+      'probe.style.color = "var(--x)";',
+    ])
+      expect(
+        lintText(text, FILE, rules, ["productive"], ["read-token"]).map(
+          (v) => v.rule,
+        ),
+        text,
+      ).toContain("style property");
   });
 });

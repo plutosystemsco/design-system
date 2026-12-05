@@ -478,12 +478,9 @@ describe("029 T17: an upgraded app, built for production", () => {
     );
   });
 
-  test.todo(
-    "029 step 2 (lane I): the built CSS holds .bg-destructive-tint, once alert paints it",
-    () => {
-      expect(r.built).toContain(".bg-destructive-tint");
-    },
-  );
+  test("the built CSS holds .bg-destructive-tint, which alert paints", () => {
+    expect(r.built).toContain(".bg-destructive-tint");
+  });
 
   test("the app's own Features.LightDark is 1048576, the value Vite's copy reads", () => {
     expect(r.flag).toBe("1048576");

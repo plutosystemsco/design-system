@@ -10,6 +10,7 @@ import type { Page, Route } from "@playwright/test";
 import { readTokens, resolveColor, type Theme } from "../../scripts/tokens.ts";
 import { expect, test } from "../test.ts";
 import { hexToRgb, VIEW_READY } from "./pages.ts";
+import { scheme } from "./scheme.ts";
 
 const VIEW = "/view/scoped-schemes/";
 const tokens = readTokens();
@@ -70,14 +71,6 @@ const LEVEL_SCHEME: Record<(typeof LEVELS)[number], Theme> = {
   B3: "light",
 };
 
-/**
- * 029, the lane-T step: alert's `dark:` variant follows `<html>`, not the
- * nearest scope, until its edit in lane I (decision 9). Its grounds are read
- * by their own test, marked to fix, until then.
- */
-const ALERT_GROUND = (key: string, prop: string) =>
-  key.startsWith("alert-") && prop === "background-color";
-
 /** Every reading that differs from the reference, as one line each. */
 function mismatches(
   label: string,
@@ -115,10 +108,9 @@ async function allLevels(page: Page): Promise<Record<string, Readings>> {
 function levelMismatches(
   levels: Record<string, Readings>,
   refs: Record<Theme, Readings>,
-  skip = ALERT_GROUND,
 ): string[] {
   return LEVELS.flatMap((level) =>
-    mismatches(level, levels[level], refs[LEVEL_SCHEME[level]], skip),
+    mismatches(level, levels[level], refs[LEVEL_SCHEME[level]]),
   );
 }
 
@@ -156,17 +148,30 @@ test.describe("029 T10: nested schemes", () => {
       ),
     ).toEqual([]);
   });
+});
 
-  test("the alerts' grounds follow the nearest scope", async ({ page }) => {
-    test.fixme(
-      true,
-      "029 step 2 (lane I): alert's dark: variant reads <html>, not the scope; decision 9 replaces it with bg-destructive-tint and bg-success-tint",
-    );
-    const refs = await references(page);
-    await openFixture(page, "light");
-    expect(levelMismatches(await allLevels(page), refs, () => false)).toEqual(
-      [],
-    );
+/**
+ * 029 T20, decision 10: the destructive and success alerts paint their
+ * solid tint, alpha 1, on the page's ground and on a card, in the page's
+ * scheme.
+ */
+test.describe("029 T20: the alert's tints, solid", () => {
+  test("each tinted alert's ground is its tint token, opaque, on the ground and on a card", async ({
+    page,
+  }, info) => {
+    const here = scheme(info);
+    await openFixture(page, here);
+    const ground = (key: string) =>
+      page
+        .locator(`[data-level="page"] [data-s="${key}"]`)
+        .evaluate((e) => getComputedStyle(e).backgroundColor);
+    for (const [key, role] of [
+      ["alert-destructive", "destructive-tint"],
+      ["card-alert-destructive", "destructive-tint"],
+      ["alert-success", "success-tint"],
+      ["card-alert-success", "success-tint"],
+    ] as const)
+      expect([key, await ground(key)]).toEqual([key, rgb(here, role)]);
   });
 });
 
@@ -243,9 +248,9 @@ test.describe("029 T12: the fallback, emulated", () => {
       );
       expect(root.startsWith("light-dark")).toBe(false);
       const want = refs[system];
-      expect(
-        mismatches("page", await readLevel(page, "page"), want, ALERT_GROUND),
-      ).toEqual([]);
+      expect(mismatches("page", await readLevel(page, "page"), want)).toEqual(
+        [],
+      );
       expect(levelMismatches(await allLevels(page), refs)).toEqual([]);
     });
 

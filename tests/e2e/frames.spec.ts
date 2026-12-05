@@ -178,3 +178,90 @@ test("theme: the example has no switch, and says why", async ({ page }) => {
     "This example changes the page's theme, so it shows in the page's theme. Use the theme switch in the bar to see the other.",
   );
 });
+
+/**
+ * 029 T22, decision 15: the site's two frame scripts write the scheme as the
+ * theme item does, `data-scheme` always and the class while the alias
+ * lives. Without it, under the root's `color-scheme: light dark`, a light
+ * frame follows a dark system.
+ */
+test.describe("029 T22: the frames write the scheme", () => {
+  const read = (page: Page) =>
+    page.evaluate(() => ({
+      scheme: document.documentElement.getAttribute("data-scheme"),
+      dark: document.documentElement.classList.contains("dark"),
+      colorScheme: getComputedStyle(document.documentElement).colorScheme,
+      body: getComputedStyle(document.body).backgroundColor,
+    }));
+
+  test("an example frame takes the theme its address names, whatever the system", async ({
+    page,
+  }) => {
+    for (const [system, theme] of [
+      ["dark", "light"],
+      ["light", "dark"],
+    ] as const) {
+      await page.emulateMedia({ colorScheme: system });
+      await page.goto(`/example/button/states/?theme=${theme}`);
+      expect(await read(page), `${theme} on a ${system} system`).toEqual({
+        scheme: theme,
+        dark: theme === "dark",
+        colorScheme: theme,
+        body: GROUND[theme],
+      });
+    }
+  });
+
+  test("a block view's frame takes the page's scheme, attribute and class, at load and after the toggle", async ({
+    page,
+  }) => {
+    // Inside the frame only, the system reads the other way and storage is
+    // blocked, so the frame's own head script picks the other scheme; only
+    // the viewer's copy can make the two agree (viewer.spec.ts test 4's
+    // method).
+    await page.addInitScript(() => {
+      if (window === window.top) return;
+      const query = "(prefers-color-scheme: dark)";
+      const real = window.matchMedia.bind(window);
+      window.matchMedia = (q: string) => {
+        const list = real(q);
+        if (q === query) {
+          const actual = list.matches;
+          Object.defineProperty(list, "matches", { get: () => !actual });
+        }
+        return list;
+      };
+      Object.defineProperty(window, "localStorage", {
+        get() {
+          throw new Error("storage blocked in the frame");
+        },
+      });
+    });
+    await open(page, componentPath("settings"));
+    const iframe = page.locator('[data-testid="viewer"] iframe');
+    const doc = page.frameLocator('[data-testid="viewer"] iframe');
+    await doc.locator("main[data-view-ready], body[data-view-ready]").waitFor();
+    const frameState = () =>
+      iframe.evaluate((f) => {
+        const d = (f as HTMLIFrameElement).contentDocument!;
+        return {
+          scheme: d.documentElement.getAttribute("data-scheme"),
+          dark: d.documentElement.classList.contains("dark"),
+        };
+      });
+    const parent = () =>
+      page.evaluate(() => ({
+        scheme: document.documentElement.getAttribute("data-scheme"),
+        dark: document.documentElement.classList.contains("dark"),
+      }));
+    for (let i = 0; i < 3; i++) {
+      const want = await parent();
+      await expect.poll(frameState, { message: `round ${i}` }).toEqual(want);
+      await expect(doc.locator("main")).toHaveCSS(
+        "background-color",
+        GROUND[want.scheme as ThemeName],
+      );
+      if (i < 2) await page.getByRole("button", { name: "Dark theme" }).click();
+    }
+  });
+});

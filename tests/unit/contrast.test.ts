@@ -1550,6 +1550,21 @@ describe("029 T8: the solid tints", () => {
     expect(pairs).toContain("success on success-tint");
   });
 
+  // No item draws an alpha state tint any more, so 001 decision 8's rule,
+  // "no state tint on muted", has nothing left to guard.
+  test("no tints or forbidden key remains, in the file or the lowering", () => {
+    const file = JSON.parse(
+      readFileSync("tokens/kuiper.contrast.json", "utf8"),
+    ) as Record<string, unknown>;
+    expect("tints" in file).toBe(false);
+    expect("forbidden" in file).toBe(false);
+    expect("tints" in tokens.contrast).toBe(false);
+    expect("forbidden" in tokens.contrast).toBe(false);
+    expect(
+      contrastTable(tokens, "light").filter((r) => r.label.includes("/")),
+    ).toEqual([]);
+  });
+
   test.each([
     ["light", "destructive", 5.1],
     ["light", "success", 5.09],
