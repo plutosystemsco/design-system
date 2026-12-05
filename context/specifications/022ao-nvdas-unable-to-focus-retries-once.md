@@ -1,6 +1,6 @@
 # 022ao — NVDA's "Unable to focus … Nightly" retries once
 
-- **Status:** built 2026-12-04; waits for its change review. Lane E (the speech harness).
+- **Status:** landed 2026-12-04, after its change review (land). Lane E (the speech harness).
 - **Date:** 2026-12-04
 - **Author:** a lane-E builder
 - **Kind:** small change (`context/README.md`: a fix with no interface change, no new token or dependency). It changes how `Sr.open()` handles one error from guidepup's NVDA web-content helper, and no item. No research memo of its own and no spec review. Its check is seen failing first, and the built change is reviewed by someone who did not write it (constitution §5).
@@ -59,3 +59,5 @@ Run in this worktree on `52b6f41` with `022ai`, `022aj` and `022al`, macOS, Bun 
 - NVDA with Chromium: unchanged. Its helper error, if it ever comes, takes the same path.
 
 **The scorecard:** no row moves (a harness change).
+
+**The change review** ([`../reviews/022ai-022aj-022al-022ao-run-9-small-changes-pr-2026-12-04.md`](../reviews/022ai-022aj-022al-022ao-run-9-small-changes-pr-2026-12-04.md)): land. Its Low stands as a note: the worst case before the first window is about 130 s, not the 10 to 20 s written above (finding 2). Landed by cherry-pick without `022aj`, which its review held (finding 1, High).

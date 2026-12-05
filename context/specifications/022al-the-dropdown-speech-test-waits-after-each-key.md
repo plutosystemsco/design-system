@@ -1,6 +1,6 @@
 # 022al — The dropdown speech test waits after each key
 
-- **Status:** built 2026-12-04; waits for its change review. Lane E (one speech test).
+- **Status:** landed 2026-12-04, after its change review (land). Lane E (one speech test).
 - **Date:** 2026-12-04
 - **Author:** a lane-E builder
 - **Kind:** small change (`context/README.md`: a fix with no interface change, no new token or dependency). It changes one test, the dropdown menu's "Escape in the sub-menu", and adds a static check. No item changes. No research memo of its own and no spec review. Its check is seen failing first, and the built change is reviewed by someone who did not write it (constitution §5).
@@ -56,3 +56,5 @@ Run in this worktree on `52b6f41` with `022ai` and `022aj`, macOS, Playwright 1.
 **For the design lead.** Toast S6's F8-then-Tab and pagination P3's Enters are the same shape. S6 is flaky under VO wk (memo row 17); P3 fails or is flaky under both VoiceOver pairs (rows 12 and 13), though its windows show a lost name, not a lost key (memo §4.6). Each could take the same waits as a small change of its own.
 
 **The scorecard:** no row moves (a test change).
+
+**The change review** ([`../reviews/022ai-022aj-022al-022ao-run-9-small-changes-pr-2026-12-04.md`](../reviews/022ai-022aj-022al-022ao-run-9-small-changes-pr-2026-12-04.md)): land. Its Lows stand as notes, for `022at`: `pressesInARow` only proves two presses are not on adjacent lines, so it misses loops, two presses on one line and `locator.press` (finding 3); the new waits read `:focus` where the suite reads `document.activeElement`, an inferred risk of a misnamed failure under a reader (finding 4). `022at` widens the check and fixes both. Landed by cherry-pick without `022aj`, which its review held (finding 1, High).

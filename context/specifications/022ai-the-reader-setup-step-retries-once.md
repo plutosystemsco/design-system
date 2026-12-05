@@ -1,6 +1,6 @@
 # 022ai — The reader set-up step retries once
 
-- **Status:** built 2026-12-04; waits for its change review. Lane E (the workflow).
+- **Status:** landed 2026-12-04, after its change review (land). Lane E (the workflow).
 - **Date:** 2026-12-04
 - **Author:** a lane-E builder
 - **Kind:** small change (`context/README.md`: a fix with no interface change, no new token or dependency). It changes the `voiceover` job's set-up step and adds one script under `scripts/ci/`. No item changes. No research memo of its own and no spec review. Its check is seen failing first, and the built change is reviewed by someone who did not write it (constitution §5).
@@ -53,3 +53,5 @@ Run in this worktree on `52b6f41`, macOS, Bun 1.4.4.
 - whether the retry recovered is the memo's figure to record. A run in which a retry is refused again, with TCC's rows present, says the refusal outlasts minutes, and `022l`'s re-run on a fresh runner stays the only recovery.
 
 **The scorecard:** no row moves (a workflow change).
+
+**The change review** ([`../reviews/022ai-022aj-022al-022ao-run-9-small-changes-pr-2026-12-04.md`](../reviews/022ai-022aj-022al-022ao-run-9-small-changes-pr-2026-12-04.md)): land. Its Lows stand as notes: after a recovered retry, the TCC step prints the rows as the second attempt left them, not the first refusal's (finding 5); `process.exit` can cut the tail of a large output, and guidepup's few KB is safe (finding 6). Landed by cherry-pick without `022aj`, which its review held (finding 1, High).
