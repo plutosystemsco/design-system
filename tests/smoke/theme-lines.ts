@@ -11,17 +11,16 @@
  * property the block already holds. `cliLines()` mirrors that rule.
  *
  * Since `029` (`3a00980`) every paired role's value is `light-dark(…)` and
- * every code slot's is `var(…)`, so each gets the self-referencing form: 76
- * lines at 0.13.0, where the test once allowed the 16 code slots alone.
- *
- * In a document they take no effect. Tailwind writes them into
- * `@layer theme { :root, :host { … } }`, where each loses the cascade to the
- * role's unlayered `:root` declaration. And they make no Tailwind class
- * (`classesGained()`). In a shadow root that loads the app's stylesheet they
- * are not harmless: `:host` matches the layered self-reference and `:root`
- * does not, so every derived role is invalid there (the 76 since `029`; before
- * it, the 16 code slots). That is the theme item's to fix, as `029d` (lane T);
- * this check follows whatever the item makes the CLI write.
+ * every code slot's is `var(…)`, so each would get the self-referencing form.
+ * In a document such a line takes no effect: Tailwind writes it into
+ * `@layer theme { :root, :host { … } }`, where it loses the cascade to the
+ * role's unlayered `:root` declaration. In a shadow root that loads the app's
+ * stylesheet `:host` matches it and `:root` does not, so the role is invalid
+ * there. So since `029d` the item's own `@theme inline` holds
+ * `--<name>: initial` for every colour, which Tailwind drops: the CLI finds
+ * each name held and derives no line for it, and the expected set is empty.
+ * This check follows whatever the item makes the CLI write; a role the item
+ * did not cover would show here as a derived line.
  *
  * A wrong line is a problem: one the item does not imply, or one it implies
  * that is missing; one that points at another variable; a self-referencing
@@ -168,6 +167,27 @@ export async function classesGained(
   css: string,
   derived: string[],
 ): Promise<string[]> {
+  return (await classDelta(appDir, css, derived)).gained;
+}
+
+/**
+ * The Tailwind classes the `names` lines take away (029d): an `initial` line
+ * removes a theme key of the same name, so a colour named like one of
+ * Tailwind's (`--spacing`) would lose its classes.
+ */
+export async function classesLost(
+  appDir: string,
+  css: string,
+  names: string[],
+): Promise<string[]> {
+  return (await classDelta(appDir, css, names)).lost;
+}
+
+async function classDelta(
+  appDir: string,
+  css: string,
+  derived: string[],
+): Promise<{ gained: string[]; lost: string[] }> {
   const { __unstable__loadDesignSystem: load } = (await import(
     path.join(
       appDir,
@@ -189,5 +209,23 @@ export async function classesGained(
       (await load(source, { base })).getClassList().map(([name]) => name),
     );
   const without = await names(withoutLines(css, derived));
-  return [...(await names(css))].filter((name) => !without.has(name));
+  const withThem = await names(css);
+  return {
+    gained: [...withThem].filter((name) => !without.has(name)),
+    lost: [...without].filter((name) => !withThem.has(name)),
+  };
+}
+
+/** The names `@theme inline` declares as `initial` (029d). */
+export function initialLines(app: string): string[] {
+  return [...topLevel(app, "@theme inline")]
+    .filter(([, value]) => value === "initial")
+    .map(([name]) => name);
+}
+
+/** Every `@theme inline` line of `app` whose value is `var()` of itself. */
+export function selfReferences(app: string): string[] {
+  return [...topLevel(app, "@theme inline")]
+    .filter(([name, value]) => value === `var(${name})`)
+    .map(([name]) => name);
 }

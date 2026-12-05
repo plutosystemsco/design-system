@@ -2,7 +2,12 @@ import { beforeAll, describe, expect, test } from "bun:test";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { siteItemsModule } from "../../scripts/build-registry.ts";
-import { generateTokenOutputs } from "../../scripts/build-tokens.ts";
+import {
+  generateTokenOutputs,
+  themeCssVars,
+} from "../../scripts/build-tokens.ts";
+import { readTokens } from "../../scripts/tokens.ts";
+import { compile } from "@tailwindcss/node";
 import { classTokens } from "../../scripts/lint-literals.ts";
 import postcss from "postcss";
 import { blocks, topLevelMap } from "../helpers/css.ts";
@@ -1800,4 +1805,112 @@ describe("020: the keyframes are Kuiper's", () => {
     expect(again.registryJson).toBe(fresh.registryJson);
     expect(again.appCss).toBe(fresh.appCss);
   });
+});
+
+/**
+ * 029d: the theme's `@theme inline` holds `--<name>: initial` for every
+ * colour. The CLI then finds each name held and writes no
+ * `--<name>: var(--<name>)` of its own, which Tailwind would print under
+ * `:root, :host` and which, in a shadow root that loads the stylesheet,
+ * leaves the colour unset. Tailwind drops an `initial` line.
+ */
+describe("029d: the colours work inside a shadow root", () => {
+  type Theme = Item & {
+    cssVars: Record<"light" | "dark" | "theme", Record<string, string>>;
+  };
+  const theme = () =>
+    items(readFileSync("registry.json", "utf8")).get("kuiper-theme") as Theme;
+  const colours = () =>
+    Object.keys(theme().cssVars.light).filter((k) => k !== "radius");
+  const appCss = () => readFileSync("src/app.css", "utf8");
+
+  test("T2: cssVars.theme holds <name>: initial for each of cssVars.light's colours, and no other initial; src/app.css's @theme inline holds the same lines", () => {
+    const names = colours();
+    expect(names.length).toBeGreaterThanOrEqual(80);
+    const held = theme().cssVars.theme;
+    const initial = Object.keys(held).filter((k) => held[k] === "initial");
+    expect(initial).toEqual(names);
+    const inline = topLevelMap(appCss(), "@theme inline");
+    const appInitial = [...inline]
+      .filter(([, v]) => v === "initial")
+      .map(([k]) => k);
+    expect(appInitial).toEqual(names.map((n) => `--${n}`));
+  });
+
+  /** Every custom property a stylesheet declares. */
+  const declared = (file: string) =>
+    new Set(
+      [...readFileSync(file, "utf8").matchAll(/(--[\w-]+)\s*:/g)].map(
+        (m) => m[1]!,
+      ),
+    );
+  // The two stylesheets of Tailwind variables an installed app imports.
+  const TAILWIND_FILES = [
+    "node_modules/tailwindcss/theme.css",
+    "node_modules/shadcn-svelte/dist/tailwind.css",
+  ];
+  /** The names among `names` that one of the two stylesheets declares. */
+  const collisions = (names: string[]) => {
+    const theirs = TAILWIND_FILES.map(declared);
+    return names.filter((n) => theirs.some((set) => set.has(`--${n}`)));
+  };
+
+  test("T3: no colour's name is a variable of tailwindcss/theme.css or shadcn-svelte's tailwind.css, and a colour named like another theme key is refused", async () => {
+    expect(collisions(colours())).toEqual([]);
+    // The check refuses a collision: `spacing` is one of Tailwind's.
+    expect(collisions(["spacing", "accent"])).toEqual(["spacing"]);
+    // The build refuses a colour named like a key it writes itself.
+    const tokens = structuredClone(readTokens());
+    for (const scheme of ["light", "dark"] as const) {
+      const roles = tokens.themes[scheme] as Record<string, string>;
+      roles.spacing = roles.accent!;
+    }
+    expect(() => themeCssVars(tokens)).toThrow(/spacing/);
+  });
+
+  /** Every problem with what Tailwind prints from `source`. */
+  async function printed(source: string, names: string[]): Promise<string[]> {
+    const build = async (css: string) =>
+      (
+        await compile(css, {
+          base: path.resolve("src"),
+          onDependency: () => {},
+        })
+      ).build([
+        "bg-accent",
+        "text-code-keyword",
+        "bg-sunken",
+        "border-border",
+        "ring-ring",
+      ]);
+    const out = await build(source);
+    const without = await build(
+      source.replace(/\n\s*--[\w-]+:\s*initial;/g, ""),
+    );
+    const problems: string[] = [];
+    for (const n of names) {
+      if (new RegExp(`--${n}\\s*:\\s*initial\\b`).test(out))
+        problems.push(`--${n}: initial printed`);
+      if (new RegExp(`--${n}\\s*:\\s*var\\(--${n}\\)`).test(out))
+        problems.push(`--${n}: var(--${n}) printed`);
+    }
+    if (out !== without)
+      problems.push("the output differs without the initial lines");
+    return problems;
+  }
+
+  test("T3a: Tailwind prints none of the initial lines, and its output is byte-identical without them", async () => {
+    const source = appCss();
+    const names = colours();
+    expect(source).toContain("--accent: initial;");
+    expect(await printed(source, names)).toEqual([]);
+    // The check refuses a printed line: the lines written as self-references.
+    const mutated = source.replace(
+      /(\n\s*)(--[\w-]+):\s*initial;/g,
+      "$1$2: var($2);",
+    );
+    expect(await printed(mutated, names)).toContain(
+      "--accent: var(--accent) printed",
+    );
+  }, 30_000);
 });
