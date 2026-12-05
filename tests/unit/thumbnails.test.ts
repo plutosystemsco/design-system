@@ -77,7 +77,11 @@ describe("018 decision 13: the thumbnails", () => {
   });
 
   // 018 checkpoint 2: the picture's smallest text, as the tile shows it.
-  test("no picture sets text below 9 px at its shown size", () => {
+  // 031a test 9: measured at card B's stage at 1440, 275 px for 480.
+  test("no picture sets text below 9 px at its shown size, 275 px wide", () => {
+    const script = readFileSync("scripts/site/thumbnails.ts", "utf8");
+    expect(script).toMatch(/const TILE_STAGE_WIDTH = 275;/);
+    expect(script).toMatch(/const SHOWN = TILE_STAGE_WIDTH \/ W;/);
     const sizes = JSON.parse(
       readFileSync(path.join(THUMBNAILS, "text-sizes.json"), "utf8"),
     ) as Record<string, number | null>;

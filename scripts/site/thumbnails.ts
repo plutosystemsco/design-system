@@ -12,6 +12,13 @@
  * src/lib/site/thumbnails/<item>-light.webp and -dark.webp, and the
  * manifest of each item's source hash, which tests/unit/thumbnails.test.ts
  * checks.
+ *
+ * 031a decision 7: every picture sits on the index's stage, `sunken`. An
+ * example's stage is repainted sunken while it is photographed (one rule,
+ * on the stage only); the canvas is filled with the resolved `--sunken`;
+ * a view, photographed as a page, is drawn as a window of its own ground
+ * with the one radius; and the 9 px floor is measured at card B's shown
+ * width, 275 px for 480.
  */
 import {
   existsSync,
@@ -24,9 +31,32 @@ import path from "node:path";
 import { chromium } from "@playwright/test";
 import { firstStage, THUMB_STATE } from "../../src/lib/site/example-order.ts";
 import { isListed } from "../../src/lib/site/items.ts";
+import { readTokens } from "../tokens.ts";
 import { MANIFEST, THUMBNAILS, thumbnailHash } from "./thumbnail-hash.ts";
 
+/**
+ * 031a decision 3: the width at which card B's tile shows a picture at 1440
+ * and above, its stage: a 293 px tile less its 1 px border and 8 px mat on
+ * each side. The 9 px floor is measured here; a change to the tile changes
+ * this one number.
+ */
+const TILE_STAGE_WIDTH = 275;
+/** The picture's own size. */
+const W = 480;
+const H = 300;
+
+/**
+ * 031a decision 7, rule 1: the example's stage painted sunken while it is
+ * photographed. It never touches `html` or `body`, so a view keeps its own
+ * page. No colour literal: the ground is the token.
+ */
+const CAPTURE_RULE = `[data-slot="frame-stage"] {
+  background-color: var(--sunken) !important; /* 031a */
+}`;
+
 const ROOT = path.resolve(import.meta.dir, "../..");
+/** The one radius, in px, for a view's window (031a decision 7, rule 3). */
+const tokens = readTokens(ROOT);
 const BUILD = path.join(ROOT, "build");
 const only = process.argv.slice(2).filter((a) => !a.startsWith("--"));
 
@@ -103,6 +133,21 @@ try {
       reducedMotion: "reduce",
     });
     const page = await ctx.newPage();
+    // 031a decision 7, rule 2: the canvas is always the stage's ground, the
+    // resolved --sunken, read once per scheme from a probe on the index.
+    await page.goto(`${origin}/components/`, { waitUntil: "networkidle" });
+    const sunken = await page.evaluate(() => {
+      const probe = document.createElement("div");
+      probe.style.backgroundColor = "var(--sunken)";
+      document.body.append(probe);
+      const colour = getComputedStyle(probe).backgroundColor;
+      probe.remove();
+      return colour;
+    });
+    if (!sunken || /rgba\(0, 0, 0, 0\)|transparent/.test(sunken))
+      throw new Error(
+        `thumbnails: --sunken did not resolve in the ${scheme} scheme (read ${JSON.stringify(sunken)})`,
+      );
     for (const name of names) {
       const stage = firstStage(name);
       if (!stage) throw new Error(`${name}: no first stage`);
@@ -129,6 +174,8 @@ try {
           .waitFor({ timeout: 15_000 })
           .catch(() => {});
       await page.evaluate(() => document.fonts.ready);
+      if (stage.kind === "example")
+        await page.addStyleTag({ content: CAPTURE_RULE });
       const stageSel =
         stage.kind === "example"
           ? `[data-slot="frame"][data-example="${stage.id}"] [data-slot="frame-stage"]`
@@ -244,13 +291,14 @@ try {
         };
       }, capture);
       // Fill the tile with even padding, at most 2×; and never set text
-      // below 9 px as the tile shows it (about 300 px wide for 480).
+      // below 9 px as the tile shows it (031a decision 7, rule 4: card B's
+      // stage, 275 px wide for 480, at 1440).
       // An open overlay shows its actions: fit it whole where the 9 px floor
       // allows, with a narrower margin; where it cannot, keep its foot (the
       // actions) and lose the top of its description.
       const overlay = !!state && "open" in state;
       const PAD = overlay ? 12 : 24;
-      const SHOWN = 300 / 480;
+      const SHOWN = TILE_STAGE_WIDTH / W;
       let s = Math.min(2, (480 - 2 * PAD) / box.w, (300 - 2 * PAD) / box.h);
       if (box.minFont) s = Math.max(s, Math.min(2, 9 / (box.minFont * SHOWN)));
       const cw = Math.min(box.w, (480 - 2 * PAD) / s);
@@ -277,8 +325,16 @@ try {
           `${name} ${scheme}: clip ${JSON.stringify(clip)} of ${JSON.stringify(box)}: ${(e as Error).message}`,
         );
       }
+      // 031a decision 7, rules 2 and 3: two colours. The trim colour is the
+      // capture root's own ground (an example's stage, now sunken; a view's
+      // or an open overlay's page); the canvas is always sunken. A view is
+      // drawn as a window of its own page: its ground behind the content,
+      // 16 px past it, at least 8 px inside the picture, with the one radius
+      // as the tile shows it.
+      const view = stage.kind === "view";
+      const radius = (tokens.radius.case * W) / TILE_STAGE_WIDTH;
       const webp = await encoder.evaluate(
-        async ([b64, fill, w, h]) => {
+        async ([b64, trim, fill, w, h, win, r]) => {
           const img = new Image();
           img.src = `data:image/png;base64,${b64}`;
           await img.decode();
@@ -297,17 +353,14 @@ try {
           t.width = Math.max(1, Math.round(dw));
           t.height = Math.max(1, Math.round(dh));
           const tg = t.getContext("2d")!;
-          tg.fillStyle = fill;
+          tg.fillStyle = trim;
           tg.fillRect(0, 0, t.width, t.height);
           tg.drawImage(img, 0, 0, t.width, t.height);
           const px = tg.getImageData(0, 0, t.width, t.height).data;
-          const ref = tg.getImageData(0, 0, 1, 1).data;
-          tg.fillStyle = fill;
           const probe = document.createElement("canvas").getContext("2d")!;
-          probe.fillStyle = fill;
+          probe.fillStyle = trim;
           probe.fillRect(0, 0, 1, 1);
           const gr = probe.getImageData(0, 0, 1, 1).data;
-          void ref;
           let [x0, y0, x1, y1] = [t.width, t.height, -1, -1];
           for (let y = 0; y < t.height; y++)
             for (let x = 0; x < t.width; x++) {
@@ -327,17 +380,18 @@ try {
           if (x1 < 0) [x0, y0, x1, y1] = [0, 0, t.width - 1, t.height - 1];
           const cw2 = x1 - x0 + 1;
           const ch2 = y1 - y0 + 1;
-          g.drawImage(
-            t,
-            x0,
-            y0,
-            cw2,
-            ch2,
-            (480 - cw2) / 2,
-            (300 - ch2) / 2,
-            cw2,
-            ch2,
-          );
+          const [dx, dy] = [(480 - cw2) / 2, (300 - ch2) / 2];
+          if (win === "1") {
+            const left = Math.max(8, dx - 16);
+            const top = Math.max(8, dy - 16);
+            const right = Math.min(480 - 8, dx + cw2 + 16);
+            const bottom = Math.min(300 - 8, dy + ch2 + 16);
+            g.fillStyle = trim;
+            g.beginPath();
+            g.roundRect(left, top, right - left, bottom - top, Number(r));
+            g.fill();
+          }
+          g.drawImage(t, x0, y0, cw2, ch2, dx, dy, cw2, ch2);
           const blob: Blob = await new Promise((r) =>
             c.toBlob((b) => r(b!), "image/webp", 0.8),
           );
@@ -346,7 +400,15 @@ try {
           for (const x of buf) str += String.fromCharCode(x);
           return btoa(str);
         },
-        [png, box.ground, String(cw * s), String(ch * s)] as const,
+        [
+          png,
+          box.ground,
+          sunken,
+          String(cw * s),
+          String(ch * s),
+          view ? "1" : "",
+          String(radius),
+        ] as const,
       );
       const out = Buffer.from(webp, "base64");
       bytes += out.length;

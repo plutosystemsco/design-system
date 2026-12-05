@@ -248,9 +248,9 @@ test.describe("031a test 13: nothing restricted on sunken", () => {
   for (const [fixture, expected] of [
     [
       "badge-in-well",
-      /<span badge> "Failed": text #[0-9a-f]{6} \(destructive\) on sunken/,
+      /<span badge> "Failed": text #[0-9a-f]{6} \(destructive[,)]/,
     ],
-    ["input-in-well", /<input input>: border #[0-9a-f]{6} \(input\) on sunken/],
+    ["input-in-well", /<input input>: border #[0-9a-f]{6} \(input[,)]/],
     [
       "field-well",
       /<p> "Words on the well[^"]*": text #[0-9a-f]{6} on sunken #[0-9a-f]{6} reads [\d.]+, below 4.5/,

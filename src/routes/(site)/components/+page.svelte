@@ -129,7 +129,11 @@
           <!-- 018 decision 13: from md a grid of tiles, each one link with a
                picture of the item's first example; below md, rows with a
                small picture at their start. Each picture comes in two, one
-               per scheme; the other scheme's is not displayed, so not fetched. -->
+               per scheme; the other scheme's is not displayed, so not fetched.
+               031a decision 3, card B: from md the tile is a mat, card
+               with an 8 px inset, and the picture sits on a sunken stage
+               set into it with the one radius. The grounds draw the edges;
+               the transparent border is there for forced colours. -->
           <ul
             data-wide
             class="mt-4 grid gap-x-4 gap-y-0 md:grid-cols-2 md:gap-y-4 lg:grid-cols-3"
@@ -139,10 +143,11 @@
                 <a
                   href={item.path}
                   data-slot="component-tile"
-                  class="group grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-4 py-3 text-foreground md:h-full md:grid-cols-1 md:overflow-hidden md:rounded md:border md:border-border md:bg-card md:py-0"
+                  class="group grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-4 py-3 text-foreground md:h-full md:grid-cols-1 md:overflow-hidden md:rounded md:border md:border-transparent md:bg-card md:p-2"
                 >
                   <span
-                    class="block w-24 overflow-hidden rounded border border-border bg-background md:w-auto md:rounded-none md:border-0 md:border-b"
+                    data-slot="tile-stage"
+                    class="block w-24 overflow-hidden rounded border border-transparent bg-sunken md:w-auto md:border-0"
                   >
                     {#if FIRST.has(item.name)}
                       <!-- The first row: the theme's class picks the picture in
@@ -187,7 +192,7 @@
                       >
                     {/if}
                   </span>
-                  <span class="grid gap-1 md:p-4">
+                  <span class="grid gap-1 md:px-2 md:pt-3 md:pb-2">
                     <span class="font-medium group-hover:underline"
                       >{item.title}</span
                     >
