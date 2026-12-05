@@ -565,3 +565,5 @@ The questions were asked with options, the recommended one first. The owner chos
 Also recorded from `030`'s re-review (R1, R7), 2026-11-15: project-level skips go through `onlyProjects(projects, reason)` in `022`'s `tests/e2e/engines.ts`, and `ENGINE_ONLY`'s data lives in `tests/e2e/engine-only.ts` (decision 15).
 
 **Confirmed by the owner, 2026-12-04.** Every ruling the design lead made here under the overnight delegation of 2026-11-15 to 16 stands, as written above ("Confirm them all", asked at the morning status).
+
+**The design lead's ruling on `native-select`'s options (2026-12-04):** option 1 stands, `bg-popover text-popover-foreground`, as built. The option list then matches every other menu, and L25 and §4.3 keep no exception. It reverses `002`'s system colours for the options; it is the one change outside forced colours, and the visual review reads it. The owner may reverse it (`roadmap.md` §2, "Rulings among a specification's options").
