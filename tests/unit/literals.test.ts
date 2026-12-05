@@ -889,6 +889,52 @@ describe("031a test 12, L28: sunken only through surface-sunken, and nothing res
     expect(found("well-allowed.svelte")).toEqual([]);
   });
 
+  // The change review, Medium 2: the role's words set status messages,
+  // controls and badges on a surface-plain card inside the well, and a
+  // well's region ends at such a card, or at a Card.
+  test("restricted parts on a surface-plain card, or in a Card, inside a well pass", () => {
+    expect(found("well-card.svelte")).toEqual([]);
+  });
+
+  test("a restricted item directly in a well still fails, beside a card", () => {
+    const text =
+      '<script>import { Badge } from "#lib/registry/ui/badge";</script>\n' +
+      '<div class="surface-sunken"><div class="surface-plain bg-card"></div><Badge>x</Badge></div>';
+    expect(
+      lintText(text, "x.svelte", rules, ["productive"], ["fixture"])
+        .filter((v) => v.rule.startsWith("L28"))
+        .map((v) => [v.rule, v.text]),
+    ).toEqual([[INSIDE, "<Badge> (badge)"]]);
+  });
+
+  // The change review, Low 4: the forms the first rule missed.
+  test("sunken through a style attribute, a style: directive, a script or an arbitrary property fails", () => {
+    expect(found("form-style.svelte")).toEqual([
+      [OUTSIDE, "var(--sunken)"],
+      [OUTSIDE, "var(--sunken)"],
+      [OUTSIDE, "var(--color-sunken)"],
+      [OUTSIDE, "[background-color:var(--sunken)]"],
+    ]);
+    // A <style> block already fails as a style block; it names sunken too.
+    expect(
+      lintText(
+        "<style>.x { background: var(--sunken); }</style>",
+        "x.svelte",
+        rules,
+      )
+        .filter((v) => v.rule.startsWith("L28"))
+        .map((v) => [v.rule, v.text]),
+    ).toEqual([[OUTSIDE, "var(--sunken)"]]);
+  });
+
+  test("a well whose opening tag holds an arrow is still a well", () => {
+    expect(found("well-arrow.svelte")).toEqual([[INSIDE, "text-destructive"]]);
+  });
+
+  test("a restricted role through var() in a well fails", () => {
+    expect(found("well-var.svelte")).toEqual([[INSIDE, "var(--destructive)"]]);
+  });
+
   test("the restricted classes come from the restricted block", () => {
     const roles = rules.sunken.restrictedRoles;
     expect(roles).toEqual([

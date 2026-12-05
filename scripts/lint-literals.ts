@@ -57,11 +57,14 @@
  * 031a decisions 1a and 1b add L28. An item paints the public `sunken`
  * ground only through `surface-sunken`: any other form of it (`bg-sunken`
  * under any variant, a gradient stop, any other paint, the variable forms,
- * `var(--sunken)` in a `.ts` string) fails outside the theme's own files.
- * Inside an element that carries `surface-sunken`, a class that paints a
- * role of the contrast file's `restricted` block fails, and so does the
- * component of a restricted item: one whose own files, or whose registry
- * dependencies' files, paint a restricted role.
+ * an arbitrary property, `var(--sunken)` in a `.ts` string, or anywhere in
+ * a `.svelte` file: a style, a `style:` directive, a script) fails outside
+ * the theme's own files. Inside an element that carries `surface-sunken`,
+ * outside any card within it (an element carrying `surface-plain`, or a
+ * `Card`), a class or a `var()` that paints a role of the contrast file's
+ * `restricted` block fails, and so does the component of a restricted
+ * item: one whose own files, or whose registry dependencies' files, paint
+ * a restricted role.
  * The CSS-variable form `-(--token)` is always allowed: its value is a token.
  */
 import { existsSync, readFileSync } from "node:fs";
@@ -482,20 +485,20 @@ function importTarget(specifier: string, file: string): string {
     .replace(/\.(svelte\.ts|svelte|ts|js)$/, "");
 }
 
-/** The names a file imports from each restricted item: a component's tag names. */
-function restrictedImports(
+/**
+ * The names a file imports from registry items, each with the item it
+ * comes from: a component's tag names.
+ */
+function itemImports(
   text: string,
   file: string,
   sunken: SunkenRules,
-): Map<string, string> {
-  const out = new Map<string, string>();
-  const restricted = new Set(sunken.restrictedItems);
+): Map<string, string[]> {
+  const out = new Map<string, string[]>();
   const IMPORT = /import\s+([^;]*?)\s+from\s+["']([^"']+)["']/g;
   for (const [, clause, specifier] of text.matchAll(IMPORT)) {
-    const item = (sunken.dirs.get(importTarget(specifier, file)) ?? []).find(
-      (name) => restricted.has(name),
-    );
-    if (!item) continue;
+    const items = sunken.dirs.get(importTarget(specifier, file)) ?? [];
+    if (!items.length) continue;
     const names = [
       ...(/\*\s+as\s+([\w$]+)/.exec(clause)?.slice(1) ?? []),
       ...(/^\s*([\w$]+)\s*(?:,|$)/.exec(clause)?.slice(1) ?? []),
@@ -508,43 +511,128 @@ function restrictedImports(
         )
         .filter((s) => /^[\w$]+$/.test(s) && s !== "type"),
     ];
-    for (const name of names) out.set(name, item);
+    for (const name of names) out.set(name, items);
   }
   return out;
 }
 
-/** 031a, L28: each element carrying `surface-sunken`, from its opening tag to its closing tag. */
-function wells(text: string): { start: number; end: number }[] {
-  const out: { start: number; end: number }[] = [];
-  const OPEN = /<([A-Za-z][\w.:-]*)(?=[\s/>])[^>]*?\bsurface-sunken\b[^>]*>/g;
-  for (const match of text.matchAll(OPEN)) {
-    const tag = match[1];
-    const start = match.index ?? 0;
-    const after = start + match[0].length;
-    if (match[0].endsWith("/>")) {
-      out.push({ start, end: after });
-      continue;
+/** A tag in a Svelte file's markup: its name, its span, and its attributes' text. */
+type MarkupTag = {
+  name: string;
+  start: number;
+  end: number;
+  close: boolean;
+  self: boolean;
+  attrs: string;
+};
+
+/**
+ * 031a, L28 (the change review, Low 4): the tags of a Svelte file's markup.
+ * A tag ends at the first `>` outside quotes and outside `{…}`, so an
+ * attribute's arrow function (`onclick={() => …}`) does not end it. The
+ * contents of `<script>` and `<style>` are blanked first, so their code is
+ * never read as markup.
+ */
+function markupTags(text: string): MarkupTag[] {
+  const masked = text.replace(/<(script|style)\b[\s\S]*?<\/\1\s*>/g, (m) =>
+    " ".repeat(m.length),
+  );
+  const out: MarkupTag[] = [];
+  const NAME = /<(\/?)([A-Za-z][\w.:-]*)/y;
+  for (let i = masked.indexOf("<"); i >= 0; i = masked.indexOf("<", i + 1)) {
+    NAME.lastIndex = i;
+    const m = NAME.exec(masked);
+    if (!m) continue;
+    let j = i + m[0].length;
+    let depth = 0;
+    let quote = "";
+    for (; j < masked.length; j++) {
+      const c = masked[j];
+      if (quote) {
+        if (c === quote) quote = "";
+      } else if (depth === 0 && (c === '"' || c === "'")) quote = c;
+      else if (c === "{") depth++;
+      else if (c === "}") depth = Math.max(0, depth - 1);
+      else if (c === ">" && depth === 0) break;
     }
-    const TAG = new RegExp(`<(/?)${escape(tag)}(?=[\\s/>])[^>]*?(/?)>`, "g");
-    TAG.lastIndex = after;
-    let depth = 1;
-    let end = text.length;
-    for (let m = TAG.exec(text); m; m = TAG.exec(text)) {
-      if (m[1]) depth--;
-      else if (!m[2]) depth++;
-      if (depth === 0) {
-        end = m.index;
-        break;
-      }
-    }
-    out.push({ start, end });
+    const attrs = masked.slice(i + m[0].length, j);
+    out.push({
+      name: m[2]!,
+      start: i,
+      end: Math.min(j + 1, masked.length),
+      close: m[1] === "/",
+      self: attrs.trimEnd().endsWith("/"),
+      attrs,
+    });
+    i = j;
   }
   return out;
 }
+
+/** The span from an opening tag to the end of its closing tag (its own span if it closes itself). */
+function elementSpan(tags: MarkupTag[], at: number): [number, number] {
+  const open = tags[at]!;
+  if (open.self) return [open.start, open.end];
+  let depth = 1;
+  for (let k = at + 1; k < tags.length; k++) {
+    const t = tags[k]!;
+    if (t.name !== open.name || t.self) continue;
+    depth += t.close ? -1 : 1;
+    if (depth === 0) return [open.start, t.end];
+  }
+  return [open.start, Number.MAX_SAFE_INTEGER];
+}
+
+/** True when a tag's attributes carry the class token `name`. */
+const carries = (attrs: string, name: string) =>
+  new RegExp(`(?:^|[\\s"'{\`])${escape(name)}(?=[\\s"'}\`]|$)`).test(attrs);
+
+/**
+ * 031a decision 1a, L28 (the change review, Medium 2): the items whose
+ * component ends a well's region, as a `surface-plain` element does. A
+ * `Card` is drawn on `card`, where every restricted pair passes, and the
+ * role's words send status messages, controls, badges and charts there.
+ */
+const WELL_STOPS = new Set(["card"]);
+
+/**
+ * 031a, L28: each well, an element carrying `surface-sunken`, as its span
+ * less the spans of the cards inside it: an element carrying
+ * `surface-plain`, or a `WELL_STOPS` item's component. What sits on such a
+ * card sits on the card, not on the well.
+ */
+function wells(
+  tags: MarkupTag[],
+  imported: Map<string, string[]>,
+): { start: number; end: number; holes: [number, number][] }[] {
+  const out: { start: number; end: number; holes: [number, number][] }[] = [];
+  const isStop = (t: MarkupTag) =>
+    carries(t.attrs, "surface-plain") ||
+    (imported.get(t.name.split(".")[0]!) ?? []).some((i) => WELL_STOPS.has(i));
+  tags.forEach((t, k) => {
+    if (t.close || !carries(t.attrs, "surface-sunken")) return;
+    const [start, end] = elementSpan(tags, k);
+    const holes: [number, number][] = [];
+    for (let n = k + 1; n < tags.length && tags[n]!.start < end; n++) {
+      const inner = tags[n]!;
+      if (inner.close || !isStop(inner)) continue;
+      const hole = elementSpan(tags, n);
+      holes.push(hole);
+      while (n + 1 < tags.length && tags[n + 1]!.start < hole[1]) n++;
+    }
+    out.push({ start, end, holes });
+  });
+  return out;
+}
+
+/** L28: `var(--sunken)` anywhere in a `.svelte` file: a style, a directive, a script. */
+const SUNKEN_VAR = /var\(\s*--(?:color-)?sunken\s*[,)]/g;
 
 /**
  * 031a decision 1a, L28: `sunken` painted outside `surface-sunken`, and a
- * restricted class or a restricted item's component inside a well.
+ * restricted class, a restricted role through `var()`, or a restricted
+ * item's component inside a well, outside any card within it. Reported in
+ * the order they stand in the file.
  */
 function sunkenViolations(
   text: string,
@@ -553,36 +641,72 @@ function sunkenViolations(
   items: readonly string[],
   add: (rule: string, index: number, match: string) => void,
 ): void {
+  const hits: [rule: string, index: number, match: string][] = [];
   const theme = items.length > 0 && items.every((i) => SUNKEN_ITEMS.has(i));
   if (!theme) {
-    for (const match of text.matchAll(WHOLE_TOKEN))
-      if (SUNKEN_PAINT.test(splitClass(match[0].replace(/:$/, "")).utility))
-        add(SUNKEN_OUTSIDE, match.index ?? 0, match[0]);
+    const taken: [number, number][] = [];
+    for (const match of text.matchAll(WHOLE_TOKEN)) {
+      const { utility } = splitClass(match[0].replace(/:$/, ""));
+      const index = match.index ?? 0;
+      if (
+        SUNKEN_PAINT.test(utility) ||
+        /^\[[\w-]+:[^\]]*var\(--(?:color-)?sunken\b[^\]]*\]$/.test(utility)
+      ) {
+        hits.push([SUNKEN_OUTSIDE, index, match[0]]);
+        taken.push([index, index + match[0].length]);
+      }
+    }
     if (/\.ts$/.test(file)) {
       SUNKEN_STRING.lastIndex = 0;
       for (const match of text.matchAll(SUNKEN_STRING))
-        add(SUNKEN_OUTSIDE, match.index ?? 0, match[0]);
-    }
+        hits.push([SUNKEN_OUTSIDE, match.index ?? 0, match[0]]);
+    } else
+      for (const match of text.matchAll(SUNKEN_VAR)) {
+        const index = match.index ?? 0;
+        if (!taken.some(([a, b]) => index >= a && index < b))
+          hits.push([SUNKEN_OUTSIDE, index, match[0].replace(/[,\s]+$/, ")")]);
+      }
   }
   const { restrictedRoles } = rules.sunken;
-  if (!restrictedRoles.length || !text.includes("surface-sunken")) return;
-  const cls = paintsWith(restrictedRoles);
-  const imported = restrictedImports(text, file, rules.sunken);
-  for (const { start, end } of wells(text)) {
-    const region = text.slice(start, end);
-    for (const match of region.matchAll(WHOLE_TOKEN))
-      if (cls.test(splitClass(match[0].replace(/:$/, "")).utility))
-        add(SUNKEN_INSIDE, start + (match.index ?? 0), match[0]);
-    for (const match of region.matchAll(/<([A-Z][\w$]*)((?:\.[\w$]+)*)/g)) {
-      const item = imported.get(match[1]);
-      if (item)
-        add(
-          SUNKEN_INSIDE,
-          start + (match.index ?? 0),
-          `<${match[1]}${match[2]}> (${item})`,
-        );
+  if (restrictedRoles.length && text.includes("surface-sunken")) {
+    const cls = paintsWith(restrictedRoles);
+    const restrictedVar = new RegExp(varOf(restrictedRoles).source, "g");
+    const restricted = new Set(rules.sunken.restrictedItems);
+    const imported = itemImports(text, file, rules.sunken);
+    const tags = markupTags(text);
+    for (const { start, end, holes } of wells(tags, imported)) {
+      const inWell = (index: number) =>
+        index >= start &&
+        index < end &&
+        !holes.some(([a, b]) => index >= a && index < b);
+      const region = text.slice(start, Math.min(end, text.length));
+      for (const match of region.matchAll(WHOLE_TOKEN)) {
+        const index = start + (match.index ?? 0);
+        if (
+          inWell(index) &&
+          cls.test(splitClass(match[0].replace(/:$/, "")).utility)
+        )
+          hits.push([SUNKEN_INSIDE, index, match[0]]);
+      }
+      for (const match of region.matchAll(restrictedVar)) {
+        const index = start + (match.index ?? 0);
+        if (inWell(index)) hits.push([SUNKEN_INSIDE, index, match[0]]);
+      }
+      for (const t of tags) {
+        if (t.close || !inWell(t.start)) continue;
+        const [base, ...rest] = t.name.split(".");
+        const item = (imported.get(base!) ?? []).find((i) => restricted.has(i));
+        if (item)
+          hits.push([
+            SUNKEN_INSIDE,
+            t.start,
+            `<${[base, ...rest].join(".")}> (${item})`,
+          ]);
+      }
     }
   }
+  hits.sort((a, b) => a[1] - b[1]);
+  for (const [rule, index, match] of hits) add(rule, index, match);
 }
 const SUNKEN_OUTSIDE = "L28 sunken outside surface-sunken";
 const SUNKEN_INSIDE = "L28 restricted in a well";
