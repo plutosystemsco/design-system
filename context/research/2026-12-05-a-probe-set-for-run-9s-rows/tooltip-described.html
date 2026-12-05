@@ -9,18 +9,20 @@
   Question: is a button's description ("Deploys main to production")
   spoken with its focus under NVDA with Firefox when aria-describedby is
   set before focus, or in the focus event's own task? Today N-ff says only
-  "Deploy, button" (tooltip T1, every attempt since run 5); bits-ui 2.20.2
-  sets the trigger's aria-describedby only once the tooltip is open, after
-  the focus.
+  "Deploy, button" (tooltip T1, every attempt since run 5). bits-ui 2.20.2
+  opens the tooltip in the trigger's focus handler; the trigger's
+  aria-describedby reaches the DOM at Svelte's next flush, a microtask
+  later, in the same task (the change review, finding 1: seen on
+  /example/tooltip/states/ in all three engines).
   Rows: 6 (N-ff, tooltip T1), and every pair, since 022an builds the
   description before focus only if it is read in every pair.
   From: ../2026-12-04-the-ninth-matrix-run.md, section 4.5.
   Modes:
     ?before   the tip and aria-describedby are in the page from load; the
               tip is shown (opacity) while the trigger has focus
-    ?atfocus  both are added in the focus event's handler, the same task
-    ?later    both are added in a later task (setTimeout 0), as bits-ui's
-              open state reaches the trigger after its focus: the
+    ?atfocus  both are added in the focus event's handler
+    ?later    both are added one microtask after the focus handler
+              (queueMicrotask), in the same task: Kuiper's timing. The
               calibration, which should say "Deploy, button" under N-ff
   No query is ?before. Blur removes what focus added.
   Bare HTML, no framework, no Kuiper code: the item's structure, not its source.
@@ -67,7 +69,7 @@
   } else {
     trigger.addEventListener("focus", () => {
       if (mode === "atfocus") open();
-      else setTimeout(open, 0);
+      else queueMicrotask(open);
     });
     trigger.addEventListener("blur", close);
   }

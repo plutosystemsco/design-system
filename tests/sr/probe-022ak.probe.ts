@@ -106,8 +106,43 @@ const tooltip: Body = async (page, sr, c, advisory) => {
     `aria-describedby is ${before ? "set" : "absent"} before focus`,
     ((await attr(trigger, "aria-describedby")) === "tip") === before,
   );
+  // The review's finding 1: when the description lands, against the focus
+  // event. A listener added after the page's own reads it during the focus
+  // handlers and at the first microtask after them, as Kuiper's tooltip
+  // (bits-ui 2.20.2) sets it: absent, then present, in the focus's task.
+  await trigger.evaluate((el) => {
+    const w = window as unknown as { probeTiming?: object };
+    el.addEventListener(
+      "focus",
+      () => {
+        const during = el.hasAttribute("aria-describedby");
+        queueMicrotask(() => {
+          w.probeTiming = {
+            during,
+            microtask: el.hasAttribute("aria-describedby"),
+          };
+        });
+      },
+      { once: true },
+    );
+  });
   const after = await focusWindow(page, sr, trigger);
   advisory.focus = T1(after, TRIGGER, TIP);
+  const timing = await page.evaluate(
+    () =>
+      (window as unknown as { probeTiming?: Record<string, boolean> })
+        .probeTiming,
+  );
+  // ?before and ?atfocus: set during the handlers; ?later: Kuiper's timing.
+  const during = c.mode !== "?later";
+  sr.fact(
+    `the description is ${during ? "set" : "absent"} during the focus handlers`,
+    timing?.during === during,
+  );
+  sr.fact(
+    "the description is set at the first microtask after the focus handlers",
+    timing?.microtask === true,
+  );
   await appears(
     page.locator('#trigger[aria-describedby="tip"]'),
     "the trigger's description",

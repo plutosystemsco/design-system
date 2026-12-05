@@ -1,6 +1,6 @@
 # 022ak — A probe set for run 9's rows
 
-- **Status:** built 2026-12-05, awaiting its change review by an agent that did not build it. Not merged, not pushed, not dispatched. Lane E.
+- **Status:** built 2026-12-05; its change review (does not land yet: 1 High, 2 Low) answered the same day, all three fixed, awaiting the reviewer's re-check. Not merged, not pushed, not dispatched. Lane E.
 - **Date:** 2026-12-05
 - **Author:** a lane-E builder
 - **Kind:** small change (`context/README.md`: no interface change, no new token or dependency). It adds a second probe set to `022ag`'s job: bare-HTML pages in a dated evidence folder, their cases, one probe file, and one more choice on `matrix.yml`'s `probe` input. No item, block or site page changes. No research memo of its own and no spec review. Its check is seen failing first, and the built change is reviewed by someone who did not write it (constitution §5).
@@ -24,7 +24,7 @@ Run 9's rows 2, 5, 6, 18, 20, 21, 23 and 24 each wait on a question only a reade
 | Page | Question | Row, memo | Modes (each one case) |
 |---|---|---|---|
 | `pagination-end-words` | Which end-word markup does NVDA with Chrome read whole when focus lands on the button? | 5; run 9's memo §4.4 | `?a` Kuiper's (`Previous<span sr-only> page</span>`), `?b` the space outside the span, `?j` the visible word `aria-hidden` and "Previous page" in the hidden span |
-| `tooltip-described` | Is a trigger's description read with its focus under NVDA with Firefox if it is set before focus, or in the focus event's own task? | 6; §4.5 | `?before`, `?atfocus`, `?later` (set in a later task, as bits-ui does; the calibration) |
+| `tooltip-described` | Is a trigger's description read with its focus under NVDA with Firefox if it is set before focus, or in the focus event's own task? | 6; §4.5 | `?before`, `?atfocus`, `?later` (set one microtask after the focus handler, in the same task: Kuiper's timing, the calibration) |
 | `status-repeat` | Does a status told the same text again read again, and which workaround makes VO chr read it? | 18, 20; §4.7; the Chromium memo §2.7, §5.1 | `""` W0 Kuiper's `Status` (calibration), `?w1` `aria-relevant="additions text removals"`, `?w2` a trailing no-break space on the repeat, `?w3` two regions, alternating, `?different` a different count (control) |
 | `spinner-label` | Is the spinner's label read when it is written back the same, and when it changes? | 21; §4.8; the Chromium memo §2.8, §5.2 | `""` the same label (calibration), `?different` "Loading builds" |
 | `two-regions` | Are an alert and a status, both set in one task, both read? | 23, 24; §4.10 | `""` the toaster's two announcers, S10's error and success |
@@ -69,7 +69,7 @@ Built in a lane-E worktree on `2407cb6` (`release/0.13.0`), macOS, Bun 1.4.4, Pl
 **After (EXECUTED).**
 
 - `sr-probe.test.ts`, `workflow.test.ts`, `gate.test.ts` and `release-check.test.ts`: 107 of 107.
-- **The dry run,** `SR_PROBE=022ak SR_DRY=1 bun run test:sr --project=<browser>`: 84 of 84 in each, `chromium` 1.1 min, `webkit` 1.4 min, `firefox` 1.4 min. 84 `[probe 022ak]` lines each, and no fact false: each page's ready mark; the variant's button, focused; the description absent before focus except in `?before`, then naming the tip; each write landing in the right region, the other emptied in `?w3`, `aria-relevant` in `?w1`, the no-break space in `?w2`; the spinner's label; both announcers' texts; the alert's message count, and focus on the root (`?summary`) or on Show; page I's root a named group, its alert described by the fixed ids, each id once, the old node gone on the second submit; at load, no live role, no description on the content node, the root as each mode says.
+- **The dry run,** `SR_PROBE=022ak SR_DRY=1 bun run test:sr --project=<browser>`: 84 of 84 in each, `chromium` 1.1 min, `webkit` 1.4 min, `firefox` 1.4 min. 84 `[probe 022ak]` lines each, and no fact false: each page's ready mark; the variant's button, focused; the description absent before focus except in `?before`, set during the focus handlers in `?before` and `?atfocus` and absent there in `?later`, set at the first microtask after them in all three, then naming the tip; each write landing in the right region, the other emptied in `?w3`, `aria-relevant` in `?w1`, the no-break space in `?w2`; the spinner's label; both announcers' texts; the alert's message count, and focus on the root (`?summary`) or on Show; page I's root a named group, its alert described by the fixed ids, each id once, the old node gone on the second submit; at load, no live role, no description on the content node, the root as each mode says.
 - **The listings,** as CI's shards cut them: VoiceOver (`webkit`, `/5`) 17, 17, 17, 17, 16; NVDA (`firefox`, `/3`) 28, 28, 28. Under Node (`npx playwright test --config playwright.sr.config.ts --list`): the normal listing is unchanged, 261 tests in 32 files (87 a project), and `SR_PROBE=022ak` lists 84 in one file.
 
 **The gate (EXECUTED).**
@@ -82,7 +82,7 @@ Built in a lane-E worktree on `2407cb6` (`release/0.13.0`), macOS, Bun 1.4.4, Pl
 
 **Builder's rulings, within the fix.**
 
-- **A calibration for the tooltip, `?later`.** Run 9's memo asks for (a) and (b) only. Without a page that reproduces "Deploy, button" under N-ff, a pass of (a) could be the page's, not the timing's. It costs one case of the 28.
+- **A calibration for the tooltip, `?later`, at Kuiper's timing.** Run 9's memo asks for (a) and (b) only. Without a page that reproduces "Deploy, button" under N-ff, a pass of (a) could be the page's, not the timing's. It costs one case of the 28. _Corrected after the change review (finding 1):_ the build set it in a later task (`setTimeout 0`). bits-ui 2.20.2 opens the tooltip in the trigger's focus handler, and the description reaches the DOM at Svelte's next flush, one microtask later, in the same task (the review saw it on `/example/tooltip/states/` in all three engines). `?later` now uses `queueMicrotask`, and a dry fact pins it.
 - **No walk, no second mode for the two regions.** S10's two channels are the shape both rows share; S8's route title is an assertive region too. A walk would add minutes to every VoiceOver shard and answers none of these questions.
 - **Page I keeps the item's fixed ids**, not the `019f` pages' per-attempt ids, since `019f` decision 2 builds the fixed ones and its fallback waits on this hearing.
 - **The summary at load is focused by script once the page has settled,** not during load, so its focus phrase is not lost in the reader's reading of a new page (run 9's row 22).
@@ -100,18 +100,25 @@ It is titled `matrix (probe 022ak)`, in its own concurrency group. It runs `buil
 
 **What to read from it.**
 
-- `gh run view <id> --log | grep '\[probe 022ak\]'`: one JSON line per run, 84 a pair, 336 in all. A record with `status: "failed"` and an `error` is a run that never happened (`022aw`'s review): drop it before counting, and count it apart as lost.
+- `gh run view <id> --log | grep '\[probe 022ak\]'`: one JSON line per run, 84 a pair, 336 in all. A record whose `status` is not `passed`, or whose `error` is not null, is not a run (`022aw`'s review, finding 1): drop it before counting, and count it apart as lost, with its error. A timed-out or interrupted run counts here too, and a never-run record's empty `advisory` must not read as clean.
 - Each shard's test step inside 40 minutes. VoiceOver's longest is expected near 33 minutes.
 - The clips, `video-voiceover-<browser>-<shard>`: a phrase a clip shows and the log lacks is the capture's loss (`022as`). Rows 23 and 24 turn on this.
 - **By page:**
   - **Pagination:** `?a` under N-chr must say "Previouspage" (the calibration). If `?j` says "Previous page" in all four pairs, `022am` may be built.
-  - **Tooltip:** `?later` under N-ff must say "Deploy, button" without the tip (the calibration). If `?before` speaks the tip in all four pairs, `022an` may be built; `?atfocus` says whether the same task is enough.
+  - **Tooltip:** `?later` is Kuiper's timing, and under N-ff it must say "Deploy, button" without the tip (the calibration). `?atfocus` differs from it only inside one task, so the two should agree. `?before` decides `022an`: if it speaks the tip in all four pairs, `022an` may be built. If `?later` speaks the tip, the page does not reproduce row 6, and the row's cause is not the timing (the portal, or the tip's mount): record it so.
   - **Status:** W0 under VO chr must miss the `again` window (the calibration) and `?different` must read. Any of W1, W2 or W3 read in the `again` window in all four pairs is `022ac`'s fix, in `Status`, making rows 18 and 20 Kuiper's. If none, the third test of `022af` decision 3 is met for a `chromium` line.
   - **Spinner:** the same label under VO chr must be silent (the calibration). If "Loading builds" is read there, row 21 is row 18's case; if not, it has a second cause.
   - **Two regions:** both messages, in order, in each pair's window and clip.
-  - **Alert names:** under VO chr, forms 1, 2 and 4 twice and forms 3 and 5 once is H4 (the Chromium memo §3.5), and the Chromium memo's draft B may go to the owner. `?summary` says whether the shape changes it. VO wk read `019f`'s labelled links twice, so forms 2 and 4 may double there too; form 1 must read once.
+  - **Alert names:** under VO chr, forms 1, 2 and 4 twice and forms 3 and 5 once is H4 (the Chromium memo §3.5), and the Chromium memo's draft B may go to the owner. `?summary` says whether the shape changes it. VO wk read `019f`'s labelled links twice, so forms 2 and 4 may double there too; form 1 must read once. `?summary` is today's error-summary shape (`019e`'s: a nameless root, no description), not what `019f` builds. Page I is `019f`'s markup, for links named by their text only. A button summary inside `019f`'s markup (the Chromium memo §3.7's question) is not heard here.
   - **Page I:** the title, the message and each link once under N-chr, N-ff and VO wk, on the insertion and the second submit; under VO chr no group phrase. If the second submit fails under NVDA where the insertion passes, `019f`'s fallback ids apply.
   - **At load:** what each pair says as focus lands on `?a`, `?cg` and `?cg&describe-root`. If the described root says the title in every pair, and adds no second reading, it is a later lane-I change (`019f`'s Landing notes).
+
+**The change review** ([`../reviews/022ak-a-probe-set-for-run-9s-rows-pr-2026-12-05.md`](../reviews/022ak-a-probe-set-for-run-9s-rows-pr-2026-12-05.md)): does not land yet, 1 High, 0 Medium, 2 Low. All three fixed the same day, in this worktree:
+
+- **High, the tooltip's calibration:** `?later` now adds the tip with `queueMicrotask(open)` from the focus handler, Kuiper's timing; the page's comment, the table, the ruling above and "What to read" say so. A dry fact, a listener added after the page's own, reads the description during the focus handlers and at the first microtask after them. **Seen failing first (EXECUTED):** on the old page, `?later` failed "the description is set at the first microtask after the focus handlers" (Chromium, dry); `?before` and `?atfocus` passed. With the page fixed, all three pass.
+- **Low, the lost-run rule:** any record not `passed`, or with an `error`, is dropped and counted apart ("What to read").
+- **Low, `?summary`'s shape:** "What to read" says it is today's markup, and page I is `019f`'s.
+- **After the fixes (EXECUTED):** `sr-probe.test.ts` and `workflow.test.ts` 72 of 72; the dry run, 84 of 84 in each browser, `chromium` 1.3 min, `webkit` 1.4 min, `firefox` 1.4 min, 84 `[probe 022ak]` lines each and no fact false; `bun run check` 2455 files, 0 errors; `bun run lint` clean.
 
 **The scorecard:** no row moves (a harness change).
 
