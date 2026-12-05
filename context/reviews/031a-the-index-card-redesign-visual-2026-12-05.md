@@ -121,3 +121,76 @@ Ranked blocker, major, minor or polish. **0 blockers, 2 majors, 5 minors, 4 poli
 ## Verdict
 
 **Does not land yet.** There is no blocker, and the design is right: card B does what the owner asked. But the pictures were regenerated with one cut that changes a sentence (M1), and the list the checkpoint depends on is incomplete and wrong about Card and `chat` (M2). Mend the crop anchor, regenerate, correct the list, and fix m1 and m2 if cheap. A re-check needs only `thumbnails/`, the index at 1440 and 390, and Tokens at 1440.
+
+## Re-check, 2026-12-05
+
+- **Reviewed:** the builder's response (`02038bd` to `162a2ae`) through its evidence: [`recheck/`](031a-the-index-card-redesign-visual-2026-12-05/recheck/) (the index at 1440 and 390, Tokens and the theme page at 1440, light and dark) against `after/`; `thumbnails/after2-light.webp` and `after2-dark.webp`; and every picture in `src/lib/site/thumbnails/` read at full size against `ab13ff4`'s. I also read the landing notes' "Review response" and rulings 13 to 16.
+- **Verdict: does not land yet.** One new blocker, on Tokens, from the m1 fix. Both first-round majors are closed. The new crop rule closes them but opens two new majors: some patched pictures now make up sentences, and three pictures lose what they show.
+
+### The first round's findings
+
+| Finding | Now | Evidence |
+|---|---|---|
+| **M1** `alert-dialog` cut its title | **Closed.** Photographed on a 600 px page, the dialog is whole: "Delete pluto-sandbox?", "Its 412 runs and their logs are deleted. This cannot be undone.", "Delete project", "Cancel", stacked. Light and dark. | `alert-dialog-*.webp` |
+| **M2** the re-fitted list; trailing words cut | **Closed as written.** The list is read from the drawn scale (65 of 82 items). No picture now cuts a word mid-word or leaves Card's "Reru", `four-dot`'s "text-", `toggle`'s "Itali" or `button`'s red sliver. `chat` is new and good: "New conversation", "New chat", "No messages yet". **But** the means it uses, hiding words behind a patch, makes two new majors (R2, R3). | `crops.json`, the contact sheets |
+| m1 `--destructive` broke | **Fixed, and the fix breaks the table** (R1). | `recheck/foundations-tokens-*` |
+| m2 `surface-plain` broke | **Fixed.** "A well" sets every chip whole, in both schemes. | same |
+| m3 "restri" | **Fixed.** Number, Pair, Result, Ratio and Minimum stay in view; Kind and the swatches scroll. | `recheck/kuiper-theme-*` |
+| m4 the dark well at 390 | **Fixed.** The row box has its hairline back. On the dark page each box now reads as a box, at rest, in every row I sampled. From `md` the stage keeps no edge. | `recheck/components-390-dark-*` |
+| m5 tile titles | **Fixed.** Every row's titles share a top, at 1440, in both schemes. | `recheck/components-1440-*` |
+| p1 to p4 | Left as notes, with the builder's views. I agree with each. | Landing notes |
+
+**Is the dark well distinguishable at 390?** Yes, now. The hairline outlines each picture box. `ink-sunken` stays `#0B0A07`, as the design lead ruled.
+
+### New findings
+
+**0 blockers carried, 1 new blocker, 2 new majors, 2 new minors, 2 new polish.**
+
+#### Blocker
+
+**R1. Tokens › Theme roles: the "Its job" column is cut to its first letter.** 1440, light and dark, all 64 rows. `whitespace-nowrap` on `CopyName`'s code (m1's fix) makes the Role column as wide as its longest name, `--sidebar-primary-foreground`. The table no longer fits its box. The clipped column now shows one letter per wrapped line ("T / i / t / g" for "The page's ground."). It is the page's main table, and the first thing a reader of Tokens sees. Row 16 counts a table that scrolls sideways at desktop; this is worse, because what shows looks like noise. I have no capture at 390, where it can only be worse.
+- *Fix:* keep the name whole without widening the column past its share. Either drop the `nowrap`, and give the Role column a minimum width that holds `--destructive` and the other single-hyphen names (about 11 rem) while long names wrap at their hyphens. Or use `table-fixed` with set widths: Role, Light, Dark, then "Its job" taking the rest at no less than 14 rem. Recapture Tokens at 1440 and 390, both schemes.
+
+#### Major
+
+**R2. A patch inside a wrapped paragraph makes up a sentence.** The index, every width, both schemes. When the hidden words sit at the end of a line that the paragraph continues below, the next line reads straight on. The picture then says something the example never says, and nothing shows the cut:
+- `hero`: "Say what / line" (the example: "Say what your product does in one line").
+- `message`: "Throw points at a unit square and count / approaches pi as the throws grow."
+- `marketing-footer`: "The footer below shows this build's / absent is left out."
+- `accordion`: "…a WebAssembly instance / and thrown away after it."
+- `link`: "…comes from a token, in / colour works, then check its contrast on the".
+- `stage`: "…on the page's / colour field instead".
+
+Before, a word cut at the edge showed that the line ran on. Now the cut is invisible, so the made-up text reads as meant. A heading that says "Say what line" is a defect a reader sees at once.
+- *Fix:* never patch the end of a line that the block continues. When a line must lose words, end the whole block at that line: hide every later line of the same paragraph or heading. Or mark the cut with an ellipsis drawn in the text's own colour. The first is cleaner at 9 px. `crops.json` already records which pictures patch, so the check can assert it: no patched line has a following line in the same block.
+
+**R3. Three pictures lose what they are pictures of.** The index, every width, both schemes.
+- `dialog`: the title "Rename project", the close button and both actions are gone. What is left is a sentence fragment, a label and an input, running off the top and right edges. A 1 px, about 60 px rule sits near the bottom right: the top edge of a cut button, the sliver ruling 14 says goes whole. Before (`ab13ff4`) and in the first round, the dialog showed whole, title to actions.
+- `empty`: blank. Only a faint dashed outline is left. "No projects" and the "New" button are both hidden. Before it showed "No pro…" and the button.
+- `marketing-footer`: its title, "Marketing footer", is hidden. The picture is a small chip of broken prose (R2).
+- *Fix:* photograph `dialog` on a narrower page, as `alert-dialog` is (ruling 15), so it fits whole. For `empty`, crop to the empty state's own content, or photograph it on a narrower page. For `marketing-footer`, keep the title and drop the paragraph. Add a check that a patch never hides an element's heading, and that a picture keeps at least one text line or control.
+
+#### Minor
+
+**R4. `four-dot` loses the mark at its largest size.** It shows three marks, the largest `text-base`, about 6 px of dots at 275 px. The four-dot mark barely reads as itself. Before, `text-2xl` carried it.
+- *Fix:* photograph the mark at fewer, larger sizes (`text-sm` and `text-2xl`), or on a narrower page so the four columns fit.
+
+**R5. `utils`' middle row is a cut expression.** `cn("bg-primary",` then an empty white tail. It reads as a broken code row, set between two whole ones.
+- *Fix:* hide the whole row, or end on the first row and the third.
+
+#### Polish
+
+**R6.** `progress` shows its bar, "Upload" and the button, without "3 of 12 files". It is not misleading: the label names it, and the bar reads as a quarter done. A value would be better, from a narrower page.
+
+**R7.** `label` reads "Accept the", and `error-summary` "…password do". Each is a single line ending at a whole word, so it invents nothing (unlike R2), but each reads as unfinished. An ellipsis, or a narrower page, would settle them.
+
+### What holds
+
+- The patches themselves are seamless. They take their ground as composited, on glass (`liquid-glass`), on code panels and on the dark `cta-band`. I found no visible rectangle.
+- No picture cuts a word mid-word. None sets text below 9 px.
+- The index itself is right at 1440 and 390, in both schemes: card B, the aligned titles, the 390 hairline.
+- The owner's complaint stays resolved. No white example sits white on white.
+
+### Verdict
+
+**Does not land yet.** R1 is a blocker: the Tokens page's main table is unreadable at desktop. R2 and R3 should be fixed in the same pass, since both come from ruling 14's patch rule and one more run of the script mends them. A re-check needs Tokens at 1440 and 390 in both schemes, and the contact sheets.
