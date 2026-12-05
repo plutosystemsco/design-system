@@ -1,0 +1,20 @@
+{
+  "about": "022bf criterion 1.4: every holding of a judged text (judged.json) in the specification's captions.tsv (810 captions) that only decision 7's tolerance makes, each read by eye once by the builder, 2026-12-05. The captions were cut at x 110, so the close button's glyph sometimes glues to the first word (\"XThere\"); the band now starts at x 135.",
+  "holdings": [
+    {
+      "caption": "X There is a problern, and 1 more item, group",
+      "text": "There is a problem",
+      "read": "a misread of \"There is a problem\": \"problern\" for \"problem\" (rn for m), the error summary's title; 12 captions"
+    },
+    {
+      "caption": "XThere is a problem, and 1 more item, group",
+      "text": "There is a problem",
+      "read": "a misread of \"There is a problem\": the button's glyph glued to \"There\", the error summary's title; 23 captions"
+    },
+    {
+      "caption": "XThere is a problem Enter your email address Enter your email address Enter your password Enter your password",
+      "text": "There is a problem",
+      "read": "a misread of \"There is a problem\": the button's glyph glued to \"There\", the sign-in summary's title before its messages; 4 captions"
+    }
+  ]
+}

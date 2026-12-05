@@ -24,8 +24,13 @@
  * replaces the worker after every failure, so module state would not last.
  * Locally the breaker is the worker's own (022av R5, `breakerShared`).
  *
- * This module imports only Node's `child_process`, `fs` and `path`, so the
- * unit tests load it alone.
+ * 022bf: a kept attempt's captions are read after its keep
+ * (`captions.ts`), and on a probe run the caption panel's text is asked of
+ * System Events once (`panelText()`). Neither changes a verdict.
+ *
+ * This module imports only Node's `child_process`, `fs` and `path`, and
+ * `captions.ts`, which imports only Node's own modules and the rules, so
+ * the unit tests load it alone.
  */
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
 import {
@@ -37,6 +42,19 @@ import {
   writeFileSync,
 } from "node:fs";
 import path from "node:path";
+import {
+  bandFrames,
+  CAPTIONS,
+  CAPTIONS_BUDGET_MS,
+  CAPTIONS_DEADLINE_MS,
+  CAPTIONS_MS,
+  captionsJson,
+  DISPLAY,
+  findHelper,
+  readCaptions,
+  type Decode,
+  type Helper,
+} from "./captions.ts";
 
 /** `SR_RECORD`: nothing, failed attempts and retries, or every attempt. */
 export const RECORD_MODES = ["off", "failed", "all"] as const;
@@ -410,8 +428,20 @@ export async function startRecording({
   return rec;
 }
 
-/** A window's wall times, as `Sr.times` holds them. */
-export type WindowTime = { name: string; start: number; end: number };
+/**
+ * A window's wall times, as `Sr.times` holds them. 022bf decision 6: and,
+ * when they were read, its focus names, or null if the read failed.
+ */
+export type WindowTime = {
+  name: string;
+  start: number;
+  end: number;
+  focusNames?: string[] | null;
+};
+
+/** 022bf decision 1: what one read of the panel's text found, from the clip's first frame. */
+export type PanelRead =
+  { atMs: number; text: string } | { atMs: number; error: string };
 
 /** The caption panel as found, or why it could not be read. */
 export type CaptionPanel =
@@ -430,6 +460,7 @@ export function recordingJson({
   viewport,
   captionPanel,
   windows,
+  panelText,
 }: {
   /** The clip's name, or null when ffmpeg wrote none. */
   clip?: string | null;
@@ -442,8 +473,9 @@ export function recordingJson({
   viewport: Size | null;
   captionPanel: CaptionPanel | null;
   windows: WindowTime[];
+  /** 022bf decision 1: a probe run's read of the panel's text, if one was made. */
+  panelText?: PanelRead;
 }): object {
-  const zero = recording.firstFrameAt ?? recording.spawnedAt;
   return {
     clip,
     kept,
@@ -459,12 +491,23 @@ export function recordingJson({
     captionPanel,
     stopped,
     notes: recording.notes,
-    windows: windows.map((w) => ({
-      name: w.name,
-      startMs: w.start - zero,
-      endMs: w.end - zero,
-    })),
+    windows: windowsFrom(recording, windows),
+    ...(panelText ? { panelText } : {}),
   };
+}
+
+/** A window's times from the clip's zero, and, 022bf, its focus names when read. */
+function windowsFrom(
+  recording: Pick<Recording, "spawnedAt" | "firstFrameAt">,
+  windows: WindowTime[],
+) {
+  const zero = recording.firstFrameAt ?? recording.spawnedAt;
+  return windows.map((w) => ({
+    name: w.name,
+    startMs: w.start - zero,
+    endMs: w.end - zero,
+    ...(w.focusNames !== undefined ? { focusNames: w.focusNames } : {}),
+  }));
 }
 
 /** Run one AppleScript, bounded; resolve its output, trimmed. */
@@ -517,6 +560,100 @@ export async function captionPanel(
   }
 }
 
+/** 022bf decision 1: the read's bound, its cut, and how many a shard makes. */
+export const PANEL_MS = 5_000;
+export const PANEL_MAX = 4_000;
+export const PANEL_READS = 3;
+
+/**
+ * 022bf decision 1: one AppleScript asking System Events for every window
+ * of the process "VoiceOver": each window's name, and the `value` and
+ * `description` of every element of its `entire contents`, one a line.
+ * guidepup's set-up grants `osascript` Accessibility and Apple Events to
+ * System Events on the runner (`updateTccDb.js:56–90`), so a refusal is
+ * the runner's, not the panel's.
+ */
+export const PANEL_SCRIPT = `tell application "System Events"
+  set out to {}
+  repeat with w in (windows of process "VoiceOver")
+    try
+      set end of out to "window: " & (name of w as text)
+    end try
+    repeat with e in (entire contents of w)
+      try
+        set v to value of e
+        if v is not missing value and (v as text) is not "" then set end of out to (v as text)
+      end try
+      try
+        set d to description of e
+        if d is not missing value and (d as text) is not "" then set end of out to (d as text)
+      end try
+    end repeat
+  end repeat
+  set AppleScript's text item delimiters to linefeed
+  return out as text
+end tell`;
+
+/**
+ * 022bf decision 1: the panel's text, through System Events, bounded at
+ * `PANEL_MS`, cut at `PANEL_MAX` characters; or the error. Never throws.
+ */
+export async function panelText(
+  run: (script: string) => Promise<string> = (s) => osascript(s, PANEL_MS),
+  ms = PANEL_MS,
+): Promise<{ text: string } | { error: string }> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      run(PANEL_SCRIPT).then((text) => ({ text: text.slice(0, PANEL_MAX) })),
+      new Promise<{ error: string }>((resolve) => {
+        timer = setTimeout(
+          () => resolve({ error: `no answer within ${ms / 1000} s` }),
+          ms,
+        );
+      }),
+    ]);
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : String(e) };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
+ * 022bf decision 1: on a probe run, under VoiceOver, not dry, with the
+ * attempt recorded, read the panel's text once, after the test body while
+ * VoiceOver still runs, on the shard's first `PANEL_READS` recorded
+ * attempts, counted in the shard's state. The read goes into the
+ * attempt's `recording.json` as `panelText`. Never throws.
+ */
+export async function readPanel(
+  a: Attempt | null,
+  outputDir: string,
+  o: {
+    probe: boolean;
+    reader: string;
+    dry: boolean;
+    shared: boolean;
+    run?: (script: string) => Promise<string>;
+  },
+): Promise<void> {
+  if (!a || !o.probe || o.reader !== "voiceover" || o.dry) return;
+  try {
+    const state = shardState(outputDir, o.shared);
+    const s = state.read();
+    if (s.panelReads >= PANEL_READS) return;
+    state.write({ ...s, panelReads: s.panelReads + 1 });
+    const zero = a.recording.firstFrameAt ?? a.recording.spawnedAt;
+    const atMs = Date.now() - zero;
+    a.panelText = { atMs, ...(await panelText(o.run)) };
+  } catch (e) {
+    console.log(
+      `[sr:captions] the panel's text was not read: ${e instanceof Error ? e.message : String(e)}`,
+    );
+  }
+}
+
 /** The folder a shard's workers share: the breaker and the running ffmpegs. */
 const shardDir = (outputDir: string) => path.join(outputDir, ".sr-record");
 
@@ -528,8 +665,21 @@ type ShardState = {
   strikes: string[];
   overheadMs: number;
   tripped: string | null;
+  /** 022bf decision 9: the shard's reading of captions so far, in ms, apart from `overheadMs`. */
+  captionsMs: number;
+  /** 022bf decision 9: the test step's start, as its first attempt saw it. */
+  stepStart: number | null;
+  /** 022bf decision 1: the panel's text reads made so far. */
+  panelReads: number;
 };
-const fresh = (): ShardState => ({ strikes: [], overheadMs: 0, tripped: null });
+const fresh = (): ShardState => ({
+  strikes: [],
+  overheadMs: 0,
+  tripped: null,
+  captionsMs: 0,
+  stepStart: null,
+  panelReads: 0,
+});
 
 /** 022av R5: a local run's shard state, held by its worker alone. */
 const LOCAL = new Map<string, ShardState>();
@@ -584,6 +734,15 @@ export function shardBreaker(outputDir: string, shared = true) {
     /** 022ba: what the shard's recording has cost so far, in ms. */
     spent: (): number => state.read().overheadMs,
   };
+}
+
+/** 022bf: the shard's captions so far: their reading time, the step's start and the panel's reads. */
+export function shardCaptions(outputDir: string, shared = true) {
+  const { captionsMs, stepStart, panelReads } = shardState(
+    outputDir,
+    shared,
+  ).read();
+  return { captionsMs, stepStart, panelReads };
 }
 
 /** A process's whole command line, or null if it is not running. */
@@ -678,6 +837,22 @@ export type AttemptOptions = {
   /** 022av R2: the shard's recording budget, `OVERHEAD_BUDGET_MS` by default. */
   budgetMs?: number;
   log?: (line: string) => void;
+  /** 022bf: how a kept attempt's captions are read; the defaults, but in a unit test. */
+  captions?: CaptionOptions;
+};
+
+/** 022bf: the captions' reader and bounds, each `captions.ts`'s by default. */
+export type CaptionOptions = {
+  /** The helper, or null for none; by default the one `ocr-build.ts` built. */
+  helper?: Helper | null;
+  /** The band's decoder; by default ffmpeg's (`bandFrames`). */
+  decode?: Decode;
+  /** `CAPTIONS_MS`: an attempt's bound, and the reserve kept for held windows. */
+  attemptMs?: number;
+  /** `CAPTIONS_BUDGET_MS`. */
+  budgetMs?: number;
+  /** `CAPTIONS_DEADLINE_MS`. */
+  deadlineMs?: number;
 };
 
 /** One attempt's recording, and what `sr` adds to its `recording.json`. */
@@ -688,6 +863,8 @@ export type Attempt = {
   captionPanel: CaptionPanel | null;
   /** 022av R2: the time its set-up took, the recording's share of the attempt. */
   startMs: number;
+  /** 022bf decision 1: a probe run's read of the panel's text. */
+  panelText?: PanelRead;
 };
 
 const who = (info: AttemptInfo) =>
@@ -706,6 +883,10 @@ export async function startAttempt(
   const log = o.log ?? ((line: string) => console.log(line));
   const began = Date.now();
   try {
+    // 022bf decision 9: the test step's start, as its first attempt sees it.
+    const state = shardState(info.project.outputDir, o.shared ?? true);
+    const s = state.read();
+    if (s.stepStart === null) state.write({ ...s, stepStart: began });
     if (shardBreaker(info.project.outputDir, o.shared ?? true).tripped())
       return null;
     const left = killLeftovers(info.project.outputDir);
@@ -814,15 +995,16 @@ export async function finishAttempt(
     // 022ba: the keep's time joins the shard's once it is done, so the
     // budget counts it; it weighs on the next attempt's decision.
     const keepAt = Date.now();
+    let made = false;
+    const kept =
+      keepReason(o.mode, info.status, info.expectedStatus, info.retry) ??
+      (stops !== null ? "breaker" : why !== null ? "degraded" : null);
     try {
-      const kept =
-        keepReason(o.mode, info.status, info.expectedStatus, info.retry) ??
-        (stops !== null ? "breaker" : why !== null ? "degraded" : null);
       if (!kept) {
         rmSync(out, { force: true });
         return;
       }
-      const made = existsSync(out);
+      made = existsSync(out);
       const body = JSON.stringify(
         recordingJson({
           clip: made ? CLIP : null,
@@ -832,6 +1014,7 @@ export async function finishAttempt(
           viewport: info.project.use.viewport ?? null,
           captionPanel: a.captionPanel,
           windows: a.times,
+          panelText: a.panelText,
         }),
         null,
         2,
@@ -851,9 +1034,141 @@ export async function finishAttempt(
         overheadMs: now.overheadMs + (Date.now() - keepAt),
       });
     }
+    // 022bf decision 9: the captions are read once the keep is counted, and
+    // their time goes to `captionsMs` alone, so the recording's breaker
+    // trips no sooner than before.
+    await readAttemptCaptions(a, info, o, made, log);
   } catch (e) {
     log(
       `[sr:record] ${e instanceof Error ? e.message : String(e)} (${who(info)})`,
     );
   }
+}
+
+/**
+ * 022bf decision 9: how long this attempt may read, or why it may not. No
+ * attempt is read once the step has run `deadlineMs`. An attempt reads its
+ * (unheld) windows only while more than `attemptMs` of the shard's budget
+ * is left, so the budget's last `attemptMs` stays for held windows
+ * (landing 2); and for no longer than `attemptMs`, or what is left past
+ * that reserve.
+ */
+export function captionsLimit({
+  now,
+  stepStart,
+  spentMs,
+  attemptMs = CAPTIONS_MS,
+  budgetMs = CAPTIONS_BUDGET_MS,
+  deadlineMs = CAPTIONS_DEADLINE_MS,
+}: {
+  now: number;
+  stepStart: number | null;
+  spentMs: number;
+  attemptMs?: number;
+  budgetMs?: number;
+  deadlineMs?: number;
+}): { limitMs: number; why: string } | { notRead: string } {
+  const deadline = `the shard's deadline (${+(deadlineMs / 60_000).toFixed(1)} minutes)`;
+  const budget = `the shard's budget (${budgetMs / 1000} s)`;
+  if (stepStart !== null && now - stepStart >= deadlineMs)
+    return { notRead: deadline };
+  const past = budgetMs - spentMs - attemptMs;
+  if (past <= 0) return { notRead: budget };
+  return past < attemptMs
+    ? { limitMs: past, why: budget }
+    : {
+        limitMs: attemptMs,
+        why: `the attempt's bound (${attemptMs / 1000} s)`,
+      };
+}
+
+/**
+ * 022bf decisions 5 and 10: a kept attempt's captions, read from its clip
+ * at its windows' times, into `captions.json` beside `recording.json`,
+ * attached to the test result, and its frames under `captions/`. Every
+ * failure (no clip, another display, no helper, revision 3 missing, a
+ * bound, the budget, the deadline) is `notRead` and one line; nothing is
+ * thrown, and no verdict changes. Its time goes to the shard's
+ * `captionsMs`, never `overheadMs`.
+ */
+async function readAttemptCaptions(
+  a: Attempt,
+  info: AttemptInfo,
+  o: AttemptOptions,
+  made: boolean,
+  log: (line: string) => void,
+): Promise<void> {
+  const began = Date.now();
+  const c = o.captions ?? {};
+  const budgetMs = c.budgetMs ?? CAPTIONS_BUDGET_MS;
+  const state = shardState(info.project.outputDir, o.shared ?? true);
+  const s = state.read();
+  const display = a.recording.display;
+  const shown = display ? `${display.width}x${display.height}` : "unknown";
+  const limit = captionsLimit({
+    now: began,
+    stepStart: s.stepStart,
+    spentMs: s.captionsMs,
+    attemptMs: c.attemptMs,
+    budgetMs,
+    deadlineMs: c.deadlineMs,
+  });
+  let notRead: string | null = !made
+    ? "no clip"
+    : a.recording.firstFrameAt === null
+      ? "no first frame"
+      : shown !== DISPLAY
+        ? `another display (${shown})`
+        : "notRead" in limit
+          ? limit.notRead
+          : null;
+  const helper =
+    notRead === null
+      ? c.helper === undefined
+        ? findHelper()
+        : c.helper
+      : null;
+  if (notRead === null && !helper) notRead = "no helper";
+  let body: object;
+  let read = "";
+  if (notRead === null && helper && "limitMs" in limit) {
+    const zero = a.recording.firstFrameAt ?? a.recording.spawnedAt;
+    const r = await readCaptions({
+      clip: a.out,
+      dir: path.dirname(info.outputPath(CAPTIONS)),
+      windows: a.times.map((t) => ({
+        name: t.name,
+        startMs: t.start - zero,
+        endMs: t.end - zero,
+        focusNames: t.focusNames ?? null,
+      })),
+      helper,
+      decode: c.decode ?? bandFrames(o.ffmpeg ?? FFMPEG),
+      limitMs: limit.limitMs,
+      limitWhy: limit.why,
+    });
+    body = r.json;
+    notRead = (r.json as { notRead: string | null }).notRead;
+    read = `${r.windows} window${r.windows === 1 ? "" : "s"}, ${r.captions} caption${r.captions === 1 ? "" : "s"}, `;
+  } else
+    body = captionsJson({
+      helper,
+      readMs: 0,
+      windows: [],
+      notRead,
+    });
+  const text = JSON.stringify(body, null, 2);
+  writeFileSync(info.outputPath(CAPTIONS), text);
+  await info.attach(CAPTIONS, { body: text, contentType: "application/json" });
+  const took = Date.now() - began;
+  const now = state.read();
+  state.write({ ...now, captionsMs: now.captionsMs + took });
+  const minutes =
+    now.stepStart === null ? 0 : (Date.now() - now.stepStart) / 60_000;
+  const tally = `the shard's reading ${((now.captionsMs + took) / 1000).toFixed(1)} of ${budgetMs / 1000} s, the step at ${minutes.toFixed(1)} minutes`;
+  log(
+    read
+      ? `[sr:captions] ${who(info)}: ${read}${(took / 1000).toFixed(1)} s; ${tally}${notRead ? `; the rest not read: ${notRead}` : ""}`
+      : `[sr:captions] ${who(info)}: not read: ${notRead}; ${tally}`,
+  );
 }

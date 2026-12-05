@@ -1,0 +1,23 @@
+{
+  "about": "022bf criterion 1.3: the 17 band crops (x 110-690, y 600-690 of the 1024x768 clip), copied from the specification's crops/, and the words readings.txt records for each, its lines joined by decision 5 and the close button's glyph left out. null: the panel is empty.",
+  "x": 110,
+  "crops": {
+    "composer-wk-r0-clip-start": null,
+    "composer-wk-r0-opening": "Estimate pi",
+    "composer-wk-r0-message": "Message Enter to send. Shift Enter for a new line., text centry area",
+    "composer-wk-r0-stopped": "Stopped",
+    "composer-wk-r0-hint-cut": "actions available, You are currently on a text area. To Show Writing Tools, press Control-Option-Command-Space first to bring up the action menu. Press Control-",
+    "p2-chr-r0-opening": "You are currently on a main, inside of web content.",
+    "p2-chr-r0-page-12-name": "Page 12, current page, button, list 6 items",
+    "p2-chr-r0-status": "Page 12 of 12",
+    "p3-wk-r0-opening": "You are currently on a main, inside of web content.",
+    "p3-wk-r0-next-page": "Next page, button, Run pages, navigation",
+    "p3-wk-r0-previous-page": "Previous page, button",
+    "s8-wk-r0-route": "Route",
+    "s8-wk-r0-toast": "Success: Project created.",
+    "es-chr-r0-opening": "You are currently on a button. To click this button, press Control-Option-Space.",
+    "es-chr-r0-problem-a": "There is a problern, and 1 more item, group",
+    "es-chr-r0-problem-b": "There is a problem, and 1 more item, group",
+    "es-chr-r0-long": "There is a problem Enter a project name Enter a project name Enter the owner's email address Enter the owner's email address Choose who can see the project Choose"
+  }
+}
