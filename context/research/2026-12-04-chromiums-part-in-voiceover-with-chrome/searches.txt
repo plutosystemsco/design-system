@@ -1,0 +1,341 @@
+# query: voiceover repeated live region
+512533937	New	P2	Repeated aria-live regions not announced by screen readers	2026-05-12	2026-11-16
+470127832	Accepted	P2	VoiceOver on macOS does not re-announce repeated aria-live messages when the text is identical (e.g.	2025-12-18	2026-12-03
+407951366	New	P3	VoiceOver on Chrome is not announcing repeated message in aria-live region	2025-04-02	2026-11-18
+40750242	Obsolete	P3	Repeated message to live region is not read out when alternating live regions are used	2021-02-19	2024-01-09
+40750238	New	P2	Repeated message to live region is not read out by VoiceOver despite region emptying after timeout	2021-02-19	2026-11-16
+40679199	Obsolete	P2	VoiceOver inconsistently reads the contents of the cells in Google Sheets	2020-03-11	2020-12-04
+40672441	Assigned	P2	Expose Views as an AXTree of AXNodes	2020-02-05	2026-12-05
+41458885	Fixed	P2	DevTools are not WCAG compliant	2019-05-14	2026-11-27
+41429286	Verified	P2	Live regions on Windows are verbalizing the entire contents, regardless of whether aria-atomic=true, false, or is not present at all.	2018-11-30	2020-06-04
+# query: live region identical text
+585697341	Assigned	P2	Android TalkBack reads a native HTML dialog’s contents three times on one open	2026-11-16	2026-12-02
+580872031	Assigned	P1	Heap UAF in views::StyledLabel::SetText via Synchronous Accessibility Raise	2026-11-02	2026-12-03
+580865537	Fixed	P1	Cross-origin GPU texture leak in Skia Graphite via uninflated wedge arc miter bounds	2026-11-02	2026-12-04
+580863747	Fixed	P1	Browser Process UAF in ToolkitDelegateViews::RebuildMenu via MenuModelAdapter	2026-11-02	2026-12-04
+580855300	Accepted	P1	Heap Use-After-Free in PdfAccessibilityTree via Forced Layout in a11y Task	2026-11-02	2026-12-03
+580846556	Fixed	P1	Use-after-free in CJS_App::alert due to non-reentrant CJS_Runtime::blocking_ flag	2026-11-02	2026-12-04
+579573370	Fixed	P2	Heap UAF in BrowserTabRestorer::TabRestoreServiceLoaded via saved-group move	2026-10-29	2026-11-30
+577706948	Fixed	P3	Unsandboxed crash handler performs a renderer-chosen out-of-bounds read via an unvalidated GWP-ASan metadata count	2026-10-25	2026-11-26
+577378379	Fixed	P1	Cross-thread UAF in QualifiedNameCache via worker CSSUnparsedValue selector parsing	2026-10-24	2026-11-30
+577364358	Fixed	P1	UAF and double free in MenuModelAdapter::BuildMenu via EditableCombobox rebuild	2026-10-24	2026-11-29
+577336494	Fixed	P1	UAF in ViewAccessibility and ExtensionsMenu via synchronous UIA event raise on Windows	2026-10-24	2026-12-03
+576954321	Fixed	P1	Cross-origin GPU memory disclosure via unhandled Dawn OOM in Graphite DoEndRasterCHROMIUM	2026-10-23	2026-11-26
+576950618	Fixed	P1	Cross-origin glyph atlas leak via sub-pixel Slug offset and MSAA in Graphite	2026-10-23	2026-12-04
+576944655	Fixed	P1	Cross-origin glyph leak in Skia Ganesh via GrDrawOpAtlas upload gate suppression	2026-10-23	2026-12-03
+576940289	Fixed	P1	Uninitialized GPU memory disclosure via CopyTextureCHROMIUM self-copy in ANGLE D3D11	2026-10-23	2026-12-04
+576842228	Accepted	P1	WPT exporter/importer still failing: exportable commits no longer apply to upstream WPT (a9bfa845cc blocks importer)	2026-10-23	2026-12-04
+575201475	Fixed	P1	Cross-thread UAF of static Persistent<CSSValue> via Worker CSSUnparsedValue::toString()	2026-10-19	2026-11-22
+574906195	Verified	P2	Cross-session compromise in Linux CRD multi-process host via shared UID and seccomp gaps	2026-10-17	2026-11-28
+574792758	Fixed	P1	Use-After-Free in AXObject::ClearChildren via re-entrant aria-owns update	2026-10-17	2026-11-30
+574791491	Fixed	P1	UAF in WebContentsImpl::DidStartNavigation Observer Fan-Out on Android WebView	2026-10-17	2026-11-29
+574789298	Fixed	P1	Renderer use-after-free in Element::DidMoveToNewDocument via DevTools DOM breakpoint pause	2026-10-17	2026-12-03
+574640593	Fixed	P1	SOP pixel read bypass in HTML-in-Canvas via stale kIsInCanvasSubtree flag	2026-10-16	2026-11-19
+574378401	Fixed	P2	Browser UAF in AXTreeManager::ParentConnectionChanged via Synchronous WinEvent Dispatch	2026-10-16	2026-11-29
+574223268	Fixed	P1	UAF across GC in CallIndirectIC on ia32 due to unscanned stack parameter	2026-10-16	2026-11-21
+571671627	Assigned	P2	UAF in ui::Layer::SetCompositor	2026-10-10	2026-12-02
+# query: aria-live same text mac
+574792758	Fixed	P1	Use-After-Free in AXObject::ClearChildren via re-entrant aria-owns update	2026-10-17	2026-11-30
+567169237	New	P2	Find-in-page does not reveal re-hidden until-found content when the same query is pasted again	2026-09-29	2026-10-03
+512533937	New	P2	Repeated aria-live regions not announced by screen readers	2026-05-12	2026-11-16
+489128959	Fixed	P2	Investigate expanding metadata in Android accessibility event dump tests	2026-03-02	2026-08-11
+470127832	Accepted	P2	VoiceOver on macOS does not re-announce repeated aria-live messages when the text is identical (e.g.	2025-12-18	2026-12-03
+439058254	NotReproducible	P4	chrome://settings/	2025-08-16	2026-10-12
+407951366	New	P3	VoiceOver on Chrome is not announcing repeated message in aria-live region	2025-04-02	2026-11-18
+342779894	New	P2	A11y: removing items from log causes entire live region to be announced	2024-05-25	2026-11-16
+327641919	Verified	P1	Lack of feedback from screen reader when adjusting font size	2024-02-29	2026-09-24
+40917905	NotReproducible	P2	VoiceOver doesn't narrate aria-live when the same text is updating	2023-06-20	2024-06-04
+40855206	Fixed	P1	Certificate Viewer a11y: screen reader does not reliably read both field name and field value when selected in tree	2022-07-28	2024-01-09
+40228069	Assigned	P2	VoiceOver only verbalizes "link" when a link is the first word in a line	2022-06-07	2026-11-16
+40839099	Fixed	P3	Feature request: ax_dump_tree should dump AXSubrole on the mac	2022-05-10	2022-05-24
+40829928	Verified	P2	NTP realbox search field does not convey an accessible label	2022-03-23	2026-05-04
+40791813	Obsolete	P3	a11y: VoiceOver on Chrome doesn’t announce aria-live updates after uploading files. Works in Firefox.	2021-09-16	2024-01-09
+40790967	Fixed	P2	HTMLElements with the alert role are interpreted as aria-live="polite" by screen readers	2021-09-13	2024-01-09
+40721018	Verified	P1	IronA11yAnnouncer not working when a modal dialog is showing	2020-09-21	2025-07-02
+40688476	Fixed	P3	implement treeformatter prefiltering	2020-04-30	2020-05-22
+41471113	Obsolete	P2	VoiceOver doesn't narrate aria-live when the same text is updating	2019-07-16	2024-01-08
+41405866	Verified	P1	A11Y: errors not sent to user in chrome://extensions/shortcuts	2018-08-03	2021-01-29
+41405294	Fixed	P2	a11y: differences in verbalization between aria-live polite and aria-live assertive	2018-08-01	2018-10-08
+41401416	Assigned	P2	Repeated live region text is not announced	2018-07-13	2026-11-16
+41396649	Verified	P2	A11y: chrome://bookmarks undo delete not announced; times out too quickly	2018-06-25	2019-06-13
+40577771	Fixed	P2	LazyLoad: Defer loading below the fold images	2018-05-24	2026-11-25
+41344075	Duplicate	P3	Chromevox on Win 7 doesn't read entire aria-live section despite adding aria-atomic="true" attribute	2017-09-12	2017-11-09
+# query: voiceover link read twice
+555337558	Fixed	P1	macOS sandbox escape: renderer AXNodeID in the browser-reserved range frees a BrowserAccessibility still used by ApproximateHitTest, giving browser-process code execution. MiraclePtr NOT protected.	2026-08-31	2026-11-25
+410996560	NotReproducible	P2	Browser tab has unexpectedly crashed.	2025-04-16	2025-04-16
+401429830	Fixed	P2	[A11y] Voiceover should read "{label}, button" and not "{label}, button, group"	2025-03-07	2026-11-03
+389974121	Fixed	P2	VoiceOver is not announcing the fieldset text linked via aria-describedby.	2025-01-15	2026-11-03
+335387869	Fixed	P2	Implementation of Quick Delete for iOS	2024-04-17	2025-12-24
+325215950	Duplicate	P2	Dock Promo incorrect VoiceOver read order	2024-02-14	2024-02-15
+40250380	Fixed	P1	Chrome browser hangs/OOMs on MacOS when detaching and attaching a tab back several times	2022-12-13	2023-04-10
+40764373	Obsolete	P1	VoiceOver gets stuck on a div that gets hidden	2021-05-03	2024-01-09
+40667033	Verified	P1	Voiceover announces Chrome has new window when the status bubble shows	2020-01-07	2022-10-12
+40654396	Obsolete	P1	Reader Mode: "Hidden" settings dialog labels should not be selectable	2019-10-22	2022-02-21
+40639674	Obsolete	P3	Voice over reads “YES, I'M IN” button twice on “Turn on sync?” screen.	2019-08-09	2020-07-31
+41471688	Verified	P2	Unable to undo deletion of bookmark with voiceover	2019-07-19	2020-09-29
+41471682	Fixed	P2	Voice over reads reading list custom action “Delete" two times	2019-07-19	2019-07-24
+41471680	Verified	P2	Voice over reads undisplayed text ‘Mark all’ while moving articles from unread section to read and vice versa	2019-07-19	2019-07-31
+41458885	Fixed	P2	DevTools are not WCAG compliant	2019-05-14	2026-11-27
+41405870	Obsolete	P1	A11y: Chrome://settings menu is read on focus	2018-08-03	2019-08-20
+40546640	Verified	P2	[a11y assessment: NTP] JAWS/NVDA/ZoomText unable to focus search field on NTP	2017-10-26	2020-10-15
+41334974	Fixed	P2	[A11y] Voiceover problems with extension permission dialogue	2017-07-21	2019-05-10
+# query: voiceover live region link
+562869981	New	P2	A11y: Screen reader does not announce confirmation prompt when opening 16+ bookmark tabs	2026-09-17	2026-09-18
+561716393	New	P2	AXObjectCacheImpl::pending_objects_to_serialize_ grows without bound when an AXContext exists but the frame has no accessibility serializer (DevTools / CDP Accessibility.*)	2026-09-15	2026-11-16
+540028208	Fixed	P4	Voiceover is not announcing state information after invoking DOM control.	2026-07-28	2026-09-07
+509655429	Verified	P2	No VoiceOver announcement when a div is reparented within a live region	2026-05-04	2026-11-03
+451238243	Assigned	P2	Chrome Remote Desktop no longer accepting input (mouse or keyboard) when a kb/mouse macro is active.	2025-10-13	2026-12-05
+418962695	Verified	P1	[TalkBack][WebView][Regressed_137]  [Android 15 WebView Fails to Announce aria-label with role="img" Consistently with Chrome on Galaxy24	2025-05-20	2026-01-10
+397786893	Fixed	P2	VoiceOver skips sections of web pages	2025-02-20	2026-11-03
+327641919	Verified	P1	Lack of feedback from screen reader when adjusting font size	2024-02-29	2026-09-24
+40808541	Fixed	P2	User feedback on the full-page accessibility tree	2021-12-02	2026-11-28
+40672441	Assigned	P2	Expose Views as an AXTree of AXNodes	2020-02-05	2026-12-05
+41458885	Fixed	P2	DevTools are not WCAG compliant	2019-05-14	2026-11-27
+41407599	Duplicate	P2	Chromevox announces "Status Status Status" for a combobox that uses role="status" to announce state	2018-08-11	2019-01-02
+41400501	Verified	P1	MacViews: Voiceover focus follows mouse doesn't work	2018-07-09	2024-01-06
+41380494	IntendedBehavior	P2	When focused input is programmatically updated VoiceOver reads removed text part	2018-04-03	2026-11-03
+41270143	Verified	P1	VoiceOver refreshes constantly on some pages	2016-08-15	2021-11-09
+41139981	Fixed	P2	[A11Y] No UNDO option provided for any list item removed form list	2014-10-28	2014-12-06
+41135827	Fixed	P2	[Mac] Accessibility improvements for bubbles	2014-10-07	2019-11-01
+# query: voiceover alert link twice
+41458885	Fixed	P2	DevTools are not WCAG compliant	2019-05-14	2026-11-27
+40383757	Fixed	P2	Crash when clicking on the profile switcher	2014-09-10	2014-10-23
+# query: voiceover role=status
+591651653	New	P2	PDF Viewer (macOS): tagged PDF headings/tables not exposed to VoiceOver unless PdfTags enabled	2026-11-30	2026-12-02
+522364823	Verified	P2	Chrome ignores explicit aria-posinset and aria-setsize on listbox options	2026-06-10	2026-06-16
+514751946	Assigned	P2	Implement aria-actions	2026-05-19	2026-08-11
+477689220	Fixed	P2	Pay Now Pay Later Tabs Implementation Tracking Bug	2026-01-21	2026-08-14
+470127832	Accepted	P2	VoiceOver on macOS does not re-announce repeated aria-live messages when the text is identical (e.g.	2025-12-18	2026-12-03
+448177504	Accepted	P2	[a11y launch review - Fast Follow] New tree view not behaving expectedly for a11y considerations	2025-09-29	2026-03-10
+428524316	NotReproducible	P2	voiceover goes back to the begining of the page when using say all	2025-06-30	2026-11-03
+410996560	NotReproducible	P2	Browser tab has unexpectedly crashed.	2025-04-16	2025-04-16
+406924473	Assigned	P2	Performance settings: CVox only announces visible text of dialog triggers	2025-03-28	2026-02-10
+406819290	Fixed	P4	aria-label can be exposed as AXTitle (AXDescription deprecated)	2025-03-27	2026-08-17
+406053609	IntendedBehavior	P2	[V8 Memory Perf Sheriff]: [24] regressions in system_health.memory_desktop	2025-03-24	2025-03-25
+396156389	Fixed	P0	Chrome makes screen readers read non-clickable text nodes as clickable	2025-02-12	2025-02-28
+393471368	Accepted	P1	Settings Polymer to Lit migration	2025-01-31	2026-12-04
+339313337	Infeasible	P3	[VoiceOver] Screen Readers: Status role announces a shadowDOM nested button's label twice.	2024-05-08	2024-08-27
+335553723	Fixed	P1	Chrome 124.0.6367.61 causes crash with V15 angualr material basic mat-select	2024-04-18	2024-05-23
+324786153	Fixed	P3	Chromium not exposing accessible name of not focusable row in grid	2024-02-12	2024-11-12
+41485488	Duplicate	P3	Chrome freezing when opening pdf files	2023-12-18	2024-06-25
+40892174	Obsolete	P3	Settings toggle button learn more link crashes when focused by Voiceover screen reader on Mac	2023-02-09	2023-02-13
+40234138	Fixed	P2	Implement App Home page	2022-08-05	2025-11-27
+40854487	Assigned	P3	Mac a11y: VoiceOver announces "Chrome has new window" when Views menus open	2022-07-25	2026-11-16
+40228069	Assigned	P2	VoiceOver only verbalizes "link" when a link is the first word in a line	2022-06-07	2026-11-16
+40839099	Fixed	P3	Feature request: ax_dump_tree should dump AXSubrole on the mac	2022-05-10	2022-05-24
+40822714	Verified	P3	Settings page Voiceover issue	2022-02-16	2022-04-13
+40808541	Fixed	P2	User feedback on the full-page accessibility tree	2021-12-02	2026-11-28
+40794612	Assigned	P3	VoiceOver does not announce label for ARIA listitem when label spec'd via aria-labelledby	2021-09-30	2026-06-09
+# query: voiceover live region not announced mac
+562869981	New	P2	A11y: Screen reader does not announce confirmation prompt when opening 16+ bookmark tabs	2026-09-17	2026-09-18
+540028208	Fixed	P4	Voiceover is not announcing state information after invoking DOM control.	2026-07-28	2026-09-07
+512533937	New	P2	Repeated aria-live regions not announced by screen readers	2026-05-12	2026-11-16
+509655429	Verified	P2	No VoiceOver announcement when a div is reparented within a live region	2026-05-04	2026-11-03
+470127832	Accepted	P2	VoiceOver on macOS does not re-announce repeated aria-live messages when the text is identical (e.g.	2025-12-18	2026-12-03
+451238243	Assigned	P2	Chrome Remote Desktop no longer accepting input (mouse or keyboard) when a kb/mouse macro is active.	2025-10-13	2026-12-05
+407951366	New	P3	VoiceOver on Chrome is not announcing repeated message in aria-live region	2025-04-02	2026-11-18
+397786893	Fixed	P2	VoiceOver skips sections of web pages	2025-02-20	2026-11-03
+354736464	New	P2	[VoiceOver] Aria-live region announcements are not verbalized when a dialog is open.	2024-07-22	2026-11-03
+327641919	Verified	P1	Lack of feedback from screen reader when adjusting font size	2024-02-29	2026-09-24
+40943594	New	P2	VoiceOver does not announce the contents of live regions when changes occur shortly after focusing a modal dialog	2023-11-17	2026-11-16
+40894430	Fixed	P3	Live regions change not read out in VoiceOver (Mac)	2023-02-21	2024-06-04
+40871966	NotReproducible	P2	VoiceOver - Aria-live region is announced twice when focus is in iframe	2022-10-12	2026-11-03
+40832867	Verified	P2	chrome://settings/help dynamic text is not announced by screenreaders	2022-04-07	2024-03-06
+40794596	Accepted	P2	AXMenuOpened event not fired when a visible ARIA menu is created/added to the DOM	2021-09-30	2026-11-16
+40791813	Obsolete	P3	a11y: VoiceOver on Chrome doesn’t announce aria-live updates after uploading files. Works in Firefox.	2021-09-16	2024-01-09
+40758580	Verified	P3	Screen readers don't announce console autocomplete suggestions or results for evaluated expressions	2021-03-31	2021-04-14
+40750244	New	P2	Message in live region is not read out by VoiceOver during view/focus change	2021-02-19	2026-11-16
+40750242	Obsolete	P3	Repeated message to live region is not read out when alternating live regions are used	2021-02-19	2024-01-09
+40750238	New	P2	Repeated message to live region is not read out by VoiceOver despite region emptying after timeout	2021-02-19	2026-11-16
+40721018	Verified	P1	IronA11yAnnouncer not working when a modal dialog is showing	2020-09-21	2025-07-02
+40679199	Obsolete	P2	VoiceOver inconsistently reads the contents of the cells in Google Sheets	2020-03-11	2020-12-04
+40659794	Verified	P2	Time A11y: Pop-up needs to announce time, and Esc needs to correctly hide from screen reader	2019-11-20	2020-05-28
+40659648	Fixed	P1	Color A11y: pop-up and its inner UIs need to announce their states/values, and trap screen reader focus	2019-11-19	2020-04-27
+40103532	Fixed	P2	Mac a11y: Fix up live regions in UI code	2019-10-16	2019-11-01
+# query: role status text change voiceover
+477689220	Fixed	P2	Pay Now Pay Later Tabs Implementation Tracking Bug	2026-01-21	2026-08-14
+470127832	Accepted	P2	VoiceOver on macOS does not re-announce repeated aria-live messages when the text is identical (e.g.	2025-12-18	2026-12-03
+410996560	NotReproducible	P2	Browser tab has unexpectedly crashed.	2025-04-16	2025-04-16
+406924473	Assigned	P2	Performance settings: CVox only announces visible text of dialog triggers	2025-03-28	2026-02-10
+406819290	Fixed	P4	aria-label can be exposed as AXTitle (AXDescription deprecated)	2025-03-27	2026-08-17
+396156389	Fixed	P0	Chrome makes screen readers read non-clickable text nodes as clickable	2025-02-12	2025-02-28
+324786153	Fixed	P3	Chromium not exposing accessible name of not focusable row in grid	2024-02-12	2024-11-12
+41485488	Duplicate	P3	Chrome freezing when opening pdf files	2023-12-18	2024-06-25
+40234138	Fixed	P2	Implement App Home page	2022-08-05	2025-11-27
+40228069	Assigned	P2	VoiceOver only verbalizes "link" when a link is the first word in a line	2022-06-07	2026-11-16
+40839099	Fixed	P3	Feature request: ax_dump_tree should dump AXSubrole on the mac	2022-05-10	2022-05-24
+40808541	Fixed	P2	User feedback on the full-page accessibility tree	2021-12-02	2026-11-28
+40794612	Assigned	P3	VoiceOver does not announce label for ARIA listitem when label spec'd via aria-labelledby	2021-09-30	2026-06-09
+40794596	Accepted	P2	AXMenuOpened event not fired when a visible ARIA menu is created/added to the DOM	2021-09-30	2026-11-16
+40759842	Fixed	P3	Accessibility:  No announcement by the voiceover after updating the filter text edit field in network tab.	2021-04-08	2021-04-08
+40756389	NotReproducible	P2	Chrome windows accessibility: live caption feature has some bug for the screen reader user	2021-03-22	2024-08-19
+40730463	Accepted	P2	Filename is not readout on the page by screen readers using <input type="file">	2020-11-09	2026-11-16
+40701871	Verified	P2	Accounts and sync menu: Sync dialog content not automatically read	2020-06-23	2020-12-23
+40689417	Verified	P1	Accounts dialog: non-button contents not announced	2020-05-05	2022-10-06
+40672441	Assigned	P2	Expose Views as an AXTree of AXNodes	2020-02-05	2026-12-05
+40666954	Obsolete	P1	Aria-expanded is not reflected in accessibility node, when element has role group	2020-01-07	2024-01-09
+40103532	Fixed	P2	Mac a11y: Fix up live regions in UI code	2019-10-16	2019-11-01
+40650173	Fixed	P2	Add support for reading various highlights inline for PDF AT users	2019-09-27	2023-02-09
+41458885	Fixed	P2	DevTools are not WCAG compliant	2019-05-14	2026-11-27
+41455548	Verified	P1	Mac downloads bar: invoking More Options menu doesn't open menu	2019-04-27	2021-11-08
+# query: link AXDescription
+525393430	NotReproducible	P1	Forms without an accessible name should not have a landmark role	2026-06-18	2026-11-03
+406819290	Fixed	P4	aria-label can be exposed as AXTitle (AXDescription deprecated)	2025-03-27	2026-08-17
+338585227	NotReproducible	P2	VoiceOver doesn't announce aria-labledby on dialogs on Chrome	2024-05-03	2025-12-10
+40228069	Assigned	P2	VoiceOver only verbalizes "link" when a link is the first word in a line	2022-06-07	2026-11-16
+40839230	Fixed	P2	All/PDFExtensionAccessibilityTreeDumpTest.* failing on Mac bots	2022-05-10	2022-05-11
+40794612	Assigned	P3	VoiceOver does not announce label for ARIA listitem when label spec'd via aria-labelledby	2021-09-30	2026-06-09
+40188329	Obsolete	P1	[VoiceOver] Upon page load: autofocus is not respected by VoiceOver on Stable / Web contents not focused on pre-Stable	2021-06-30	2022-06-25
+40762297	Obsolete	P1	*/DumpAccessibilityEventsTest.AccessibilityEventsSubtreeReparentedViaAppendChild/* is flaky	2021-04-21	2024-09-09
+40719606	Obsolete	P3	Accessibility Extension is not showing a link's accessible name.	2020-09-15	2020-10-09
+41448628	Obsolete	P2	DumpAccessibilityEventsTest.AccessibilityEventsReportValidityInvalidField is flaky on Mac	2019-03-25	2025-02-14
+40524469	Assigned	P2	Chrome_Mac: Crash Report "Missing Touches. This is a bug in IOHIDFamily" after  -[NSTextView(NSTextView_TouchBar_API) updateTextTouchBarItems] - (-[NSApplication _crashOnException:])	2017-06-07	2026-05-22
+41006365	Fixed	P2	when ARIA button contains a link, label text is ignored (affects main buttons on m.facebook.com)	2013-04-11	2015-12-01
+# query: VoiceOver computes the wrong description for a link
+40835637	IntendedBehavior	P2	Chrome ignores aria-label of active-descendent element and appends it's sibling	2022-04-22	2026-11-03
+40672441	Assigned	P2	Expose Views as an AXTree of AXNodes	2020-02-05	2026-12-05
+# query: link description title voiceover mac
+584819088	Verified	P2	PDF viewer announces "This PDF is inaccessible" for tagged PDFs when a page contains an image	2026-11-11	2026-12-02
+563068684	New	P2	Focused scroll container includes aria-hidden descendant link text in accessibility output	2026-09-18	2026-11-16
+562869981	New	P2	A11y: Screen reader does not announce confirmation prompt when opening 16+ bookmark tabs	2026-09-17	2026-09-18
+562403603	Fixed	P2	VoiceOver reads description-list contents when tabbing onto the list on Mac	2026-09-16	2026-11-03
+562337130	Fixed	P2	VO announces all list contents when an unnamed list receives Tab focus on Mac	2026-09-16	2026-11-03
+502222060	Verified	P2	[Merge M148] SE Dialog: Dialog does not announce automatically with Voice Over	2026-04-13	2026-06-16
+492585094	Verified	P2	SE Dialog: Dialog does not announce automatically with Voice Over	2026-03-13	2026-06-16
+451238243	Assigned	P2	Chrome Remote Desktop no longer accepting input (mouse or keyboard) when a kb/mouse macro is active.	2025-10-13	2026-12-05
+447625868	Verified	P2	Tooltip icons not conveying proper information	2025-09-26	2025-10-08
+422947637	NotReproducible	P1	Incorrect focus triggered on list elements with VoiceOver enabled	2025-06-06	2026-11-03
+408309953	Fixed	P2	Date picker widget controls have accessibility issues	2025-04-04	2026-11-03
+406819290	Fixed	P4	aria-label can be exposed as AXTitle (AXDescription deprecated)	2025-03-27	2026-08-17
+371514883	Verified	P2	VoiceOver incorrectly announces <br> element as "empty group"	2024-10-04	2026-11-03
+335553723	Fixed	P1	Chrome 124.0.6367.61 causes crash with V15 angualr material basic mat-select	2024-04-18	2024-05-23
+40929727	Verified	P2	VoiceOver handles listitem as group with Chrome on Mac	2023-09-05	2026-11-03
+# query: link read twice live region
+590199717	Assigned	P2	Optimize CQ latency in interaction and browser_tests bot-minutes	2026-11-24	2026-12-04
+582904063	New	P3	[WPT] New failures introduced in external/wpt/webdriver/tests by import https://crrev.com/c/8752346	2026-11-07	2026-11-16
+582899762	New	P3	[WPT] New failures introduced in external/wpt/quirks by import https://crrev.com/c/8752346	2026-11-07	2026-11-16
+582900646	New	P3	[WPT] New failures introduced in external/wpt/navigation-api by import https://crrev.com/c/8752346	2026-11-07	2026-11-16
+582906430	New	P3	[WPT] New failures introduced in external/wpt/media-source by import https://crrev.com/c/8752346	2026-11-07	2026-11-16
+582898059	New	P3	[WPT] New failures introduced in external/wpt/css/filter-effects by import https://crrev.com/c/8752346	2026-11-07	2026-11-19
+582907966	New	P3	[WPT] New failures introduced in external/wpt/css/css-writing-modes by import https://crrev.com/c/8752346	2026-11-07	2026-11-16
+582906926	New	P3	[WPT] New failures introduced in external/wpt/css/css-text-decor by import https://crrev.com/c/8752346	2026-11-07	2026-11-16
+582904062	New	P3	[WPT] New failures introduced in external/wpt/css/css-tables by import https://crrev.com/c/8752346	2026-11-07	2026-11-16
+582906429	Fixed	P3	[WPT] New failures introduced in external/wpt/css/css-overflow by import https://crrev.com/c/8752346	2026-11-07	2026-11-16
+582906992	New	P3	[WPT] New failures introduced in external/wpt/css/css-backgrounds by import https://crrev.com/c/8752346	2026-11-07	2026-11-16
+582907849	New	P3	[WPT] New failures introduced in external/wpt/content-security-policy by import https://crrev.com/c/8752346	2026-11-07	2026-11-16
+582899761	New	P3	[WPT] New failures introduced in external/wpt/css/css-view-transitions by import https://crrev.com/c/8752346	2026-11-07	2026-11-19
+582898058	New	P3	[WPT] New failures introduced in external/wpt/webnn by import https://crrev.com/c/8752346	2026-11-07	2026-11-16
+582906925	New	P3	[WPT] New failures introduced in external/wpt/navigation-timing by import https://crrev.com/c/8752346	2026-11-07	2026-11-16
+# query: voiceover reads link text twice
+555337558	Fixed	P1	macOS sandbox escape: renderer AXNodeID in the browser-reserved range frees a BrowserAccessibility still used by ApproximateHitTest, giving browser-process code execution. MiraclePtr NOT protected.	2026-08-31	2026-11-25
+410996560	NotReproducible	P2	Browser tab has unexpectedly crashed.	2025-04-16	2025-04-16
+401429830	Fixed	P2	[A11y] Voiceover should read "{label}, button" and not "{label}, button, group"	2025-03-07	2026-11-03
+389974121	Fixed	P2	VoiceOver is not announcing the fieldset text linked via aria-describedby.	2025-01-15	2026-11-03
+335387869	Fixed	P2	Implementation of Quick Delete for iOS	2024-04-17	2025-12-24
+40250380	Fixed	P1	Chrome browser hangs/OOMs on MacOS when detaching and attaching a tab back several times	2022-12-13	2023-04-10
+40654396	Obsolete	P1	Reader Mode: "Hidden" settings dialog labels should not be selectable	2019-10-22	2022-02-21
+41471680	Verified	P2	Voice over reads undisplayed text ‘Mark all’ while moving articles from unread section to read and vice versa	2019-07-19	2019-07-31
+41458885	Fixed	P2	DevTools are not WCAG compliant	2019-05-14	2026-11-27
+41405870	Obsolete	P1	A11y: Chrome://settings menu is read on focus	2018-08-03	2019-08-20
+40546640	Verified	P2	[a11y assessment: NTP] JAWS/NVDA/ZoomText unable to focus search field on NTP	2017-10-26	2020-10-15
+41334974	Fixed	P2	[A11y] Voiceover problems with extension permission dialogue	2017-07-21	2019-05-10
+# query: link name twice voiceover chrome
+410996560	NotReproducible	P2	Browser tab has unexpectedly crashed.	2025-04-16	2025-04-16
+401429830	Fixed	P2	[A11y] Voiceover should read "{label}, button" and not "{label}, button, group"	2025-03-07	2026-11-03
+389974121	Fixed	P2	VoiceOver is not announcing the fieldset text linked via aria-describedby.	2025-01-15	2026-11-03
+339313337	Infeasible	P3	[VoiceOver] Screen Readers: Status role announces a shadowDOM nested button's label twice.	2024-05-08	2024-08-27
+335387869	Fixed	P2	Implementation of Quick Delete for iOS	2024-04-17	2025-12-24
+40267370	Accepted	P3	Implement Safety Hub v2	2023-05-08	2026-10-08
+40215389	Verified	P1	Mac: Accessibility hangs from uBar and Yabai	2022-02-16	2024-05-07
+41471680	Verified	P2	Voice over reads undisplayed text ‘Mark all’ while moving articles from unread section to read and vice versa	2019-07-19	2019-07-31
+41458885	Fixed	P2	DevTools are not WCAG compliant	2019-05-14	2026-11-27
+41405870	Obsolete	P1	A11y: Chrome://settings menu is read on focus	2018-08-03	2019-08-20
+41334974	Fixed	P2	[A11y] Voiceover problems with extension permission dialogue	2017-07-21	2019-05-10
+40383757	Fixed	P2	Crash when clicking on the profile switcher	2014-09-10	2014-10-23
+# query: voiceover double speech
+406819290	Fixed	P4	aria-label can be exposed as AXTitle (AXDescription deprecated)	2025-03-27	2026-08-17
+391914246	Assigned	P2	Add support for tvOS	2025-01-24	2026-11-16
+40808541	Fixed	P2	User feedback on the full-page accessibility tree	2021-12-02	2026-11-28
+40689417	Verified	P1	Accounts dialog: non-button contents not announced	2020-05-05	2022-10-06
+40679199	Obsolete	P2	VoiceOver inconsistently reads the contents of the cells in Google Sheets	2020-03-11	2020-12-04
+40667033	Verified	P1	Voiceover announces Chrome has new window when the status bubble shows	2020-01-07	2022-10-12
+40635470	Obsolete	P2	Feed back on look of new tab button (the one that's missing the plus sign)	2011-09-27	2013-07-24
+# query: voiceover reads twice
+555337558	Fixed	P1	macOS sandbox escape: renderer AXNodeID in the browser-reserved range frees a BrowserAccessibility still used by ApproximateHitTest, giving browser-process code execution. MiraclePtr NOT protected.	2026-08-31	2026-11-25
+481415765	Fixed	P2	A11y: Reading and navigating the text in text areas is broken with VoiceOver	2026-02-03	2026-11-03
+410996560	NotReproducible	P2	Browser tab has unexpectedly crashed.	2025-04-16	2025-04-16
+410655558	Fixed	P2	VoiceOver with Chrome repeats column headers for 2nd through N columns of a table	2025-04-15	2026-11-03
+401429830	Fixed	P2	[A11y] Voiceover should read "{label}, button" and not "{label}, button, group"	2025-03-07	2026-11-03
+395536908	Duplicate	P2	Table header reads twice	2025-02-10	2026-11-03
+389974121	Fixed	P2	VoiceOver is not announcing the fieldset text linked via aria-describedby.	2025-01-15	2026-11-03
+376047108	Assigned	P2	[Voice Over][NTP]"Identity disc" and "Customize your home screen" order is wrong	2024-10-28	2026-11-18
+341800520	Duplicate	P2	Table headings are announced twice when using VoiceOver	2024-05-21	2026-11-03
+335387869	Fixed	P2	Implementation of Quick Delete for iOS	2024-04-17	2025-12-24
+325215950	Duplicate	P2	Dock Promo incorrect VoiceOver read order	2024-02-14	2024-02-15
+40923047	Fixed	P3	A11y, Password Manager dialogs, duplicated headings VO reads	2023-07-13	2023-09-19
+40250380	Fixed	P1	Chrome browser hangs/OOMs on MacOS when detaching and attaching a tab back several times	2022-12-13	2023-04-10
+40872706	NotReproducible	P2	AX: VoiceOver does not read paragraph text correctly when is includes a span element.	2022-10-16	2026-11-03
+40863997	Obsolete	P2	Radio with nested span inside label announces twice via MacOS+VoiceOver 	2022-09-09	2023-09-28
+# query: voiceover announces twice
+568011894	Fixed	P2	VoiceOver repeats row headers when navigating a table in Chrome on macOS	2026-10-01	2026-10-16
+410996560	NotReproducible	P2	Browser tab has unexpectedly crashed.	2025-04-16	2025-04-16
+401429830	Fixed	P2	[A11y] Voiceover should read "{label}, button" and not "{label}, button, group"	2025-03-07	2026-11-03
+389974121	Fixed	P2	VoiceOver is not announcing the fieldset text linked via aria-describedby.	2025-01-15	2026-11-03
+368341459	IntendedBehavior	P2	aria-checked="foo" incorrectly announces as "on" for <button> with "switch" role	2024-09-19	2024-10-18
+363015173	Assigned	P3	Inner text changes of focused buttons are not being sent to the system accessibility APIs	2024-08-29	2026-11-16
+339313337	Infeasible	P3	[VoiceOver] Screen Readers: Status role announces a shadowDOM nested button's label twice.	2024-05-08	2024-08-27
+40267370	Accepted	P3	Implement Safety Hub v2	2023-05-08	2026-10-08
+40863997	Obsolete	P2	Radio with nested span inside label announces twice via MacOS+VoiceOver 	2022-09-09	2023-09-28
+40796122	Obsolete	P3	No success message when opening color editor in Layout pane.	2021-10-05	2025-01-31
+40753893	New	P2	Translate dialogue too verbose with Jaws 	2021-03-10	2026-11-04
+40738631	Obsolete	P3	Accounts dialog: VoiceOver and JAWS announce duplicated dialog name	2020-12-22	2022-03-08
+40729562	New	P3	[VoiceOver] Tableheaders are announced twice	2020-11-04	2026-11-16
+40712628	Fixed	P2	Spoken feedback accessibility issues on chrome://settings/content/ sub pages	2020-08-18	2020-12-07
+40702639	Fixed	P2	Append a label to announce something like "Use Tab to access more omnibox options"	2020-06-26	2024-01-09
+# query: AXTitle AXDescription
+406819290	Fixed	P4	aria-label can be exposed as AXTitle (AXDescription deprecated)	2025-03-27	2026-08-17
+324211424	Accepted	P2	Changed button text is not announced by screenreaders	2024-02-07	2026-11-16
+40882688	NotReproducible	P2	Dialog title is not narrated by VoiceOver	2022-12-06	2026-11-03
+40858981	NotReproducible	P2	Webkit and Chromium expose and voice buttons with labels differently	2022-08-18	2026-11-03
+40228069	Assigned	P2	VoiceOver only verbalizes "link" when a link is the first word in a line	2022-06-07	2026-11-16
+40794612	Assigned	P3	VoiceOver does not announce label for ARIA listitem when label spec'd via aria-labelledby	2021-09-30	2026-06-09
+40188329	Obsolete	P1	[VoiceOver] Upon page load: autofocus is not respected by VoiceOver on Stable / Web contents not focused on pre-Stable	2021-06-30	2022-06-25
+40667649	Fixed	P2	VoiceOver doens't narrate label referenced by aria-labelledby attribute, when role is "tabpanel"	2020-01-10	2025-01-08
+41448628	Obsolete	P2	DumpAccessibilityEventsTest.AccessibilityEventsReportValidityInvalidField is flaky on Mac	2019-03-25	2025-02-14
+41275414	Fixed	P2	VoiceOver broke on checkboxes on 53	2016-09-14	2016-09-19
+41132858	Fixed	P2	Tabs don't work well with VoiceOver	2014-09-18	2014-09-24
+41125728	Obsolete	P2	Translate bar close button lacks accessible name on Mac	2014-08-13	2017-04-27
+41006365	Fixed	P2	when ARIA button contains a link, label text is ignored (affects main buttons on m.facebook.com)	2013-04-11	2015-12-01
+40642461	Fixed	P2	a11y: refinement of multi profile button attributes	2011-10-11	2013-03-13
+# query: spoken twice mac
+579581958	New	P2	[macOS] speechSynthesis falls back to the system-language voice when the chosen voice variant is rem	2026-10-30	2026-11-03
+536046186	Verified	P0	AudioBufferSourceNode 'ended' fires twice with start(t,0,buffer.duration) — regression in M150	2026-07-19	2026-08-17
+533483497	New	P2	speechSynthesis: "Google 國語（臺灣）" voice silently drops the syllable 肉 in 滷肉飯	2026-07-11	2026-07-19
+484218883	Assigned	P2	MV3 service worker stuck in STARTING — complete navigation block	2026-02-13	2026-12-02
+481415765	Fixed	P2	A11y: Reading and navigating the text in text areas is broken with VoiceOver	2026-02-03	2026-11-03
+397720842	Fixed	P3	Bookmarks are not an alternative to non-substituting keywords	2025-02-20	2025-08-29
+369635654	Assigned	P2	[User Feedback - Stable] M129 Desktop - Spike in profile error message feedback	2024-09-25	2026-06-03
+339041663	Fixed	P2	Some WPTs fail due to drawing antialiasing differences on headless shell	2024-05-06	2026-10-13
+40286879	Fixed	P1	error: undefined symbol: __aarch64_sme_accessible	2023-10-27	2023-10-30
+40254158	Fixed	P2	Investigate improving performance of SelectorChecker::MatchSelector	2023-01-24	2023-02-13
+40881867	Fixed	P2	The audio delay for local play via  webaudio seems longer than the way via peerConnection	2022-12-01	2023-10-27
+40248746	Assigned	P2	UBSAN Chromium Code	2022-11-30	2026-04-08
+40834197	Fixed	P2	browserAction not getting dispatched when extension button clicked	2022-04-15	2025-11-29
+40184959	Obsolete	P2	RFC1918 Should NOT be implemented BEFORE implementing httpslocal in a proper way	2021-06-05	2025-09-05
+40178843	Fixed	P1	generate_location_tags.py is slow on Windows	2021-04-22	2021-08-19
+# query: link announced twice
+592754522	New	P2	AXTree::extra_announcement_nodes_ keeps stale unignored_index_in_parent_ when ignored child of root mutates, crashing AXPlatformNodeBase::GetIndexInParent()	2026-12-02	2026-12-04
+580786978	Fixed	P2	Autofill Views: PopupNoticeView::Layout and FocusLink only configure/announce the first views::Link fragment when StyledLabel wraps	2026-11-02	2026-11-04
+577400880	Fixed	P1	UAF in MenuItemView::AddMenuItemViewImpl via synchronous a11y raise on child insertion	2026-10-24	2026-11-26
+568011894	Fixed	P2	VoiceOver repeats row headers when navigating a table in Chrome on macOS	2026-10-01	2026-10-16
+567630881	New	P2	Navigator lock contention for bfcache is not checked for existing requests.	2026-09-30	2026-10-22
+561082578	Fixed	P1	PermissionPromptBubbleBaseViewBrowserTest.AlertAccessibleEvent is failed when WebUILocationBar is enabled	2026-09-13	2026-09-17
+555337558	Fixed	P1	macOS sandbox escape: renderer AXNodeID in the browser-reserved range frees a BrowserAccessibility still used by ApproximateHitTest, giving browser-process code execution. MiraclePtr NOT protected.	2026-08-31	2026-11-25
+549903216	Accepted	P1	[A11y]: Screen reader missing focus when opening an online Doc from Drive	2026-08-20	2026-11-16
+542651961	New	P2	[RBE/Siso] Speed up TypeScript v7 (tsgo) RBE invocations	2026-08-05	2026-09-22
+498205735	Fixed	P1	Browser Process UAF via AXNodeID collision in BrowserAccessibilityManager	2026-03-31	2026-10-20
+493951242	Fixed	P2	Narrator announces text twice when Voice Access dictates into text fields	2026-03-18	2026-03-24
+489109708	Fixed	P1	Migrate content setting icons to WebUI	2026-03-02	2026-09-29
+471573167	Fixed	P2	Windows/IA2: Ctrl+Right Arrow navigation on newline causes screen reader to repeat previous punctuation / word	2025-12-25	2026-02-11
+470127855	Assigned	P2	Large power regression in twitch.tv web site	2025-12-19	2026-06-04
+460575305	Verified	P2	Tests are failing: tool_agnostic_browsertest.cc(139): Expected equality of these values:\n true\n EvalJs(foreground_contents, \"document.hasFocus()\")\n Which is: false	2025-11-14	2026-11-26

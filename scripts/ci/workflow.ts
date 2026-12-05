@@ -8,6 +8,8 @@ import { readFileSync } from "node:fs";
 
 export type Step = {
   name?: string;
+  id?: string;
+  "timeout-minutes"?: number;
   uses?: string;
   run?: string;
   if?: string;

@@ -19,7 +19,7 @@
   bind:ref
   data-slot="input-group-control"
   class={cn(
-    "flex-1 resize-none rounded-none border-0 bg-transparent py-2 focus-visible:focus-ring-none",
+    "flex-1 resize-none rounded-none border-0 bg-transparent py-2 focus-visible:focus-ring-none forced-colors:aria-invalid:border-0",
     className,
   )}
   bind:value

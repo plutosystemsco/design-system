@@ -1,0 +1,21 @@
+chromium 156.0.8078.4
+A kuiper today: Previous<span sr-only> page</span>
+  => "Previous page"
+B the space outside: Previous <span sr-only>page</span>
+  => "Previous page"
+C a page button: <span sr-only>Page </span>12
+  => "Page 12"
+D no hiding: Previous<span> page</span>
+  => "Previous page"
+E next: Next<span sr-only> page</span><svg>
+  => "Next page"
+F kuiper today, in an inline-flex button
+  => "Previous page"
+G the space outside, in an inline-flex button
+  => "Previous page"
+H next, in an inline-flex button
+  => "Next page"
+I a page button, in an inline-flex button
+  => "Page 12"
+J the words in one hidden span, in an inline-flex button
+  => "Previous page"

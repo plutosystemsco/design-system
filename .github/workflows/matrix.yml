@@ -3,10 +3,16 @@
 # rest of `bun run test`. One job, `gate`, says whether the run is green, and
 # the release check refuses a tag without a green push run of HEAD.
 #
-# Agents never push. The owner pushes, and dispatches the mutation run with
+# Agents push reviewed landings to the release branch, never a tag. The
+# mutation run is dispatched with
 #   gh workflow run matrix.yml --ref release/0.13.0 -f mutate=true
+# 022ag: a probe run hears a research memo's bare-HTML pages under the four
+# reader and browser pairs, and judges nothing (tests/sr/probe.ts):
+#   gh workflow run matrix.yml --ref release/0.13.0 -f probe=019f
+# It skips checks, browsers and perf, has its own concurrency group, and
+# never qualifies for the release check (its event and its title).
 name: matrix
-run-name: ${{ inputs.mutate && format('matrix (mutation {0})', inputs.set) || 'matrix' }}
+run-name: ${{ inputs.mutate && format('matrix (mutation {0})', inputs.set) || inputs.probe && inputs.probe != 'none' && format('matrix (probe {0})', inputs.probe) || 'matrix' }}
 
 on:
   push:
@@ -24,18 +30,27 @@ on:
         type: choice
         options: [main, double-read]
         default: main
+      probe:
+        description: "Run a probe set from tests/sr/probe.ts under the readers, and judge nothing"
+        type: choice
+        options: [none, "019f"]
+        default: none
 
 permissions:
   contents: read
   actions: read
 
 # Grouped by commit, never by branch, except for pull requests (022 decision 5).
+# 022ag: a probe run in its own group, so it never waits on or cancels the
+# push run of the same commit.
 concurrency:
   group: >-
     matrix-${{ github.event_name == 'pull_request'
       && format('pr-{0}', github.ref)
       || format('{0}-{1}', github.sha,
-           inputs.mutate && format('mutation-{0}', inputs.set) || 'full') }}
+           inputs.mutate && format('mutation-{0}', inputs.set)
+           || inputs.probe && inputs.probe != 'none' && format('probe-{0}', inputs.probe)
+           || 'full') }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -45,6 +60,11 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
+      # 022ag: a mutation patches the items; a probe hears bare pages. Never both.
+      - if: ${{ inputs.mutate && inputs.probe && inputs.probe != 'none' }}
+        run: |
+          echo "mutate and probe are exclusive: dispatch one or the other."
+          exit 1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
@@ -65,7 +85,7 @@ jobs:
 
   checks:
     needs: build
-    if: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.fork) && !inputs.mutate }}
+    if: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.fork) && !inputs.mutate && (!inputs.probe || inputs.probe == 'none') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -101,7 +121,7 @@ jobs:
 
   browsers:
     needs: build
-    if: ${{ !inputs.mutate }}
+    if: ${{ !inputs.mutate && (!inputs.probe || inputs.probe == 'none') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     strategy:
@@ -141,7 +161,7 @@ jobs:
 
   perf:
     needs: build
-    if: ${{ !inputs.mutate }}
+    if: ${{ !inputs.mutate && (!inputs.probe || inputs.probe == 'none') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -202,13 +222,22 @@ jobs:
       # The darwin-arm64 binary of ffmpeg-static's pinned release (022i's
       # review, finding 7): a different file fails here, not in the reader.
       - run: echo "a90e3db6a3fd35f6074b013f948b1aa45b31c6375489d39e572bea3f18336584  node_modules/ffmpeg-static/ffmpeg" | shasum -a 256 -c
-      - run: bun run sr:setup --macos-record
+      # 022ai: `bun run sr:setup --macos-record`, run once more only if
+      # guidepup's first attempt printed "osascript is not allowed to send
+      # keystrokes" (run 10 lost a shard to it). The first attempt's output
+      # stays in the log above the retry's. A pass takes about 30 s and a
+      # refusal about 3.5 minutes, so 10 bounds both attempts.
+      - id: setup
+        run: bun scripts/ci/sr-setup.ts --macos-record
+        timeout-minutes: 10
       # 022l: a runner without the keystroke permission fails the set-up
       # ("osascript is not allowed to send keystrokes"). Name the cause:
       # every client's rows for the two services, and TCC's own log, which
-      # names the process refused. The recovery is a re-run on a fresh
-      # runner. The $HOME database holds below Darwin 27.
-      - if: ${{ failure() }}
+      # names the process refused. If the retry fails too, the recovery is a
+      # re-run on a fresh runner. The $HOME database holds below Darwin 27.
+      # 022ai: printed after a retried set-up too, so the first refusal's
+      # TCC state is kept when the retry passes.
+      - if: ${{ failure() || steps.setup.outputs.retried == 'true' }}
         run: |
           for db in "$HOME/Library/Application Support/com.apple.TCC/TCC.db" "/Library/Application Support/com.apple.TCC/TCC.db"; do
             echo "$db"
@@ -244,6 +273,8 @@ jobs:
           SR_READER: voiceover
           MUTATE: ${{ inputs.mutate }}
           MUTATION_SET: ${{ inputs.set }}
+          # 022ag: a probe set loads only its probe file (playwright.sr.config.ts).
+          SR_PROBE: ${{ inputs.probe }}
           PLAYWRIGHT_BLOB_OUTPUT_NAME: report-voiceover-${{ matrix.browser }}-${{ matrix.shard }}.zip
       - if: ${{ always() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -292,6 +323,8 @@ jobs:
           SR_READER: nvda
           MUTATE: ${{ inputs.mutate }}
           MUTATION_SET: ${{ inputs.set }}
+          # 022ag: a probe set loads only its probe file (playwright.sr.config.ts).
+          SR_PROBE: ${{ inputs.probe }}
           PLAYWRIGHT_BLOB_OUTPUT_NAME: report-nvda-${{ matrix.browser }}-${{ matrix.shard }}.zip
       - if: ${{ always() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -357,6 +390,7 @@ jobs:
           NEEDS: ${{ toJSON(needs) }}
           MUTATE: ${{ inputs.mutate }}
           MUTATION_SET: ${{ inputs.set }}
+          PROBE: ${{ inputs.probe }}
           SAME_REPO_PR: ${{ github.event_name == 'pull_request' && !github.event.pull_request.head.repo.fork }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           GH_TOKEN: ${{ github.token }}

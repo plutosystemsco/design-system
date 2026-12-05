@@ -57,7 +57,12 @@
   bind:ref
   data-slot="checkbox"
   class={cn(
-    "peer relative flex size-6 shrink-0 items-center justify-center rounded border border-input bg-card text-primary-foreground transition-[background-color,border-color] group-has-disabled/field:opacity-50 aria-invalid:border-destructive disabled:cursor-not-allowed disabled:opacity-50 data-checked:border-primary data-checked:bg-primary data-[state=indeterminate]:border-primary data-[state=indeterminate]:bg-primary",
+    // Under forced colours, checked and mixed fill Highlight under a
+    // HighlightText mark, set on the mark alone, so Firefox, which draws a
+    // forced focus indicator in the element's text colour, keeps the focus
+    // indicator CanvasText; invalid widens the edge; disabled is GrayText
+    // at full opacity on a Canvas ground.
+    "peer group/checkbox relative flex size-6 shrink-0 items-center justify-center rounded border border-input bg-card text-primary-foreground transition-[background-color,border-color] group-has-disabled/field:opacity-50 aria-invalid:border-destructive disabled:cursor-not-allowed disabled:opacity-50 data-checked:border-primary data-checked:bg-primary data-[state=indeterminate]:border-primary data-[state=indeterminate]:bg-primary forced-colors:data-checked:border-[Highlight] forced-colors:data-checked:bg-[Highlight] forced-colors:data-[state=indeterminate]:border-[Highlight] forced-colors:data-[state=indeterminate]:bg-[Highlight] forced-colors:aria-invalid:border-[CanvasText] forced-colors:aria-invalid:border-(length:--focus-width) forced-colors:disabled:border-[GrayText] forced-colors:disabled:bg-[Canvas] forced-colors:disabled:text-[GrayText] forced-colors:disabled:opacity-100 forced-colors:group-has-disabled/field:opacity-100",
     className,
   )}
   id={id ?? field?.id}
@@ -70,7 +75,7 @@
   {#snippet children({ checked, indeterminate })}
     <span
       data-slot="checkbox-indicator"
-      class="grid place-content-center text-current"
+      class="grid place-content-center text-current forced-colors:text-[HighlightText] forced-colors:group-disabled/checkbox:text-[GrayText]"
     >
       {#if checked}
         <CheckIcon aria-hidden="true" weight="bold" class="size-4" />

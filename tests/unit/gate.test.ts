@@ -113,6 +113,38 @@ describe("022 test 8: a mutation run", () => {
   });
 });
 
+describe("022ag: a probe run", () => {
+  const skipped = { browsers: "skipped", checks: "skipped", perf: "skipped" };
+  const probe = (over: Record<string, string>, p = "019f") =>
+    decide({
+      needs: needs("success", over),
+      mutate: "false",
+      probe: p,
+      sameRepoPr: "false",
+    });
+  test("passes with build, the readers and report successful, and checks, browsers and perf skipped", () => {
+    const d = probe(skipped);
+    expect(d.mode).toBe("probe");
+    expect(d.ok).toBe(true);
+  });
+  test("a failed reader job fails it: a probe that did not record", () => {
+    for (const j of ["voiceover", "nvda", "report", "build"])
+      expect(probe({ ...skipped, [j]: "failure" }).ok, j).toBe(false);
+  });
+  test("browsers, checks or perf run on a probe run fails it", () => {
+    for (const j of ["browsers", "checks", "perf"])
+      expect(probe({ ...skipped, [j]: "success" }).ok, j).toBe(false);
+  });
+  test("probe none, or empty, is a full run", () => {
+    for (const p of ["none", ""]) {
+      const d = probe({}, p);
+      expect(d.mode).toBe("full");
+      expect(d.ok).toBe(true);
+      expect(probe(skipped, p).ok).toBe(false);
+    }
+  });
+});
+
 describe("022 test 8, criterion 20a: a same-repository pull request mirrors its push run", () => {
   const SHA = "0123456789abcdef0123456789abcdef01234567";
   const run = (id: number, status: string, conclusion: string | null) => ({

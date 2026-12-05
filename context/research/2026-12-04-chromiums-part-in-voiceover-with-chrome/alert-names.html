@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>022ap probe: five ways to name a message inside an alert</title>
+<!--
+  A bare page for row 2 of run 9's memo. One alert, inserted on "Show",
+  holds five messages, each named a different way. Chromium 156 exposes them
+  to macOS differently (the memo, section 3):
+    1. a link named by its text: AXTitle, AXDescription and a text child;
+    2. a link named by aria-label, its text aria-hidden: AXTitle and AXDescription;
+    3. a button named by its text: AXTitle and a text child;
+    4. a button named by aria-label, its text aria-hidden: AXTitle and AXDescription;
+    5. plain text: one text node, AXValue.
+  Each "?only=N" mode shows message N alone, so a reader's phrase for one
+  message can be heard without the others.
+-->
+</head>
+<body>
+<main>
+<h1>Alert names</h1>
+<button type="button" id="show">Show</button>
+<div id="slot"></div>
+<p id="f1" tabindex="-1">Field one</p>
+</main>
+<script>
+  const only = Number(new URLSearchParams(location.search).get("only")) || 0;
+  const items = [
+    '<a href="#f1">Alpha message one</a>',
+    '<a href="#f1" aria-label="Bravo message two"><span aria-hidden="true">Bravo message two</span></a>',
+    '<button type="button">Charlie message three</button>',
+    '<button type="button" aria-label="Delta message four"><span aria-hidden="true">Delta message four</span></button>',
+    '<span>Echo message five</span>',
+  ];
+  document.getElementById("show").addEventListener("click", () => {
+    const list = items
+      .filter((_, i) => !only || i + 1 === only)
+      .map((h) => `<li>${h}</li>`)
+      .join("");
+    document.getElementById("slot").innerHTML =
+      `<div role="alert"><h2>There is a problem</h2><ul>${list}</ul></div>`;
+  });
+</script>
+</body>
+</html>

@@ -76,6 +76,25 @@ describe("022 test 9: a run qualifies for HEAD", () => {
     expect(q.run).toBeUndefined();
     expect(q.reasons.join("\n")).toContain("matrix (mutation main)");
   });
+  test("022ag: a probe run whose gate succeeded: refused", () => {
+    // Its reader jobs pass and checks, browsers and perf are skipped, the
+    // mutation run's shape; its event and title refuse it as well.
+    const q = qualify(
+      [
+        run({
+          displayTitle: "matrix (probe 019f)",
+          event: "workflow_dispatch",
+        }),
+      ],
+      { 101: view("gh-run-view-mutation.json") },
+      HEAD,
+      NAMES,
+    );
+    expect(q.run).toBeUndefined();
+    const why = q.reasons.join("\n");
+    expect(why).toContain("event is workflow_dispatch, not push");
+    expect(why).toContain('displayTitle is "matrix (probe 019f)"');
+  });
   test("a run for another commit: refused", () => {
     const q = qualify(
       [run({ headSha: OTHER })],

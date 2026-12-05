@@ -133,11 +133,16 @@ export const ENGINE_ONLY: EngineOnly[] = [
   // 022's merge with 027a, 026 and 021.
   {
     file: "progress.spec.ts",
-    title: "027a: the progress bar › 48. the classes draw it in every engine",
-    helper: "adaptsIn",
+    title:
+      "027a: the progress bar › 48. forced colours: the 10% and 90% pixels differ",
+    helper: "notIn",
     engine: "webkit",
-    // The bar's own colours are checked in WebKit; the forced half is not.
-    reason: "forced colours: Playwright's WebKit does not emulate forcedColors",
+    // 028 decision 15: the forced half of 027's test 48, its own test.
+    reason:
+      "no Safari platform has a forced-colours mode; Kuiper's rules are checked to compute there",
+    gap: "no-user",
+    shown:
+      "Forced colours are not drawn in WebKit: no Safari platform has a forced-colours mode. Kuiper's rules are checked to compute there.",
   },
   {
     file: "toast.spec.ts",
@@ -145,7 +150,12 @@ export const ENGINE_ONLY: EngineOnly[] = [
       "026: forced colours › 68. forced colours draw the edge, and the icons differ",
     helper: "notIn",
     engine: "webkit",
-    reason: "forced colours: Playwright's WebKit does not emulate forcedColors",
+    // 028 decision 15: WebKit repaints nothing; no Safari platform has the mode.
+    reason:
+      "no Safari platform has a forced-colours mode; Kuiper's rules are checked to compute there",
+    gap: "no-user",
+    shown:
+      "Forced colours are not drawn in WebKit: no Safari platform has a forced-colours mode. Kuiper's rules are checked to compute there.",
   },
   {
     file: "site.spec.ts",
@@ -199,7 +209,76 @@ export const ENGINE_ONLY: EngineOnly[] = [
     title: "027b: pagination › 24. forced colours keep the current page",
     helper: "notIn",
     engine: "webkit",
-    reason: "forced colours: Playwright's WebKit does not emulate forcedColors",
+    // 028 decision 15: WebKit repaints nothing; no Safari platform has the mode.
+    reason:
+      "no Safari platform has a forced-colours mode; Kuiper's rules are checked to compute there",
+    gap: "no-user",
+    shown:
+      "Forced colours are not drawn in WebKit: no Safari platform has a forced-colours mode. Kuiper's rules are checked to compute there.",
+  },
+  // 028 decisions 13a and 15: the forced-colours check. The draw test runs
+  // in chromium-light, chromium-dark and firefox-light; the compute test in
+  // those and webkit-light. Each WebKit skip carries 028's `no-user` gap.
+  {
+    file: "forced/items.spec.ts",
+    title: "028: forced colours, drawn",
+    helper: "notIn",
+    engine: "webkit",
+    reason:
+      "no Safari platform has a forced-colours mode; Kuiper's rules are checked to compute there",
+    gap: "no-user",
+    shown:
+      "Forced colours are not drawn in WebKit: no Safari platform has a forced-colours mode. Kuiper's rules are checked to compute there.",
+    ruling: "context/specifications/028-forced-colours.md",
+  },
+  {
+    file: "forced/items.spec.ts",
+    title: "028: forced colours, drawn",
+    helper: "onlyProjects",
+    projects: [
+      "chromium-light",
+      "chromium-dark",
+      "firefox-light",
+      "webkit-light",
+      "webkit-dark",
+    ],
+    reason:
+      "Firefox: its forced palette ignores the scheme; firefox-light covers it",
+  },
+  {
+    file: "forced/items.spec.ts",
+    title: "028: forced colours, computed",
+    helper: "onlyProjects",
+    projects: [
+      "chromium-light",
+      "chromium-dark",
+      "firefox-light",
+      "webkit-light",
+      "webkit-dark",
+    ],
+    reason:
+      "Firefox: its forced palette ignores the scheme; firefox-light covers it",
+  },
+  {
+    file: "forced/items.spec.ts",
+    title: "028: forced colours, computed",
+    helper: "onlyProjects",
+    projects: [
+      "chromium-light",
+      "chromium-dark",
+      "firefox-light",
+      "firefox-dark",
+      "webkit-light",
+    ],
+    reason:
+      "WebKit: its system colours do not follow the scheme; webkit-light covers it",
+  },
+  {
+    file: "forced/items.spec.ts",
+    title: "028: nothing changes outside the mode",
+    helper: "onlyProjects",
+    projects: ["chromium-light", "chromium-dark"],
+    reason: "the same-tree screenshots of test 6 are Chromium's",
   },
   {
     file: "search-field.spec.ts",
@@ -215,6 +294,11 @@ export const ENGINE_ONLY: EngineOnly[] = [
       "027b: the tag › 40. a pressable tag keeps its check under forced colours",
     helper: "notIn",
     engine: "webkit",
-    reason: "forced colours: Playwright's WebKit does not emulate forcedColors",
+    // 028 decision 15: WebKit repaints nothing; no Safari platform has the mode.
+    reason:
+      "no Safari platform has a forced-colours mode; Kuiper's rules are checked to compute there",
+    gap: "no-user",
+    shown:
+      "Forced colours are not drawn in WebKit: no Safari platform has a forced-colours mode. Kuiper's rules are checked to compute there.",
   },
 ];

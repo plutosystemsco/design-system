@@ -9,6 +9,7 @@ import { expect, test } from "../test.ts";
 import { scheme } from "./scheme.ts";
 import {
   COMPOSITION_VIEW_LIST,
+  cssColour,
   hexToRgb,
   openView,
   TABBABLE,
@@ -20,13 +21,8 @@ const GROUNDS = "/view/compositions/stage/grounds/";
 const HERO = "/view/compositions/stage-hero/";
 const POSTER = "/view/compositions/stage-hero/poster/";
 
-/** A custom property of <html>, as Chromium computes a colour from it. */
-const rootColour = (page: Page, name: string) =>
-  page.evaluate(
-    (n) =>
-      getComputedStyle(document.documentElement).getPropertyValue(n).trim(),
-    name,
-  );
+/** A colour token of <html>, resolved there, as hex (022ar). */
+const rootColour = (page: Page, name: string) => cssColour(page, name);
 
 type Box = { x: number; y: number; width: number; height: number };
 const box = async (page: Page, selector: string): Promise<Box> =>

@@ -1,0 +1,17 @@
+diff --git a/src/lib/registry/components/page-states-loading.svelte b/src/lib/registry/components/page-states-loading.svelte
+index ad82e42..9ee0def 100644
+--- a/src/lib/registry/components/page-states-loading.svelte
++++ b/src/lib/registry/components/page-states-loading.svelte
+@@ -31,7 +31,11 @@
+   // moment loading begins.
+   let mounted = $state(false);
+   onMount(() => {
+-    mounted = true;
++    // TRIAL (022au research, two frames): not committed.
++    let id = requestAnimationFrame(() => {
++      id = requestAnimationFrame(() => (mounted = true));
++    });
++    return () => cancelAnimationFrame(id);
+   });
+ </script>
+ 

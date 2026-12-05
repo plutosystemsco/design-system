@@ -22,6 +22,7 @@ import {
   RESTART_MS,
   Sr,
   type SrOptions,
+  UNFOCUSED,
 } from "../sr/sr.ts";
 
 const ORIGIN = "http://127.0.0.1:4173";
@@ -55,7 +56,10 @@ class FakePage {
   locator() {
     return { first: () => ({ waitFor: async () => undefined }) };
   }
-  async bringToFront() {}
+  fronted = 0;
+  async bringToFront() {
+    this.fronted++;
+  }
   url() {
     return this.href;
   }
@@ -609,5 +613,158 @@ describe("022ad: a stalled web-content helper fails fast, by name", () => {
     expect(HELPER_MS).toBe(60_000);
     expect(RESTART_MS).toBe(60_000);
     expect(2 * HELPER_MS + RESTART_MS).toBeLessThan(5 * 60_000);
+  });
+});
+
+describe('022ao: NVDA\'s "Unable to focus" is retried once, with its evidence', () => {
+  /** `@guidepup/playwright` 0.21.0's message, as the landing run and run 9 printed it (READ). */
+  const NIGHTLY = (title = "Pagination") =>
+    new Error(
+      `Unable to focus the application window with name "Nightly" or title "${title}" after 10 attempts.`,
+    );
+  const FAST = { helperMs: 50, restartMs: 50 };
+  async function opened(
+    ends: FakeReader["ends"],
+    reader: "nvda" | "voiceover" = "nvda",
+    said: string[] = [],
+  ) {
+    const made = make(reader, [], (p) => p.clickBody(), {
+      ...FAST,
+      ...(reader === "voiceover" ? { start: { capture: true } } : {}),
+    });
+    made.fake.ends = ends;
+    made.fake.log = [...said];
+    const t0 = Date.now();
+    const result = await made.sr.open("/example/pagination/narrow/").then(
+      () => "opened",
+      (e: Error) => e.message,
+    );
+    return { ...made, result, ms: Date.now() - t0 };
+  }
+  const quiet = () => spyOn(console, "log").mockImplementation(() => undefined);
+
+  test("the pattern is guidepup's message, whole, for any window name and title", () => {
+    expect(UNFOCUSED.test(NIGHTLY().message)).toBe(true);
+    expect(UNFOCUSED.test(NIGHTLY('Settings "beta"').message)).toBe(true);
+    for (const m of [
+      "Unable to focus the application window",
+      'Unable to focus the application window with name "Nightly" or title "x" after 9 attempts.',
+      'Unable to focus the application window with name "Nightly" or title "x" after 10 attempts',
+      'Error: Unable to focus the application window with name "Nightly" or title "x" after 10 attempts.',
+    ])
+      expect(UNFOCUSED.test(m)).toBe(false);
+  });
+
+  test("it throws once, then the helper ends: one retry, the page brought to the front, and the test goes on", async () => {
+    const log = quiet();
+    try {
+      const { sr, fake, page, result } = await opened([NIGHTLY()], "nvda", [
+        "Taskbar",
+        "Nightly",
+        "Program Manager",
+      ]);
+      expect(result).toBe("opened");
+      expect(fake.calls).toEqual(["helper", "helper"]);
+      expect(fake.calls).not.toContain("stop");
+      // open()'s own, then the retry's.
+      expect(page.fronted).toBe(2);
+      expect(sr.faults).toEqual([]);
+      expect(page.covered).toBe(false);
+      expect(sr.windows["open: unfocused"]).toEqual([
+        "Taskbar",
+        "Nightly",
+        "Program Manager",
+      ]);
+      expect(sr.windows["open: retry"]).toEqual([
+        expect.stringMatching(
+          /^open: navigateToWebContent\(\) threw "Unable to focus the application window with name \\"Nightly\\" or title \\"Pagination\\" after 10 attempts\." after \d+\.\d s; retried once, and the helper ended; NVDA last said "Program Manager" before the retry \(first \d+\.\d s, retry \d+\.\d s\)$/,
+        ),
+      ]);
+      const line = log.mock.calls.map((c) => String(c[0])).join("\n");
+      expect(line).toContain("[sr] ");
+      expect(line).toContain("retried once, and the helper ended");
+    } finally {
+      log.mockRestore();
+    }
+  });
+
+  test("it throws twice: X0 names both, and there is no third helper", async () => {
+    const log = quiet();
+    try {
+      const { sr, fake, page, result } = await opened([NIGHTLY(), NIGHTLY()]);
+      expect(result).toContain("rule faults");
+      expect(fake.calls).toEqual(["helper", "helper"]);
+      expect(page.covered).toBe(false);
+      expect(x0s(sr)).toEqual([
+        expect.stringMatching(
+          /^open: navigateToWebContent\(\) threw "Unable to focus .* after 10 attempts\." after \d+\.\d s, and again on its one retry: threw "Unable to focus .* after 10 attempts\." after \d+\.\d s; NVDA said nothing before the retry$/,
+        ),
+      ]);
+    } finally {
+      log.mockRestore();
+    }
+  });
+
+  test("the retry stalls: X0 within its bound", async () => {
+    const log = quiet();
+    try {
+      const { sr, fake, result, ms } = await opened([NIGHTLY(), "hang"]);
+      expect(result).toContain("rule faults");
+      expect(ms).toBeLessThan(2000);
+      expect(fake.calls).toEqual(["helper", "helper"]);
+      expect(x0s(sr)).toEqual([
+        expect.stringContaining(
+          "and again on its one retry: did not end within 0.05 s",
+        ),
+      ]);
+    } finally {
+      log.mockRestore();
+    }
+  });
+
+  test("the retry throws another error: it is thrown on, unchanged", async () => {
+    const log = quiet();
+    try {
+      const { fake, page, result } = await opened([
+        NIGHTLY(),
+        new Error("Timed out waiting for NVDA"),
+      ]);
+      expect(result).toBe("Timed out waiting for NVDA");
+      expect(fake.calls).toEqual(["helper", "helper"]);
+      expect(page.covered).toBe(false);
+    } finally {
+      log.mockRestore();
+    }
+  });
+
+  test("any other NVDA helper error is thrown on, with no retry", async () => {
+    for (const e of [
+      new Error("Unable to focus the application window"),
+      new Error(
+        'Unable to focus the application window with name "Nightly" or title "x" after 9 attempts.',
+      ),
+      new Error("NVDA is not running"),
+    ]) {
+      const { sr, fake, result } = await opened([e]);
+      expect(result).toBe(e.message);
+      expect(fake.calls).toEqual(["helper"]);
+      expect(sr.faults).toEqual([]);
+      expect(sr.windows).toEqual({});
+    }
+  });
+
+  test("under VoiceOver the same message is thrown on, with no retry and no restart", async () => {
+    const { fake, result } = await opened([NIGHTLY()], "voiceover");
+    expect(result).toBe(NIGHTLY().message);
+    expect(fake.calls).toEqual(["helper"]);
+  });
+
+  test("an NVDA stall is still X0 at its bound, with no retry (022ad)", async () => {
+    const { sr, fake, result } = await opened(["hang"]);
+    expect(result).toContain("rule faults");
+    expect(fake.calls).toEqual(["helper"]);
+    expect(x0s(sr)).toEqual([
+      "open: navigateToWebContent() did not end within 0.05 s",
+    ]);
   });
 });

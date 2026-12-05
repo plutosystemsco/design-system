@@ -1,0 +1,116 @@
+022ap: Chromium issues read, 2026-12-04
+
+Read from issues.chromium.org's public JSON endpoints, with tracker-search.py
+(POST /action/issues/list) and tracker-updates.py (POST /action/issues/<id>/updates,
+body [<id>,null,200]); the issue record from GET /action/issues/<id>.
+Status codes, as the record stores them: 1 New, 2 Assigned, 3 Accepted, 4 Fixed,
+5 Verified, 6 Not reproducible, 7 Intended behaviour, 8 Obsolete, 9 Infeasible,
+10 Duplicate. Each status below was checked against the issue's own change history
+(each change is stored as [old, new]).
+Addresses are the tracker's masked forms. Quotes are short and exact.
+
+Every query run is in searches.txt.
+
+----------------------------------------------------------------------------
+470127832  VoiceOver on macOS does not re-announce repeated aria-live messages
+           when the text is identical
+  Status now: Accepted (3). Opened 2025-12-18 (New). On 2026-12-03 an igalia.com
+  address took it (New -> Assigned, 06:56 UTC) and accepted it (Assigned ->
+  Accepted, 08:20 UTC).
+  Reporter's page: a role="status" aria-live="polite" region; on click it is
+  emptied, 50 ms later set to the same text, and emptied again after 2 s.
+  2025-12-19, Chrome's test team (google.com): "Able to reproduce the issue on
+  chrome version #143.0.7499.110 using Mac 15.7.2, Linux Debian" ... "Reproducible
+  on 145.0.7587.0-Canary ... 143.0.7499.170- Stable" ... "considering this issue
+  as a non regression and removing 'Unconfirmed' hotlist" ... "Note: Issue is not
+  reproducing on Windows 11, NVDA is announcing re-announce identical subsequent
+  updates."
+  Reporter: "Works on safari consistantly not chrome".
+
+407951366  VoiceOver on Chrome is not announcing repeated message in aria-live region
+  Status now: New (1), P3. Opened 2025-04-02. Taken and released twice
+  (2026-05-28/06-26 by a google.com address; 2026-07-01/07-15 and 2026-11-18 by
+  igalia.com addresses).
+  2025-04-03, Chrome's test team: "Able to reproduce the issue on chrome version
+  #134.0.6998.166 using Mac 15.3.1 and Linux Debian" ... "Unable to reproduce the
+  issue in Windows 11" ... "Issue not repro in Safari browser" ... "removing
+  'Unconfirmed' hotlist".
+  2025-04-08, a Chromium accessibility engineer (google.com): "This is a known
+  flaw in the way Chrome handles live regions. If the text is exactly the same it
+  won't re-read it. Not an easy for unfortunately. It currently has to be worked
+  around on the content side. For repeated messages, you can add a space to the
+  end of the live region content, or create a second live region, or clear the
+  live region + wait + re-add the text."
+  2026-06-26, a google.com address: "Reproducible with 151.0.7914.0 (Official
+  Build) canary (arm64) on macOS Version 26.5.1" ... "Voiceover is silent when
+  testing in chrome."
+  2026-09-18, Chrome's triage bot: "Confirmed on macOS VoiceOver and Linux (not
+  reproducible on Windows)."
+
+40750238   Repeated message to live region is not read out by VoiceOver despite
+           region emptying after timeout
+  Status now: New (1). Opened 2021-02-19. Marked Duplicate (10) of 40613399 on
+  2021-05-03; reopened (Duplicate -> New) on 2026-07-23 by a google.com address.
+  2021-02-22, Chrome's test team: "Able to reproduce ... Issue is specific to
+  OS-Mac."
+  2021-02-26, the reporter, quoting Apple: "No AXLiveRegionChanged notification
+  received when the message gets cleared. Looks like a Chromium issue. Compared
+  to WebKit where VO receives 2 AXLiveRegionChanged notifications when sending
+  message and clearing message."
+  2026-07-23, the reporter: "this issue is NOT fixed and I can still reproduce
+  this bug with the original repro steps ... using Chromium 152.0.7967.0 and Mac
+  OS 26.5.2 (25F84)."
+
+512533937  Repeated aria-live regions not announced by screen readers
+  Status now: New (1). Opened 2026-05-12.
+  Steps: set the region's text; clear it; set the same text: "the screen reader
+  does not read out anything."
+  2026-05-13, Chrome's test team: "Able to reproduce the issue on chrome version
+  #148.0.7778.97 using Mac 26.4.1" ... "Issue not reproducing on firefox and
+  safari, windows 11(Tried with NVDA)".
+
+40613399   AXEventGenerator not firing event when a node is removed from a live region
+  Status now: Fixed (4). Opened 2019-02-11.
+  Its last landing, 2021-08-04, commit c2df1254b2cceff7b03cb8bade08958d7be7a286,
+  "Re-land: Fire live region events when a node is removed." (an igalia.com
+  author), carries: "AX-RelNotes: Fix an issue where VoiceOver failed to announce
+  cleared live regions that were filled with the previous text."
+  Not on this issue: commit af67165d4a6e15ae65613f97a941d4470aacf4eb, 2022-12-02,
+  "Correct and optimize node removal and live region support", "Bug: none":
+  "Live region removals should not get events or announcements unless
+  kContainerLiveRelevant includes a token of "all" or "removals" -- this is a
+  correction in behavior as well as an optimization." (read on the GitHub mirror)
+
+41401416   Repeated live region text is not announced
+  Status now: Assigned (2). Opened 2018-07-13. About IA2 and UIA on Windows;
+  read for history only.
+
+406819290  aria-label can be exposed as AXTitle (AXDescription deprecated)
+  Status now: Fixed (4).
+  2026-08-03, an igalia.com address: "it was decided to always expose AXTitle,
+  even if AXDescription (or AXTitleUIElement) is exposed. One the safari/VoiceOver
+  side, AXTitle will always be exposed for macOS 27+, and VoiceOver will always
+  look there first. When both AXTitle and AXDescription are exposed, they should
+  be identical strings, which Chrome already does."
+  Landed 2026-08-06 (f9f25c73), reverted the same day (a9cf8003), relanded
+  2026-08-11 as c96f02a2f40e37951eb629ab9e31ed2d5dfacd50 ("Reland "Always expose
+  AXTitle alongside AXDescription""): "As long as the accessible name exposed by
+  AXTitle and AXDescription are identical (and they are) this change should not
+  result in double speech." Its source change: three lines removed from
+  -[AXPlatformNodeCocoa accessibilityTitle]: "if ([self isNameFromLabel]) return @"";".
+  GitHub's compare of c96f02a2 with the tag 156.0.8078.4: the tag is ahead by
+  32061 commits and behind by 0, so the reland is in 156.
+
+339313337  [VoiceOver] Screen Readers: Status role announces a shadowDOM nested
+           button's label twice.
+  Status now: Infeasible (9). A different double (a button's label inside a
+  status region). 2024-08-26, a Chromium engineer: "please report this to the
+  VoiceOver team, as it also occurs in Safari + VO." Read as a near relative only.
+
+568011894  VoiceOver repeats row headers when navigating a table in Chrome on macOS
+  Status now: Fixed (4), 2026-10-16. A different double, fixed in Chromium's mac
+  exposure (a row header listed in its own AXRowHeaderUIElements). Read as a near
+  relative only: Chromium fixes VoiceOver doubles that its exposure causes.
+
+Not found: any Chromium issue for a link inside a live region, or an alert, read
+twice by VoiceOver; any issue reporting double speech after c96f02a2.

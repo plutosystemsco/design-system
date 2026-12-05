@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import type { Locator, Page } from "@playwright/test";
+import type { ElementHandle, Locator, Page } from "@playwright/test";
 
 import {
   BLOCK_VIEWS,
@@ -733,13 +733,81 @@ export function hexToRgb(hex: string): string {
   return `rgb(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255})`;
 }
 
-/** The value of a CSS custom property on <html>, as written. */
-export async function cssVar(page: Page, name: string): Promise<string> {
-  return page.evaluate(
-    (n) =>
-      getComputedStyle(document.documentElement).getPropertyValue(n).trim(),
-    name,
+/**
+ * 022ar: a computed sRGB colour as lower-case hex: `#rrggbb`, or `#rrggbbaa`
+ * when its alpha is below 1. It reads the forms the three engines compute for
+ * Kuiper's colours, `rgb()`, `rgba()` and `color(srgb …)` (`029` decision
+ * 11), and throws on any other. Alpha becomes a byte, `round(a × 255)`, so
+ * every byte a token's hex writes comes back as written.
+ */
+export function colourToHex(colour: string): string {
+  const text = colour.trim();
+  const fn = /^(rgba?|color)\((.*)\)$/.exec(text);
+  const parts = fn?.[2].split(/[\s,/]+/).filter(Boolean) ?? [];
+  const srgb = fn?.[1] === "color";
+  if (srgb && parts.shift() !== "srgb") parts.length = 0;
+  if (parts.length !== 3 && parts.length !== 4)
+    throw new Error(`not an sRGB colour: "${colour}"`);
+  const number = (p: string, scale: number) =>
+    p.endsWith("%") ? (parseFloat(p) / 100) * 255 : parseFloat(p) * scale;
+  const channels = parts.slice(0, 3).map((p) => number(p, srgb ? 255 : 1));
+  const alpha = parts.length === 4 ? number(parts[3]!, 255) : 255;
+  const bytes = [...channels, alpha].map((n) =>
+    Math.min(255, Math.max(0, Math.round(n))),
   );
+  if (bytes.some(Number.isNaN))
+    throw new Error(`not an sRGB colour: "${colour}"`);
+  if (bytes[3] === 255) bytes.pop();
+  return "#" + bytes.map((n) => n.toString(16).padStart(2, "0")).join("");
+}
+
+/**
+ * 022ar: a colour token as `el` uses it, in the browser: the token's
+ * computed text and the colour a probe computes from it. The probe takes the
+ * text as its `color` and `el`'s own `color-scheme`, so `el`'s scheme decides
+ * a `light-dark()` pair, as it does for `el`. The probe hangs from `el`'s
+ * document root and is removed in the same call, so `el`'s subtree is never
+ * touched (an editor watches its own DOM) and a void element reads too.
+ * `forced-color-adjust: none` keeps forced colours from replacing it.
+ */
+function probeColour(el: Element, name: string): [string, string] {
+  const s = getComputedStyle(el);
+  const text = s.getPropertyValue(name).trim();
+  if (!text || !CSS.supports("color", text)) return [text, ""];
+  const probe = el.ownerDocument.createElement("span");
+  probe.hidden = true;
+  probe.style.setProperty("forced-color-adjust", "none");
+  probe.style.setProperty("color-scheme", s.colorScheme);
+  probe.style.setProperty("color", text);
+  el.ownerDocument.documentElement.append(probe);
+  const colour = getComputedStyle(probe).color;
+  probe.remove();
+  return [text, colour];
+}
+
+/**
+ * 022ar: a colour token resolved where it is read, as lower-case hex
+ * (`colourToHex`). `where` is a page, read on `<html>`, or a locator or
+ * element handle, read on that element in its own scheme. A token's text may
+ * be a hex or, from `029`, a `light-dark()` pair; either reads as the colour
+ * the element paints, as `029` decision 11 resolves `readToken`. A name the
+ * element does not define, or a value that is not one colour (a size, a
+ * shadow), throws. This is the suites' one read of a colour token: never
+ * parse `getPropertyValue("--x")` as a colour.
+ */
+export async function cssColour(
+  where: Page | Locator | ElementHandle,
+  name: string,
+): Promise<string> {
+  const [text, colour] =
+    "goto" in where
+      ? await where.locator(":root").evaluate(probeColour, name)
+      : "asElement" in where
+        ? await where.evaluate(probeColour, name)
+        : await where.evaluate(probeColour, name);
+  if (!text) throw new Error(`${name} has no value here`);
+  if (!colour) throw new Error(`${name} is not one colour: "${text}"`);
+  return colourToHex(colour);
 }
 
 /**

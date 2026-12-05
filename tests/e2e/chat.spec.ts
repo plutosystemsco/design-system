@@ -12,7 +12,7 @@ import type {
 import { expect, test } from "../test.ts";
 import { adaptsIn } from "./engines.ts";
 import {
-  cssVar,
+  cssColour,
   hexToRgb,
   open,
   componentPath,
@@ -168,7 +168,7 @@ test.describe("L1. the message log", () => {
     expect(await computed(button, "position")).toBe("absolute");
     expect(await size(button)).toEqual([32, 32]);
     expect(await computed(button, "background-color")).toBe(
-      hexToRgb(await cssVar(page, "--secondary")),
+      hexToRgb(await cssColour(page, "--secondary")),
     );
     // Released: a stream does not move it. 022o: Linux WebKit eases a
     // wheel scroll out over about 200 ms, so wait until it holds still.
@@ -236,7 +236,7 @@ test.describe("L2. the message", () => {
     const bubble = user.locator('[data-slot="message-content"]');
     await expect(bubble).toHaveAttribute("data-variant", "bubble");
     expect(await computed(bubble, "background-color")).toBe(
-      hexToRgb(await cssVar(page, "--muted")),
+      hexToRgb(await cssColour(page, "--muted")),
     );
     expect(await computed(bubble, "border-top-left-radius")).toBe("8px");
     expect(await computed(bubble, "max-width")).toBe("80%");
@@ -285,7 +285,7 @@ test.describe("L3. the marker", () => {
       }, pseudo);
       expect(width, pseudo).toBe("1px");
       expect(bg, pseudo).toBe("rgba(0, 0, 0, 0)");
-      const border = await cssVar(page, "--border");
+      const border = await cssColour(page, "--border");
       let d = border.replace("#", "");
       if (d.length <= 4) d = [...d].map((c) => c + c).join("");
       const n = parseInt(d.slice(0, 6), 16);
@@ -347,7 +347,7 @@ test.describe("L4. the composer", () => {
     await expect(b).toHaveAttribute("data-state", "send");
     expect(await b.getAttribute("disabled")).toBeNull();
     expect(await computed(b, "background-color")).toBe(
-      hexToRgb(await cssVar(page, "--primary")),
+      hexToRgb(await cssColour(page, "--primary")),
     );
     // Three lines: taller than one; twenty: capped at 256 and scrolling inside.
     await t.focus();
@@ -431,7 +431,7 @@ test.describe("L4. the composer", () => {
     // The variant's colour transitions over the micro budget.
     await expect
       .poll(() => computed(b, "background-color"))
-      .toBe(hexToRgb(await cssVar(page, "--secondary")));
+      .toBe(hexToRgb(await cssColour(page, "--secondary")));
     // Enter while a reply runs does nothing.
     await page.keyboard.type("more");
     await page.keyboard.press("Enter");

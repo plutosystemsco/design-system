@@ -19,7 +19,7 @@
   bind:ref
   data-slot="input-group-control"
   class={cn(
-    "h-auto flex-1 self-stretch rounded-none border-0 bg-transparent focus-visible:focus-ring-none",
+    "h-auto flex-1 self-stretch rounded-none border-0 bg-transparent focus-visible:focus-ring-none forced-colors:aria-invalid:border-0",
     className,
   )}
   bind:value
