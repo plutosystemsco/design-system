@@ -25,6 +25,11 @@
  * `MutationObserver` on `element`'s children sees that span come and go;
  * nothing is laid out or painted between the two. A canvas repaints only
  * when told: read again when the scheme around it changes.
+ *
+ * Under forced colours it still returns the token's colour, not the
+ * reader's palette: the probe opts out of the forced palette. A canvas is
+ * not forced by the browser, so drawing one under forced colours is the
+ * app's to adapt; `matchMedia("(forced-colors: active)")` tells it when.
  */
 export function readToken(name: string, element?: Element): string {
   if (typeof document === "undefined") return "";
@@ -39,7 +44,7 @@ export function readToken(name: string, element?: Element): string {
     return value;
   const probe = document.createElement("span");
   probe.hidden = true;
-  probe.style.setProperty("color", `var(--${name})`);
+  probe.style.cssText = `color: var(--${name}); forced-color-adjust: none`;
   at.appendChild(probe);
   const computed = getComputedStyle(probe).color;
   probe.remove();

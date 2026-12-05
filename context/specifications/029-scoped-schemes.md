@@ -487,15 +487,16 @@ The owner's ruling: "`readToken` must return a resolved colour, which is an inte
 - **How:**
   1. Read the variable's computed text on `element`, or on `<html>` when none is given, as today. Empty means a misspelling: warn in development and return `""`, as today.
   2. If `CSS.supports("color", text)` is false, or `CSS` is not there, return the text, as today. Durations, curves, numbers and font stacks take this path, so `readDuration`, `readEase` and `tween` are unchanged.
-  3. Otherwise, append a probe to `element`: a `<span hidden>` with `color: var(--<name>)`. Read its computed `color`, and remove it in the same call. The probe inherits `element`'s scheme, and it works on a canvas or out of the layout (EXECUTED (029)).
+  3. Otherwise, append a probe to `element`: a `<span hidden>` with `color: var(--<name>)` and `forced-color-adjust: none`. Read its computed `color`, and remove it in the same call. The probe inherits `element`'s scheme, and it works on a canvas or out of the layout (EXECUTED (029)).
+     - **Under forced colours, `readToken` returns the token's colour, not the reader's palette** (the change review's M2; the design lead's ruling of 2026-12-05, its option a). Chromium and Firefox force a probe's `color` to `CanvasText`, so without the opt-out every colour read black or white. A canvas is not forced by the browser; drawing one under forced colours is the app's to adapt, with `matchMedia("(forced-colors: active)")`. WebKit has no forced-colours mode and reads the tokens either way. Which arm comes back differs: Chromium keeps each scope's scheme, while Firefox forces `color-scheme` under the mode, so `light-dark()` resolves by its forced palette's scheme, on the page and in a part alike (EXECUTED, T19's forced case).
   4. Parse the result's numbers: three channels and an optional alpha.
      - When the text names `srgb`, the channels are 0 to 1; otherwise 0 to 255.
      - Each channel rounds to a byte, and alpha is `round(a × 255)`.
      - These are the only forms the three engines give for Kuiper's colours (EXECUTED (029); 256 alphas exact, EXECUTED (review)).
      - Any other form, such as `oklch(…)`, returns the engine's text, which a canvas still accepts.
      - No canvas is used to normalise, because it loses precision at low alpha (EXECUTED (029)).
-- **The probe's one style write** is `probe.style.setProperty("color", \`var(--${name})\`)`, and its value is a token reference.
-  - The literal lint gains **L25, one counted allowance** for that exact write in `read-token.ts`, as L24 allows the pointer light's (`scripts/lint-literals.ts`).
+- **The probe's one style write** is `probe.style.cssText = \`color: var(--${name}); forced-color-adjust: none\``, and its colour is a token reference.
+  - The literal lint gains **L27, one counted allowance** for that exact write in `read-token.ts`, as L24 allows the pointer light's (`scripts/lint-literals.ts`). It was L25 here before `028` took L25 and L26.
   - The parser is written without the text of a colour function, so the lint's `COLOUR_FUNCTION` rule has nothing to match.
 - **Side effects, documented in the doc comment:** an app's `MutationObserver` on `element`'s children sees one span added and removed. Nothing is laid out or painted between the two.
 - **What else changes:**

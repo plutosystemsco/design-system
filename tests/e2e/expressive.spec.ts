@@ -298,6 +298,39 @@ test.describe("criterion 12: read-token in the browser", () => {
 
   // 029 T19: every colour role, read on <html> and inside a part in the
   // other scheme, equals the token file's hex for that scheme, lower case.
+  // 029 T19, the change review's M2: under forced colours the engines
+  // force a probe's `color` to the user's text colour, so readToken would
+  // return CanvasText for every token in Chromium and Firefox. The probe
+  // opts out, and readToken returns the token's own colour; a canvas under
+  // forced colours is the app's to adapt. WebKit has no forced colours and
+  // reads the tokens either way.
+  test("under forced colours, readToken returns a token's colour, never the reader's palette", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ forcedColors: "active" });
+    await open(page, READ_TOKEN);
+    // Either arm of the token. Chromium keeps each part's scheme; Firefox
+    // forces color-scheme under the mode, so light-dark() resolves by its
+    // forced palette's scheme, light under Playwright's emulation, on the
+    // page and in the dark part alike. Without the probe's opt-out both
+    // engines read the reader's text colour, black or white, for every one.
+    const BRAND = "#2d48d4, #c92035, #e2b000, #008058";
+    const PAPER = "#f3f0e8, #f3f0e8, #f3f0e8, #f3f0e8";
+    const label = (id: string) =>
+      page
+        .getByTestId(id)
+        .getAttribute("aria-label")
+        .then((l) =>
+          l?.replace("Four dots painted from mark-1 to mark-4: ", ""),
+        );
+    await expect.poll(() => label("dots-page")).not.toBe("");
+    expect([BRAND, PAPER]).toContain(await label("dots-page"));
+    expect([BRAND, PAPER]).toContain(await label("dots-dark"));
+    expect(["#2d48d4", "#f3f0e8"]).toContain(
+      await page.getByTestId("read-page-mark-1").textContent(),
+    );
+  });
+
   test("readToken resolves every colour role on the page and inside a part in the other scheme", async ({
     page,
   }, info) => {

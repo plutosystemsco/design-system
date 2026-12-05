@@ -244,7 +244,11 @@ describe("in a document", () => {
 describe("029 T9: readToken resolves a colour", () => {
   type Probe = {
     hidden: boolean;
-    style: { setProperty: (p: string, v: string) => void; written: string[] };
+    style: {
+      setProperty: (p: string, v: string) => void;
+      cssText: string;
+      written: string[];
+    };
     parent?: Holder;
     remove: () => void;
     computed: string;
@@ -282,6 +286,12 @@ describe("029 T9: readToken resolves a colour", () => {
           hidden: false,
           style: {
             written: [],
+            set cssText(text: string) {
+              this.written.push(text);
+            },
+            get cssText() {
+              return this.written.join("; ");
+            },
             setProperty(p, v) {
               this.written.push(`${p}: ${v}`);
             },
@@ -324,7 +334,11 @@ describe("029 T9: readToken resolves a colour", () => {
     expect(readToken("mark-1")).toBe(hex);
     expect(made).toHaveLength(1);
     expect(made[0].hidden).toBe(true);
-    expect(made[0].style.written).toEqual(["color: var(--mark-1)"]);
+    // The token's own colour, not the user's palette: under forced
+    // colours the engines force `color`, so the probe opts out.
+    expect(made[0].style.written).toEqual([
+      "color: var(--mark-1); forced-color-adjust: none",
+    ]);
     expect(root.children).toEqual([]);
   });
 

@@ -793,7 +793,8 @@ describe("L26: no forced-color-adjust-none in an item", () => {
  */
 describe("L27, the readToken probe's colour", () => {
   const FILE = "src/lib/registry/lib/read-token.ts";
-  const CALL = 'probe.style.setProperty("color", `var(--${name})`);';
+  const CALL =
+    "probe.style.cssText = `color: var(--${name}); forced-color-adjust: none`;";
 
   test("passes in read-token.ts, counted as an allowance", () => {
     const allowances: ReturnType<typeof lintText> = [];
@@ -816,8 +817,9 @@ describe("L27, the readToken probe's colour", () => {
 
   test("allows no other style write in read-token.ts", () => {
     for (const text of [
-      'probe.style.setProperty("background-color", `var(--${name})`);',
-      'probe.style.setProperty("color", "red");',
+      'probe.style.setProperty("color", `var(--${name})`);',
+      "probe.style.cssText = `background-color: var(--${name})`;",
+      'probe.style.cssText = "color: red; forced-color-adjust: none";',
       'probe.style.color = "var(--x)";',
     ])
       expect(

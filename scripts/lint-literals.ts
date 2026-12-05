@@ -51,8 +51,9 @@
  * is not a state.
  * 029 decision 9 empties L1's sanctioned tints, so every translucent tint
  * and every `dark:` fails, and decision 11 adds L27, one counted allowance:
- * `readToken`'s probe, `probe.style.setProperty("color", `var(--${name})`)`,
- * in `read-token`'s `read-token.ts`; its value is a token.
+ * `readToken`'s probe, its `cssText` set to the token it reads and
+ * `forced-color-adjust: none`, in `read-token`'s `read-token.ts`; its
+ * colour is a token.
  * The CSS-variable form `-(--token)` is always allowed: its value is a token.
  */
 import { existsSync, readFileSync } from "node:fs";
@@ -137,7 +138,7 @@ const GLASS_WRITE_ITEM = "liquid-glass";
  * `.style`.
  */
 const PROBE_WRITE =
-  /^\.style\.setProperty\(\s*["'`]color["'`]\s*,\s*`var\(--\$\{name\}\)`\s*\)/;
+  /^\.style\.cssText\s*=\s*`color: var\(--\$\{name\}\); forced-color-adjust: none`;/;
 const PROBE_WRITE_FILE = "read-token.ts";
 const PROBE_WRITE_ITEM = "read-token";
 /**
