@@ -1,6 +1,6 @@
 # 022ax — The dropdown test does not race VoiceOver's cursor
 
-- **Status:** built 2026-12-05; waits for its change review. Lane E (one speech test).
+- **Status:** landed 2026-12-05, after its change review. Lane E.
 - **Date:** 2026-12-05
 - **Author:** a lane-E builder
 - **Kind:** small change (`context/README.md`: a fix with no interface change, no new token or dependency). It changes how one test, the dropdown menu's "Escape in the sub-menu", reaches the item its rule is about, and adds a static check. No item changes. No research memo of its own and no spec review. Its check is seen failing first, and the built change is reviewed by someone who did not write it (constitution §5).
@@ -55,3 +55,5 @@ Run in this worktree on `6092f6e` (`022aw`), macOS, Bun 1.4.4, Playwright 1.64.1
 - NVDA, both browsers: still a pass.
 
 **The scorecard:** no row moves (a test change).
+
+**The change review** ([`../reviews/022aw-022ax-pr-2026-12-05.md`](../reviews/022aw-022ax-pr-2026-12-05.md)): land. The judged part, from ArrowRight on, is unchanged; reaching the parent by End then ArrowUp stays covered by `keyboard.spec.ts:635` in every engine. Its Lows go to `022ay`.

@@ -1,6 +1,6 @@
 # 022aw — "VoiceOver cannot be started" retries once
 
-- **Status:** built 2026-12-05; waits for its change review. Lane E (the speech harness).
+- **Status:** landed 2026-12-05, after its change review. Lane E.
 - **Date:** 2026-12-05
 - **Author:** a lane-E builder
 - **Kind:** small change (`context/README.md`: a fix with no interface change, no new token or dependency). It changes how the suite starts VoiceOver, and how the `019f` probe file prints its record. No item changes. No research memo of its own and no spec review. Its check is seen failing first, and the built change is reviewed by someone who did not write it (constitution §5).
@@ -72,3 +72,5 @@ Run in this worktree on `bff96b5`, macOS, Bun 1.4.4, Playwright 1.64.1.
 On the next probe dispatch, a test whose reader never starts prints its record with `status: "failed"` and `error`. Every record now carries `error`, null on a pass.
 
 **The scorecard:** no row moves (a harness change).
+
+**The change review** ([`../reviews/022aw-022ax-pr-2026-12-05.md`](../reviews/022aw-022ax-pr-2026-12-05.md)): land with fixes. Its Medium is closed here: a probe record with `status: "failed"` and a non-null `error` is a run that never happened, and the next probe memo's scripts (as `2026-12-05-the-019f-probe-run/verdicts.py` does not yet) must drop such records before counting verdicts; they are counted apart, as lost. Its Lows go to `022ay`.
