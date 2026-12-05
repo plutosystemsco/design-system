@@ -1,14 +1,14 @@
 # 022bf — VoiceOver's captions read from its clips
 
-- **Status:** draft, for spec review. Not built.
+- **Status:** ready to build landing 1; reviewed, changes applied; landing 2 after 022af. The spec review ([`../reviews/022bf-voiceovers-captions-read-from-its-clips-spec-2026-12-05.md`](../reviews/022bf-voiceovers-captions-read-from-its-clips-spec-2026-12-05.md), approve with changes) raised 1 High, 5 Medium and 7 Low findings, each answered under "Review response" with the design lead's rulings (2026-12-05, roadmap §6 Q12).
 - **Date:** 2026-12-05
 - **Author:** the design lead
-- **Kind:** specification, lane E, in three landings: 0 (one diagnostic), 1 (the record) and 2 (the judge). It changes what the speech suite judges under VoiceOver (`022q` decision 7 reads only guidepup's log), adds a helper of our own, a record per attempt, and marks in the `report` summary. A specification, not a small change: it changes a rule of judging, and it touches the harness, the rules, one speech test, the report and the workflow. No item, token or site file changes. No package is added (decision 4).
+- **Kind:** specification, lane E, in two landings: 1 (the record) and 2 (the judge). It changes what the speech suite judges under VoiceOver: landing 2 amends `022q` decision 7, which judges VoiceOver from guidepup's log alone. It adds a helper of our own, a record per attempt, marks in the `report` summary and one workflow step. A specification, not a small change: it changes a rule of judging, and it touches the harness, the rules, one speech test, the report and the workflow. No item, token or site file changes. No package is added (decision 4).
 - **Depends on:**
   - [`022as`](./022as-voiceovers-tests-recorded.md) (landed): the clip per attempt, `recording.json`, the `recording` fixture, its keep rule.
   - [`022av`](./022av-the-recordings-five-loose-ends.md) and [`022ba`](./022ba-the-batchs-six-loose-ends.md) (landed): the shard's budget and strikes, the slot's sum, the shared shard state.
-  - [`022ag`](./022ag-the-screen-reader-probe-job.md): the probe run, for landing 0's one dispatch.
-  - [`022af`](./022af-a-readers-own-fault-is-ledgered.md), as amended 2026-12-05 (decision 3: the caption clip is VoiceOver's second channel; what a clip must show). **Not built.** Landings 0 and 1 do not wait for it. Landing 2 builds after it lands: it extends `022af`'s holding of a fault (`call`, `text`, `heldBy`, the teardown failure).
+  - [`022ag`](./022ag-the-screen-reader-probe-job.md) (landed): the probe run, for criterion 1.12.
+  - [`022af`](./022af-a-readers-own-fault-is-ledgered.md), as amended 2026-12-05 (decision 3: the caption clip is VoiceOver's second channel; what a clip must show). **Not built.** Landing 1 does not wait for it. **Landing 2 builds after it lands**, and needs three things from it: its holding of a fault (`call`, `text`, `heldBy`, the teardown failure); and its change of `tests/ledger.ts`'s `faultsOf` and `report.ts`'s `attachment()` to read the **last** `faults.json`, not the first (`022af` decision 6). Without the last, the ledger would read a pending copy whatever the fixture order (decision 11).
   - Lane E free, one build at a time (roadmap §2, "Lanes").
 - **Research it stands on:**
   - [The speech capture's stale and lost phrases](../research/2026-12-05-the-speech-captures-stale-and-lost-phrases.md), cited as *the memo*: §2 (how the capture loses and keeps phrases), §3 (which faults are the capture's), §4 (the fix options), §5 (the clip as a channel) and §6 (this change, recommended). Its evidence folder holds `timeline.py`, `ocr.m`, `judge.py`, `captions.txt` and `verdicts.txt`, cited by name.
@@ -16,7 +16,13 @@
   - [The `022ak` probe run](../research/2026-12-05-the-022ak-probe-run.md), §2.3 (an identical repeat leaves no trace), and its `panel.py` (the band and its thresholds).
   - `022as`'s landing notes: the comparison run (recording changes no verdict; the longest VoiceOver shard took 30 minutes recording, 33 without).
   - `@guidepup/setup` 0.29.2, as `bun.lock` pins it (READ, `lib/commands/setup/macOS/updateTccDb.js:56–90`): the runner's set-up grants `/usr/bin/osascript` Accessibility, and Apple Events to System Events.
+  - The spec review, cited as *the review*, with its EXECUTED count of one-edit word pairs among the suite's string literals.
   - Roadmap rows `022bb` and `022bf`, and §6 Q9 and Q12: screen-reader choices are the design lead's, and agents may dispatch any probe run.
+- **Evidence beside it:** [`022bf-voiceovers-captions-read-from-its-clips/`](./022bf-voiceovers-captions-read-from-its-clips/), made 2026-12-05 before the source clips expire (2026-12-19). EXECUTED on an M1 Pro, macOS 26.5.2:
+  - `crops/`: 17 band crops cut from push run 47485634546's clips, criterion 1.3's fixtures.
+  - `captions.tsv`: every caption of both push runs' kept clips (47485634546 and 47527873694), 810 captions in 113 attempts, with their times and OCR text. Criterion 1.4's guard runs over it.
+  - `readings.txt`: what each crop reads, the pixel differences and ink between crops, Vision's revisions on this machine, the toolchain, and the cost.
+  - The scripts that made them: `cut.py`, `allcaps.py`, `diff.py`, `rev.m`. OCR was the memo's `ocr.m`.
 
 ## Intent
 
@@ -26,91 +32,95 @@ The tests fail on it. In the last two push runs, 39 failing attempts were the ca
 
 VoiceOver's caption panel shows what VoiceOver outputs, as it outputs it. `022as` records the panel in every kept attempt. The design lead ruled that the clip counts as VoiceOver's second channel (`022af` decision 3, amended). This change reads the panel mechanically.
 
-It goes in three steps:
+It goes in two landings:
 
-- **Landing 0** tries the cheaper channel once: the panel's text read through System Events on a runner. Its answer decides whether OCR is built at all.
-- **Landing 1** reads the captions of each kept clip by OCR, at `recording.json`'s window times. It writes a `captions.json` and the frames per attempt. The run summary marks each fault the captions show was the capture's. No verdict changes.
-- **Landing 2**, after `022af`, lets a presence fault wait for the captions. It resolves as a capture fault only when a caption inside its window holds the text, and the caption showing as the window opened does not. Anything less, and the test fails as today.
+- **Landing 1** reads the captions of each kept clip by OCR, at `recording.json`'s window times. It writes a `captions.json` and the frames per attempt. The run summary marks each fault the captions show was the capture's. No verdict changes. On a probe run it also asks the cheaper channel once: the panel's text, read through System Events. Landing 1's first probe run answers whether that channel exists, and this specification branches on the answer before landing 2 (decision 1).
+- **Landing 2**, after `022af`, lets a presence fault wait for the captions. It resolves as a capture fault only on positive evidence of new output in its window, with every way the panel could show old speech ruled out (decision 8). Anything less, and the test fails as today.
 
 **Terms.**
 
 - The _panel_ is VoiceOver's caption panel. The _band_ is the strip of each frame that holds its text.
 - A _caption_ is one text the band holds still for at least 3 frames (100 ms), different from the caption before it.
+- Two bands _differ_ when more than 150 of their pixels differ by more than 40 grey levels (`panel.py`'s test).
 - The _opening caption_ of a window is the caption showing as the window opened (decision 8).
+- An _earlier caption_ of a window is any caption of the attempt whose hold began before the window's `startMs`: the captions of earlier windows, their lead-ins, and this window's lead-in.
+- The window's _focus names_ are the accessible names of the element focused at the window's start and of its named ancestors (decision 6).
 - A _presence fault_ is a fault of a rule that asks for a text to be spoken: L1, F1, O1, and B1's order. A _count rule_ asks how often, or that a text is not spoken: L2, L3, L4, U1.
 - A _capture fault_ is a fault in guidepup's reading or our joining of phrases. By `022af` decision 3 it is Kuiper's, in lane E, never a reader's.
-- To _resolve_ a fault is to find, in the captions, that VoiceOver output its text in its window, so the log's lack of it is the capture's.
+- To _resolve_ a fault is to find, in the captions, that VoiceOver output its text as new speech in its window, so the log's lack of it is the capture's.
 - A _kept attempt_ is one whose clip `022as`'s keep rule keeps.
 
 ## Decisions
 
-### 1. Landing 0: the cheaper channel, tried once
+### 1. The cheaper channel, asked on landing 1's first probe run
 
-*The memo* ranks a second route beside OCR (§4, option 2): read the panel's text through the macOS accessibility API. If VoiceOver exposes it, the text comes exact, at every change, with no OCR. Nobody knows if it does (*the recording memo* §3.2). One read on a runner decides it. It is cheap, so it goes first.
+*The memo* ranks a second route beside OCR (§4, option 2): read the panel's text through the macOS accessibility API. If VoiceOver exposes it, the text comes exact, at every change, with no OCR. Nobody knows if it does (*the recording memo* §3.2).
 
-**Why a landing, not a script run by hand.** No agent can run code on a runner but through the `matrix` workflow, from the release branch (roadmap §6 Q9, Q12). Pushing any other branch is the owner's. So the read must be on `release/0.13.0` before the dispatch. It is small: one function, one call, one field, and their unit tests. It is reviewed as a built change, like any landing (constitution §5).
+**Why it rides on landing 1, not a landing of its own.** No agent can run code on a runner but through the `matrix` workflow, from the release branch (roadmap §6 Q9, Q12). So the read must land before it can run. A landing of its own would cost a build, a review, a push run and a probe dispatch, for one answer. Landing 1 already needs a probe run (criterion 1.12). That run answers the question at no extra cost. And even "exposed" would keep most of landing 1: decisions 6 to 8 and 10 to 13 stand whatever the engine.
 
 **What it reads.** `panelText()`, in `tests/sr/record.ts`, runs one AppleScript through `osascript`, bounded at 5 s. It asks System Events for every window of the process "VoiceOver": each window's name, and the `value` and `description` of every element of its `entire contents`. It returns the text, cut at 4,000 characters, or the error. It never throws.
 
-**When.** Only on a probe run (`SR_PROBE` set, not `none`), under VoiceOver, not dry, with the attempt recorded. In the `sr` fixture, after the test body, while VoiceOver still runs and the panel still shows the last caption. On the shard's first three recorded attempts only, counted in the shard state `022av` shares. The result goes into that attempt's `recording.json` as `panelText: { atMs, text }` or `{ atMs, error }`. `atMs` is from the clip's first frame, so the frame of that moment can be set beside it.
+**When.** Only on a probe run (`SR_PROBE` set, not `none`), under VoiceOver, not dry, with the attempt recorded. In the `sr` fixture, after the test body, while VoiceOver still runs and the panel still shows the last caption. On the shard's first three recorded attempts only, counted in the shard state `022av` shares. The result goes into that attempt's `recording.json` as `panelText: { atMs, text }` or `{ atMs, error }`. `atMs` is from the clip's first frame.
 
 *Why the permission is not the question:* guidepup's set-up grants `osascript` Accessibility and Apple Events to System Events on the runner (READ, `updateTccDb.js:56–90`). Its own key presses use them. So a refusal would be about the runner, not the panel.
 
-**The one dispatch.** After landing 0 is reviewed and pushed to `release/0.13.0`, the design lead runs:
+**The dispatch.** Criterion 1.12's probe run, after landing 1 is reviewed and pushed:
 
 ```
 gh workflow run matrix.yml --ref release/0.13.0 -f probe=022be
 ```
 
-`022be` is the newest set on the branch, and the design lead's to dispatch anyway (roadmap row `022be`). Any set will do: the read rides on whichever probe run comes first after the landing, so it costs no run of its own if one is due. `record` stays `auto`, so every attempt is recorded. Then `gh run download <id> -p 'video-voiceover-*'`, and each shard's `recording.json`s are read. For each read that gave text, the frame at its `atMs` is cut with `ffmpeg-static`'s binary and read by eye.
+`022be` is the newest set on the branch. Any set will do. `record` stays `auto`, so every attempt is recorded. Then `gh run download <id> -p 'video-voiceover-*'`. For each read that gave text, the frame at its `atMs` is cut and read with landing 1's own reader, and the two are compared with `holds()` (decision 7). A disagreement is read by eye.
 
 **How the answer is judged.**
 
-- **Exposed:** in each pair, at least two reads give text, and every read that gives text holds the words of the caption its frame shows, by decision 7's match.
+- **Exposed:** in each pair, at least two reads give text, and every read that gives text holds the words of the caption its frame shows.
 - **Not exposed:** no read gives any text from the panel. Every read errors, times out, finds no VoiceOver window, or gives only empty values.
 - **Unanswered:** anything else. Some reads give text and some none; the text disagrees with the frame; a refusal by permission.
 
-**How the specification branches.**
+**How the specification branches, before landing 2 is built.**
 
-- **Exposed.** Landing 1 is not built as written. The design lead amends this specification first, dated, for a re-review. Decisions 3, 5 and 9 (the engine, the reading, the cost) are replaced by a poller of the panel's value: a long-lived process of our own, reading during each window. It writes the same `captions.json`. Frames are still cut from the clip at each caption's time, for `022af`'s evidence. Decisions 6 to 8 and 10 to 13 stand.
-- **Not exposed, or unanswered.** Landing 1 is built as written. It removes `panelText()` and its call. An unanswered result is treated as not exposed here: OCR works on every kept clip today (*the memo* §4), and this change does not wait on a second question.
-- **Either way,** the design lead writes the reads, the frames and the verdict in a short memo (EXECUTED), and the answer and the branch taken in this specification's Landing notes.
+- **Exposed.** The design lead amends this specification, dated, for a re-review, before landing 2 is built. The amendment says whether landing 2 resolves from the panel's text or from OCR. A reader of the panel's text runs beside VoiceOver, unlike OCR (decision 2), and its Apple events compete with guidepup's (*the memo* §4, option 3). So it is taken only after a comparison run shows it changes no verdict, as `022as`'s comparison did for the recording. Decisions 6 to 8 and 10 to 13 stand either way; frames are still cut from the clip, for `022af`'s evidence.
+- **Not exposed, or unanswered.** Landing 2 is built as written, on OCR, and removes `panelText()` and its call. An unanswered result is treated as not exposed: OCR works on every kept clip today, and landing 2 does not wait on a second question.
+- **Either way,** the reads, the frames and the verdict go in landing 1's Landing notes, and in the probe run's memo if one is written.
 
 ### 2. Where the captions are read: on the macOS runner, at each kept attempt's end
 
 The captions are read in the `recording` fixture's teardown, after the clip stops, for each kept attempt. That is on the macOS runner, inside the shard's test step.
 
-- **Why not the `report` job.** It runs on `ubuntu-24.04` (`matrix.yml:374`). macOS's text recognition is not there. OCR there needs another engine, which is a new dependency (decision 3). It would also need the clips, which `022as` keeps out of what `report` downloads, on purpose. And it comes too late: `report` can annotate a test, never change its result.
-- **Why not a step after the shard.** Landing 2 needs the verdict inside the attempt. Playwright decides an attempt's status, its retry and the ledger fixture's match there. A later step can only annotate. Building the reader twice, once after the shard and once in the attempt, is waste. A step after the test step also sits outside the 40-minute deadline but inside the job's 45-minute limit, with nothing to stop it first. A cancelled job writes no artifact (`022l` decision 3).
+- **Why not the `report` job.** It runs on `ubuntu-24.04` (`matrix.yml:374`). macOS's text recognition is not there. OCR there needs another engine, an unmeasured new input (decision 3). It would also need the clips, which `022as` keeps out of what `report` downloads, on purpose. And it comes too late: `report` can annotate a test, never change its result.
+- **Why not a step after the shard.** Landing 2 needs the verdict inside the attempt. Playwright decides an attempt's status, its retry and the ledger fixture's match there. A later step can only annotate. A step after the test step also sits outside the 40-minute deadline but inside the job's 45-minute limit. A cancelled job writes no artifact (`022l` decision 3).
 - **Why the teardown is safe.** The `recording` fixture is torn down after guidepup's `screenReader` fixture stops VoiceOver (`022as`, fix 2). So the reading never runs beside VoiceOver, and cannot slow it. Its cost is time only (decision 9).
 
-### 3. The engine: macOS Vision, through a helper of our own
+### 3. The engine: macOS Vision, through a helper of our own, built before the tests
 
-The text is read by Vision's text recognition (`VNRecognizeTextRequest`), through a small Objective-C helper of our own, `tests/sr/ocr.m`, compiled on the runner with the system's `clang`. It is the engine *the memo* used, with the same settings: the accurate level, `en-US`, language correction off.
+The text is read by Vision's text recognition (`VNRecognizeTextRequest`), through a small Objective-C helper of our own, `tests/sr/ocr.m`. It is the engine *the memo* used, with the same settings: the accurate level, `en-US`, language correction off.
 
-- **Revision pinned.** The helper asks for `VNRecognizeTextRequestRevision3` (macOS 13 and later) by name, not the default. A macOS update that adds a newer model then does not change our readings silently. The builder confirms on the fixture crops that revision 3 reads them as *the memo* found (criterion 1.3). `captions.json` records the revision and the macOS version.
+- **Built in a workflow step, before the test step.** `bun tests/sr/ocr-build.ts` compiles `ocr.m` with the system's `clang` into `node_modules/.cache/sr-ocr/ocr`, and writes `ocr.json` beside it (decision 5's engine record). The step has `timeout-minutes: 2` and `continue-on-error: true`. A failed build leaves no binary, and every attempt's `captions.json` then says `notRead: "no helper"`; it changes no verdict. The fixture never compiles: it only finds the binary. So no compile sits in the fixture's slot (decision 9). Locally, a builder runs the same command once.
+- **Revision 3, or nothing.** The helper asks for `VNRecognizeTextRequestRevision3` by name. If revision 3 is not among `supportedRevisions`, it exits non-zero, naming the missing revision. It never falls back to another model. After each request it reports the revision the request ran with. EXECUTED here: on macOS 26.5.2, revisions 1 to 3 exist, and 3 is the default and current one (`readings.txt`). So *the memo*'s readings were revision 3.
 - **Language correction off.** Correction moves a word toward a dictionary word. That could make a misread into a match. With it off, errors stay at the letter level, which decision 7 bounds.
-- **Compiled once per shard,** on first use, into the shard's folder (`test-results/.sr-record/ocr`), bounded at 60 s, counted in the budget (decision 9). One helper process reads all of an attempt's frames, so it launches once an attempt.
-- **Why not Tesseract.** It is not on the runner. Through Homebrew or apt it is an unpinned input (constitution §4.5). As `tesseract.js` it is a package whose language data is fetched at run time, unpinned unless we vendor it. Either way it is a new dependency with an error profile nobody here has measured. Vision's is measured: 748 captions in 104 attempts (*the memo* §4, option 1).
+- **One process an attempt.** The helper reads all of an attempt's frames in one launch.
+- **Why not Tesseract.** It is not on the runner. Through Homebrew or apt it is unpinned (constitution §4.5). As `tesseract.js` it is a package whose language data is fetched at run time. Either way it is an input with an error profile nobody here has measured. Vision's is measured: 810 captions in 113 attempts, 0.057 s a caption (`readings.txt`).
 
-### 4. No new dependency (constitution §4.6)
+### 4. No new dependency; the inputs are recorded
 
-No package is added. `package.json` and `bun.lock` do not change. The change uses three things the runner already has, as the harness already uses `osascript` and VoiceOver:
+No package is added. `package.json` and `bun.lock` do not change. Constitution §4.6 is not engaged: it is about a registry item's libraries and services, and nothing here ships to an app (*the review*). The change uses three inputs the runner already has, as the harness already uses `osascript` and VoiceOver:
 
-- **Vision**, macOS's framework. It moves with the runner image's macOS, as VoiceOver does. `captions.json` records its revision and the macOS version, as `022af` decision 9 records VoiceOver's.
-- **`clang`**, from the image's Xcode command-line tools. It compiles our own source; nothing is downloaded.
+- **Vision**, macOS's framework, which moves with the runner image's macOS, as VoiceOver does.
+- **`clang` and the macOS SDK**, from the image's Xcode command-line tools. They compile our own source; nothing is downloaded.
 - **`ffmpeg-static` 5.3.0's binary**, already pinned by `bun.lock` and checked by SHA-256 in the `voiceover` job (`022i`, `022as`).
 
-They are named here as §4.6 asks. If a reviewer counts Vision or `clang` as a dependency, this is already a full specification, which §4.6 asks for.
+§4.5 cannot pin the first two through `bun.lock`. So the bar is a record, not a pin: `ocr.json` and every `captions.json` record the runner image (`ImageOS`, `ImageVersion`), the macOS version, `clang --version`, the SDK version (`xcrun --show-sdk-version`), the SHA-256 of `ocr.m` and of the compiled binary, and the Vision revision each request ran with. A reading can then be traced to its toolchain.
 
 ### 5. Captions per window
 
 For each window in `recording.json`, `tests/sr/captions.ts` reads the band and finds its captions. It does what *the memo*'s `timeline.py` did, in TypeScript, with no Python and no image library.
 
-- **The band.** One `ffmpeg` process a window: from 500 ms before the window's `startMs` (the _lead-in_) to its `endMs`, cropped to the band, at 30 fps, in grey, as raw bytes on stdout. The band is the memo's (y 600 to 690 of the 1024×768 clip), with its left edge moved past the panel's close button. The builder measures that edge once on the fixture frames and fixes it as a constant. *Why:* the button reads as a stray "X" before the text ("Xmain", "XThere is a problem", *the memo*'s `captions.txt`).
+- **The band.** One `ffmpeg` process a window: from 500 ms before the window's `startMs` (the _lead-in_) to its `endMs`, cropped to the band, at 30 fps, in grey, as raw bytes on stdout. The band is the memo's (y 600 to 690 of the 1024×768 clip), with its left edge moved past the panel's close button. The builder measures that edge once on `crops/` and fixes it as a constant. *Why:* the button reads as a stray "X" before the text ("Xactions available", `readings.txt`).
 - **The display.** The band is set for 1024×768. A clip whose `recording.json` gives another display is not read, and says so.
-- **A caption.** The band holds still for 3 frames (100 ms): no two adjacent frames differ. And it differs from the last caption kept. Two frames differ when more than 150 pixels differ by more than 40 grey levels. These are `panel.py`'s thresholds (*the `022ak` probe run*). A fade, which changes every frame, is never a caption. A redraw of the same words settles back to the same pixels, so it is not a new one.
-- **Ink.** A band has ink when more than 150 of its pixels differ from its median by more than 40 levels. A caption read as no text while its band has ink is _unread_. It holds no text, and decision 8 treats it as unknown.
+- **A caption.** The band holds still for 3 frames (100 ms): no two adjacent frames differ. And it differs from the last caption kept. A fade, which changes every frame, is never a caption. A redraw of the same words settles back to the same pixels, so it is not a new one.
+- **Ink.** A band has ink when more than 150 of its pixels differ from its median by more than 40 levels. EXECUTED: an empty panel has 0; "Route", the shortest caption cut, has 576 (`readings.txt`). A caption read as no text while its band has ink is _unread_. It holds no text, and decision 8 treats it as unknown.
+- **Same pixels.** For each caption, the reader records `sameAs`: the earlier caption of the attempt whose band its band does not differ from, if any. So `report` can apply decision 8's pixel conditions without the frames.
 - **The frames.** Each caption's first held frame is written as a grey PNG, `captions/<window>-<atMs>.png`, and the opening caption's as `captions/<window>-opening.png`, in the attempt's folder. A small PNG writer of our own (`node:zlib`'s deflate, a CRC table) writes them, so no process is spawned a frame.
 - **The reading.** One helper process reads every frame of the attempt. For each, it prints the recognised lines, top to bottom. They are joined with a space, or with nothing after a line ending in "-", since the panel wraps "Control-Option-" onto a new line.
 - **`captions.json`,** beside `recording.json`, written and attached to the test result:
@@ -119,106 +129,132 @@ For each window in `recording.json`, `tests/sr/captions.ts` reads the band and f
 {
   "engine": { "name": "Vision", "revision": 3, "level": "accurate",
               "languages": ["en-US"], "correction": false,
-              "macos": "26.x", "helper": "<sha-256 of ocr.m>" },
+              "image": "macos-26 <ImageVersion>", "macos": "26.x",
+              "clang": "Apple clang version …", "sdk": "26.x",
+              "source": "<sha-256 of ocr.m>", "binary": "<sha-256 of the helper>" },
   "band": { "x": 0, "y": 600, "width": 0, "height": 90, "display": "1024x768" },
   "fps": 30, "holdFrames": 3, "pixelDelta": 40, "pixelCount": 150, "leadInMs": 500,
   "readMs": 2310,
   "windows": [
     { "name": "after", "startMs": 12345, "endMs": 19012,
-      "opening": { "atMs": -310, "text": "…", "ink": true, "frame": "captions/after-opening.png" },
+      "focusNames": ["Next page", "Invoice pages"],
+      "opening": { "atMs": -310, "text": "…", "ink": true, "sameAs": null, "frame": "captions/after-opening.png" },
       "captions": [
-        { "atMs": 330, "holdMs": 100, "text": "…", "ink": true, "frame": "captions/after-00330.png" }
+        { "atMs": 330, "holdMs": 100, "text": "…", "ink": true, "sameAs": null, "frame": "captions/after-00330.png" }
       ] }
   ],
   "notRead": null
 }
 ```
 
-`atMs` is from the window's start; `holdMs` is how long the caption stayed, to the next caption or the window's end. `band.x` and `band.width` are the builder's measured constants. `opening` is `null` when the lead-in held no caption. `notRead` is `null`, or why the attempt, or the rest of it, was not read.
+`atMs` is from the window's start; `holdMs` is how long the caption stayed, to the next caption or the window's end. `band.x` and `band.width` are the builder's measured constants. `opening` is `null` when the lead-in held no caption. `focusNames` is `null` when it could not be read (decision 6). `sameAs` names an earlier caption by window and `atMs`. `notRead` is `null`, or why the attempt, or the rest of it, was not read.
 
-### 6. Which window a fault judged
+### 6. Which window a fault judged, and what was focused as it opened
 
 A caption can resolve a fault only in the window the rule judged. Today a fault does not say which. So:
 
 - **`Sr` tags each window it returns.** `listen()` keeps a map from the returned array to the window's name.
 - **The presence rules carry what they judged.** L1, F1, O1 and B1 attach the array they were given to the fault, as a property that does not go into JSON. B1's faults also carry `then`, the text that must come after.
-- **`judge()` writes the window.** For each fault, it looks the array up. If `Sr` made it, the fault gains `window`. It also gains `text` (the spoken form or forms the rule looked for), the field `022af` decision 6 defines. If `022af` has landed, `text` is already there for these four rules; if not, landing 1 adds it for them, as `022af` names it, and `022af`'s build extends it to the rest.
+- **Every presence fault says its text, X0s too.** The four rules set `text` (the spoken form or forms they looked for, the field `022af` decision 6 defines) on every fault they return, their X0s included. In a dry run every window is empty, so every judged text then appears in `faults.json` on an X0. That is how criterion 1.4's guard collects them: constants and run-time values (S8's `page.title()`) alike. If `022af` has landed, `text` is already there for these rules' faults; if not, landing 1 adds it, as `022af` names it, and `022af`'s build extends it to the rest.
+- **`judge()` writes the window.** For each fault, it looks the array up. If `Sr` made it, the fault gains `window`.
 - **A derived window is not a window.** A test that maps or filters a window gives its rule a new array. Its faults have no `window`, so no caption can resolve them. That fails safe.
 - **One test derives on purpose.** P2 takes the status's "Page 12 of 12" out of each phrase, so that "Page 12" is not found inside it (`pagination.sr.ts`, the review's finding 6). It changes to `sr.without(after, "Page 12 of 12")`. That returns exactly the array its expression gave, `normalise(p).replaceAll(normalise(text), " ")` for each phrase, tagged with the same window and `without: ["Page 12 of 12"]`. The same text is taken out of each caption before matching (decision 7). P2's judgement of the log does not change (criterion 1.5).
+- **The focus names.** Under VoiceOver with a recording, not dry, `listen()` reads the window's focus names from the page before the window starts (before `clearSpokenPhraseLog()`, so the window's times do not move). It is a DOM read like `readOverlay()`'s `focused` (`sr.ts:1057`): for the focused element, its `aria-label`, its `aria-labelledby` text, its `<label>`, else its text; then every ancestor with an `aria-label` or `aria-labelledby`, by the same rule. It is bounded at `WHERE_MS` (2 s). The names go into `recording.json`'s window entry, and from there into `captions.json`. A read that fails or times out is `null`.
 
 ### 7. Matching, and OCR's errors
 
 A caption _holds_ a text by this rule, and only this rule. Landing 1's marks and landing 2's resolution call the same function, `holds()` in `tests/sr/captions-match.ts`, so they cannot drift. The file imports only `rules.ts`, so the report can read it alone.
 
-1. **Normalise.** The caption's text, and each spoken form of the text, pass `normalise()`, the rules' own (`rules.ts`). A lone leading token "x", "×", "*" or "•" is dropped from the caption: the button, or a fade's glyph, read anyway.
-2. **Take out `without`.** Each `without` text is removed from the caption wherever a run of its words matches **loosely**: every word within one edit, digits included. *Why loosely:* a status misread as "Page 12 of I2" must still be taken out, or "Page 12" would be found in what is left. Taking out more can only make a resolution harder.
+1. **Normalise.** The caption's text, and each spoken form of the text, pass `normalise()`, the rules' own (`rules.ts`). A lone leading token "x", "×", "*" or "•" is dropped from the caption: the button, or a fade's glyph, read anyway. A word that starts with "x" is kept.
+2. **Take out `without`.** Each `without` text is removed from the caption wherever a run of its words matches **loosely**: every word within one edit, at any place, digits included. *Why loosely:* a status misread as "Page 12 of I2" must still be taken out, or "Page 12" would be found in what is left. Taking out more can only make a resolution harder.
 3. **Words.** Both sides split on spaces. Each word loses leading and trailing `.`, `;`, `:`, `!`, `?`, brackets.
-4. **Two words match** when they are equal, or when both have **5 or more characters and no digit**, and, after "rn" becomes "m" in each, they are **one edit apart** (one letter inserted, removed or changed).
+4. **Two words match** when they are equal, or when all of these hold:
+   - both have **5 or more characters and no digit**;
+   - after "rn" becomes "m" in each, **their last letters are the same**;
+   - and, without their last letters, they are **one edit apart** (one letter inserted, removed or changed).
 5. **A caption holds a form** when the form's words match a run of the caption's words, in order, with nothing between. It holds a text when it holds any of its forms.
 
-*Why this rule.* *The memo*'s misreads are letter-level. "problem" read "problern" in 11 of 63 captions; "Control" read "Contral"; "entry" read "tentry". The fold takes "rn" back to "m"; one edit takes the rest. A plain one-edit rule would miss "problern", which is two edits from "problem". Short words and numbers must be exact, since one letter there is a different word: "Record A" is not "Record B", "Page 11" is not "Page 12".
+*Why this rule.* The misreads seen are letter-level and never at a word's end. "problem" read "problern" in 12 of 66 captions (`readings.txt`; 11 of 63 in *the memo*). "Control" read "Contral"; "entry" read "tentry" and "centry". The fold takes "rn" back to "m"; one edit before the last letter takes the rest. A plain one-edit rule would miss "problern", which is two edits from "problem".
 
-*Why not looser.* A looser match could find a text VoiceOver did not say. The rules' own match is a substring of a normalised phrase. This one is a whole-word run, so at the edges it is stricter. Inside long words it allows one edit. Criterion 1.4 checks that, among the texts the suite judges, the one edit makes no text hold another that it did not already hold.
+*Why the last letter is exact.* English marks a different word at its end: plurals and tenses. *The review* found 12 one-edit pairs of different words among the suite's literals: `message`/`messages`, `project`/`projects`, `delete`/`deleted`, `create`/`created`, `result`/`results`, `button`/`buttons`, `closed`/`closes`, `deploy`/`deploys`, `moved`/`moves`, `record`/`records`, `remove`/`removes`, and `whole`/`whose`. The last-letter rule parts eleven of them. `whole`/`whose` remains; neither is a judged text today, and criterion 1.4's guard would catch it if one became so. Short words and numbers are exact, since one letter there is a different word: "Record A" is not "Record B", "Page 11" is not "Page 12".
 
-**An unread or misread caption never passes a fault.** It holds nothing, or holds the wrong words, and the fault stands. OCR's errors can cost a resolution, never create one, except by a misread that lands within one edit of another long word, which the guard bounds.
+*The guard* (criterion 1.4). The judged texts are collected from a dry run (decision 6). Among them, the tolerance makes no text hold another that it does not hold with every word exact. Over `captions.tsv`'s 810 captions, every holding of a judged text that only the tolerance makes is listed, read by eye once as a misread of that very text, and pinned as a fixture; none of them holds a different judged text exactly.
 
-### 8. "Differs from the window's first caption"
+**OCR's errors can cost a resolution; they cannot make one from a still panel.** An unread or misread caption holds nothing, or the wrong words, and the fault stands. A caption whose pixels equal the opening's, or an earlier caption's, resolves nothing, whatever its text reads (decision 8, condition 4). So two readings of identical pixels can never disagree into a resolution. What remains is a misread of new pixels that lands within one non-final edit of a judged long word, which the guard bounds.
 
-`022af` decision 3 asks that the phrase differ from the caption showing as the window opened. *Why:* the panel does not redraw unchanged words. A still panel holding the text from before the window proves nothing about the window (*the `022ak` probe run* §2.3).
+### 8. When a caption resolves a fault
+
+`022af` decision 3 asks that the phrase differ from the caption showing as the window opened. *The review* found that this alone is not enough. The panel shows speech when VoiceOver speaks it, which can be a second or more after VoiceOver queued it (*the memo* §2.1). So a phrase queued just before the window can be captioned inside it. P3's and P2's windows show such captions, after Enter on Next: "Next page, button, Run pages, navigation" at 0.17 s in P3 VO wk r0, and "Next page, button, Invoice pages, navigation" at 0.67 s in P2 VO chr r2 (*the memo*'s `captions.txt:534`, `:206`). A text such a phrase holds must never resolve.
 
 - **The opening caption** is the last caption whose hold began in the lead-in, the 500 ms before `startMs`. If the lead-in held none (the panel was changing throughout), there is no opening caption.
-- **A caption resolves a text** when all of these hold:
-  1. its hold begins at or after `startMs`, and at or before `endMs`;
-  2. it holds the text (decision 7);
-  3. the opening caption exists, is not unread, and does **not** hold the text.
-- **So:** no opening caption, or an unread one, resolves nothing in that window. A text the opening caption holds is never resolved in that window, even if a later caption holds it too. *Why so strict:* a re-detected caption after a flicker of the close button is a new caption of the same words (`captions.txt`: "x Stopped", then "X Stopped"). Only a text the panel did not already show is evidence of new output.
-- **For B1** (`first` before `then`): a caption that resolves `first`, by the three conditions, begins before the first caption that holds `then`; or one caption holds `first` before `then` in its own words.
-- **The clock.** Window times may sit up to 0.1 s late in the clip (`022as`'s note on `firstFrameAt`). A caption just after the action may then fall in the lead-in. It becomes the opening caption and resolves nothing. That fails safe.
+- **A caption C resolves a text X in window W** when all of these hold:
+  1. **In the window.** C's hold begins at or after W's `startMs`, and at or before its `endMs`.
+  2. **It holds X** (decision 7), after `without`.
+  3. **The opening caption is known and does not hold X.** It exists, it is not unread, and it does not hold X.
+  4. **New pixels.** C's band differs from the opening caption's band, and from every earlier caption's band (`sameAs` is null).
+  5. **Not said before.** No earlier caption of the attempt holds X, and no phrase of an earlier window in the attempt's log holds X, by the same `holds()`.
+  6. **Not what was focused.** W's focus names were read, and none of them holds X.
+  7. **For F1 and O1, the DOM agrees.** The attempt recorded at least one DOM fact (`sr.focused()`, `sr.fact()`), and every DOM fact it recorded holds.
+- **For B1** (`first` before `then`), all of these:
+  1. a caption in W resolves `then` by conditions 1 to 6;
+  2. a caption resolving `first` by conditions 1 to 6 begins before the first caption that resolves `then`, or one caption resolves both, with `first`'s words before `then`'s;
+  3. no caption from the opening caption up to `first`'s caption holds `then`, the opening included.
+- **So:** no opening caption, an unread one, or unread focus names resolve nothing in that window. A text the panel or the log already showed in the attempt is never resolved, even if the window captions it again. A text in the name of what was focused, or of a container around it, is never resolved. *Why so strict:* each of these is speech VoiceOver may have queued before the window. Only a text none of them explains is evidence of new output.
+- **What this rules out, by the review's shapes.** S9 (`toast.sr.ts:192–209`): the dialog's own "Delete project" button is focused as the window opens, so "Delete project", B1's `first`, is a focus name and never resolves (condition 6). T3 (`tag.sr.ts:52–63`): the remove buttons sit in the list named "Filters", an ancestor's name, so F1's "Filters" never resolves; and if focus went nowhere, the DOM fact fails (condition 7). The composer: if Stop left focus on the button, "Send message, button" would hold "Message"; the DOM fact `sr.focused(textbox)` fails, so it does not resolve.
+- **What remains.** Speech queued before the window that no focus name, no earlier caption and no earlier log phrase explains: for example, a live region written by script just before the window, whose text the window then judges. The log's own stale phrases have the same reach (*the memo* §2.2). No test today has that shape; criterion 2.3 holds the ones that do.
+- **The four replay cases keep their resolutions.** By *the review*'s reading and the crops: P2 VO chr r0 (focus on Next page in "Invoice pages"; opening "You are currently on a main…"; "Page 12, current page…" at 0.67 s); the composer VO wk r0 (focus on "Stop response", in unnamed groups; opening "Estimate pi"; "Message Enter to send…" at 0.43 s); P3 VO wk r0 (focus on Next page in "Run pages"; "Previous page, button" at 0.30 s); S8 VO wk r0 ("Route" at 0.60 s, then "Success: Project created." at 1.03 s, neither said before). Each test has one window, so conditions 4 and 5 compare with the lead-in only. Criterion 2.2 confirms it, the composer's ancestors included.
+- **The clock.** Window times may sit up to 0.1 s late in the clip (`022as`'s note on `firstFrameAt`). A caption just after the action may then fall in the lead-in. It becomes the opening caption or an earlier caption, and resolves nothing. That fails safe.
 
 ### 9. Cost against the 40-minute deadline
 
-Each `voiceover` job's test step has a 40-minute deadline (`--global-timeout=2400000`) inside the job's 45 minutes (`022l` decision 3).
+Each `voiceover` job's test step has a 40-minute deadline (`--global-timeout=2400000`) inside the job's 45 minutes (`022l` decision 3). The job's 45 minutes also hold the set-up, which may take 30 s, or 3.5 minutes and a retry (`matrix.yml:238–245`).
 
-**What it costs.** EXECUTED by *the memo*: 104 attempts, 748 captions, about 0.05 s of OCR a caption, on an M1 Pro. About 7 captions an attempt. INFERRED for the runner, a virtual machine with fewer cores: 2 to 4 times slower, so 0.1 to 0.2 s a caption. Each window's band is one `ffmpeg` decode of a few seconds of clip, cropped and grey. INFERRED: 1 to 5 s a kept attempt in all. A push run keeps about 9 to 12 attempts a shard (VO chr's 15 failing tests, three attempts each, over five shards); a probe run about 16, every one. So under 1 minute a shard on a push run, and 1 to 1.5 on a probe run. Landing 1 measures it (criterion 1.11).
+**What it costs.** EXECUTED here (`readings.txt`), on an M1 Pro: band decoding for both push runs, 113 attempts, took 62 s, about 0.5 s an attempt; OCR of their 810 captions took 46.5 s, 0.057 s a caption; about 7 captions an attempt. INFERRED for the runner, a virtual machine with fewer cores: 2 to 4 times slower, so 1.5 to 4 s a kept attempt. A push run keeps about 9 to 12 attempts a shard (VO chr's 15 failing tests, three attempts each, over five shards); a probe run about 16, every one. So under 1 minute a shard on a push run, and about 1 on a probe run. Landing 1 measures it (criterion 1.11).
 
 **Bounds.**
 
 - **An attempt:** `CAPTIONS_MS`, 20 s, for its decodes and its reading. Past it, the rest of the attempt is not read, and `notRead` says so.
-- **A shard:** `CAPTIONS_BUDGET_MS`, 120 s of reading in all, kept in the shard state `022av` shares (`captionsMs`). Past it, no later attempt is read, and one `[sr:captions]` line says so. The helper's compile counts.
-- **The fixture's slot.** The `recording` fixture's set-up and teardown share `ATTEMPT_MS`, 90 s. Today's sum is 60 s (`022ba`). With `CAPTIONS_MS` it is 80 s. A unit test holds it under 90.
-- **Held faults first.** In landing 2, an attempt reads its held windows first, then the rest. Past either bound, a held fault is not resolved, and the test fails as it would today.
+- **A shard:** `CAPTIONS_BUDGET_MS`, 120 s of reading in all, kept in the shard state `022av` shares (`captionsMs`). Past it, no later attempt is read. **The last `CAPTIONS_MS` of it is kept for held windows:** an attempt reads its unheld windows only while more than 20 s of the budget is left. So marks for failed attempts cannot use up what a held fault needs.
+- **The deadline.** The shard state records the test step's start, at its first attempt. Once the step has run **34 minutes**, no attempt is read; `notRead` says "the shard's deadline", and the summary lists it (decision 10). In landing 2 a held fault past it stands, and the test fails as today.
+- **Reading time is counted once.** It goes into `captionsMs` only, never into the recording's `overheadMs` (`022av`'s 180 s budget). `finishAttempt` times the keep before the reading starts, so the recording's breaker trips no sooner than today.
+- **Held faults first.** In landing 2, an attempt reads its held windows first, then the rest. Past any bound, a held fault is not resolved, and the test fails as it would today.
 
-**The headroom.** The longest recorded VoiceOver shard took 30 minutes, its recording included; unrecorded, 33 (`022as`'s comparison run). The captions add at most the budget and one attempt's bound: 140 s. On the worst figure, the unrecorded 33 minutes, plus the recording's worst (240 s, `022ba`) and the captions' worst (140 s), a shard needs 39.3 minutes. That fits 40, narrowly. On today's recorded figure it needs 32.3. Landing 2 then shortens shards: P2, P3, the composer and S8 stop failing three times through the capture, which costs about two retries, a minute each, per such test (*the memo* §3.2).
+**The fixture's slot.** The `recording` fixture's set-up and teardown share `ATTEMPT_MS`, 90 s. Today's sum is 60 s: two `ps` reads (10 s), the first frame (10 s), the stop (30 s) and the keep (10 s) (`022ba`). The reading adds `CAPTIONS_MS`, 20 s: **80 s**. The helper's compile is not in it: it runs in its own workflow step before the tests (decision 3). The focus names' read (2 s a window) is in the test body, not the slot. A unit test holds the sum under 90.
 
-If landing 1's runs show a typical kept attempt above 10 s, or any shard above 37 minutes, the design lead revisits the bounds before landing 2 is built, in Landing notes.
+**The headroom.** Captions add at most the budget, 120 s, in a shard, and none after the step's 34th minute. The longest recorded VoiceOver shard took 30 minutes, its recording included; the same commit unrecorded took 33 (`022as`'s comparison run), so two runs differ by 3 minutes. On today's recorded figure, 30 + 2 = 32 minutes. And past 34 minutes nothing is read, so the captions never cost the last 6 minutes: that is left for the run-to-run spread and the set-up. Landing 2 then shortens shards: P2, P3, the composer and S8 stop failing three times through the capture, which costs about two retries, a minute each, per such test (*the memo* §3.2).
+
+If landing 1's runs show a typical kept attempt above 10 s, or any shard's test step above 37 minutes, the design lead revisits the bounds before landing 2 is built, in Landing notes.
 
 ### 10. Landing 1: the record and the summary's marks; no verdict changes
 
 **What it adds.**
 
-- Decisions 5 to 8: `captions.json` and frames for each kept attempt; `window`, `text`, `then` and `without` on the four presence rules' faults; `sr.without` in P2.
-- **The run summary's marks.** `report.ts` keeps every attempt's result, not only the last. For each failed VoiceOver attempt with a `captions.json`, each presence fault that decision 8 would resolve is marked **capture**. The summary gains a section after "Ledgered":
+- Decisions 5 to 8: `captions.json` and frames for each kept attempt; `window`, `text`, `then` and `without` on the four presence rules' faults, and `text` on their X0s; the focus names; `sr.without` in P2.
+- Decision 3: `ocr.m`, `ocr-build.ts` and its workflow step.
+- Decision 1: `panelText()`, on probe runs only.
+- **The run summary's marks.** `report.ts` keeps every attempt's result, not only the last. `captureMarks()` reads each attempt's **last** `faults.json` attachment itself, by name, whatever `attachment()` does before `022af` lands. For each failed VoiceOver attempt with a `captions.json`, each presence fault that decision 8 would resolve is marked **capture**. Decision 8's conditions need the attempt's earlier log phrases (its `phrases.json`) and DOM facts; `faults.json` gains `dom`, the facts the attempt recorded, so `report` can read them. The summary gains a section after "Ledgered":
 
 ```
 ### VoiceOver's capture faults (n)
 
-A presence fault whose text a caption shows inside its window, unlike the caption showing as it opened, and the log lacks (022bf). The verdict stands.
+A presence fault whose text a caption shows as new speech in its window (022bf decision 8), and the log lacks. The verdict stands.
 
 - capture: [voiceover-webkit] pagination.sr.ts › P2 the end: … , attempt 1: F1 "Page 12", captioned at 2.31 s ("Page 12, current page, button, list 6 items"), frame captions/after-02310.png
+- captions not read: [voiceover-chromium] composer.sr.ts › Stop from the button …, attempt 3: the shard's deadline
 ```
 
-  And a line under it for each failed VoiceOver attempt whose captions were not read, with `notRead`'s reason: "captions not read: …". So a short list is never mistaken for a clean one.
+  A "captions not read" line goes under it for each failed VoiceOver attempt whose captions were not read, with `notRead`'s reason ("no helper", "Vision revision 3 missing", "the shard's deadline", the budget, the bound, another display). So a short list is never mistaken for a clean one.
 - **`sr-logs/`** entries gain the last attempt's `captions.json`, or `null`.
-- **The `[sr:captions]` line** in the job log, per read attempt: windows, captions, seconds, and the shard's total against its budget.
-- **The workflow.** The `video-voiceover-…` upload gains `test-results/**/captions.json` and `test-results/**/captions/*.png`. The `sr-voiceover-…` upload excludes `test-results/**/captions/**`, as it excludes the clips. `captions.json` still reaches `report` through the blob, as an attachment.
+- **The `[sr:captions]` line** in the job log, per read attempt: windows, captions, seconds, and the shard's total against its budget and the step's minutes.
+- **The workflow.** A step before the test step builds the helper (decision 3). The `video-voiceover-…` upload gains `test-results/**/captions.json` and `test-results/**/captions/*.png`. The `sr-voiceover-…` upload excludes `test-results/**/captions/**`, as it excludes the clips. `captions.json` still reaches `report` through the blob, as an attachment.
 
-**Why no verdict changes.** The reading runs in `finishAttempt`, which never throws (`022as`). Every failure in it (no clip, another display, no `clang`, the helper failing, a bound, the budget) writes `notRead` and a line, and the test goes on. The marks are computed in `report`, after the verdict. The one test whose code changes, P2, judges the same array.
+**Why no verdict changes.** The reading runs in `finishAttempt`, which never throws (`022as`), inside a slot sum of 80 s of 90. Every failure in it (no clip, another display, no helper, revision 3 missing, a bound, the budget, the deadline) writes `notRead` and a line, and the test goes on. The build step cannot fail the job. The focus names' read is bounded and never throws. The marks are computed in `report`, after the verdict. The one test whose code changes, P2, judges the same array.
 
-**Why land it before landing 2.** It shows, on the runner, what the captions read, how long they take, and what landing 2 would resolve, before anything is resolved. It is landing 2's dry run.
+**Why land it before landing 2.** It shows, on the runner, what the captions read, how long they take, and what landing 2 would resolve, before anything is resolved. It is landing 2's dry run. Its first probe run answers decision 1.
 
 ### 11. Landing 2: a presence fault is held until the captions are read
 
-After `022af` lands. `022af` holds a fault a reader line names, to the test's end (decisions 6 and 7). Landing 2 adds a second reason to hold, with its own field.
+After `022af` lands. `022af` holds a fault a reader line names, to the test's end (decisions 6 and 7). Landing 2 adds a second reason to hold, with its own field. It amends `022q` decision 7: under VoiceOver, presence is judged from the log or, failing it, from the captions. Landing 2's Landing notes say so, and the roadmap row points to it.
 
 **What is held.** In `judge()`, under VoiceOver, not dry, with this attempt being recorded, after `022af`'s split:
 
@@ -228,7 +264,7 @@ After `022af` lands. `022af` holds a fault a reader line names, to the test's en
 
 *Why all or nothing:* a call that fails on another fault fails the test anyway. Holding its presence faults would only delay the failure and spend reading time.
 
-**What is never held.** Every X0, follow-on X0s included (L2's and L3's "L1 does not hold"). The count rules: L2, L3, L4, U1. O2, O3, O3s, T1, T2, C1 and C2. Every DOM fact (`sr.focused()`, `sr.fact()`). And everything under NVDA, or with no recording (`SR_RECORD=off`, the breaker tripped, a dry run).
+**What is never held.** Every X0, follow-on X0s included (L2's and L3's "L1 does not hold"). The count rules: L2, L3, L4, U1. O2, O3, O3s, T1, T2, C1 and C2. And everything under NVDA, or with no recording (`SR_RECORD=off`, the breaker tripped, a dry run). DOM facts are not faults in a real run: `judge()` checks them only when dry (`sr.ts:1038–1040`). Landing 2 uses them instead as decision 8's condition 7.
 
 - *Why not the count rules:* the panel does not redraw unchanged words, so a caption cannot count a repeat (*the `022ak` probe run* §2.3). A text said twice can show once. So captions can neither prove a double nor its absence.
 - *Why not L2's and L3's follow-on X0s:* resolving L1 would make them judgeable, but only from the same log that lost the text. The test still fails on them. P1 and the other status tests are therefore not resolved by this change. A later change may judge them from the captions.
@@ -236,24 +272,24 @@ After `022af` lands. `022af` holds a fault a reader line names, to the test's en
 
 **Where it is decided.** In the `recording` fixture's teardown, after the clip stops:
 
-- The `sr` fixture hands its pending faults to the attempt (`recording.pending`) first in its teardown, before `022af`'s held-fault failure can throw.
+- The `sr` fixture hands its pending faults and its DOM facts to the attempt (`recording.pending`, `recording.dom`) first in its teardown, before `022af`'s held-fault failure can throw.
 - The keep rule gains `held`: an attempt with a pending fault keeps its clip, even if it passed, so its evidence exists.
 - The captions are read (held windows first) and each pending fault is checked by decision 8.
 - **Every pending fault resolves:** each is marked `resolved: { by: "captions", caption: { atMs, text, frame }, opening: { text, frame } }`. `faults.json` is attached again. The test passes, unless something else failed it.
-- **Any pending fault does not:** it is marked `unresolved: "<why>"` (the text not captioned, no opening caption, the opening holds it, the window not read and why). `faults.json` is attached again. The fixture fails the test with the judge's own message, "rule faults (phrases: …)", and "not shown by VoiceOver's captions (022bf): <why>".
-- **The order.** `recording` gains `ledger` as a dependency. Playwright sets a fixture up after its dependencies and tears it down before them. So the ledger fixture's match runs after the captions have decided, on the last `faults.json`. Its set-up does nothing `recording` depends on. `recording` is still set up before guidepup's `screenReader` and torn down after it.
+- **Any pending fault does not:** it is marked `unresolved: "<why>"`, naming the first condition of decision 8 that failed, or why the window was not read. `faults.json` is attached again. The fixture fails the test with the judge's own message, "rule faults (phrases: …)", and "not shown by VoiceOver's captions (022bf): <why>".
+- **The order.** `recording` gains `ledger` as a dependency. Playwright sets a fixture up after its dependencies and tears it down before them. So the ledger fixture's match runs after the captions have decided, on the last `faults.json`, which `022af` makes `faultsOf` read. Its set-up does nothing `recording` depends on. `recording` is still set up before guidepup's `screenReader` and torn down after it.
 - **Never a recording fault.** `finishAttempt` still never throws. It returns what it found. The fixture throws only for an unresolved pending fault: the judge's verdict, deferred. A recording that failed is a reason the fault stands, never a reason it passes.
 
 **Who reads `resolved`.** A resolved fault is a record, not a fault. One function, `standing(faults)` in `rules.ts`, drops it. `tests/ledger.ts` (`faultsOf` and the matcher), `report.ts` (`srLogs`'s rule list, the mutation comparison) and `derive.ts`'s `verdict()` read faults through it. The summary's section of decision 10 lists resolved faults too, marked **resolved: capture**, with their frames.
 
 **Why no Kuiper fault can pass.**
 
-1. **Only presence is resolved,** and only by positive evidence: a caption inside the fault's own window, holding its text, that the panel was not already showing. Absence, counts, order beyond B1, DOM facts and X0s are never touched.
-2. **A resolved fault means the item met the rule.** F1 asks that the focus target's name be spoken whole. A caption shows VoiceOver output it, in the window. The log's loss is the harness's. The fault was never the item's.
-3. **Every failure to read keeps the fault.** No recording, no clip, a derived window, another display, a missing helper, an unread opening caption, a bound or the budget: each leaves the test failing as today.
-4. **A misread cannot invent a text** beyond decision 7's one edit in long words, which the guard checks across the suite's texts.
-5. **A mutation still fails.** A patch that breaks what VoiceOver says is not captioned, so its fault stands. A patch VoiceOver still speaks through is, rightly, not caught by speech.
-6. **The replay** (*the memo* §6, check 2). In the full run, four of today's faults resolve: P2 VO chr r0, the composer VO wk r0, P3 VO wk r0, S8 VO wk r0. Four stay: the skip link VO chr r0 ("Projects" never captioned), S3 VO wk r0 (the panel never changes), S8 VO chr r0 (an X0, the toast never captioned), the spinner VO chr r0 ("Loading runs" never captioned; the opening caption holds the stale phrase). Criterion 2.2 holds it.
+1. **Only presence is resolved,** and only by positive evidence of new output: a caption inside the fault's own window, holding its text, on new pixels, that no earlier caption, earlier log phrase or focus name explains (decision 8). Absence, counts, order beyond B1, and X0s are never touched.
+2. **A resolved fault means the item met the rule.** F1 asks that the focus target's name be spoken whole. The DOM fact shows focus reached it; the caption shows VoiceOver output its name, in the window. The log's loss is the harness's. The fault was never the item's.
+3. **Every failure to read keeps the fault.** No recording, no clip, a derived window, another display, no helper, revision 3 missing, unread focus names, an unread opening caption, a bound, the budget, the deadline: each leaves the test failing as today.
+4. **A misread cannot invent a text from old pixels,** and beyond that only within decision 7's one non-final edit in long words, which the guard checks.
+5. **A mutation still fails.** A patch that breaks what VoiceOver says is not captioned, so its fault stands. A patch that breaks focus fails its DOM fact.
+6. **The replay** (*the memo* §6, check 2). In the full run, four of today's faults resolve: P2 VO chr r0, the composer VO wk r0, P3 VO wk r0, S8 VO wk r0. Four stay: the skip link VO chr r0 ("Projects" never captioned), S3 VO wk r0 (the panel never changes), S8 VO chr r0 (an X0, the toast never captioned), the spinner VO chr r0 ("Loading runs" never captioned). Criterion 2.2 holds it.
 
 *How this meets `022af` decision 3:* "the harness is never the culprit; a harness fault is Kuiper's to fix in lane E". Landing 2 is that fix, for presence. The count rules' capture faults stay faults, and are fixed or lined later.
 
@@ -261,7 +297,8 @@ After `022af` lands. `022af` holds a fault a reader line names, to the test's en
 
 - **Per kept attempt:** `captions.json` and one grey PNG per caption, beside the clip and `recording.json`, in the `video-voiceover-<browser>-<shard>` artifact, kept **14 days**, as `022as` keeps the clips. `captions.json` is also attached to the test result, so it is in the blob and `matrix-report`, also 14 days (`022` decision 14).
 - **Per resolved fault:** its record in `faults.json` names its caption's text, time and frame, and the opening caption's.
-- **Longer than 14 days:** only in a memo. A reader line's author copies the frames its `channel` names into the line's memo folder, as `022af` decision 3 asks. Landing 1 makes that cut mechanical: the frames already exist. A run memo copies what it cites.
+- **Longer than 14 days:** only in the repository. A reader line's author copies the frames its `channel` names into the line's memo folder, as `022af` decision 3 asks. Landing 1 makes that cut mechanical. A run memo copies the frames of every resolution it cites. Criterion 2.10's reader reads within 14 days of the run, and the run memo copies the frames that reader read.
+- **This specification's own fixtures** are already in its evidence folder: the crops and `captions.tsv` were cut on 2026-12-05 from clips that expire on 2026-12-19. The builder copies `crops/` into `tests/fixtures/sr/captions/`.
 - *Why 14 days:* it is how long every other run record lives. A resolution decides one attempt's verdict; it is not a standing claim, as a reader line is.
 
 ### 13. What does not change
@@ -274,44 +311,43 @@ After `022af` lands. `022af` holds a fault a reader line names, to the test's en
 
 ### 14. Not taken
 
+- **A landing of its own for the System Events read.** Decision 1.
 - **A long-running poller of the slot** (*the memo* §4, option 3). It cannot fix L1: the slot already holds the later phrase.
 - **Changing the windows** (option 4). It hides the fault, and splitting a focus move from its status changes the item.
-- **Fuzzy matching by a ratio** (say, 85% similar). A ratio lets short words drift ("Page 11" and "Page 12" are 86% alike). Per-word edits with exact short words and digits do not.
+- **Fuzzy matching by a ratio** (say, 85% similar). A ratio lets short words drift ("Page 11" and "Page 12" are 86% alike). Per-word edits with exact short words, digits and last letters do not.
 - **Language correction on, or custom words.** Decision 3.
+- **Compiling the helper in the fixture.** It would sit in the slot (decision 9).
 - **Reading every attempt, kept or not.** A first-try pass has nothing to explain, and its clip is deleted.
 - **Holding faults on NVDA.** NVDA's log is not polled (*the memo* §1.3).
 
 ## Design
 
-### Landing 0
-
-- `tests/sr/record.ts`: `panelText(run = osascript)`, the script of decision 1, bounded at 5 s; `recordingJson` takes `panelText`.
-- `tests/sr/fixtures.ts`: in the `sr` fixture, after `use(sr)`, on a probe run under VoiceOver with a recording, on the shard's first three recorded attempts, `recording.panelText = await panelText()`, with `atMs` from the first frame.
-- The shard state (`022av`) gains `panelReads`.
-
 ### Landing 1
 
-- `tests/sr/ocr.m` (new): reads PNG paths from its arguments; for each prints `<path>\t<text>`, lines joined as decision 5 says; on its first line prints the revision and macOS version. Revision 3, accurate, `en-US`, correction off.
-- `tests/sr/captions.ts` (new): `bandFrames(clip, window)`, `findCaptions(frames)` (pure: holds, differs, ink, opening), `writePng(frame, path)`, `ocrHelper()` (compile once, bounded), `readCaptions(attempt, windows, bounds)`, `captionsJson(…)`. Constants: the band, `HOLD_FRAMES` 3, `PIXEL_DELTA` 40, `PIXEL_COUNT` 150, `LEAD_IN_MS` 500, `CAPTIONS_MS` 20 s, `CAPTIONS_BUDGET_MS` 120 s, `COMPILE_MS` 60 s.
-- `tests/sr/captions-match.ts` (new, imports only `rules.ts`): `cleanCaption()`, `holds(caption, text, without)`, `resolves(window, fault)`, decisions 7 and 8.
-- `tests/sr/rules.ts`: L1, F1, O1 and B1 attach the judged array (not enumerable); B1 sets `then`; `text` on the four if `022af` has not landed; `Fault` gains `window?`, `without?`, `then?`.
-- `tests/sr/sr.ts`: the window map in `listen()`; `without(window, ...texts)`; `judge()` writes `window` and `without`.
+- `tests/sr/ocr.m` (new): reads PNG paths from its arguments; for each prints `<path>\t<revision>\t<text>`, lines joined as decision 5 says. Revision 3 by name, or exit non-zero naming it; accurate, `en-US`, correction off. `--check` prints the supported revisions and exits.
+- `tests/sr/ocr-build.ts` (new): compiles `ocr.m` into `node_modules/.cache/sr-ocr/ocr`, bounded, runs `--check`, and writes `ocr.json` (decision 4's record).
+- `tests/sr/captions.ts` (new): `bandFrames(clip, window)`, `findCaptions(frames)` (pure: holds, differs, ink, opening, `sameAs`), `writePng(frame, path)`, `findHelper()`, `readCaptions(attempt, windows, bounds)`, `captionsJson(…)`. Constants: the band, `HOLD_FRAMES` 3, `PIXEL_DELTA` 40, `PIXEL_COUNT` 150, `LEAD_IN_MS` 500, `CAPTIONS_MS` 20 s, `CAPTIONS_BUDGET_MS` 120 s, `CAPTIONS_DEADLINE_MS` 34 minutes.
+- `tests/sr/captions-match.ts` (new, imports only `rules.ts`): `cleanCaption()`, `wordsMatch()`, `holds(caption, text, without)`, `resolves(window, fault, attempt)`, decisions 7 and 8.
+- `tests/sr/rules.ts`: L1, F1, O1 and B1 attach the judged array (not enumerable), set `text` on every fault they return, X0s included, and B1 sets `then`; `Fault` gains `window?`, `without?`, `then?`.
+- `tests/sr/sr.ts`: the window map in `listen()`; the focus names before each window under VoiceOver with a recording; `without(window, ...texts)`; `judge()` writes `window`, `without` and `dom`.
 - `tests/sr/pagination.sr.ts`: P2 uses `sr.without`.
-- `tests/sr/record.ts`: `finishAttempt` reads captions for a kept attempt and writes `captions.json` and the frames; the shard state gains `captionsMs`; `panelText()` and its call are removed (decision 1's branch).
-- `scripts/ci/report.ts`: `Record_` gains `results`; `captureMarks(rs)` (pure); the summary's section; `srLogs`'s `captions`.
-- `.github/workflows/matrix.yml` and its bootstrap: the two upload changes.
+- `tests/sr/record.ts`: `finishAttempt` keeps, then reads captions for a kept attempt and writes `captions.json` and the frames; the window entries carry `focusNames`; the shard state gains `captionsMs` and the step's start; `panelText()` on probe runs.
+- `tests/sr/fixtures.ts`: `panelText()`'s call; the focus names' switch passed to `Sr`.
+- `scripts/ci/report.ts`: `Record_` gains `results`; `captureMarks(rs)` (pure, reading each attempt's last `faults.json`); the summary's section; `srLogs`'s `captions`.
+- `.github/workflows/matrix.yml` and its bootstrap: the build step; the two upload changes.
 
 ### Landing 2
 
 - `tests/sr/rules.ts`: `Fault` gains `pending?: "captions"`, `resolved?`, `unresolved?`; `standing(faults)`.
 - `tests/sr/sr.ts`: `judge()` holds per decision 11; `Sr`'s options gain `captions: boolean`, true when the attempt is recorded under VoiceOver.
-- `tests/sr/fixtures.ts`: `recording` depends on `ledger`; `sr` hands `pending` over; the fixture resolves and throws.
-- `tests/sr/record.ts`: the keep rule's `held`; `finishAttempt` returns what it read; held windows first.
-- `tests/ledger.ts`, `scripts/ci/report.ts`, `tests/sr/mutations/derive.ts`: read faults through `standing()`; the summary lists resolved faults.
+- `tests/sr/fixtures.ts`: `recording` depends on `ledger`; `sr` hands `pending` and `dom` over; the fixture resolves and throws.
+- `tests/sr/record.ts`: the keep rule's `held`; `finishAttempt` returns what it read; held windows first; the budget's reserve.
+- `tests/ledger.ts`, `scripts/ci/report.ts`, `tests/sr/mutations/derive.ts`: read faults through `standing()`; the summary lists resolved faults. They rely on `022af`'s last-attachment readers.
+- `panelText()` and its call: removed, unless decision 1's amendment keeps them.
 
 ## Scope
 
-**In:** the files under Design; their unit tests (`sr-record.test.ts`, `sr-harness.test.ts`, `sr-rules.test.ts`, `workflow.test.ts`, `mutations.test.ts`, `fault-ledger.test.ts` where it reads faults, a new `sr-captions.test.ts`, and `report.test.ts`, new, or `022af`'s if it has landed); fixture crops and fixture `captions.json`s under `tests/fixtures/sr/captions/`; landing 0's one probe dispatch and its memo; the roadmap row.
+**In:** the files under Design; their unit tests (`sr-record.test.ts`, `sr-harness.test.ts`, `sr-rules.test.ts`, `workflow.test.ts`, `mutations.test.ts`, `fault-ledger.test.ts` where it reads faults, a new `sr-captions.test.ts`, and `report.test.ts`, new, or `022af`'s if it has landed); fixture crops and fixture `captions.json`s under `tests/fixtures/sr/captions/`, from this specification's evidence folder; landing 1's probe dispatch; the roadmap row.
 
 **Out:**
 
@@ -321,44 +357,50 @@ After `022af` lands. `022af` holds a fault a reader line names, to the test's en
 - **The viewport and the display** (`022as`'s open question). The band is fixed for 1024×768, and another display is not read.
 - **Audio.** The clips stay silent (*the recording memo* §3.4).
 - **Any reader line, or any change to a speech test's rules,** but P2's `sr.without`.
-- **A panel poller,** unless landing 0 answers "exposed" (decision 1).
+- **A reader of the panel's text,** unless decision 1's amendment takes one.
 
 ## Acceptance criteria
 
 Each check is written first and seen failing. The landing notes say how each failed.
 
-### Landing 0
-
-- **0.1 (unit, `sr-record.test.ts`).** `panelText()` with a fake runner: text returned and cut at 4,000 characters; an error recorded; a runner that never answers ends at 5 s. The call happens only on a probe run, under VoiceOver, not dry, with a recording, on a shard's first three recorded attempts, across a worker restart. `recording.json` carries `panelText` with `atMs`, and has no `panelText` on a push run. *Fails first:* the export is missing.
-- **0.2 (CI, the dispatch).** One probe run after landing 0 is pushed. Every VoiceOver shard that ran a test has at least one `recording.json` with `panelText`. The memo records each read beside its frame, the verdict (exposed, not exposed, unanswered) and the branch. The Landing notes repeat them.
-
 ### Landing 1
 
-- **1.1 (unit, `sr-captions.test.ts`, the band).** On synthetic grey frames: a 3-frame hold is a caption, a 2-frame hold is not; a fade that changes every frame is none; the same words redrawn after a fade are not a new caption; a change of 150 pixels or fewer is not a change; the opening caption is the last held in the lead-in; a lead-in with no hold gives no opening; ink is found on a band with text and not on a blank one. *Fails first:* the module is missing.
+- **1.1 (unit, `sr-captions.test.ts`, the band).** On synthetic grey frames: a 3-frame hold is a caption, a 2-frame hold is not; a fade that changes every frame is none; the same words redrawn after a fade are not a new caption; a change of 150 pixels or fewer is not a change; the opening caption is the last held in the lead-in; a lead-in with no hold gives no opening; ink is found on a band with text and not on a blank one; `sameAs` names an earlier caption of identical pixels in another window, and is null for a new band. *Fails first:* the module is missing.
 - **1.2 (unit, the PNG writer).** A written frame decodes back, with `ffmpeg-static`'s binary where it is fetched, to the same bytes. Skipped where the binary is absent, as `022as`'s real-binary case is.
-- **1.3 (unit, the helper, macOS only).** `ocr.m` compiles with `clang`, reports revision 3, and on at least 12 fixture band crops returns text that holds the expected words by decision 7: the composer's text-area name, P2's "Page 12, current page, button, list 6 items", P3's "Previous page, button", S8's "Route" and its toast, "Stopped", three "There is a problem, and 1 more item, group" crops, one of them read "problern" by *the memo*, and a hint cut at three lines. A blank crop returns no text. No crop's text starts with the button's glyph. The crops are cut from push run 47485634546's clips, whose artifacts expire 14 days after 2026-12-05; if they have, from the latest push run's clips of the same tests. Skipped on Linux. *Fails first:* no helper.
-- **1.4 (unit, matching).** Matches: "problern" for "problem", "Contral" for "Control", "tentry" for "entry"; "Control-Option-" and "Command-Slash" joined across a line. A lone leading "x", "×", "*" or "•" token is dropped; a word that starts with "x" is kept. No match: "Page 11" for "Page 12", "Record B" for "Record A", a four-letter word one letter off, two edits in a long word. `without` removes "Page 12 of I2" and leaves "Page 12, current page". **The guard:** over every string literal the suite's `.sr.ts` files pass to L1, F1, O1 and B1 (read as `sr-static.test.ts` reads its keys), the one-edit rule adds no holding: no text holds another under decision 7 that it does not also hold with every word exact. *Fails first:* the module is missing.
-- **1.5 (unit, `sr-harness.test.ts`, the window).** Under a fake VoiceOver reader, each L1, F1, O1 and B1 fault in `faults.json` names its `window` and `text`, and B1's its `then`. A fault on a mapped array has no `window`. `sr.without(after, "Page 12 of 12")` equals P2's old expression on fixture phrases, element for element, and carries `without`. No other field of any fault changes; NVDA and a dry run are unchanged. *Fails first:* no `window`.
-- **1.6 (unit, `sr-record.test.ts`, the attempt).** A kept attempt writes `captions.json` and its frames and attaches the JSON; a deleted attempt reads nothing. Each failure (no clip, another display, no `clang`, the helper failing, `CAPTIONS_MS`, the budget) writes `notRead`, prints one line and throws nothing. The budget holds across a worker restart in CI's shared state. The slot's sum, with `CAPTIONS_MS`, is under `ATTEMPT_MS`. *Fails first:* no `captions.json`.
-- **1.7 (unit, `report.test.ts`, the marks).** From fixture results built from *the memo*'s `captions.txt` and `verdicts.txt`: P2 VO chr r0 is marked capture, with its caption and frame; the skip link VO chr r0 (unsaid) and an error-summary L3 attempt (both) are not; an attempt with `notRead` is listed as "captions not read". The per-configuration table is the same with and without captions. *Fails first:* no section.
-- **1.8 (unit, the replay as marks).** The eight cases of decision 11, item 6, as fixture `captions.json`, `phrases.json` and `faults.json` from `captions.txt`: exactly the four are marked capture, the four are not. *Fails first:* nothing is marked.
-- **1.9 (unit, `workflow.test.ts`).** The `video-voiceover-…` upload holds `captions.json` and `captions/*.png`; `sr-voiceover-…` excludes `captions/`; `report`'s patterns are unchanged; the bootstrap matches.
+- **1.3 (unit, the helper, macOS only).** `ocr-build.ts` compiles `ocr.m` and writes `ocr.json` with every field of decision 4. The helper reports revision 3, and with revision 3 made unavailable (a test switch) it exits non-zero naming it. On the 17 crops in `tests/fixtures/sr/captions/`, copied from this specification's `crops/`, it returns text that holds the words `readings.txt` records for each, by decision 7, and none for `composer-wk-r0-clip-start`. With the band's measured left edge, no crop's text starts with the button's glyph. Skipped on Linux. *Fails first:* no helper.
+- **1.4 (unit, matching).** Matches: "problern" for "problem", "Contral" for "Control", "tentry" and "centry" for "entry"; "Control-Option-" and "Command-Slash" joined across a line. A lone leading "x", "×", "*" or "•" token is dropped; a word that starts with "x" is kept. No match: "Page 11" for "Page 12", "Record B" for "Record A", a four-letter word one letter off, two edits in a long word, and each different-word pair *the review* found but `whole`/`whose`: "messages" for "message", "projects" for "project", "deleted" for "delete", "created" for "create", "results" for "result", "buttons" for "button", "closes" for "closed", "Loading project" for "Loading projects", "Filter" for "Filters". `without` removes "Page 12 of I2" and leaves "Page 12, current page". **The guard:** the judged texts are read from a dry run's `faults.json`s (decision 6), constants and run-time values included. Among them, the tolerance makes no text hold another that it does not hold with every word exact. Over this specification's `captions.tsv` (810 captions), every holding of a judged text made only by the tolerance is listed in a fixture, each read by eye once as a misread of that very text; a holding not in the fixture fails the test; and no listed caption holds a different judged text exactly. *Fails first:* the module is missing.
+- **1.5 (unit, `sr-harness.test.ts`, the window).** Under a fake VoiceOver reader, each L1, F1, O1 and B1 fault in `faults.json` names its `window` and `text`, and B1's its `then`; their X0s carry `text`. A fault on a mapped array has no `window`. `sr.without(after, "Page 12 of 12")` equals P2's old expression on fixture phrases, element for element, and carries `without`. `faults.json` carries the attempt's DOM facts. The focus names: read from a fake page for the focused element and its named ancestors only, before the window's start, bounded at 2 s, `null` on a timeout; not read under NVDA, dry, or with no recording. No other field of any fault changes. *Fails first:* no `window`.
+- **1.6 (unit, `sr-record.test.ts`, the attempt).** A kept attempt writes `captions.json` and its frames and attaches the JSON; a deleted attempt reads nothing. Each failure (no clip, another display, no helper, revision 3 missing, `CAPTIONS_MS`, the budget, the step past 34 minutes) writes `notRead` with its reason, prints one line and throws nothing. The budget and the step's start hold across a worker restart in CI's shared state. The last 20 s of the budget are refused to unheld windows. Reading time adds to `captionsMs` and not to `overheadMs`; a 0.6 s keep still adds to `overheadMs`. The slot's sum (two `ps` reads, the first frame, the stop, the keep and `CAPTIONS_MS`) is 80 s, under `ATTEMPT_MS`, with no compile in it. *Fails first:* no `captions.json`.
+- **1.7 (unit, `report.test.ts`, the marks).** From fixture results built from *the memo*'s `captions.txt` and `verdicts.txt`: P2 VO chr r0 is marked capture, with its caption and frame; the skip link VO chr r0 (unsaid) and an error-summary L3 attempt (both) are not; an attempt with `notRead` is listed as "captions not read" with its reason. `captureMarks` reads an attempt's last `faults.json` when the first is "[]". The per-configuration table is the same with and without captions. *Fails first:* no section.
+- **1.8 (unit, the replay as marks).** The eight cases of decision 11, item 6, as fixture `captions.json` (with their focus names), `phrases.json` and `faults.json` from `captions.txt` and `crops/`: exactly the four are marked capture, the four are not. *Fails first:* nothing is marked.
+- **1.9 (unit, `workflow.test.ts`).** The build step comes before the test step, with `timeout-minutes: 2` and `continue-on-error: true`; the `video-voiceover-…` upload holds `captions.json` and `captions/*.png`; `sr-voiceover-…` excludes `captions/`; `report`'s patterns are unchanged; the bootstrap matches.
 - **1.10 (local gates).** `bun test ./tests/unit`, `bun run check`, `bun run lint`, `release-check --before-ci`. The dry speech suite in both browsers with `SR_RECORD` unset: 87 of 87, no `captions.json`. With `SR_RECORD=all SR_RECORD_SOURCE=pattern`, WebKit: 87 of 87 pass, each attempt has a `captions.json` or a `notRead`, and no verdict differs from the run without.
-- **1.11 (CI, the first push run after landing 1).** Every kept VoiceOver attempt has a `captions.json` or a `notRead` reason. Every shard ends inside 40 minutes. The summary lists capture marks. The Landing notes record, per shard: kept attempts read, captions, reading time, the budget's use; the median OCR time a caption on the runner; and the failed and flaky counts per pair beside the previous push run's, inside `022as`'s band of two. A reviewer who wrote neither this nor the build reads 20 frames against their `text` and records how many agree.
-- **1.12 (CI, the first probe run after landing 1).** Of the phrases the log holds in passing probe windows, and which the opening caption does not hold, the share a caption in the window holds by decision 7. Recorded in Landing notes as the reader's recall. It bounds how often landing 2 can resolve, not whether it can resolve falsely.
+- **1.11 (CI, the first push run after landing 1).** Every kept VoiceOver attempt has a `captions.json` or a `notRead` reason. Every shard's test step ends inside 40 minutes. The summary lists capture marks and "captions not read" lines. The Landing notes record, per shard: kept attempts read, captions, reading time, the budget's use, the step's minutes; the median OCR time a caption on the runner; `ocr.json`'s record; and the failed and flaky counts per pair beside the previous push run's, inside `022as`'s band of two. A reviewer who wrote neither this nor the build reads 20 frames against their `text` and records how many agree.
+- **1.12 (CI, the first probe run after landing 1).** It answers decision 1: every VoiceOver shard that ran a test has at least one `recording.json` with `panelText`; each read is set beside its frame; the verdict (exposed, not exposed, unanswered) and the branch go in Landing notes. It also records the reader's recall: of the phrases the log holds in passing probe windows, and which the opening caption does not hold, the share a caption in the window holds by decision 7. Recall bounds how often landing 2 can resolve, not whether it can resolve falsely.
+- **1.13 (unit, `sr-record.test.ts`, `panelText`).** With a fake runner: text returned and cut at 4,000 characters; an error recorded; a runner that never answers ends at 5 s. The call happens only on a probe run, under VoiceOver, not dry, with a recording, on a shard's first three recorded attempts, across a worker restart. `recording.json` carries `panelText` with `atMs`, and has none on a push run. *Fails first:* the export is missing.
 
 ### Landing 2
 
-- **2.1 (unit, `sr-harness.test.ts`, holding).** Under a fake VoiceOver reader with a recording: a call of presence faults alone is held, not thrown, and marked `pending`; a call with any X0, count-rule fault, O2, O3, T1, T2, C1, C2 or DOM fact beside them throws at once and holds nothing; with no recording, under NVDA, and dry, every call throws as today; a reader line's held fault (`022af`) and a pending one sit in one call as each decides. *Fails first:* the call throws.
-- **2.2 (unit, the replay).** The eight cases of decision 11, item 6: P2 VO chr r0, the composer VO wk r0, P3 VO wk r0 and S8 VO wk r0 resolve, each with its caption and frame; the skip link VO chr r0, S3 VO wk r0, S8 VO chr r0 and the spinner VO chr r0 stay, each with its reason. *Fails first:* all eight fault.
-- **2.3 (unit, the opening caption).** A text the opening caption holds is never resolved, though a later caption holds it (the flicker case, and the spinner's and S3's shapes); no opening caption, or an unread one, resolves nothing; a caption beginning before `startMs` or after `endMs` resolves nothing; B1 resolves only in order.
+- **2.1 (unit, `sr-harness.test.ts`, holding).** Under a fake VoiceOver reader with a recording: a call of presence faults alone is held, not thrown, and marked `pending`; a call with any X0, count-rule fault, O2, O3, T1, T2, C1 or C2 beside them throws at once and holds nothing; with no recording, under NVDA, and dry, every call throws as today; a reader line's held fault (`022af`) and a pending one sit in one call as each decides. *Fails first:* the call throws.
+- **2.2 (unit, the replay).** The eight cases of decision 11, item 6, under all of decision 8's conditions: P2 VO chr r0, the composer VO wk r0, P3 VO wk r0 and S8 VO wk r0 resolve, each with its caption and frame; the skip link VO chr r0, S3 VO wk r0, S8 VO chr r0 and the spinner VO chr r0 stay, each with its reason. The composer's focus names are read from the built page (the composer's groups are unnamed, `field.svelte:88`, `input-group.svelte:20`), not assumed. *Fails first:* all eight fault.
+- **2.3 (unit, what never resolves).** Each of these keeps its fault:
+  - a text the opening caption holds, though a later caption holds it too (the flicker case, and the spinner's and S3's shapes);
+  - no opening caption, or an unread one; focus names `null`;
+  - a caption beginning before `startMs` or after `endMs`;
+  - **the misread opening:** an opening crop whose fixture text is misread so as not to hold X, and a later caption of the same pixels read well;
+  - **the carry-over:** a text an earlier window's caption or log phrase holds, captioned again in the window;
+  - **S9's shape:** B1 with `first` "Delete project", the name of the button focused as the window opens, captioned at 0.3 s before the toast;
+  - **T3's shape:** F1 "Filters", the name of the list around the focused remove button, captioned in the window; and the same with the DOM fact failed;
+  - F1 or O1 with no DOM fact recorded, or with one that fails (the composer's "Send message, button" with focus left on the button);
+  - **B1's `then` only in the opening caption,** with `first` captioned in the window; and B1 with no caption of `then` in the window; and `then` captioned before `first`.
+  *Fails first:* each resolves without decision 8's conditions.
 - **2.4 (unit, never held).** L2, L3, L4, U1, and L2's and L3's follow-on X0s, read only the log, even beside a holdable L1 in the same call.
-- **2.5 (unit, fail-safe).** A pending fault stands, and the test fails with the judge's message and the reason, when: the clip is missing; the breaker tripped during the attempt; the display is not 1024×768; the helper is missing; `CAPTIONS_MS` or the budget runs out; the window is derived. *Fails first:* no teardown verdict.
-- **2.6 (local, Playwright, the order).** A throwaway test file and a throwaway ledger line (both deleted), with `SR_RECORD_SOURCE=pattern` and a fake reader: an unresolved pending fault fails the test at the recording's teardown, and the ledger fixture, torn down after, sees that failure and the last `faults.json`; a resolved one passes, and its clip is kept as `held`. Proven by mutation: with `recording`'s dependency on `ledger` removed, the ledger fixture sees the earlier `faults.json`.
+- **2.5 (unit, fail-safe).** A pending fault stands, and the test fails with the judge's message and the reason, when: the clip is missing; the breaker tripped during the attempt; the display is not 1024×768; the helper is missing; revision 3 is missing; `CAPTIONS_MS`, the budget or the 34-minute deadline runs out; the window is derived. *Fails first:* no teardown verdict.
+- **2.6 (local, Playwright, the order).** A throwaway test file and a throwaway ledger line (both deleted), with `SR_RECORD_SOURCE=pattern` and a fake reader: an unresolved pending fault fails the test at the recording's teardown, and the ledger fixture, torn down after, sees that failure and the last `faults.json`; a resolved one passes, and its clip is kept as `held`. Proven by mutation: with `recording`'s dependency on `ledger` removed, the ledger fixture sees the pending `faults.json`. Run on `022af`'s last-attachment `faultsOf`, without which the mutation proves nothing.
 - **2.7 (unit, the readers of faults).** `standing()` drops resolved faults. The ledger's matcher, `srLogs`'s rule list and `verdict()` read through it: a resolved F1 beside a standing L3 counts as L3 alone. The summary lists resolved faults as "resolved: capture".
 - **2.8 (local gates).** As 1.10, and `mutations.test.ts` with each set's `expected.json` unchanged.
-- **2.9 (CI, the first push run after landing 2).** In the six cells P2 VO chr, P2 VO wk, the composer VO chr, the composer VO wk, P3 VO wk and S8 VO wk, no attempt fails on a fault its captions show; each resolution is in `faults.json` with its frame. The nine cells *the memo* found unsaid still fail, none resolved: the app-shell and marketing-bar skip links in both pairs, S3 VO wk, S8 VO chr, the spinner VO chr, and page-states in both pairs. Every shard ends inside 40 minutes, each shard's time set beside landing 1's first run.
-- **2.10 (review of that run).** A reviewer who wrote neither this nor the build reads every resolution's frames in that run, against `022af` decision 3's "what a clip must show", and records each as agreed or not. One not agreed is a finding that holds the landing.
+- **2.9 (CI, the first push run after landing 2).** In the six cells P2 VO chr, P2 VO wk, the composer VO chr, the composer VO wk, P3 VO wk and S8 VO wk, no attempt fails on a fault its captions show; each resolution is in `faults.json` with its frame. The nine cells *the memo* found unsaid still fail, none resolved: the app-shell and marketing-bar skip links in both pairs, S3 VO wk, S8 VO chr, the spinner VO chr, and page-states in both pairs. Every shard's test step ends inside 40 minutes, each set beside landing 1's first run.
+- **2.10 (review of that run).** Within 14 days of the run, a reviewer who wrote neither this nor the build reads every resolution's frames in that run, against `022af` decision 3's "what a clip must show" and decision 8 here, and records each as agreed or not. The run's memo copies those frames. One not agreed is a finding that holds the landing.
 
 ### Both
 
@@ -366,6 +408,24 @@ Each check is written first and seen failing. The landing notes say how each fai
 
 ## Open questions
 
-None for the owner. Screen-reader choices are the design lead's (roadmap §6 Q12). Landing 0's probe dispatch is an agent's to run (§6 Q9, Q12).
+None for the owner. Screen-reader choices are the design lead's (roadmap §6 Q12). The probe dispatch is an agent's to run (§6 Q9, Q12).
+
+## Review response
+
+The spec review, 2026-12-05, approved with changes: 1 High, 5 Medium, 7 Low. The design lead's rulings (2026-12-05, roadmap §6 Q12) settle each; no owner question arises. Every finding is applied above.
+
+1. **High, speech queued before the action resolving a fault.** Applied as the reviewer proposed. Decision 8 gains conditions 5 to 7: a text held by any earlier caption or earlier log phrase of the attempt, or by the window's focus names (the focused element and its named ancestors, read at the window's start, decision 6), never resolves; F1 and O1 also need at least one recorded DOM fact, every one holding. Decision 8 states what remains. Criterion 2.3 gains the carry-over, S9's and T3's shapes, and the DOM-fact cases; criterion 2.2 confirms the four replay cases still resolve, the composer's ancestors read, not assumed.
+2. **Medium, a misread opening caption making a resolution.** Ruled: "differs" is decided by pixels as well as text. Decision 8, condition 4: a caption whose band does not differ from the opening caption's, or from any earlier caption's, resolves nothing (`sameAs`, decision 5). Decision 7's and decision 11's claims are corrected. Criterion 2.3 gains the misread-opening case. EXECUTED (`readings.txt`): the misread "problern" crop and the well-read "problem" crop are different frames (1,127 pixels apart), so the pixel test does not hide real new speech.
+3. **Medium, B1's `then` unconstrained.** Ruled: `then` must be captioned in the window, after `first`. Decision 8's B1 rule takes the reviewer's three parts. Criterion 2.3 gains `then` only in the opening, `then` not captioned, and `then` before `first`.
+4. **Medium, the guard checking the wrong set.** Ruled: the one edit may not touch a word's last letter (decision 7, step 4), which parts eleven of the twelve pairs the reviewer found; `whole`/`whose` remains, and neither is judged. The guard collects judged texts from a dry run, since the four rules now put `text` on their X0s (decision 6), and runs the matcher over the 810 captions of both push runs, the memo's 748 among them, cut into this specification's evidence folder before the clips expire. Criterion 1.4 gains the neighbour pairs as "no match".
+5. **Medium, the compile outside the slot's sum.** Ruled: the helper is compiled in a workflow step before the test step, `continue-on-error`, bounded at 2 minutes (decision 3). The slot's sum is 80 s with no compile in it (decision 9; criterion 1.6). Criterion 1.9 holds the step.
+6. **Medium, the deadline margin.** Ruled: no captions are read once the test step has run 34 minutes; `notRead` says "the shard's deadline", and the summary's "captions not read" line lists it (decisions 9 and 10; criteria 1.6, 1.7 and 2.5). Decision 9's arithmetic is redone on that bound.
+7. **Low, landing 0.** Ruled: folded into landing 1. `panelText()` is built in landing 1 for probe runs only; criterion 1.12's probe run answers whether the panel's text is exposed; the specification branches on that answer before landing 2, and an "exposed" reader is taken only after a comparison run (decision 1). The answer is judged with landing 1's own `holds()`.
+8. **Low, DOM facts are not faults in a real run.** Applied. Decision 11's wording is corrected, and the recorded facts are decision 8's condition 7. Criterion 2.1 drops the impossible case.
+9. **Low, reading time counted twice.** Applied. Reading time counts in `captionsMs` only, and the keep is timed before the reading (decision 9; criterion 1.6).
+10. **Low, landing 2 rests on `022af`'s last-attachment readers.** Applied. The header's Depends and landing 2's Design name it; criterion 2.6 runs on it. Landing 1's `captureMarks` reads each attempt's last `faults.json` itself (decision 10; criterion 1.7).
+11. **Low, the engine's record.** Applied. `ocr.json` and every `captions.json` record the runner image, the macOS version, `clang`'s and the SDK's versions, and the source's and binary's SHA-256 (decision 4). The helper exits non-zero if revision 3 is missing, never falls back, and reports the revision each request ran with (decision 3; criteria 1.3 and 2.5). Decision 4 also takes the reviewer's reading of §4.6: not engaged; the bar is a record.
+12. **Low, two dates.** Applied. Criterion 1.3's crops, and the 810 captions for the guard, were cut on 2026-12-05 from push runs 47485634546 and 47527873694 into this specification's evidence folder, before the clips expire on 2026-12-19. Criterion 2.10's reader reads within 14 days, and the run memo copies the frames (decision 12).
+13. **Low, the rule this changes, and the budget's order.** Applied. The Kind line and decision 11 say landing 2 amends `022q` decision 7; landing 2's Landing notes and the roadmap row will point to it. The last `CAPTIONS_MS` of the budget is kept for held windows (decision 9).
 
 ## Landing notes
