@@ -29,6 +29,7 @@ import {
 } from "node:fs";
 import path from "node:path";
 import { chromium, type Page } from "@playwright/test";
+import prettier from "prettier";
 import { firstStage, THUMB_STATE } from "../../src/lib/site/example-order.ts";
 import { isListed } from "../../src/lib/site/items.ts";
 import { readTokens } from "../tokens.ts";
@@ -764,13 +765,15 @@ try {
   for (const name of names) manifest[name] = thumbnailHash(ROOT, name);
   writeFileSync(
     cropsPath,
-    JSON.stringify(
-      Object.fromEntries(
-        Object.entries(crops).sort(([a], [b]) => a.localeCompare(b)),
+    // In the repository's own JSON form, so the lint reads it as written.
+    await prettier.format(
+      JSON.stringify(
+        Object.fromEntries(
+          Object.entries(crops).sort(([a], [b]) => a.localeCompare(b)),
+        ),
       ),
-      null,
-      2,
-    ) + "\n",
+      { parser: "json" },
+    ),
   );
   writeFileSync(
     sizesPath,

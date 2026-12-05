@@ -77,8 +77,8 @@
       <a href="#sunken" class={link}
         ><code class="whitespace-nowrap">sunken</code></a
       >
-      is the ground below the page, for a well or an inset region. With
-      Tailwind, paint it with the theme's
+      is the ground below the page, for a well or an inset region. With Tailwind,
+      paint it with the theme's
       <code class="whitespace-nowrap">surface-sunken</code>
       utility, not <code class="whitespace-nowrap">bg-sunken</code>: it gives
       back the theme's text roles, which a colour field changes, then paints the
@@ -98,8 +98,8 @@
       controls, badges and charts on a
       <code class="whitespace-nowrap">surface-plain</code>
       card inside the well: on <code class="whitespace-nowrap">sunken</code>
-      their colours fall below their minimums in light. The restricted pairs are
-      listed under
+      their colours fall below their minimums in light. The restricted pairs are listed
+      under
       <a href="/foundations/colour/#contrast" class={link}>Colour › Contrast</a
       >.
     </p>
