@@ -11,6 +11,7 @@ import {
   activate,
   COMPOSITION_VIEW_LIST,
   COMPOSITIONS,
+  cssColour,
   GROUND,
   hexToRgb,
   open,
@@ -200,11 +201,8 @@ test.describe("5. the stage card", () => {
     await expect(lines).toHaveText(
       "Could not reach the sandbox. Check the connection and run it again.",
     );
-    const colours = await lines.evaluate((li) => [
-      getComputedStyle(li).color,
-      getComputedStyle(li).getPropertyValue("--destructive").trim(),
-    ]);
-    expect(colours[0]).toBe(hexToRgb(colours[1]!));
+    const colour = await lines.evaluate((li) => getComputedStyle(li).color);
+    expect(colour).toBe(hexToRgb(await cssColour(lines, "--destructive")));
     await expect(card.locator('[data-stage-card="status"]')).toHaveText(
       "Run failed.",
     );
@@ -569,23 +567,22 @@ async function signature(page: Page): Promise<string | null> {
  * earlier read can see the box before the scroll.
  */
 async function focusProblem(page: Page): Promise<string | null> {
-  return page.evaluate(async () => {
+  const ringed = await page.evaluateHandle(async () => {
     await new Promise((r) =>
       requestAnimationFrame(() => requestAnimationFrame(r)),
     );
     const focused = document.activeElement as HTMLElement;
-    const ringed = (
+    return (
       focused.getAttribute("data-slot") === "code-block-content"
         ? focused.closest('[data-slot="code-block"]')
         : focused
     ) as HTMLElement;
+  });
+  // 022ar: the ring the element sits in, resolved where it is read.
+  const ringColour = hexToRgb(await cssColour(ringed, "--ring"));
+  return ringed.evaluate((ringed, ringColour) => {
+    const focused = document.activeElement as HTMLElement;
     const style = getComputedStyle(ringed);
-    const ring = style.getPropertyValue("--ring").trim();
-    const probe = document.createElement("span");
-    probe.style.color = ring;
-    document.body.append(probe);
-    const ringColour = getComputedStyle(probe).color;
-    probe.remove();
     if (
       style.outlineStyle !== "solid" ||
       style.outlineWidth !== "2px" ||
@@ -599,7 +596,7 @@ async function focusProblem(page: Page): Promise<string | null> {
     if (r.bottom <= b.bottom)
       return `hidden under the bar: ${r.bottom} ≤ ${b.bottom}`;
     return null;
-  });
+  }, ringColour);
 }
 
 // Criterion 9: the keyboard walk, forward and back, at 1440 and at 320.
@@ -678,17 +675,12 @@ test("the bar stays at the top over the proof band and the footer, marked data-s
     expect((await bar.boundingBox())!.y).toBe(0);
   }
   expect((await bar.boundingBox())!.height).toBe(72);
-  const [link, foreground] = await bar
+  const link = await bar
     .getByRole("navigation", { name: "Main" })
     .getByRole("link")
     .first()
-    .evaluate((a) => [
-      getComputedStyle(a).color,
-      getComputedStyle(document.documentElement)
-        .getPropertyValue("--foreground")
-        .trim(),
-    ]);
-  expect(link).toBe(hexToRgb(foreground!));
+    .evaluate((a) => getComputedStyle(a).color);
+  expect(link).toBe(hexToRgb(await cssColour(page, "--foreground")));
 });
 
 // 010 decision 9 and review finding 5: one h1, the hero's; the rest h2.

@@ -7,7 +7,14 @@ import { expect, test } from "../test.ts";
 import { projectLabel } from "./scheme.ts";
 import { contrastRatio } from "../../scripts/contrast.ts";
 import { DOORS } from "../../src/lib/site/doors.ts";
-import { COMPONENT_PAGES, hexToRgb, open, settled, SITEMAP } from "./pages.ts";
+import {
+  COMPONENT_PAGES,
+  cssColour,
+  hexToRgb,
+  open,
+  settled,
+  SITEMAP,
+} from "./pages.ts";
 
 /**
  * 015's own pages. A later specification's pages (017's Brand pages hold
@@ -27,15 +34,13 @@ function rgbToHex(rgb: string): string {
   );
 }
 
-async function cssVarAt(
+/** A colour token resolved on the first match of `selector`, as hex (022ar). */
+async function colourAt(
   page: Page,
   selector: string,
   name: string,
 ): Promise<string> {
-  return page
-    .locator(selector)
-    .first()
-    .evaluate((el, n) => getComputedStyle(el).getPropertyValue(n).trim(), name);
+  return cssColour(page.locator(selector).first(), name);
 }
 
 test.describe("015 criterion 10: the doors, against the Google echo", () => {
@@ -190,8 +195,8 @@ test.describe("015 criterion 10: the doors, against the Google echo", () => {
     const outline = await disc.evaluate(
       (el) => getComputedStyle(el).outlineColor,
     );
-    const ring = await cssVarAt(page, "html", "--surface-ring");
-    const canvas = await cssVarAt(page, "html", "--background");
+    const ring = await colourAt(page, "html", "--surface-ring");
+    const canvas = await colourAt(page, "html", "--background");
     expect(outline).toBe(hexToRgb(ring));
     expect(
       contrastRatio(rgbToHex(outline), canvas.slice(0, 7)),
@@ -284,14 +289,11 @@ test.describe("015 criterion 11: the red door, against the error reading", () =>
         "aria-current",
         p === "/components/" ? "page" : "true",
       );
-      const [colour, underline, fg] = await link.evaluate((el) => {
+      const [colour, underline] = await link.evaluate((el) => {
         const s = getComputedStyle(el);
-        return [
-          s.color,
-          s.textDecorationColor,
-          getComputedStyle(el).getPropertyValue("--foreground").trim(),
-        ];
+        return [s.color, s.textDecorationColor];
       });
+      const fg = await cssColour(link, "--foreground");
       expect(colour).toBe(hexToRgb(fg));
       expect(underline).toBe(hexToRgb(fg));
     }
@@ -310,10 +312,8 @@ test.describe("015 criterion 11: the red door, against the error reading", () =>
         continue;
       }
       for (const h of await heads.all()) {
-        const [c, fg] = await h.evaluate((el) => [
-          getComputedStyle(el).color,
-          getComputedStyle(el).getPropertyValue("--foreground").trim(),
-        ]);
+        const c = await h.evaluate((el) => getComputedStyle(el).color);
+        const fg = await cssColour(h, "--foreground");
         if (c !== hexToRgb(fg)) wrong.push(`${p}: ${c}`);
       }
     }
@@ -337,7 +337,7 @@ test.describe("015 criterion 12: the landings and the mark", () => {
       await open(page, b.path);
       const band = page.locator('[data-slot="band"]');
       await expect(band).toHaveClass(new RegExp(`\\bfield-${b.n}\\b`));
-      const legend = await cssVarAt(page, "html", `--field-${b.n}-foreground`);
+      const legend = await colourAt(page, "html", `--field-${b.n}-foreground`);
       const title = band.locator("h1");
       await expect(title).toHaveCSS("color", hexToRgb(legend));
       const r = await band.evaluate((el) => {
@@ -355,23 +355,16 @@ test.describe("015 criterion 12: the landings and the mark", () => {
           ).length,
           glassText: [
             ...el.querySelectorAll(".glass p, .glass dt, .glass dd"),
-          ].map((t) => [
-            getComputedStyle(t).color,
-            getComputedStyle(document.documentElement)
-              .getPropertyValue("--foreground")
-              .trim(),
-            getComputedStyle(document.documentElement)
-              .getPropertyValue("--muted-foreground")
-              .trim(),
-          ]),
+          ].map((t) => getComputedStyle(t).color),
         };
       });
       expect(r.glass > 0).toBe(b.glass);
       expect(r.controls).toEqual(Array(b.controls).fill(true));
       expect(r.stops).toEqual(Array(b.stops).fill(true));
       expect(r.svg).toBe(0);
-      for (const [colour, fg, muted] of r.glassText)
-        expect([hexToRgb(fg), hexToRgb(muted)]).toContain(colour);
+      const fg = hexToRgb(await cssColour(page, "--foreground"));
+      const muted = hexToRgb(await cssColour(page, "--muted-foreground"));
+      for (const colour of r.glassText) expect([fg, muted]).toContain(colour);
     });
   }
 
@@ -382,7 +375,7 @@ test.describe("015 criterion 12: the landings and the mark", () => {
     const lockup = page.locator('[data-slot="band"] [data-slot="lockup"]');
     await expect(lockup).toHaveCount(1);
     const legend = hexToRgb(
-      await cssVarAt(page, "html", "--field-3-foreground"),
+      await colourAt(page, "html", "--field-3-foreground"),
     );
     await expect(lockup).toHaveCSS("color", legend);
     const dots = await lockup

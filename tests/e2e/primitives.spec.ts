@@ -19,7 +19,7 @@ import {
   ITEMS_006,
   ITEMS_007,
   ITEMS_002,
-  cssVar,
+  cssColour,
   open,
   settled,
   componentPath,
@@ -299,7 +299,7 @@ test.describe("invalid borders", () => {
       page,
     }) => {
       await open(page, componentPath(item));
-      const destructive = await cssVar(page, "--destructive");
+      const destructive = await cssColour(page, "--destructive");
       // The code input's border is on its cells, driven by the hidden input.
       const control =
         item === "input-otp"
@@ -338,8 +338,8 @@ test.describe("elevation and scrim", () => {
     const content = page.locator('[data-slot="alert-dialog-content"]');
     await expect(content).toBeVisible();
     await settled(page);
-    const scrim = await cssVar(page, "--scrim");
-    const line = await cssVar(page, "--elevation-line");
+    const scrim = await cssColour(page, "--scrim");
+    const line = await cssColour(page, "--elevation-line");
     const o = await overlay.evaluate((el) => ({
       bg: getComputedStyle(el).backgroundColor,
       filter: getComputedStyle(el).backdropFilter,
@@ -364,7 +364,7 @@ test.describe("elevation and scrim", () => {
       `box-shadow ${shadow} holds ${line}`,
     ).toBe(true);
     if (scheme(info) === "dark") {
-      const background = await cssVar(page, "--background");
+      const background = await cssColour(page, "--background");
       const s = hexChannels(scrim);
       const scrimHex = `${toHex(s)}${Math.round(s.a * 255)
         .toString(16)
@@ -389,7 +389,7 @@ test.describe("elevation on the menu and the scrim on the sheet", () => {
     const menu = page.locator('[data-slot="dropdown-menu-content"]');
     await expect(menu).toBeVisible();
     await settled(page);
-    const line = await cssVar(page, "--elevation-line");
+    const line = await cssColour(page, "--elevation-line");
     const shadow = await menu.evaluate((el) => getComputedStyle(el).boxShadow);
     const l = hexChannels(line);
     const colours = [...shadow.matchAll(/rgba?\([^)]*\)/g)].map((m) =>
@@ -412,7 +412,7 @@ test.describe("elevation on the menu and the scrim on the sheet", () => {
     const overlay = page.locator('[data-slot="sheet-overlay"]');
     await expect(page.locator('[data-slot="sheet-content"]')).toBeVisible();
     await settled(page);
-    const scrim = await cssVar(page, "--scrim");
+    const scrim = await cssColour(page, "--scrim");
     const o = await overlay.evaluate((el) => ({
       bg: getComputedStyle(el).backgroundColor,
       filter: getComputedStyle(el).backdropFilter,

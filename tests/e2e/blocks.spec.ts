@@ -14,7 +14,7 @@ import { adaptsIn } from "./engines.ts";
 import { scheme } from "./scheme.ts";
 import {
   activate,
-  cssVar,
+  cssColour,
   hexToRgb,
   PAGES_003,
   PRODUCT_HOME_STOPS_NARROW,
@@ -342,7 +342,7 @@ test.describe("settings", () => {
     await expect(settingsStatus(page)).toBeVisible();
     await expect(settingsStatus(page)).toHaveCSS(
       "color",
-      hexToRgb(await cssVar(page, "--success")),
+      hexToRgb(await cssColour(page, "--success")),
     );
     await expect(discard(page)).toHaveCount(0);
   });
@@ -497,7 +497,7 @@ test.describe("page states", () => {
     const red: string[] = [];
     for (const view of VIEWS.filter((v) => v.block === "page-states")) {
       await openView(page, view.path);
-      const destructive = hexToRgb(await cssVar(page, "--destructive"));
+      const destructive = hexToRgb(await cssColour(page, "--destructive"));
       const hits = await page.evaluate(
         (colour) =>
           [...document.querySelectorAll("body *")]
@@ -1096,7 +1096,7 @@ test.describe("the app shell", () => {
       const row = header.locator("> div").first();
       expect((await box(row)).height).toBe(64);
       await expect(header).toHaveCSS("border-bottom-width", "1px");
-      const line = hexToRgb(await cssVar(page, "--groove-line"));
+      const line = hexToRgb(await cssColour(page, "--groove-line"));
       // The hairline is a translucent ink: its computed colour carries the
       // token's channels with its alpha.
       const colour = await header.evaluate(
@@ -1285,7 +1285,7 @@ test.describe("the app shell", () => {
     }
     await expect(links.first()).toHaveCSS(
       "color",
-      hexToRgb(await cssVar(page, "--foreground")),
+      hexToRgb(await cssColour(page, "--foreground")),
     );
   });
 });
@@ -1350,7 +1350,7 @@ test.describe("the chat", () => {
       .first();
     await expect(bubble).toHaveCSS(
       "background-color",
-      hexToRgb(await cssVar(page, "--muted")),
+      hexToRgb(await cssColour(page, "--muted")),
     );
     const column = page.locator('[data-slot="chat-column"]');
     const [width, ch] = await column.evaluate((el) => {

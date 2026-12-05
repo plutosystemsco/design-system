@@ -14,7 +14,7 @@ import { adaptsIn } from "./engines.ts";
 import { scheme } from "./scheme.ts";
 import {
   activate,
-  cssVar,
+  cssColour,
   hexToRgb,
   open,
   settled,
@@ -65,14 +65,14 @@ async function expectElevation(
     .map((l) => l.trim())
     .filter((l) => !/\) 0px 0px 0px 0px$/.test(l));
   expect(layers, shadow).toHaveLength(2);
-  expect(holdsColour(layers[0], await cssVar(page, "--elevation-line"))).toBe(
-    true,
-  );
+  expect(
+    holdsColour(layers[0], await cssColour(page, "--elevation-line")),
+  ).toBe(true);
   expect(layers[0]).toMatch(/\b0px 0px 0px 1px$/);
   expect(layers[1]).toMatch(/\b0px 12px 32px 0px$/);
   if (theme === "light")
     expect(
-      holdsColour(layers[1], await cssVar(page, "--elevation-shadow")),
+      holdsColour(layers[1], await cssColour(page, "--elevation-shadow")),
     ).toBe(true);
   else expect(layers[1]).toMatch(/rgba\(\d+, \d+, \d+, 0\)/);
   expect(await computed(locator, "border-top-width")).toBe("0px");
@@ -83,7 +83,7 @@ async function expectScrim(page: Page, overlay: Locator): Promise<void> {
   expect(
     holdsColour(
       await computed(overlay, "background-color"),
-      await cssVar(page, "--scrim"),
+      await cssColour(page, "--scrim"),
     ),
   ).toBe(true);
   expect(await computed(overlay, "backdrop-filter")).toBe("none");
@@ -91,7 +91,7 @@ async function expectScrim(page: Page, overlay: Locator): Promise<void> {
 
 /** The ring outline on the element, as 001 draws it. */
 async function expectRing(page: Page, locator: Locator): Promise<void> {
-  const ring = hexToRgb(await cssVar(page, "--ring"));
+  const ring = hexToRgb(await cssColour(page, "--ring"));
   const outline = await locator.evaluate((el) => {
     const s = getComputedStyle(el);
     return [s.outlineStyle, s.outlineWidth, s.outlineColor];
@@ -175,10 +175,10 @@ test.describe("N1. the menu", () => {
     await expect(first).toBeFocused();
     await expect(first).toHaveAttribute("data-highlighted", "");
     expect(await computed(first, "background-color")).toBe(
-      hexToRgb(await cssVar(page, "--accent")),
+      hexToRgb(await cssColour(page, "--accent")),
     );
     expect(await computed(first, "color")).toBe(
-      hexToRgb(await cssVar(page, "--accent-foreground")),
+      hexToRgb(await cssColour(page, "--accent-foreground")),
     );
     await expectRing(page, first);
     // An unhighlighted item has no ground.
@@ -191,16 +191,16 @@ test.describe("N1. the menu", () => {
     );
     await expect(destructive).toHaveCount(1);
     expect(await computed(destructive, "color")).toBe(
-      hexToRgb(await cssVar(page, "--destructive")),
+      hexToRgb(await cssColour(page, "--destructive")),
     );
     await expect(destructive.locator("svg")).toHaveCount(1);
     await destructive.hover();
     await expect(destructive).toHaveAttribute("data-highlighted", "");
     expect(await computed(destructive, "background-color")).toBe(
-      hexToRgb(await cssVar(page, "--accent")),
+      hexToRgb(await cssColour(page, "--accent")),
     );
     expect(await computed(destructive, "color")).toBe(
-      hexToRgb(await cssVar(page, "--destructive")),
+      hexToRgb(await cssColour(page, "--destructive")),
     );
 
     // The separator: the hairline in --border, 1 px.
@@ -209,7 +209,7 @@ test.describe("N1. the menu", () => {
     expect(
       holdsColour(
         await computed(separator, "border-top-color"),
-        await cssVar(page, "--border"),
+        await cssColour(page, "--border"),
       ),
     ).toBe(true);
     expect(await computed(separator, "background-color")).toBe(
@@ -511,7 +511,7 @@ test.describe("N4. the breadcrumb", () => {
     expect(await current.getAttribute("role")).toBeNull();
     expect(await current.getAttribute("aria-disabled")).toBeNull();
     expect(await computed(current, "color")).toBe(
-      hexToRgb(await cssVar(page, "--foreground")),
+      hexToRgb(await cssColour(page, "--foreground")),
     );
     const separators = basic.locator('[data-slot="breadcrumb-separator"]');
     await expect(separators).toHaveCount(2);
@@ -632,7 +632,7 @@ test.describe("N5. the sidebar", () => {
     expect(await computed(nav, "position")).toBe("sticky");
     expect(await computed(nav, "top")).toBe("0px");
     expect(await computed(nav, "background-color")).toBe(
-      hexToRgb(await cssVar(page, "--sidebar")),
+      hexToRgb(await cssColour(page, "--sidebar")),
     );
     expect(await computed(nav, "box-shadow")).toBe("none");
     expect(await computed(nav, "border-right-width")).toBe("0px");
@@ -666,11 +666,11 @@ test.describe("N5. the sidebar", () => {
     );
     await expect(current).toHaveCount(1);
     expect(await computed(current, "background-color")).toBe(
-      hexToRgb(await cssVar(page, "--sidebar-accent")),
+      hexToRgb(await cssColour(page, "--sidebar-accent")),
     );
     expect(await computed(current, "border-left-width")).toBe("2px");
     expect(await computed(current, "border-left-color")).toBe(
-      hexToRgb(await cssVar(page, "--sidebar-primary")),
+      hexToRgb(await cssColour(page, "--sidebar-primary")),
     );
     const other = nav
       .locator('[data-sidebar="menu-button"]:not([aria-current])')
@@ -687,7 +687,7 @@ test.describe("N5. the sidebar", () => {
     expect(
       holdsColour(
         await computed(subList, "border-left-color"),
-        await cssVar(page, "--groove-line"),
+        await cssColour(page, "--groove-line"),
       ),
     ).toBe(true);
 
@@ -809,7 +809,7 @@ test.describe("N5. the sidebar", () => {
       ).toBe(1);
       expect(await size(sheet)).toEqual([288, 700]);
       expect(await computed(sheet, "background-color")).toBe(
-        hexToRgb(await cssVar(page, "--sidebar")),
+        hexToRgb(await cssColour(page, "--sidebar")),
       );
       await expect(sheet.locator('[data-slot="tooltip-trigger"]')).toHaveCount(
         0,
