@@ -1,6 +1,6 @@
 # 022as — VoiceOver's tests recorded, per attempt
 
-- **Status:** built 2026-12-04. Change review 2026-12-05 ([review](../reviews/022as-voiceovers-tests-recorded-pr-2026-12-05.md)): lands with fixes, 0 High, 2 Medium, 5 Low. Every finding fixed 2026-12-05 (the Review response, below), awaiting the reviewer's check of the fixes. Not merged, not pushed. Lane E (the speech harness and CI).
+- **Status:** landed 2026-12-05, after its change review and re-check (lands). Lane E.
 - **Date:** 2026-12-04
 - **Author:** a lane-E builder
 - **Kind:** small change (`context/README.md`: a fix with no interface change, no new token or dependency). It touches only the speech harness: a new `tests/sr/record.ts`, a fixture in `tests/sr/fixtures.ts`, window times in `tests/sr/sr.ts`, `matrix.yml`'s `voiceover` job, and their unit tests. No item, token or site file changes. No research memo of its own and no spec review. Its check is seen failing first, and the built change is reviewed by someone who did not write it (constitution §5).
@@ -145,3 +145,5 @@ That run's memo sets the two runs side by side: per pair, the failed and flaky c
 - `bun scripts/site/release-check.ts --before-ci`: exit 0, its four CI-only checks skipped as usual.
 - The dry speech suite, `SR_RECORD` unset: `chromium` 87 of 87 (1.0 min), `webkit` 87 of 87 (1.3 min). No `recording.json` made.
 - The pattern, `SR_RECORD=all SR_RECORD_SOURCE=pattern SR_DRY=1`, `webkit`: 87 of 87 (1.7 min). 87 clips and 87 `recording.json`s, 12 MB. Each first frame read, each stop by `q`, no note written, and all 188 windows inside their clips. The breaker did not trip, no pid file was left in `test-results/.sr-record/pids/`, and no ffmpeg was left running.
+
+**Landed** 2026-12-05. The re-check ([review](../reviews/022as-voiceovers-tests-recorded-pr-2026-12-05.md), "Re-check") closed all seven findings and raised five Lows, queued as `022av`. The comparison run with recording off is the owner's to start (roadmap §6 Q9), once this commit's push run has finished.
