@@ -2,7 +2,7 @@
   export const meta = {
     title: "An ink surface",
     intro:
-      "Put dark and surface-ink on any element. Inside it every token is the dark theme's, in both page themes. The code ground equals the surface, so a code block or an editor sits flush with it, and a highlighted line, as an editor's active line, takes the muted step. Overlays opened inside land inside it; a modal stays the page's.",
+      "Put surface-ink on any element: it is a dark scope of its own. Inside it every token is the dark theme's, in both page themes. The code ground equals the surface, so a code block or an editor sits flush with it, and a highlighted line, as an editor's active line, takes the muted step. Overlays opened inside land inside it; a modal stays the page's.",
     frameMinHeight: 420,
   };
 </script>
@@ -38,7 +38,7 @@
 <section
   bind:this={surface}
   data-testid="keyboard-fixture"
-  class="dark surface-ink rounded border border-border p-6"
+  class="surface-ink rounded border border-border p-6"
 >
   <BitsConfig defaultPortalTo={surface}>
     <div class="grid gap-6 lg:grid-cols-2">

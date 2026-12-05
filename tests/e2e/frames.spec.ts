@@ -257,7 +257,7 @@ test.describe("029 T22: the frames write the scheme", () => {
     for (let i = 0; i < 3; i++) {
       const want = await parent();
       await expect.poll(frameState, { message: `round ${i}` }).toEqual(want);
-      await expect(doc.locator("main")).toHaveCSS(
+      await expect(doc.locator("body")).toHaveCSS(
         "background-color",
         GROUND[want.scheme as ThemeName],
       );

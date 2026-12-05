@@ -54,8 +54,8 @@
 
 <!--
   An expressive section on a ground. It follows the page's
-  theme: it never carries `.dark`, and is never placed under a `.dark`
-  ancestor other than html. `clip`, not `hidden`, keeps sideways overflow
+  scheme: it never carries `data-scheme` or `.dark`. A part inside it may,
+  and a dark part shows the lifted marks. `clip`, not `hidden`, keeps sideways overflow
   from widening the page while sticky still works inside. The inner column
   holds the content to the wide measure, with the stage's fluid gutter.
 -->

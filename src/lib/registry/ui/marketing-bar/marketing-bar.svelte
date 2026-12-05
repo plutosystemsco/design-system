@@ -56,8 +56,8 @@
 <!--
   The banner, at the page's top level so it stays stuck for the whole page:
   a floating glass panel, capped at the wide measure, lit
-  where the pointer moves. It follows the page's theme and
-  never carries `.dark`. Its actions keep the case radius. It marks itself
+  where the pointer moves. It follows the page's scheme and
+  never carries `data-scheme` or `.dark`. Its actions keep the case radius. It marks itself
   with data-sticky-bar, so the page keeps a focused element clear of it. The
   skip link comes first and shows on focus. Below md the links and the
   secondary action fold into a sheet opened by "Menu". With `overlay`, its

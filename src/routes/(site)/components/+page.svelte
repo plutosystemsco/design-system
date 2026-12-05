@@ -164,7 +164,7 @@
                             height="300"
                             loading="lazy"
                             decoding="async"
-                            data-scheme={scheme}
+                            data-thumb-scheme={scheme}
                             class={[
                               "block aspect-[16/10] h-auto w-full",
                               scheme === "light"

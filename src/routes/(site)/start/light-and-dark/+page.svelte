@@ -19,14 +19,18 @@
     { id: "script", title: "The head script" },
     { id: "choice", title: "The stored choice" },
     { id: "toggle", title: "The toggle" },
+    { id: "part", title: "A part of the page" },
     { id: "no-script", title: "With scripts off" },
   ]}
 >
   <p>
-    The theme already holds both palettes: light on <code>:root</code>, dark on
-    <code>.dark</code>. What remains is to set <code>.dark</code> on
+    The theme already holds both palettes: every colour holds its light and its
+    dark value in one <code>light-dark()</code>, and the browser picks one by
+    the scheme where it paints. What remains is to set
+    <code>data-scheme="light"</code> or <code>"dark"</code> on
     <code>html</code> at the right moment. The
     <a href={componentPath("theme")} class={link}>theme</a> part does that.
+    Until 0.15.0 it also sets <code>.dark</code>, the attribute's alias.
   </p>
 
   <section
@@ -52,9 +56,12 @@
       The head script
     </h2>
     <p>
-      Render <code>ThemeScript</code> once, in your root layout. It writes a small
-      script into the page's head, which runs before the first paint, so a reader
-      never sees the wrong theme flash. Prerendered pages keep it.
+      Render <code>ThemeScript</code> once, in your root layout. It writes a
+      small script into the page's head, which runs before the first paint, so a
+      reader never sees the wrong theme flash. It always writes
+      <code>data-scheme</code> on <code>html</code>, the scheme in force.
+      Prerendered pages keep it. An app that sets <code>.dark</code> itself must
+      also set <code>data-scheme</code>, each time.
     </p>
     <Snippet
       code={data.layout.code}
@@ -102,6 +109,32 @@
   </section>
 
   <section
+    aria-labelledby="part"
+    class="mt-16 grid grid-cols-[minmax(0,1fr)] gap-4"
+  >
+    <h2 id="part" class="text-2xl font-semibold tracking-section">
+      A part of the page
+    </h2>
+    <p>
+      Put <code>data-scheme="light"</code> or <code>data-scheme="dark"</code> on
+      any element, and its subtree takes that scheme, nested to any depth, both
+      ways. The element paints its scheme's ground and text colour; add
+      <code>bg-transparent</code> where it must not. An overlay opened inside
+      opens in the page's scheme unless routed: pass
+      <code>portalProps={"{{ to }}"}</code> naming an element inside the part,
+      or wrap the part in <code>BitsConfig defaultPortalTo</code>. A script that
+      paints a colour, on a canvas, reads it with <code>readToken</code>, which
+      resolves it where it is read.
+    </p>
+    <p>
+      A production build must keep <code>light-dark()</code> as written. Vite
+      8's default CSS minifier lowers it, and a part then reads the page's
+      scheme; <a href="/start/install/" class={link}>Install</a> gives the line that
+      keeps it.
+    </p>
+  </section>
+
+  <section
     aria-labelledby="no-script"
     class="mt-16 grid grid-cols-[minmax(0,1fr)] gap-4"
   >
@@ -109,8 +142,9 @@
       With scripts off
     </h2>
     <p>
-      The theme is set by a script, so with scripts off no class is set and a
-      reader sees the light theme, even if their system is dark.
+      With scripts off no attribute is set, and the page follows the reader's
+      system. A page that must stay light sets <code>data-scheme="light"</code>
+      on <code>html</code> in its markup.
     </p>
   </section>
 </Leaf>

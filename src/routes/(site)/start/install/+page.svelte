@@ -140,6 +140,27 @@
       update <code>src/app.css</code> and write over existing files without asking.
       Leave them off to be asked at each step.
     </p>
+    <p>
+      Each colour holds its light and dark value in one <code>light-dark()</code
+      >, so <code>data-scheme</code> can give any part of a page the other
+      scheme. Vite 8's CSS minifier lowers <code>light-dark()</code> in a
+      production build, and a part then reads the page's scheme, with no
+      warning. Add
+      <code>lightningcss</code> at the version your Vite uses, and keep
+      <code>light-dark()</code> as written:
+    </p>
+    <Snippet
+      code={data.lightningcss.code}
+      lines={data.lightningcss.lines}
+      label="Add lightningcss"
+      language="bash"
+    />
+    <Snippet
+      code={data.vite.code}
+      lines={data.vite.lines}
+      label="vite.config.ts"
+      language="typescript"
+    />
   </section>
 
   <section

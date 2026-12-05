@@ -30,14 +30,20 @@
     WIDTHS.find((w) => w.px === width)?.cls ?? "w-90",
   );
 
-  /** Copies the parent's `dark` class onto the frame's <html>. */
+  /**
+   * Copies the parent's scheme onto the frame's <html>: `data-scheme`, and
+   * the `dark` class while it is the alias (until 0.15.0). A copy that
+   * changes nothing writes nothing, so the two observers never loop.
+   */
   function copyTheme() {
-    const doc = frame?.contentDocument;
-    if (!doc?.documentElement) return;
-    doc.documentElement.classList.toggle(
-      "dark",
-      document.documentElement.classList.contains("dark"),
-    );
+    const root = frame?.contentDocument?.documentElement;
+    if (!root) return;
+    const own = document.documentElement;
+    const scheme = own.getAttribute("data-scheme");
+    if (scheme === null) root.removeAttribute("data-scheme");
+    else if (root.getAttribute("data-scheme") !== scheme)
+      root.setAttribute("data-scheme", scheme);
+    root.classList.toggle("dark", own.classList.contains("dark"));
   }
 
   // 022c: the frame's own theme code may run after its `load`, as it does in
@@ -55,7 +61,7 @@
     frameObserver = new MutationObserver(copyTheme);
     frameObserver.observe(root, {
       attributes: true,
-      attributeFilter: ["class"],
+      attributeFilter: ["class", "data-scheme"],
     });
   }
 
@@ -65,7 +71,7 @@
     const observer = new MutationObserver(copyTheme);
     observer.observe(document.documentElement, {
       attributes: true,
-      attributeFilter: ["class"],
+      attributeFilter: ["class", "data-scheme"],
     });
     return () => {
       observer.disconnect();

@@ -37,10 +37,15 @@
     </h2>
     <ul class="grid list-disc gap-2 ps-6">
       <li>
-        {data.light} custom properties on <code>:root</code>, for the light
-        theme.
+        {data.light} custom properties on <code>:root</code>. Each colour holds
+        both schemes in one <code>light-dark()</code>, so the browser picks its
+        light or dark value where it paints.
       </li>
-      <li>{data.dark} on <code>.dark</code>, for the dark theme.</li>
+      <li>
+        {data.dark} restated on <code>.dark</code>, the same values, so an
+        update overwrites an older install's dark block. <code>.dark</code> is
+        the alias of <code>data-scheme="dark"</code> until 0.15.0.
+      </li>
       <li>
         {data.theme} in Tailwind's <code>@theme</code>, so each colour and size
         is also a utility: <code>bg-background</code>,
@@ -89,7 +94,10 @@
       <code>code</code>.
     </p>
     <p>
-      <code>.dark</code> on <code>html</code> turns on the dark theme.
+      <code>data-scheme="light"</code> or <code>"dark"</code> on
+      <code>html</code> sets the page's scheme, and on any element sets that
+      part's; with neither, the page follows the reader's system.
+      <a href="/start/light-and-dark/" class={link}>Light and dark</a> says how.
       <code>data-mode</code>
       chooses productive or expressive;
       <a href="/start/modes/" class={link}>Modes</a> says how.
