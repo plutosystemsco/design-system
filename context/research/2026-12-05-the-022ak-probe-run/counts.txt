@@ -1,0 +1,136 @@
+
+## pagination: the focus window says "Previous page" whole (W), "Previouspage" (P), "Previous, page" (C)
+pagination-end-words?a                     N-chr   P  P  P
+pagination-end-words?a                     N-ff    C  C  C
+pagination-end-words?a                     VO chr  W  W  W
+pagination-end-words?a                     VO wk   W  W  W
+pagination-end-words?b                     N-chr   P  P  P
+pagination-end-words?b                     N-ff    C  C  C
+pagination-end-words?b                     VO chr  W  W  W
+pagination-end-words?b                     VO wk   W  W  W
+pagination-end-words?j                     N-chr   W  W  W
+pagination-end-words?j                     N-ff    W  W  W
+pagination-end-words?j                     VO chr  W  W  W
+pagination-end-words?j                     VO wk   W  W  W
+
+## tooltip: the focus window holds the tip "Deploys main to production" (tip) or not (-)
+tooltip-described?before                   N-chr   tip  tip  tip
+tooltip-described?before                   N-ff    tip  tip  tip
+tooltip-described?before                   VO chr  tip  tip  tip
+tooltip-described?before                   VO wk   tip  tip  tip
+tooltip-described?atfocus                  N-chr   tip  tip  tip
+tooltip-described?atfocus                  N-ff    -  -  -
+tooltip-described?atfocus                  VO chr  tip  tip  tip
+tooltip-described?atfocus                  VO wk   tip  tip  tip
+tooltip-described?later                    N-chr   tip  tip  tip
+tooltip-described?later                    N-ff    -  -  -
+tooltip-described?later                    VO chr  tip  tip  tip
+tooltip-described?later                    VO wk   tip  tip  tip
+
+## status: "3 results" in the first window; the second text in the again window (log only; see panels.txt)
+status-repeat                              N-chr   first 1 again 1  first 1 again 1  first 1 again 1
+status-repeat                              N-ff    first 1 again 1  first 1 again 1  first 1 again 1
+status-repeat                              VO chr  first 1 again 1  first 1 again 1  first 1 again 1
+status-repeat                              VO wk   first 1 again 1  first 1 again 1  first 1 again 1
+status-repeat?w1                           N-chr   first 1 again 1  first 1 again 1  first 1 again 1
+status-repeat?w1                           N-ff    first 1 again 1  first 1 again 1  first 1 again 1
+status-repeat?w1                           VO chr  first 1 again 1  first 1 again 1  first 1 again 1
+status-repeat?w1                           VO wk   first 1 again 1  first 1 again 1  first 1 again 1
+status-repeat?w2                           N-chr   first 1 again 1  first 1 again 1  first 1 again 1
+status-repeat?w2                           N-ff    first 1 again 1  first 1 again 1  first 1 again 1
+status-repeat?w2                           VO chr  first 1 again 1  first 1 again 1  first 1 again 1
+status-repeat?w2                           VO wk   first 1 again 1  first 1 again 1  first 1 again 1
+status-repeat?w3                           N-chr   first 1 again 1  first 1 again 1  first 1 again 1
+status-repeat?w3                           N-ff    first 1 again 1  first 1 again 1  first 1 again 1
+status-repeat?w3                           VO chr  first 1 again 1  first 1 again 1  first 1 again 1
+status-repeat?w3                           VO wk   first 1 again 1  first 1 again 1  first 1 again 1
+status-repeat?different                    N-chr   first 1 again 1  first 1 again 1  first 1 again 1
+status-repeat?different                    N-ff    first 1 again 1  first 1 again 1  first 1 again 1
+status-repeat?different                    VO chr  first 1 again 1  first 1 again 1  first 1 again 1
+status-repeat?different                    VO wk   first 1 again 1  first 1 again 1  first 1 again 1
+
+## spinner: the label in the after window (log)
+spinner-label                              N-chr   1  1  1
+spinner-label                              N-ff    1  1  1
+spinner-label                              VO chr  0  0  0
+spinner-label                              VO wk   1  1  1
+spinner-label?different                    N-chr   1  1  1
+spinner-label?different                    N-ff    1  1  1
+spinner-label?different                    VO chr  1  1  1
+spinner-label?different                    VO wk   1  1  1
+
+## two regions: error/success in the after window (log), in the order spoken
+two-regions                                N-chr   1/1 E>S  1/1 S>E  1/1 E>S
+two-regions                                N-ff    2/1 S>E  2/1 S>E  2/1 S>E
+two-regions                                VO chr  0/1   1/0   1/0 
+two-regions                                VO wk   1/0   1/0   0/1 
+
+## alert names: title/form1/form2/form3/form4/form5 in the after window; G = the group phrase
+alert-names?only=1                         N-chr   1/1/0/0/0/0  1/1/0/0/0/0  1/1/0/0/0/0
+alert-names?only=1                         N-ff    1/2/0/0/0/0  1/2/0/0/0/0  1/2/0/0/0/0
+alert-names?only=1                         VO chr  1/2/0/0/0/0  1/2/0/0/0/0  1/2/0/0/0/0
+alert-names?only=1                         VO wk   1/1/0/0/0/0  1/1/0/0/0/0  1/1/0/0/0/0
+alert-names?only=2                         N-chr   1/0/1/0/0/0  1/0/1/0/0/0  1/0/1/0/0/0
+alert-names?only=2                         N-ff    1/0/2/0/0/0  1/0/2/0/0/0  1/0/2/0/0/0
+alert-names?only=2                         VO chr  1/0/2/0/0/0  1/0/2/0/0/0  1/0/0/0/0/0
+alert-names?only=2                         VO wk   1/0/2/0/0/0  1/0/2/0/0/0  1/0/2/0/0/0
+alert-names?only=3                         N-chr   1/0/0/1/0/0  1/0/0/1/0/0  1/0/0/1/0/0
+alert-names?only=3                         N-ff    1/0/0/2/0/0  1/0/0/2/0/0  1/0/0/2/0/0
+alert-names?only=3                         VO chr  1/0/0/1/0/0  1/0/0/1/0/0  1/0/0/1/0/0
+alert-names?only=3                         VO wk   1/0/0/1/0/0  1/0/0/1/0/0  1/0/0/1/0/0
+alert-names?only=4                         N-chr   1/0/0/0/1/0  1/0/0/0/1/0  1/0/0/0/1/0
+alert-names?only=4                         N-ff    1/0/0/0/2/0  1/0/0/0/2/0  1/0/0/0/2/0
+alert-names?only=4                         VO chr  1/0/0/0/2/0  1/0/0/0/2/0  1/0/0/0/2/0
+alert-names?only=4                         VO wk   1/0/0/0/2/0  1/0/0/0/2/0  1/0/0/0/2/0
+alert-names?only=5                         N-chr   1/0/0/0/0/0  1/0/0/0/0/0  1/0/0/0/0/0
+alert-names?only=5                         N-ff    1/0/0/0/0/1  1/0/0/0/0/1  1/0/0/0/0/1
+alert-names?only=5                         VO chr  1/0/0/0/0/1  1/0/0/0/0/1  1/0/0/0/0/1
+alert-names?only=5                         VO wk   1/0/0/0/0/1  1/0/0/0/0/1  1/0/0/0/0/1
+alert-names                                N-chr   1/1/1/1/1/0  1/1/1/1/1/0  1/1/1/1/1/0
+alert-names                                N-ff    1/2/2/2/2/1  1/2/2/2/2/1  1/2/2/2/2/1
+alert-names                                VO chr  1/2/2/1/2/1  1/2/2/1/2/1  1/2/2/1/2/1
+alert-names                                VO wk   1/1/2/1/2/1  1/1/2/1/2/1  1/1/2/1/2/1
+alert-names?summary                        N-chr   2/2/2/2/2/1  2/2/2/2/2/1  2/2/2/2/2/1
+alert-names?summary                        N-ff    2/3/3/3/3/2  2/3/3/3/3/2  2/3/3/3/3/2
+alert-names?summary                        VO chr  1/2/2/1/0/0  2/2/2/1/2/1G  2/2/2/1/2/1G
+alert-names?summary                        VO wk   1/1/2/1/2/1  1/1/2/1/2/1  1/1/2/1/2/1
+
+## page I, insertion: title/m1/m2/m3[/paragraph] in the after window; G group phrase; N "Error summary" said
+i-described-named-root                     N-chr   1/1/1/1N  1/1/1/1N  1/1/1/1N
+i-described-named-root                     N-ff    1/1/1/1N  1/1/1/1N  1/1/1/1N
+i-described-named-root                     VO chr  1/2/2/2  1/2/2/2  1/2/2/2
+i-described-named-root                     VO wk   1/1/1/1  1/1/1/1  1/1/1/1
+i-described-named-root?message             N-chr   1/1/1/1/1N  1/1/1/1/1N  1/1/1/1/1N
+i-described-named-root?message             N-ff    1/1/1/1/1N  1/1/1/1/1N  1/1/1/1/1N
+i-described-named-root?message             VO chr  1/2/2/2/1  0/0/0/0/0N  1/2/2/2/1N
+i-described-named-root?message             VO wk   1/1/1/1/1  1/1/1/1/1  1/1/1/1/1
+
+## page I, second submit: the first window
+i-described-named-root                     N-chr   1/1/1/1N  1/1/1/1N  1/1/1/1N
+i-described-named-root                     N-ff    1/1/1/1N  1/1/1/1N  1/1/1/1N
+i-described-named-root                     VO chr  1/2/2/2  1/2/2/2  1/2/2/2
+i-described-named-root                     VO wk   1/1/1/1  1/1/1/1  1/1/1/1
+
+## page I, second submit: the second window
+i-described-named-root                     N-chr   1/1/1/1N  1/1/1/1N  1/1/1/1N
+i-described-named-root                     N-ff    1/1/1/1N  1/1/1/1N  1/1/1/1N
+i-described-named-root                     VO chr  1/2/2/2  1/2/2/2  1/2/2/2
+i-described-named-root                     VO wk   1/1/1/1  1/1/1/1  1/1/1/1
+
+## at load: title/m1/m2[/paragraph] in the focus window; G group phrase; N "Error summary" said
+summary-at-load?a                          N-chr   1/1/1  1/1/1  1/1/1
+summary-at-load?a                          N-ff    1/1/1  1/1/1  1/1/1
+summary-at-load?a                          VO chr  1/1/1  1/1/1  1/1/1
+summary-at-load?a                          VO wk   1/0/0G  1/0/0G  1/0/0G
+summary-at-load?cg                         N-chr   1/1/1N  1/1/1N  1/1/1N
+summary-at-load?cg                         N-ff    1/1/1N  1/1/1N  1/1/1N
+summary-at-load?cg                         VO chr  0/0/0N  0/0/0N  0/0/0N
+summary-at-load?cg                         VO wk   0/0/0N  0/0/0N  0/0/0N
+summary-at-load?cg&describe-root           N-chr   1/1/1N  1/1/1N  1/1/1N
+summary-at-load?cg&describe-root           N-ff    1/1/1N  1/1/1N  1/1/1N
+summary-at-load?cg&describe-root           VO chr  1/0/0N  1/0/0N  1/0/0N
+summary-at-load?cg&describe-root           VO wk   1/0/0N  1/0/0N  1/0/0N
+summary-at-load?cg&describe-root&message   N-chr   1/1/1/1N  1/1/1/1N  1/1/1/1N
+summary-at-load?cg&describe-root&message   N-ff    1/1/1/1N  1/1/1/1N  1/1/1/1N
+summary-at-load?cg&describe-root&message   VO chr  1/0/0/1N  1/0/0/1N  1/0/0/1N
+summary-at-load?cg&describe-root&message   VO wk   1/0/0/1N  1/0/0/1N  1/0/0/1N
