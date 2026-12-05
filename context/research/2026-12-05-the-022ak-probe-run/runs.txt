@@ -1,0 +1,48 @@
+run 47527081539  matrix (probe 022ak)  workflow_dispatch  release/0.13.0  4c70a36  2026-12-05T13:49:27Z to 2026-12-05T14:33:12Z (43.8 min)  success
+
+browsers                 skipped  job  -0.0 min
+build                    success  job   0.7 min
+checks                   skipped  job  -0.0 min
+gate                     success  job   0.1 min
+nvda (chromium, 1)       success  job  10.6 min  test step   9.6 min
+nvda (chromium, 2)       success  job  10.8 min  test step   9.8 min
+nvda (chromium, 3)       success  job  11.0 min  test step   9.9 min
+nvda (firefox, 1)        success  job  12.0 min  test step  10.7 min
+nvda (firefox, 2)        success  job  11.8 min  test step  10.5 min
+nvda (firefox, 3)        success  job  11.4 min  test step   9.9 min
+perf                     skipped  job  -0.0 min
+report                   success  job   0.2 min
+voiceover (chromium, 1)  success  job  15.4 min  test step  14.1 min
+voiceover (chromium, 2)  success  job  16.4 min  test step  15.1 min
+voiceover (chromium, 3)  success  job  16.6 min  test step  15.3 min
+voiceover (chromium, 4)  success  job  17.3 min  test step  15.9 min
+voiceover (chromium, 5)  success  job  15.9 min  test step  14.5 min
+voiceover (webkit, 1)    success  job  15.3 min  test step  14.3 min
+voiceover (webkit, 2)    success  job  13.2 min  test step  12.2 min
+voiceover (webkit, 3)    success  job  14.8 min  test step  13.7 min
+voiceover (webkit, 4)    success  job  16.2 min  test step  15.2 min
+voiceover (webkit, 5)    success  job  14.8 min  test step  13.6 min
+
+nvda (firefox, 2)        28 passed (10.5m)
+nvda (chromium, 1)       28 passed (9.5m)
+nvda (chromium, 3)       28 passed (9.9m)
+nvda (chromium, 2)       28 passed (9.7m)
+nvda (firefox, 3)        28 passed (9.9m)
+voiceover (webkit, 5)    16 passed (13.6m)
+voiceover (chromium, 4)  17 passed (15.9m)
+voiceover (chromium, 1)  17 passed (14.0m)
+voiceover (webkit, 3)    17 passed (13.7m)
+voiceover (webkit, 4)    17 passed (15.1m)
+voiceover (webkit, 2)    17 passed (12.2m)
+voiceover (chromium, 3)  17 passed (15.3m)
+voiceover (webkit, 1)    17 passed (14.3m)
+voiceover (chromium, 5)  16 passed (14.5m)
+voiceover (chromium, 2)  17 passed (15.1m)
+nvda (firefox, 1)        28 passed (10.7m)
+gate                     gate (probe): pass
+
+voiceover (webkit, 5)    2026-12-05T14:09:05 [sr] second-submit i-described-named-root: page I's unchanged second submit: start: guidepup's start() threw "VoiceOver cannot be started ← VoiceOver cannot be started ← SystemError: spawnSync /usr/bin/osascript ETIMEDOUT" after 10.6 s; retried once, and VoiceOver started (first 10.6 s, pause 5 s, retry 8.7 s)
+voiceover (webkit, 5)    2026-12-05T14:11:53 [sr] at-load summary-at-load?cg: the summary at load, focused: open: navigateToWebContent() did not end within 60 s; VoiceOver was restarted, and the helper ended; VoiceOver last said "Keep holding Shift for VoiceOver Recovery mode" in the stall (stall 60.0 s, restart 4.8 s, helper again 12.1 s)
+voiceover (webkit, 3)    2026-12-05T14:20:16 [sr] status status-repeat?w3: the same status text twice: start: guidepup's start() threw "VoiceOver cannot be started ← VoiceOver cannot be started ← SystemError: spawnSync /usr/bin/osascript ETIMEDOUT" after 10.8 s; retried once, and VoiceOver started (first 10.8 s, pause 5 s, retry 12.1 s)
+voiceover (webkit, 4)    2026-12-05T14:13:20 [sr] status status-repeat?w3: the same status text twice: open: navigateToWebContent() did not end within 60 s; VoiceOver was restarted, and the helper ended; VoiceOver last said "Keep holding Shift for VoiceOver Recovery mode" in the stall (stall 60.0 s, restart 6.0 s, helper again 12.1 s)
+voiceover (webkit, 1)    2026-12-05T14:25:24 [sr] status status-repeat?w3: the same status text twice: open: navigateToWebContent() did not end within 60 s; VoiceOver was restarted, and the helper ended; VoiceOver last said "Keep holding Shift for VoiceOver Recovery mode" in the stall (stall 60.0 s, restart 4.5 s, helper again 12.7 s)

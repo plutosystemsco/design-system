@@ -1,0 +1,1266 @@
+==============================================================================
+pagination  pagination-end-words?a
+  -- N-chr (3 runs)
+    r0 away   
+    r0 focus  Pagination, navigation landmark, Previouspage, button
+    r1 away   
+    r1 focus  Pagination, navigation landmark, Previouspage, button
+    r2 away   
+    r2 focus  Pagination, navigation landmark, Previouspage, button
+  -- N-ff (3 runs)
+    r0 away   
+    r0 focus  Pagination, navigation landmark, Previous, page, button
+    r1 away   
+    r1 focus  Pagination, navigation landmark, Previous, page, button
+    r2 away   
+    r2 focus  Pagination, navigation landmark, Previous, page, button
+  -- VO chr (3 runs)
+    r0 away   You are currently on a main, inside of web content.
+    r0 away: item text main | main
+    r0 focus  Previous page button Pagination navigation | You are currently on a button. To click this button, press Control-Option-Space.
+    r0 focus: item text Previous page button | Previous page button
+    r1 away   You are currently on a main, inside of web content.
+    r1 away: item text main | main
+    r1 focus  Previous page button Pagination navigation. You are currently on a button. To click this button, press Control-Option-Space.
+    r1 focus: item text Previous page button | Previous page button
+    r2 away   You are currently on a main, inside of web content.
+    r2 away: item text main | main
+    r2 focus  Previous page button Pagination navigation | You are currently on a button. To click this button, press Control-Option-Space.
+    r2 focus: item text Previous page button | Previous page button
+  -- VO wk (3 runs)
+    r0 away   You are currently on a main, inside of web content.
+    r0 away: item text main | main
+    r0 focus  Previous page button Pagination navigation. You are currently on a button. To click this button, press Control-Option-Space.
+    r0 focus: item text Previous page button | Previous page button
+    r1 away   You are currently on a main, inside of web content.
+    r1 away: item text main | main
+    r1 focus  Previous page button Pagination navigation | You are currently on a button. To click this button, press Control-Option-Space.
+    r1 focus: item text Previous page button | Previous page button
+    r2 away   You are currently on a main, inside of web content.
+    r2 away: item text main | main
+    r2 focus  Previous page button Pagination navigation | You are currently on a button. To click this button, press Control-Option-Space.
+    r2 focus: item text Previous page button | Previous page button
+==============================================================================
+pagination  pagination-end-words?b
+  -- N-chr (3 runs)
+    r0 away   
+    r0 focus  Pagination, navigation landmark, Previouspage, button
+    r1 away   
+    r1 focus  Pagination, navigation landmark, Previouspage, button
+    r2 away   
+    r2 focus  Pagination, navigation landmark, Previouspage, button
+  -- N-ff (3 runs)
+    r0 away   
+    r0 focus  Pagination, navigation landmark, Previous, page, button
+    r1 away   
+    r1 focus  Pagination, navigation landmark, Previous, page, button
+    r2 away   
+    r2 focus  Pagination, navigation landmark, Previous, page, button
+  -- VO chr (3 runs)
+    r0 away   You are currently on a main, inside of web content.
+    r0 away: item text main | main
+    r0 focus  Previous page button Pagination navigation. You are currently on a button. To click this button, press Control-Option-Space.
+    r0 focus: item text Previous page button | Previous page button
+    r1 away   You are currently on a main, inside of web content.
+    r1 away: item text main | main
+    r1 focus  Previous page button Pagination navigation. You are currently on a button. To click this button, press Control-Option-Space.
+    r1 focus: item text Previous page button | Previous page button
+    r2 away   You are currently on a main, inside of web content.
+    r2 away: item text main | main
+    r2 focus  Previous page button Pagination navigation. You are currently on a button. To click this button, press Control-Option-Space.
+    r2 focus: item text Previous page button | Previous page button
+  -- VO wk (3 runs)
+    r0 away   You are currently on a main, inside of web content.
+    r0 away: item text main | main
+    r0 focus  Previous page button Pagination navigation. You are currently on a button. To click this button, press Control-Option-Space.
+    r0 focus: item text Previous page button | Previous page button
+    r1 away   You are currently on a main, inside of web content.
+    r1 away: item text main | main
+    r1 focus  Previous page button Pagination navigation | You are currently on a button. To click this button, press Control-Option-Space.
+    r1 focus: item text Previous page button | Previous page button
+    r2 away   You are currently on a main, inside of web content.
+    r2 away: item text main | main
+    r2 focus  Previous page button Pagination navigation. You are currently on a button. To click this button, press Control-Option-Space.
+    r2 focus: item text Previous page button | Previous page button
+==============================================================================
+pagination  pagination-end-words?j
+  -- N-chr (3 runs)
+    r0 away   
+    r0 focus  Pagination, navigation landmark, Previous page, button
+    r1 away   
+    r1 focus  Pagination, navigation landmark, Previous page, button
+    r2 away   
+    r2 focus  Pagination, navigation landmark, Previous page, button
+  -- N-ff (3 runs)
+    r0 away   
+    r0 focus  Pagination, navigation landmark, Previous page, button
+    r1 away   
+    r1 focus  Pagination, navigation landmark, Previous page, button
+    r2 away   
+    r2 focus  Pagination, navigation landmark, Previous page, button
+  -- VO chr (3 runs)
+    r0 away   You are currently on a main, inside of web content.
+    r0 away: item text main | main
+    r0 focus  Previous page button Pagination navigation | You are currently on a button. To click this button, press Control-Option-Space.
+    r0 focus: item text Previous page button | Previous page button
+    r1 away   You are currently on a main, inside of web content.
+    r1 away: item text main | main
+    r1 focus  Previous page button Pagination navigation. You are currently on a button. To click this button, press Control-Option-Space.
+    r1 focus: item text Previous page button | Previous page button
+    r2 away   You are currently on a main, inside of web content.
+    r2 away: item text main | main
+    r2 focus  Previous page button Pagination navigation | You are currently on a button. To click this button, press Control-Option-Space.
+    r2 focus: item text Previous page button | Previous page button
+  -- VO wk (3 runs)
+    r0 away   You are currently on a main, inside of web content.
+    r0 away: item text main | main
+    r0 focus  Previous page button Pagination navigation. You are currently on a button. To click this button, press Control-Option-Space.
+    r0 focus: item text Previous page button | Previous page button
+    r1 away   You are currently on a main, inside of web content.
+    r1 away: item text main | main
+    r1 focus  Previous page button Pagination navigation | You are currently on a button. To click this button, press Control-Option-Space.
+    r1 focus: item text Previous page button | Previous page button
+    r2 away   You are currently on a main, inside of web content.
+    r2 away: item text main | main
+    r2 focus  Previous page button Pagination navigation. You are currently on a button. To click this button, press Control-Option-Space.
+    r2 focus: item text Previous page button | Previous page button
+==============================================================================
+tooltip  tooltip-described?atfocus
+  -- N-chr (3 runs)
+    r0 away   
+    r0 focus  Deploy, button, Deploys main to production
+    r1 away   
+    r1 focus  Deploy, button, Deploys main to production
+    r2 away   
+    r2 focus  Deploy, button, Deploys main to production
+  -- N-ff (3 runs)
+    r0 away   
+    r0 focus  Deploy, button
+    r1 away   
+    r1 focus  Deploy, button
+    r2 away   
+    r2 focus  Deploy, button
+  -- VO chr (3 runs)
+    r0 away   You are currently on a main, inside of web content.
+    r0 away: item text main | main
+    r0 focus  Deploy Deploys main to production button main. You are currently on a button. To click this button, press Control-Option-Space. Press Control-Option-Command-Slash to bring up the more content menu.
+    r0 focus: item text Deploy button | Deploy button
+    r1 away   You are currently on a main, inside of web content.
+    r1 away: item text main | main
+    r1 focus  Deploy Deploys main to production button main | You are currently on a button. To click this button, press Control-Option-Space. Press Control-Option-Command-Slash to bring up the more content menu.
+    r1 focus: item text Deploy button | Deploy button
+    r2 away   You are currently on a main, inside of web content.
+    r2 away: item text main | main
+    r2 focus  Deploy Deploys main to production button main | You are currently on a button. To click this button, press Control-Option-Space. Press Control-Option-Command-Slash to bring up the more content menu.
+    r2 focus: item text Deploy button | Deploy button
+  -- VO wk (3 runs)
+    r0 away   You are currently on a main, inside of web content.
+    r0 away: item text main | main
+    r0 focus  Deploy Deploys main to production button main | You are currently on a button. To click this button, press Control-Option-Space. Press Control-Option-Command-Slash to bring up the more content menu.
+    r0 focus: item text Deploy button | Deploy button
+    r1 away   You are currently on a main, inside of web content.
+    r1 away: item text main | main
+    r1 focus  Deploy Deploys main to production button main | You are currently on a button. To click this button, press Control-Option-Space. Press Control-Option-Command-Slash to bring up the more content menu.
+    r1 focus: item text Deploy button | Deploy button
+    r2 away   You are currently on a main, inside of web content.
+    r2 away: item text main | main
+    r2 focus  Deploy Deploys main to production button main | You are currently on a button. To click this button, press Control-Option-Space. Press Control-Option-Command-Slash to bring up the more content menu.
+    r2 focus: item text Deploy button | Deploy button
+==============================================================================
+tooltip  tooltip-described?before
+  -- N-chr (3 runs)
+    r0 away   
+    r0 focus  Deploy, button, Deploys main to production
+    r1 away   
+    r1 focus  Deploy, button, Deploys main to production
+    r2 away   
+    r2 focus  Deploy, button, Deploys main to production
+  -- N-ff (3 runs)
+    r0 away   
+    r0 focus  Deploy, button, Deploys main to production
+    r1 away   
+    r1 focus  Deploy, button, Deploys main to production
+    r2 away   
+    r2 focus  Deploy, button, Deploys main to production
+  -- VO chr (3 runs)
+    r0 away   You are currently on a main, inside of web content.
+    r0 away: item text main | main
+    r0 focus  Deploy Deploys main to production button main | You are currently on a button. To click this button, press Control-Option-Space. Press Control-Option-Command-Slash to bring up the more content menu.
+    r0 focus: item text Deploy button | Deploy button
+    r1 away   You are currently on a main, inside of web content.
+    r1 away: item text main | main
+    r1 focus  Deploy Deploys main to production button main | You are currently on a button. To click this button, press Control-Option-Space. Press Control-Option-Command-Slash to bring up the more content menu.
+    r1 focus: item text Deploy button | Deploy button
+    r2 away   You are currently on a main, inside of web content.
+    r2 away: item text main | main
+    r2 focus  Deploy Deploys main to production button main | You are currently on a button. To click this button, press Control-Option-Space. Press Control-Option-Command-Slash to bring up the more content menu.
+    r2 focus: item text Deploy button | Deploy button
+  -- VO wk (3 runs)
+    r0 away   You are currently on a main, inside of web content.
+    r0 away: item text main | main
+    r0 focus  Deploy Deploys main to production button main | You are currently on a button. To click this button, press Control-Option-Space. Press Control-Option-Command-Slash to bring up the more content menu.
+    r0 focus: item text Deploy button | Deploy button
+    r1 away   You are currently on a main, inside of web content.
+    r1 away: item text main | main
+    r1 focus  Deploy Deploys main to production button main | You are currently on a button. To click this button, press Control-Option-Space. Press Control-Option-Command-Slash to bring up the more content menu.
+    r1 focus: item text Deploy button | Deploy button
+    r2 away   You are currently on a main, inside of web content.
+    r2 away: item text main | main
+    r2 focus  Deploy Deploys main to production button main. You are currently on a button. To click this button, press Control-Option-Space. Press Control-Option-Command-Slash to bring up the more content menu.
+    r2 focus: item text Deploy button | Deploy button
+==============================================================================
+tooltip  tooltip-described?later
+  -- N-chr (3 runs)
+    r0 away   
+    r0 focus  Deploy, button, Deploys main to production
+    r1 away   
+    r1 focus  Deploy, button, Deploys main to production
+    r2 away   
+    r2 focus  Deploy, button, Deploys main to production
+  -- N-ff (3 runs)
+    r0 away   
+    r0 focus  Deploy, button
+    r1 away   
+    r1 focus  Deploy, button
+    r2 away   
+    r2 focus  Deploy, button
+  -- VO chr (3 runs)
+    r0 away   You are currently on a main, inside of web content.
+    r0 away: item text main | main
+    r0 focus  Deploy Deploys main to production button main | You are currently on a button. To click this button, press Control-Option-Space. Press Control-Option-Command-Slash to bring up the more content menu.
+    r0 focus: item text Deploy button | Deploy button
+    r1 away   You are currently on a main, inside of web content.
+    r1 away: item text main | main
+    r1 focus  Deploy Deploys main to production button main. You are currently on a button. To click this button, press Control-Option-Space. Press Control-Option-Command-Slash to bring up the more content menu.
+    r1 focus: item text Deploy button | Deploy button
+    r2 away   You are currently on a main, inside of web content.
+    r2 away: item text main | main
+    r2 focus  Deploy Deploys main to production button main | You are currently on a button. To click this button, press Control-Option-Space. Press Control-Option-Command-Slash to bring up the more content menu.
+    r2 focus: item text Deploy button | Deploy button
+  -- VO wk (3 runs)
+    r0 away   You are currently on a main, inside of web content.
+    r0 away: item text main | main
+    r0 focus  Deploy Deploys main to production button main | You are currently on a button. To click this button, press Control-Option-Space. Press Control-Option-Command-Slash to bring up the more content menu.
+    r0 focus: item text Deploy button | Deploy button
+    r1 away   You are currently on a main, inside of web content.
+    r1 away: item text main | main
+    r1 focus  Deploy Deploys main to production button main | You are currently on a button. To click this button, press Control-Option-Space. Press Control-Option-Command-Slash to bring up the more content menu.
+    r1 focus: item text Deploy button | Deploy button
+    r2 away   You are currently on a main, inside of web content.
+    r2 away: item text main | main
+    r2 focus  Deploy Deploys main to production button main | You are currently on a button. To click this button, press Control-Option-Space. Press Control-Option-Command-Slash to bring up the more content menu.
+    r2 focus: item text Deploy button | Deploy button
+==============================================================================
+status  status-repeat (plain)
+  -- N-chr (3 runs)
+    r0 before 
+    r0 first  3 results
+    r0 again  3 results
+    r1 before 
+    r1 first  3 results
+    r1 again  3 results
+    r2 before 
+    r2 first  3 results
+    r2 again  3 results
+  -- N-ff (3 runs)
+    r0 before 
+    r0 first  3 results
+    r0 again  3 results
+    r1 before 
+    r1 first  3 results
+    r1 again  3 results
+    r2 before 
+    r2 first  3 results
+    r2 again  3 results
+  -- VO chr (3 runs)
+    r0 before Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r0 before: item text Save button
+    r0 first  You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+    r0 first: item text Save button | Save button
+    r0 again  3 results
+    r0 again: item text Save button | Save button
+    r1 before Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r1 before: item text Save button
+    r1 first  You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+    r1 first: item text Save button | Save button
+    r1 again  3 results
+    r1 again: item text Save button | Save button
+    r2 before Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r2 before: item text Save button
+    r2 first  You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+    r2 first: item text Save button | Save button
+    r2 again  3 results
+    r2 again: item text Save button | Save button
+  -- VO wk (3 runs)
+    r0 before Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r0 before: item text Save button
+    r0 first  You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+    r0 first: item text Save button | Save button
+    r0 again  3 results
+    r0 again: item text Save button | Save button
+    r1 before Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r1 before: item text Save button
+    r1 first  You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+    r1 first: item text Save button | Save button
+    r1 again  3 results
+    r1 again: item text Save button | Save button
+    r2 before Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r2 before: item text Save button
+    r2 first  You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+    r2 first: item text Save button | Save button
+    r2 again  3 results
+    r2 again: item text Save button | Save button
+==============================================================================
+status  status-repeat?different
+  -- N-chr (3 runs)
+    r0 before 
+    r0 first  3 results
+    r0 again  4 results
+    r1 before 
+    r1 first  3 results
+    r1 again  4 results
+    r2 before 
+    r2 first  3 results
+    r2 again  4 results
+  -- N-ff (3 runs)
+    r0 before 
+    r0 first  3 results
+    r0 again  4 results
+    r1 before 
+    r1 first  3 results
+    r1 again  4 results
+    r2 before 
+    r2 first  3 results
+    r2 again  4 results
+  -- VO chr (3 runs)
+    r0 before Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r0 before: item text Save button
+    r0 first  You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+    r0 first: item text Save button | Save button
+    r0 again  4 results
+    r0 again: item text Save button | Save button
+    r1 before Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r1 before: item text Save button
+    r1 first  You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+    r1 first: item text Save button | Save button
+    r1 again  4 results
+    r1 again: item text Save button | Save button
+    r2 before Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r2 before: item text Save button
+    r2 first  You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+    r2 first: item text Save button | Save button
+    r2 again  4 results
+    r2 again: item text Save button | Save button
+  -- VO wk (3 runs)
+    r0 before Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r0 before: item text Save button
+    r0 first  You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+    r0 first: item text Save button | Save button
+    r0 again  4 results
+    r0 again: item text Save button | Save button
+    r1 before Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r1 before: item text Save button
+    r1 first  You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+    r1 first: item text Save button | Save button
+    r1 again  4 results
+    r1 again: item text Save button | Save button
+    r2 before Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r2 before: item text Save button
+    r2 first  You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+    r2 first: item text Save button | Save button
+    r2 again  4 results
+    r2 again: item text Save button | Save button
+==============================================================================
+status  status-repeat?w1
+  -- N-chr (3 runs)
+    r0 before 
+    r0 first  3 results
+    r0 again  3 results
+    r1 before 
+    r1 first  3 results
+    r1 again  3 results
+    r2 before 
+    r2 first  3 results
+    r2 again  3 results
+  -- N-ff (3 runs)
+    r0 before 
+    r0 first  3 results
+    r0 again  3 results
+    r1 before 
+    r1 first  3 results
+    r1 again  3 results
+    r2 before 
+    r2 first  3 results
+    r2 again  3 results
+  -- VO chr (3 runs)
+    r0 before Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r0 before: item text Save button
+    r0 first  You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+    r0 first: item text Save button | Save button
+    r0 again  3 results
+    r0 again: item text Save button | Save button
+    r1 before Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r1 before: item text Save button
+    r1 first  You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+    r1 first: item text Save button | Save button
+    r1 again  3 results
+    r1 again: item text Save button | Save button
+    r2 before Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r2 before: item text Save button
+    r2 first  You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+    r2 first: item text Save button | Save button
+    r2 again  3 results
+    r2 again: item text Save button | Save button
+  -- VO wk (3 runs)
+    r0 before Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r0 before: item text Save button
+    r0 first  You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+    r0 first: item text Save button | Save button
+    r0 again  3 results
+    r0 again: item text Save button | Save button
+    r1 before Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r1 before: item text Save button
+    r1 first  You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+    r1 first: item text Save button | Save button
+    r1 again  3 results
+    r1 again: item text Save button | Save button
+    r2 before Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r2 before: item text Save button
+    r2 first  You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+    r2 first: item text Save button | Save button
+    r2 again  3 results
+    r2 again: item text Save button | Save button
+==============================================================================
+status  status-repeat?w2
+  -- N-chr (3 runs)
+    r0 before 
+    r0 first  3 results
+    r0 again  3 results
+    r1 before 
+    r1 first  3 results
+    r1 again  3 results
+    r2 before 
+    r2 first  3 results
+    r2 again  3 results
+  -- N-ff (3 runs)
+    r0 before 
+    r0 first  3 results
+    r0 again  3 results
+    r1 before 
+    r1 first  3 results
+    r1 again  3 results
+    r2 before 
+    r2 first  3 results
+    r2 again  3 results
+  -- VO chr (3 runs)
+    r0 before Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r0 before: item text Save button
+    r0 first  You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+    r0 first: item text Save button | Save button
+    r0 again  3 results
+    r0 again: item text Save button | Save button
+    r1 before Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r1 before: item text Save button
+    r1 first  You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+    r1 first: item text Save button | Save button
+    r1 again  3 results
+    r1 again: item text Save button | Save button
+    r2 before Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r2 before: item text Save button
+    r2 first  You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+    r2 first: item text Save button | Save button
+    r2 again  3 results
+    r2 again: item text Save button | Save button
+  -- VO wk (3 runs)
+    r0 before Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r0 before: item text Save button
+    r0 first  You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+    r0 first: item text Save button | Save button
+    r0 again  3 results
+    r0 again: item text Save button | Save button
+    r1 before Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r1 before: item text Save button
+    r1 first  You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+    r1 first: item text Save button | Save button
+    r1 again  3 results
+    r1 again: item text Save button | Save button
+    r2 before Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r2 before: item text Save button
+    r2 first  You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+    r2 first: item text Save button | Save button
+    r2 again  3 results
+    r2 again: item text Save button | Save button
+==============================================================================
+status  status-repeat?w3
+  -- N-chr (3 runs)
+    r0 before 
+    r0 first  3 results
+    r0 again  3 results
+    r1 before 
+    r1 first  3 results
+    r1 again  3 results
+    r2 before 
+    r2 first  3 results
+    r2 again  3 results
+  -- N-ff (3 runs)
+    r0 before 
+    r0 first  3 results
+    r0 again  3 results
+    r1 before 
+    r1 first  3 results
+    r1 again  3 results
+    r2 before 
+    r2 first  3 results
+    r2 again  3 results
+  -- VO chr (3 runs)
+    r0 before Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r0 before: item text Save button
+    r0 first  You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+    r0 first: item text Save button | Save button
+    r0 again  3 results
+    r0 again: item text Save button | Save button
+    r1 before Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r1 before: item text Save button
+    r1 first  You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+    r1 first: item text Save button | Save button
+    r1 again  3 results
+    r1 again: item text Save button | Save button
+    r2 before Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r2 before: item text Save button
+    r2 first  You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+    r2 first: item text Save button | Save button
+    r2 again  3 results
+    r2 again: item text Save button | Save button
+  -- VO wk (3 runs)
+    r0 before Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r0 before: item text Save button
+    r0 first  You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+    r0 first: item text Save button | Save button
+    r0 again  3 results
+    r0 again: item text Save button | Save button
+    r1 before Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r1 before: item text Save button
+    r1 first  You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+    r1 first: item text Save button | Save button
+    r1 again  3 results
+    r1 again: item text Save button | Save button
+    r2 before Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r2 before: item text Save button
+    r2 first  You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+    r2 first: item text Save button | Save button
+    r2 again  3 results
+    r2 again: item text Save button | Save button
+==============================================================================
+spinner  spinner-label (plain)
+  -- N-chr (3 runs)
+    r0 before 
+    r0 after  Loading runs
+    r1 before 
+    r1 after  Loading runs
+    r2 before 
+    r2 after  Loading runs
+  -- N-ff (3 runs)
+    r0 before 
+    r0 after  Loading runs
+    r1 before 
+    r1 after  Loading runs
+    r2 before 
+    r2 after  Loading runs
+  -- VO chr (3 runs)
+    r0 before You are currently on a main, inside of web content.
+    r0 before: item text main
+    r0 after  You are currently on a main, inside of web content.
+    r0 after: item text main | main
+    r1 before You are currently on a main, inside of web content.
+    r1 before: item text main
+    r1 after  You are currently on a main, inside of web content.
+    r1 after: item text main | main
+    r2 before You are currently on a main, inside of web content.
+    r2 before: item text main
+    r2 after  You are currently on a main, inside of web content.
+    r2 after: item text main | main
+  -- VO wk (3 runs)
+    r0 before You are currently on a main, inside of web content.
+    r0 before: item text main
+    r0 after  Loading runs
+    r0 after: item text main | main
+    r1 before You are currently on a main, inside of web content.
+    r1 before: item text main
+    r1 after  Loading runs
+    r1 after: item text main | main
+    r2 before You are currently on a main, inside of web content.
+    r2 before: item text main
+    r2 after  Loading runs
+    r2 after: item text main | main
+==============================================================================
+spinner  spinner-label?different
+  -- N-chr (3 runs)
+    r0 before 
+    r0 after  Loading builds
+    r1 before 
+    r1 after  Loading builds
+    r2 before 
+    r2 after  Loading builds
+  -- N-ff (3 runs)
+    r0 before 
+    r0 after  Loading builds
+    r1 before 
+    r1 after  Loading builds
+    r2 before 
+    r2 after  Loading builds
+  -- VO chr (3 runs)
+    r0 before You are currently on a main, inside of web content.
+    r0 before: item text main
+    r0 after  Loading builds
+    r0 after: item text main | main
+    r1 before You are currently on a main, inside of web content.
+    r1 before: item text main
+    r1 after  Loading builds
+    r1 after: item text main | main
+    r2 before You are currently on a main, inside of web content.
+    r2 before: item text main
+    r2 after  Loading builds
+    r2 after: item text main | main
+  -- VO wk (3 runs)
+    r0 before You are currently on a main, inside of web content.
+    r0 before: item text main
+    r0 after  Loading builds
+    r0 after: item text main | main
+    r1 before You are currently on a main, inside of web content.
+    r1 before: item text main
+    r1 after  Loading builds
+    r1 after: item text main | main
+    r2 before You are currently on a main, inside of web content.
+    r2 before: item text main
+    r2 after  Loading builds
+    r2 after: item text main | main
+==============================================================================
+two-regions  two-regions (plain)
+  -- N-chr (3 runs)
+    r0 before 
+    r0 after  Error: Couldn't save Record B. Success: Record A saved
+    r1 before 
+    r1 after  Success: Record A saved. Error: Couldn't save Record B
+    r2 before 
+    r2 after  Error: Couldn't save Record B. Success: Record A saved
+  -- N-ff (3 runs)
+    r0 before 
+    r0 after  Success: Record A saved. Error: Couldn't save Record B. alert, Error: Couldn't save Record B
+    r1 before 
+    r1 after  Success: Record A saved. Error: Couldn't save Record B. alert, Error: Couldn't save Record B
+    r2 before 
+    r2 after  Success: Record A saved. Error: Couldn't save Record B. alert, Error: Couldn't save Record B
+  -- VO chr (3 runs)
+    r0 before Save two records button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r0 before: item text Save two records button
+    r0 after  You are currently on a button. To click this button, press Control-Option-Space.. Success: Record A saved
+    r0 after: item text Save two records button | Save two records button
+    r1 before Save two records button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r1 before: item text Save two records button
+    r1 after  You are currently on a button. To click this button, press Control-Option-Space.. Error: Couldn't save Record B
+    r1 after: item text Save two records button | Save two records button
+    r2 before Save two records button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r2 before: item text Save two records button
+    r2 after  Error: Couldn't save Record B
+    r2 after: item text Save two records button | Save two records button
+  -- VO wk (3 runs)
+    r0 before Save two records button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r0 before: item text Save two records button
+    r0 after  Error: Couldn't save Record B
+    r0 after: item text Save two records button | Save two records button
+    r1 before Save two records button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r1 before: item text Save two records button
+    r1 after  Error: Couldn't save Record B
+    r1 after: item text Save two records button | Save two records button
+    r2 before Save two records button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r2 before: item text Save two records button
+    r2 after  Success: Record A saved
+    r2 after: item text Save two records button | Save two records button
+==============================================================================
+alert-names  alert-names (plain)
+  -- N-chr (3 runs)
+    r0 before 
+    r0 after  alert. There is a problem, heading, level 2. list. level 1, list item, 1 of 5. Alpha message one, link, same page. list item, 2 of 5, level 1. Bravo message two, link, same page. list item, 3 of 5, level 1. Charlie message three, button. list item, 4 of 5, level 1. Delta message four, button. list item, 5 of 5, level 1
+    r1 before 
+    r1 after  alert. There is a problem, heading, level 2. list. level 1, list item, 1 of 5. Alpha message one, link, same page. list item, 2 of 5, level 1. Bravo message two, link, same page. list item, 3 of 5, level 1. Charlie message three, button. list item, 4 of 5, level 1. Delta message four, button. list item, 5 of 5, level 1
+    r2 before 
+    r2 after  alert. There is a problem, heading, level 2. list. level 1, list item, 1 of 5. Alpha message one, link, same page. list item, 2 of 5, level 1. Bravo message two, link, same page. list item, 3 of 5, level 1. Charlie message three, button. list item, 4 of 5, level 1. Delta message four, button. list item, 5 of 5, level 1
+  -- N-ff (3 runs)
+    r0 before 
+    r0 after  alert. There is a problem, heading, level 2. list. bullet Alpha message one, 1 of 5. Alpha message one, link, same page. bullet Bravo message two, 2 of 5. Bravo message two, link, same page. bullet Charlie message three, 3 of 5. Charlie message three, button. bullet Delta message four, 4 of 5. Delta message four, button. bullet Echo message five, 5 of 5
+    r1 before 
+    r1 after  alert. There is a problem, heading, level 2. list. bullet Alpha message one, 1 of 5. Alpha message one, link, same page. bullet Bravo message two, 2 of 5. Bravo message two, link, same page. bullet Charlie message three, 3 of 5. Charlie message three, button. bullet Delta message four, 4 of 5. Delta message four, button. bullet Echo message five, 5 of 5
+    r2 before 
+    r2 after  alert. There is a problem, heading, level 2. list. bullet Alpha message one, 1 of 5. Alpha message one, link, same page. bullet Bravo message two, 2 of 5. Bravo message two, link, same page. bullet Charlie message three, 3 of 5. Charlie message three, button. bullet Delta message four, 4 of 5. Delta message four, button. bullet Echo message five, 5 of 5
+  -- VO chr (3 runs)
+    r0 before Show button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r0 before: item text Show button
+    r0 after  There is a problem • Alpha message one Alpha message one • Bravo message two Bravo message two • Charlie message three • Delta message four Delta message four • Echo message five
+    r0 after: item text Show button | Show button
+    r1 before Show button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r1 before: item text Show button
+    r1 after  There is a problem • Alpha message one Alpha message one • Bravo message two Bravo message two • Charlie message three • Delta message four Delta message four • Echo message five
+    r1 after: item text Show button | Show button
+    r2 before Show button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r2 before: item text Show button
+    r2 after  There is a problem • Alpha message one Alpha message one • Bravo message two Bravo message two • Charlie message three • Delta message four Delta message four • Echo message five
+    r2 after: item text Show button | Show button
+  -- VO wk (3 runs)
+    r0 before Show button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r0 before: item text Show button
+    r0 after  There is a problem • Alpha message one • Bravo message two Bravo message two • Charlie message three • Delta message four Delta message four • Echo message five
+    r0 after: item text Show button | Show button
+    r1 before Show button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r1 before: item text Show button
+    r1 after  There is a problem • Alpha message one • Bravo message two Bravo message two • Charlie message three • Delta message four Delta message four • Echo message five
+    r1 after: item text Show button | Show button
+    r2 before Show button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r2 before: item text Show button
+    r2 after  There is a problem • Alpha message one • Bravo message two Bravo message two • Charlie message three • Delta message four Delta message four • Echo message five
+    r2 after: item text Show button | Show button
+==============================================================================
+alert-names  alert-names?only=1
+  -- N-chr (3 runs)
+    r0 before 
+    r0 after  alert. There is a problem, heading, level 2. list. level 1, list item, 1 of 1. Alpha message one, link, same page
+    r1 before 
+    r1 after  alert. There is a problem, heading, level 2. list. level 1, list item, 1 of 1. Alpha message one, link, same page
+    r2 before 
+    r2 after  alert. There is a problem, heading, level 2. list. level 1, list item, 1 of 1. Alpha message one, link, same page
+  -- N-ff (3 runs)
+    r0 before 
+    r0 after  alert. There is a problem, heading, level 2. list. bullet Alpha message one, 1 of 1. Alpha message one, link, same page
+    r1 before 
+    r1 after  alert. There is a problem, heading, level 2. list. bullet Alpha message one, 1 of 1. Alpha message one, link, same page
+    r2 before 
+    r2 after  alert. There is a problem, heading, level 2. list. bullet Alpha message one, 1 of 1. Alpha message one, link, same page
+  -- VO chr (3 runs)
+    r0 before Show button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r0 before: item text Show button
+    r0 after  There is a problem • Alpha message one Alpha message one
+    r0 after: item text Show button | Show button
+    r1 before Show button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r1 before: item text Show button
+    r1 after  There is a problem • Alpha message one Alpha message one
+    r1 after: item text Show button | Show button
+    r2 before Show button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r2 before: item text Show button
+    r2 after  There is a problem • Alpha message one Alpha message one
+    r2 after: item text Show button | Show button
+  -- VO wk (3 runs)
+    r0 before Show button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r0 before: item text Show button
+    r0 after  There is a problem • Alpha message one
+    r0 after: item text Show button | Show button
+    r1 before Show button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r1 before: item text Show button
+    r1 after  There is a problem • Alpha message one
+    r1 after: item text Show button | Show button
+    r2 before Show button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r2 before: item text Show button
+    r2 after  There is a problem • Alpha message one
+    r2 after: item text Show button | Show button
+==============================================================================
+alert-names  alert-names?only=2
+  -- N-chr (3 runs)
+    r0 before 
+    r0 after  alert. There is a problem, heading, level 2. list. level 1, list item, 1 of 1. Bravo message two, link, same page
+    r1 before 
+    r1 after  alert. There is a problem, heading, level 2. list. level 1, list item, 1 of 1. Bravo message two, link, same page
+    r2 before 
+    r2 after  alert. There is a problem, heading, level 2. list. level 1, list item, 1 of 1. Bravo message two, link, same page
+  -- N-ff (3 runs)
+    r0 before 
+    r0 after  alert. There is a problem, heading, level 2. list. bullet Bravo message two, 1 of 1. Bravo message two, link, same page
+    r1 before 
+    r1 after  alert. There is a problem, heading, level 2. list. bullet Bravo message two, 1 of 1. Bravo message two, link, same page
+    r2 before 
+    r2 after  alert. There is a problem, heading, level 2. list. bullet Bravo message two, 1 of 1. Bravo message two, link, same page
+  -- VO chr (3 runs)
+    r0 before Show button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r0 before: item text Show button
+    r0 after  There is a problem • Bravo message two Bravo message two
+    r0 after: item text Show button | Show button
+    r1 before Show button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r1 before: item text Show button
+    r1 after  There is a problem • Bravo message two Bravo message two
+    r1 after: item text Show button | Show button
+    r2 before Show button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r2 before: item text Show button
+    r2 after  There is a problem
+    r2 after: item text Show button | Show button
+  -- VO wk (3 runs)
+    r0 before Show button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r0 before: item text Show button
+    r0 after  There is a problem • Bravo message two Bravo message two
+    r0 after: item text Show button | Show button
+    r1 before Show button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r1 before: item text Show button
+    r1 after  There is a problem • Bravo message two Bravo message two
+    r1 after: item text Show button | Show button
+    r2 before Show button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r2 before: item text Show button
+    r2 after  There is a problem • Bravo message two Bravo message two
+    r2 after: item text Show button | Show button
+==============================================================================
+alert-names  alert-names?only=3
+  -- N-chr (3 runs)
+    r0 before 
+    r0 after  alert. There is a problem, heading, level 2. list. level 1, list item, 1 of 1. Charlie message three, button
+    r1 before 
+    r1 after  alert. There is a problem, heading, level 2. list. level 1, list item, 1 of 1. Charlie message three, button
+    r2 before 
+    r2 after  alert. There is a problem, heading, level 2. list. level 1, list item, 1 of 1. Charlie message three, button
+  -- N-ff (3 runs)
+    r0 before 
+    r0 after  alert. There is a problem, heading, level 2. list. bullet Charlie message three, 1 of 1. Charlie message three, button
+    r1 before 
+    r1 after  alert. There is a problem, heading, level 2. list. bullet Charlie message three, 1 of 1. Charlie message three, button
+    r2 before 
+    r2 after  alert. There is a problem, heading, level 2. list. bullet Charlie message three, 1 of 1. Charlie message three, button
+  -- VO chr (3 runs)
+    r0 before Show button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r0 before: item text Show button
+    r0 after  There is a problem • Charlie message three
+    r0 after: item text Show button | Show button
+    r1 before Show button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r1 before: item text Show button
+    r1 after  There is a problem • Charlie message three
+    r1 after: item text Show button | Show button
+    r2 before Show button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r2 before: item text Show button
+    r2 after  There is a problem • Charlie message three
+    r2 after: item text Show button | Show button
+  -- VO wk (3 runs)
+    r0 before Show button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r0 before: item text Show button
+    r0 after  There is a problem • Charlie message three
+    r0 after: item text Show button | Show button
+    r1 before Show button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r1 before: item text Show button
+    r1 after  There is a problem • Charlie message three
+    r1 after: item text Show button | Show button
+    r2 before Show button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r2 before: item text Show button
+    r2 after  There is a problem • Charlie message three
+    r2 after: item text Show button | Show button
+==============================================================================
+alert-names  alert-names?only=4
+  -- N-chr (3 runs)
+    r0 before 
+    r0 after  alert. There is a problem, heading, level 2. list. level 1, list item, 1 of 1. Delta message four, button
+    r1 before 
+    r1 after  alert. There is a problem, heading, level 2. list. level 1, list item, 1 of 1. Delta message four, button
+    r2 before 
+    r2 after  alert. There is a problem, heading, level 2. list. level 1, list item, 1 of 1. Delta message four, button
+  -- N-ff (3 runs)
+    r0 before 
+    r0 after  alert. There is a problem, heading, level 2. list. bullet Delta message four, 1 of 1. Delta message four, button
+    r1 before 
+    r1 after  alert. There is a problem, heading, level 2. list. bullet Delta message four, 1 of 1. Delta message four, button
+    r2 before 
+    r2 after  alert. There is a problem, heading, level 2. list. bullet Delta message four, 1 of 1. Delta message four, button
+  -- VO chr (3 runs)
+    r0 before Show button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r0 before: item text Show button
+    r0 after  There is a problem • Delta message four Delta message four
+    r0 after: item text Show button | Show button
+    r1 before Show button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r1 before: item text Show button
+    r1 after  There is a problem • Delta message four Delta message four
+    r1 after: item text Show button | Show button
+    r2 before Show button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r2 before: item text Show button
+    r2 after  There is a problem • Delta message four Delta message four
+    r2 after: item text Show button | Show button
+  -- VO wk (3 runs)
+    r0 before Show button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r0 before: item text Show button
+    r0 after  There is a problem • Delta message four Delta message four
+    r0 after: item text Show button | Show button
+    r1 before Show button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r1 before: item text Show button
+    r1 after  There is a problem • Delta message four Delta message four
+    r1 after: item text Show button | Show button
+    r2 before Show button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r2 before: item text Show button
+    r2 after  There is a problem • Delta message four Delta message four
+    r2 after: item text Show button | Show button
+==============================================================================
+alert-names  alert-names?only=5
+  -- N-chr (3 runs)
+    r0 before 
+    r0 after  alert. There is a problem, heading, level 2. list. level 1, list item, 1 of 1
+    r1 before 
+    r1 after  alert. There is a problem, heading, level 2. list. level 1, list item, 1 of 1
+    r2 before 
+    r2 after  alert. There is a problem, heading, level 2. list. level 1, list item, 1 of 1
+  -- N-ff (3 runs)
+    r0 before 
+    r0 after  alert. There is a problem, heading, level 2. list. bullet Echo message five, 1 of 1
+    r1 before 
+    r1 after  alert. There is a problem, heading, level 2. list. bullet Echo message five, 1 of 1
+    r2 before 
+    r2 after  alert. There is a problem, heading, level 2. list. bullet Echo message five, 1 of 1
+  -- VO chr (3 runs)
+    r0 before Show button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r0 before: item text Show button
+    r0 after  There is a problem • Echo message five
+    r0 after: item text Show button | Show button
+    r1 before Show button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r1 before: item text Show button
+    r1 after  There is a problem • Echo message five
+    r1 after: item text Show button | Show button
+    r2 before Show button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r2 before: item text Show button
+    r2 after  There is a problem • Echo message five
+    r2 after: item text Show button | Show button
+  -- VO wk (3 runs)
+    r0 before Show button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r0 before: item text Show button
+    r0 after  There is a problem • Echo message five
+    r0 after: item text Show button | Show button
+    r1 before Show button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r1 before: item text Show button
+    r1 after  There is a problem • Echo message five
+    r1 after: item text Show button | Show button
+    r2 before Show button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r2 before: item text Show button
+    r2 after  There is a problem • Echo message five
+    r2 after: item text Show button | Show button
+==============================================================================
+alert-names  alert-names?summary
+  -- N-chr (3 runs)
+    r0 before 
+    r0 after  There is a problem, heading, level 2, list, bullet, Alpha message one, same page, link, bullet, Bravo message two, same page, link, bullet, Charlie message three, button, bullet, Delta message four, button, bullet Echo message five. alert. There is a problem, heading, level 2. list. level 1, list item, 1 of 5. Alpha message one, link, same page. list item, 2 of 5, level 1. Bravo message two, link, same page. list item, 3 of 5, level 1. Charlie message three, button. list item, 4 of 5, level 1. Delta message four, button. list item, 5 of 5, level 1
+    r1 before 
+    r1 after  There is a problem, heading, level 2, list, bullet, Alpha message one, same page, link, bullet, Bravo message two, same page, link, bullet, Charlie message three, button, bullet, Delta message four, button, bullet Echo message five. alert. There is a problem, heading, level 2. list. level 1, list item, 1 of 5. Alpha message one, link, same page. list item, 2 of 5, level 1. Bravo message two, link, same page. list item, 3 of 5, level 1. Charlie message three, button. list item, 4 of 5, level 1. Delta message four, button. list item, 5 of 5, level 1
+    r2 before 
+    r2 after  There is a problem, heading, level 2, list, bullet, Alpha message one, same page, link, bullet, Bravo message two, same page, link, bullet, Charlie message three, button, bullet, Delta message four, button, bullet Echo message five. alert. There is a problem, heading, level 2. list. level 1, list item, 1 of 5. Alpha message one, link, same page. list item, 2 of 5, level 1. Bravo message two, link, same page. list item, 3 of 5, level 1. Charlie message three, button. list item, 4 of 5, level 1. Delta message four, button. list item, 5 of 5, level 1
+  -- N-ff (3 runs)
+    r0 before 
+    r0 after  There is a problem, heading, level 2, list, bullet, Alpha message one, same page, link, bullet, Bravo message two, same page, link, bullet, Charlie message three, button, bullet, Delta message four, button, bullet Echo message five. alert. There is a problem, heading, level 2. list. bullet Alpha message one, 1 of 5. Alpha message one, link, same page. bullet Bravo message two, 2 of 5. Bravo message two, link, same page. bullet Charlie message three, 3 of 5. Charlie message three, button. bullet Delta message four, 4 of 5. Delta message four, button. bullet Echo message five, 5 of 5
+    r1 before 
+    r1 after  There is a problem, heading, level 2, list, bullet, Alpha message one, same page, link, bullet, Bravo message two, same page, link, bullet, Charlie message three, button, bullet, Delta message four, button, bullet Echo message five. alert. There is a problem, heading, level 2. list. bullet Alpha message one, 1 of 5. Alpha message one, link, same page. bullet Bravo message two, 2 of 5. Bravo message two, link, same page. bullet Charlie message three, 3 of 5. Charlie message three, button. bullet Delta message four, 4 of 5. Delta message four, button. bullet Echo message five, 5 of 5
+    r2 before 
+    r2 after  There is a problem, heading, level 2, list, bullet, Alpha message one, same page, link, bullet, Bravo message two, same page, link, bullet, Charlie message three, button, bullet, Delta message four, button, bullet Echo message five. alert. There is a problem, heading, level 2. list. bullet Alpha message one, 1 of 5. Alpha message one, link, same page. bullet Bravo message two, 2 of 5. Bravo message two, link, same page. bullet Charlie message three, 3 of 5. Charlie message three, button. bullet Delta message four, 4 of 5. Delta message four, button. bullet Echo message five, 5 of 5
+  -- VO chr (3 runs)
+    r0 before Show button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r0 before: item text Show button
+    r0 after  There is a problem • Alpha message one Alpha message one • Bravo message two Bravo message two • Charlie message three | You are currently on a heading level 2.
+    r0 after: item text There is a problem heading level 2 | There is a problem heading level 2
+    r1 before Show button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r1 before: item text Show button
+    r1 after  There is a problem and 1 more item group. There is a problem • Alpha message one Alpha message one • Bravo message two Bravo message two • Charlie message three • Delta message four Delta message four • Echo message five | You are currently on a heading level 2.
+    r1 after: item text There is a problem heading level 2 | There is a problem heading level 2
+    r2 before Show button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r2 before: item text Show button
+    r2 after  There is a problem and 1 more item group. There is a problem • Alpha message one Alpha message one • Bravo message two Bravo message two • Charlie message three • Delta message four Delta message four • Echo message five | You are currently on a heading level 2.
+    r2 after: item text There is a problem heading level 2 | There is a problem heading level 2
+  -- VO wk (3 runs)
+    r0 before Show button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r0 before: item text Show button
+    r0 after  There is a problem • Alpha message one • Bravo message two Bravo message two • Charlie message three • Delta message four Delta message four • Echo message five | You are currently on a heading level 2.
+    r0 after: item text There is a problem heading level 2 | There is a problem heading level 2
+    r1 before Show button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r1 before: item text Show button
+    r1 after  There is a problem • Alpha message one • Bravo message two Bravo message two • Charlie message three • Delta message four Delta message four • Echo message five | You are currently on a heading level 2.
+    r1 after: item text There is a problem heading level 2 | There is a problem heading level 2
+    r2 before Show button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r2 before: item text Show button
+    r2 after  There is a problem • Alpha message one • Bravo message two Bravo message two • Charlie message three • Delta message four Delta message four • Echo message five | You are currently on a heading level 2.
+    r2 after: item text There is a problem heading level 2 | There is a problem heading level 2
+==============================================================================
+insertion  i-described-named-root (plain)
+  -- N-chr (3 runs)
+    r0 before 
+    r0 after  Error summary, grouping. alert, There is a problem. Enter a project name, link, same page. Enter the owner's email address, link, same page. Choose who can see the project, link, same page
+    r1 before 
+    r1 after  Error summary, grouping. alert, There is a problem. Enter a project name, link, same page. Enter the owner's email address, link, same page. Choose who can see the project, link, same page
+    r2 before 
+    r2 after  Error summary, grouping. alert, There is a problem. Enter a project name, link, same page. Enter the owner's email address, link, same page. Choose who can see the project, link, same page
+  -- N-ff (3 runs)
+    r0 before 
+    r0 after  Error summary, grouping. alert, There is a problem. Enter a project name, link, same page. Enter the owner's email address, link, same page. Choose who can see the project, link, same page
+    r1 before 
+    r1 after  Error summary, grouping. alert, There is a problem. Enter a project name, link, same page. Enter the owner's email address, link, same page. Choose who can see the project, link, same page
+    r2 before 
+    r2 after  Error summary, grouping. alert, There is a problem. Enter a project name, link, same page. Enter the owner's email address, link, same page. Choose who can see the project, link, same page
+  -- VO chr (3 runs)
+    r0 before Create project button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r0 before: item text Create project button
+    r0 after  There is a problem Enter a project name Enter a project name Enter the owner's email address Enter the owner's email address Choose who can see the project Choose who can see the project | You are currently on a group.
+    r0 after: item text Error summary group | Error summary group
+    r1 before Create project button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r1 before: item text Create project button
+    r1 after  There is a problem Enter a project name Enter a project name Enter the owner's email address Enter the owner's email address Choose who can see the project Choose who can see the project | You are currently on a group.
+    r1 after: item text Error summary group | Error summary group
+    r2 before Create project button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r2 before: item text Create project button
+    r2 after  There is a problem Enter a project name Enter a project name Enter the owner's email address Enter the owner's email address Choose who can see the project Choose who can see the project | You are currently on a group.
+    r2 after: item text Error summary group | Error summary group
+  -- VO wk (3 runs)
+    r0 before Create project button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r0 before: item text Create project button
+    r0 after  There is a problem Enter a project name Enter the owner's email address Choose who can see the project | You are currently on a group.
+    r0 after: item text Error summary group | Error summary group
+    r1 before Create project button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r1 before: item text Create project button
+    r1 after  There is a problem Enter a project name Enter the owner's email address Choose who can see the project | You are currently on a group.
+    r1 after: item text Error summary group | Error summary group
+    r2 before Create project button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r2 before: item text Create project button
+    r2 after  There is a problem Enter a project name Enter the owner's email address Choose who can see the project | You are currently on a group.
+    r2 after: item text Error summary group | Error summary group
+==============================================================================
+insertion  i-described-named-root?message
+  -- N-chr (3 runs)
+    r0 before 
+    r0 after  Error summary, grouping. alert, There is a problem We could not create your project. Try again.. Enter a project name, link, same page. Enter the owner's email address, link, same page. Choose who can see the project, link, same page
+    r1 before 
+    r1 after  Error summary, grouping. alert, There is a problem We could not create your project. Try again.. Enter a project name, link, same page. Enter the owner's email address, link, same page. Choose who can see the project, link, same page
+    r2 before 
+    r2 after  Error summary, grouping. alert, There is a problem We could not create your project. Try again.. Enter a project name, link, same page. Enter the owner's email address, link, same page. Choose who can see the project, link, same page
+  -- N-ff (3 runs)
+    r0 before 
+    r0 after  Error summary, grouping. alert, There is a problem We could not create your project. Try again.. Enter a project name, link, same page. Enter the owner's email address, link, same page. Choose who can see the project, link, same page
+    r1 before 
+    r1 after  Error summary, grouping. alert, There is a problem We could not create your project. Try again.. Enter a project name, link, same page. Enter the owner's email address, link, same page. Choose who can see the project, link, same page
+    r2 before 
+    r2 after  Error summary, grouping. alert, There is a problem We could not create your project. Try again.. Enter a project name, link, same page. Enter the owner's email address, link, same page. Choose who can see the project, link, same page
+  -- VO chr (3 runs)
+    r0 before Create project button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r0 before: item text Create project button
+    r0 after  There is a problem We could not create your project. Try again. Enter a project name Enter a project name Enter the owner's email address Enter the owner's email address Choose who can see the project Choose who can see the project | You are currently on a group.
+    r0 after: item text Error summary group | Error summary group
+    r1 before Create project button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r1 before: item text Create project button
+    r1 after  Error summary group. You are currently on a group.
+    r1 after: item text Error summary group | Error summary group
+    r2 before Create project button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r2 before: item text Create project button
+    r2 after  Error summary group. There is a problem We could not create your project. Try again. Enter a project name Enter a project name Enter the owner's email address Enter the owner's email address Choose who can see the project Choose who can see the project | You are currently on a group.
+    r2 after: item text Error summary group | Error summary group
+  -- VO wk (3 runs)
+    r0 before Create project button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r0 before: item text Create project button
+    r0 after  There is a problem We could not create your project. Try again. Enter a project name Enter the owner's email address Choose who can see the project | You are currently on a group.
+    r0 after: item text Error summary group | Error summary group
+    r1 before Create project button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r1 before: item text Create project button
+    r1 after  There is a problem We could not create your project. Try again. Enter a project name Enter the owner's email address Choose who can see the project | You are currently on a group.
+    r1 after: item text Error summary group | Error summary group
+    r2 before Create project button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r2 before: item text Create project button
+    r2 after  There is a problem We could not create your project. Try again. Enter a project name Enter the owner's email address Choose who can see the project | You are currently on a group.
+    r2 after: item text Error summary group | Error summary group
+==============================================================================
+second-submit  i-described-named-root (plain)
+  -- N-chr (3 runs)
+    r0 first  Error summary, grouping. alert, There is a problem. Enter a project name, link, same page. Enter the owner's email address, link, same page. Choose who can see the project, link, same page
+    r0 second Error summary, grouping. alert, There is a problem. Enter a project name, link, same page. Enter the owner's email address, link, same page. Choose who can see the project, link, same page
+    r1 first  Error summary, grouping. alert, There is a problem. Enter a project name, link, same page. Enter the owner's email address, link, same page. Choose who can see the project, link, same page
+    r1 second Error summary, grouping. alert, There is a problem. Enter a project name, link, same page. Enter the owner's email address, link, same page. Choose who can see the project, link, same page
+    r2 first  Error summary, grouping. alert, There is a problem. Enter a project name, link, same page. Enter the owner's email address, link, same page. Choose who can see the project, link, same page
+    r2 second Error summary, grouping. alert, There is a problem. Enter a project name, link, same page. Enter the owner's email address, link, same page. Choose who can see the project, link, same page
+  -- N-ff (3 runs)
+    r0 first  Error summary, grouping. alert, There is a problem. Enter a project name, link, same page. Enter the owner's email address, link, same page. Choose who can see the project, link, same page
+    r0 second Error summary, grouping. alert, There is a problem. Enter a project name, link, same page. Enter the owner's email address, link, same page. Choose who can see the project, link, same page
+    r1 first  Error summary, grouping. alert, There is a problem. Enter a project name, link, same page. Enter the owner's email address, link, same page. Choose who can see the project, link, same page
+    r1 second Error summary, grouping. alert, There is a problem. Enter a project name, link, same page. Enter the owner's email address, link, same page. Choose who can see the project, link, same page
+    r2 first  Error summary, grouping. alert, There is a problem. Enter a project name, link, same page. Enter the owner's email address, link, same page. Choose who can see the project, link, same page
+    r2 second Error summary, grouping. alert, There is a problem. Enter a project name, link, same page. Enter the owner's email address, link, same page. Choose who can see the project, link, same page
+  -- VO chr (3 runs)
+    r0 first  There is a problem Enter a project name Enter a project name Enter the owner's email address Enter the owner's email address Choose who can see the project Choose who can see the project | You are currently on a group.
+    r0 first: item text Error summary group | Error summary group
+    r0 second There is a problem Enter a project name Enter a project name Enter the owner's email address Enter the owner's email address Choose who can see the project Choose who can see the project | You are currently on a group.
+    r0 second: item text Error summary group | Error summary group
+    r1 first  There is a problem Enter a project name Enter a project name Enter the owner's email address Enter the owner's email address Choose who can see the project Choose who can see the project | You are currently on a group.
+    r1 first: item text Error summary group | Error summary group
+    r1 second Create project button. There is a problem Enter a project name Enter a project name Enter the owner's email address Enter the owner's email address Choose who can see the project Choose who can see the project | You are currently on a group.
+    r1 second: item text Error summary group | Error summary group
+    r2 first  There is a problem Enter a project name Enter a project name Enter the owner's email address Enter the owner's email address Choose who can see the project Choose who can see the project | You are currently on a group.
+    r2 first: item text Error summary group | Error summary group
+    r2 second There is a problem Enter a project name Enter a project name Enter the owner's email address Enter the owner's email address Choose who can see the project Choose who can see the project | You are currently on a group.
+    r2 second: item text Error summary group | Error summary group
+  -- VO wk (3 runs)
+    r0 first  There is a problem Enter a project name Enter the owner's email address Choose who can see the project | You are currently on a group.
+    r0 first: item text Error summary group | Error summary group
+    r0 second There is a problem Enter a project name Enter the owner's email address Choose who can see the project
+    r0 second: item text Error summary group | Error summary group
+    r1 first  There is a problem Enter a project name Enter the owner's email address Choose who can see the project | You are currently on a group.
+    r1 first: item text Error summary group | Error summary group
+    r1 second There is a problem Enter a project name Enter the owner's email address Choose who can see the project
+    r1 second: item text Error summary group | Error summary group
+    r2 first  There is a problem Enter a project name Enter the owner's email address Choose who can see the project | You are currently on a group.
+    r2 first: item text Error summary group | Error summary group
+    r2 second There is a problem Enter a project name Enter the owner's email address Choose who can see the project
+    r2 second: item text Error summary group | Error summary group
+==============================================================================
+at-load  summary-at-load?a
+  -- N-chr (3 runs)
+    r0 away   
+    r0 focus  section, There is a problem, heading, level 2, list, Enter a project name, same page, link, Enter the owner's email address
+    r1 away   
+    r1 focus  section, There is a problem, heading, level 2, list, Enter a project name, same page, link, Enter the owner's email address
+    r2 away   
+    r2 focus  section, There is a problem, heading, level 2, list, Enter a project name, same page, link, Enter the owner's email address
+  -- N-ff (3 runs)
+    r0 away   
+    r0 focus  There is a problem, heading, level 2, list, Enter a project name, same page, link, Enter the owner's email address
+    r1 away   
+    r1 focus  There is a problem, heading, level 2, list, Enter a project name, same page, link, Enter the owner's email address
+    r2 away   
+    r2 focus  There is a problem, heading, level 2, list, Enter a project name, same page, link, Enter the owner's email address
+  -- VO chr (3 runs)
+    r0 away   You are currently on a main, inside of web content.
+    r0 away: item text main | main
+    r0 focus  main There is a problem Enter a project name Enter the owner's email address group | You are currently on a group.
+    r0 focus: item text There is a problem Enter a project name Enter the owner's email address group | There is a problem Enter a project name Enter the owner's email address group
+    r1 away   You are currently on a main, inside of web content.
+    r1 away: item text main | main
+    r1 focus  main There is a problem Enter a project name Enter the owner's email address group | You are currently on a group.
+    r1 focus: item text There is a problem Enter a project name Enter the owner's email address group | There is a problem Enter a project name Enter the owner's email address group
+    r2 away   You are currently on a main, inside of web content.
+    r2 away: item text main | main
+    r2 focus  main There is a problem Enter a project name Enter the owner's email address group. You are currently on a group.
+    r2 focus: item text There is a problem Enter a project name Enter the owner's email address group | There is a problem Enter a project name Enter the owner's email address group
+  -- VO wk (3 runs)
+    r0 away   You are currently on a main, inside of web content.
+    r0 away: item text main | main
+    r0 focus  There is a problem and 1 more item group main. You are currently on a heading level 2.
+    r0 focus: item text There is a problem heading level 2 | There is a problem heading level 2
+    r1 away   You are currently on a main, inside of web content.
+    r1 away: item text main | main
+    r1 focus  There is a problem and 1 more item group main. You are currently on a heading level 2.
+    r1 focus: item text There is a problem heading level 2 | There is a problem heading level 2
+    r2 away   You are currently on a main, inside of web content.
+    r2 away: item text main | main
+    r2 focus  There is a problem and 1 more item group main. You are currently on a heading level 2.
+    r2 focus: item text There is a problem heading level 2 | There is a problem heading level 2
+==============================================================================
+at-load  summary-at-load?cg
+  -- N-chr (3 runs)
+    r0 away   
+    r0 focus  section, Error summary, grouping, There is a problem, heading, level 2, list, Enter a project name, same page, link, Enter the owner's email address
+    r1 away   
+    r1 focus  section, Error summary, grouping, There is a problem, heading, level 2, list, Enter a project name, same page, link, Enter the owner's email address
+    r2 away   
+    r2 focus  section, Error summary, grouping, There is a problem, heading, level 2, list, Enter a project name, same page, link, Enter the owner's email address
+  -- N-ff (3 runs)
+    r0 away   
+    r0 focus  Error summary, grouping, There is a problem, heading, level 2, list, Enter a project name, same page, link, Enter the owner's email address
+    r1 away   
+    r1 focus  Error summary, grouping, There is a problem, heading, level 2, list, Enter a project name, same page, link, Enter the owner's email address
+    r2 away   
+    r2 focus  Error summary, grouping, There is a problem, heading, level 2, list, Enter a project name, same page, link, Enter the owner's email address
+  -- VO chr (3 runs)
+    r0 away   You are currently on a main, inside of web content.
+    r0 away: item text main | main
+    r0 focus  main Error summary group. You are currently on a group.
+    r0 focus: item text Error summary group | Error summary group
+    r1 away   You are currently on a main, inside of web content.
+    r1 away: item text main | main
+    r1 focus  main Error summary group. You are currently on a group.
+    r1 focus: item text Error summary group | Error summary group
+    r2 away   You are currently on a main, inside of web content.
+    r2 away: item text main | main
+    r2 focus  main Error summary group. You are currently on a group.
+    r2 focus: item text Error summary group | Error summary group
+  -- VO wk (3 runs)
+    r0 away   You are currently on a main, inside of web content.
+    r0 away: item text main | main
+    r0 focus  main Error summary group. You are currently on a group.
+    r0 focus: item text Error summary group | Error summary group
+    r1 away   You are currently on a main, inside of web content.
+    r1 away: item text main | main
+    r1 focus  main Error summary group. You are currently on a group.
+    r1 focus: item text Error summary group | Error summary group
+    r2 away   You are currently on a main, inside of web content.
+    r2 away: item text main | main
+    r2 focus  main Error summary group. You are currently on a group.
+    r2 focus: item text Error summary group | Error summary group
+==============================================================================
+at-load  summary-at-load?cg&describe-root
+  -- N-chr (3 runs)
+    r0 away   
+    r0 focus  section, Error summary, grouping, There is a problem, heading, level 2, list, Enter a project name, same page, link, Enter the owner's email address
+    r1 away   
+    r1 focus  section, Error summary, grouping, There is a problem, heading, level 2, list, Enter a project name, same page, link, Enter the owner's email address
+    r2 away   
+    r2 focus  section, Error summary, grouping, There is a problem, heading, level 2, list, Enter a project name, same page, link, Enter the owner's email address
+  -- N-ff (3 runs)
+    r0 away   
+    r0 focus  Error summary, grouping, There is a problem, heading, level 2, list, Enter a project name, same page, link, Enter the owner's email address
+    r1 away   
+    r1 focus  Error summary, grouping, There is a problem, heading, level 2, list, Enter a project name, same page, link, Enter the owner's email address
+    r2 away   
+    r2 focus  Error summary, grouping, There is a problem, heading, level 2, list, Enter a project name, same page, link, Enter the owner's email address
+  -- VO chr (3 runs)
+    r0 away   You are currently on a main, inside of web content.
+    r0 away: item text main | main
+    r0 focus  main Error summary There is a problem group | You are currently on a group. Press Control-Option-Command-Slash to bring up the more content menu.
+    r0 focus: item text Error summary group | Error summary group
+    r1 away   You are currently on a main, inside of web content.
+    r1 away: item text main | main
+    r1 focus  main Error summary There is a problem group. You are currently on a group. Press Control-Option-Command-Slash to bring up the more content menu.
+    r1 focus: item text Error summary group | Error summary group
+    r2 away   You are currently on a main, inside of web content.
+    r2 away: item text main | main
+    r2 focus  main Error summary There is a problem group. You are currently on a group. Press Control-Option-Command-Slash to bring up the more content menu.
+    r2 focus: item text Error summary group | Error summary group
+  -- VO wk (3 runs)
+    r0 away   You are currently on a main, inside of web content.
+    r0 away: item text main | main
+    r0 focus  main Error summary There is a problem group | You are currently on a group. Press Control-Option-Command-Slash to bring up the more content menu.
+    r0 focus: item text Error summary group | Error summary group
+    r1 away   You are currently on a main, inside of web content.
+    r1 away: item text main | main
+    r1 focus  main Error summary There is a problem group. You are currently on a group. Press Control-Option-Command-Slash to bring up the more content menu.
+    r1 focus: item text Error summary group | Error summary group
+    r2 away   You are currently on a main, inside of web content.
+    r2 away: item text main | main
+    r2 focus  main Error summary There is a problem group | You are currently on a group. Press Control-Option-Command-Slash to bring up the more content menu.
+    r2 focus: item text Error summary group | Error summary group
+==============================================================================
+at-load  summary-at-load?cg&describe-root&message
+  -- N-chr (3 runs)
+    r0 away   
+    r0 focus  section, Error summary, grouping, There is a problem, heading, level 2, We could not create your project. Try again., list, Enter a project name, same page, link, Enter the owner's email address
+    r1 away   
+    r1 focus  section, Error summary, grouping, There is a problem, heading, level 2, We could not create your project. Try again., list, Enter a project name, same page, link, Enter the owner's email address
+    r2 away   
+    r2 focus  section, Error summary, grouping, There is a problem, heading, level 2, We could not create your project. Try again., list, Enter a project name, same page, link, Enter the owner's email address
+  -- N-ff (3 runs)
+    r0 away   
+    r0 focus  Error summary, grouping, There is a problem, heading, level 2, We could not create your project. Try again., list, Enter a project name, same page, link, Enter the owner's email address
+    r1 away   
+    r1 focus  Error summary, grouping, There is a problem, heading, level 2, We could not create your project. Try again., list, Enter a project name, same page, link, Enter the owner's email address
+    r2 away   
+    r2 focus  Error summary, grouping, There is a problem, heading, level 2, We could not create your project. Try again., list, Enter a project name, same page, link, Enter the owner's email address
+  -- VO chr (3 runs)
+    r0 away   You are currently on a main, inside of web content.
+    r0 away: item text main | main
+    r0 focus  main Error summary There is a problem We could not create your project. Try again. group | You are currently on a group. Press Control-Option-Command-Slash to bring up the more content menu.
+    r0 focus: item text Error summary group | Error summary group
+    r1 away   You are currently on a main, inside of web content.
+    r1 away: item text main | main
+    r1 focus  main Error summary There is a problem We could not create your project. Try again. group | You are currently on a group. Press Control-Option-Command-Slash to bring up the more content menu.
+    r1 focus: item text Error summary group | Error summary group
+    r2 away   You are currently on a main, inside of web content.
+    r2 away: item text main | main
+    r2 focus  main Error summary There is a problem We could not create your project. Try again. group | You are currently on a group. Press Control-Option-Command-Slash to bring up the more content menu.
+    r2 focus: item text Error summary group | Error summary group
+  -- VO wk (3 runs)
+    r0 away   You are currently on a main, inside of web content.
+    r0 away: item text main | main
+    r0 focus  main Error summary There is a problem We could not create your project. Try again. group | You are currently on a group. Press Control-Option-Command-Slash to bring up the more content menu.
+    r0 focus: item text Error summary group | Error summary group
+    r1 away   You are currently on a main, inside of web content.
+    r1 away: item text main | main
+    r1 focus  main Error summary There is a problem We could not create your project. Try again. group | You are currently on a group. Press Control-Option-Command-Slash to bring up the more content menu.
+    r1 focus: item text Error summary group | Error summary group
+    r2 away   You are currently on a main, inside of web content.
+    r2 away: item text main | main
+    r2 focus  main Error summary There is a problem We could not create your project. Try again. group | You are currently on a group. Press Control-Option-Command-Slash to bring up the more content menu.
+    r2 focus: item text Error summary group | Error summary group

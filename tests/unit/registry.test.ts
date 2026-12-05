@@ -2765,6 +2765,32 @@ describe("028: the changelog", () => {
     }
   });
 
+  // 022az, from 029's change re-check, R3: an item counts as changed by 028
+  // for a `forced-colors:` class it draws with, never for prose about the
+  // media query. 029's `readToken` comment held `(forced-colors: active)`
+  // and counted `read-token` until the comment was reworded.
+  test("022az: an item counts for a forced-colors: class, not for a comment or a media query", async () => {
+    const { namesForcedColours } = await import("../e2e/forced/cases.ts");
+    for (const src of [
+      `const look = "rounded forced-colors:bg-[Highlight]";`,
+      `<span class="a forced-colors:underline">x</span>`,
+      "cn(`x`, on && `forced-colors:**:data-[slot=a]:opacity-0!`)",
+      `"dark:forced-colors:border-[CanvasText]"`,
+      `'forced-colors:data-[state=on]:bg-[CanvasText]'`,
+    ])
+      expect(namesForcedColours(src), src).toBe(true);
+    for (const src of [
+      `/**\n * Under forced colours, read it with\n * \`matchMedia("(forced-colors: active)")\`.\n */\nexport function readToken() {}`,
+      `// forced-colors:bg-[Highlight] is the item's, not this file's\nconst x = 1;`,
+      `/* forced-colors:underline */ const y = 2;`,
+      `<!-- forced-colors:underline marks the current page -->\n<p>x</p>`,
+      `const forced = matchMedia("(forced-colors: active)").matches;`,
+      `@media (forced-colors:active) { a { color: red; } }`,
+      `const url = "https://example.com/forced-colors:x";`,
+    ])
+      expect(namesForcedColours(src), src).toBe(false);
+  });
+
   test("each bullet says no interface change", () => {
     for (const l of forced) {
       expect(l, l.slice(0, 40)).toContain("; no interface change.");

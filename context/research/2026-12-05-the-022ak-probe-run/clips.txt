@@ -1,0 +1,168 @@
+chromium	sr-voiceover-chromium-1	alert-names	alert-names?only=1	0	video-voiceover-chromium-1/probe-022ak.probe.ts-alert-c343c--alert-s-five-message-forms-chromium	before=21.3-29.4 after=29.4-42.2
+chromium	sr-voiceover-chromium-1	alert-names	alert-names?only=2	0	video-voiceover-chromium-1/probe-022ak.probe.ts-alert-c9deb--alert-s-five-message-forms-chromium	before=17.4-24.4 after=24.4-36.5
+chromium	sr-voiceover-chromium-1	alert-names	alert-names?only=3	0	video-voiceover-chromium-1/probe-022ak.probe.ts-alert-62a13--alert-s-five-message-forms-chromium	before=17.1-24.6 after=24.6-36.7
+chromium	sr-voiceover-chromium-1	pagination	pagination-end-words?a	0	video-voiceover-chromium-1/probe-022ak.probe.ts-pagin-ed3db-ocus-lands-on-Previous-page-chromium	away=35.4-48.1 focus=48.1-59.2
+chromium	sr-voiceover-chromium-1	pagination	pagination-end-words?b	0	video-voiceover-chromium-1/probe-022ak.probe.ts-pagin-00f29-ocus-lands-on-Previous-page-chromium	away=20.5-34.1 focus=34.1-49.2
+chromium	sr-voiceover-chromium-1	pagination	pagination-end-words?j	0	video-voiceover-chromium-1/probe-022ak.probe.ts-pagin-20295-ocus-lands-on-Previous-page-chromium	away=19.5-32.1 focus=32.1-43.3
+chromium	sr-voiceover-chromium-1	spinner	spinner-label	0	video-voiceover-chromium-1/probe-022ak.probe.ts-spinn-876c7-the-spinner-s-label-written-chromium	before=20.2-26.6 after=26.6-39.2
+chromium	sr-voiceover-chromium-1	spinner	spinner-label?different	0	video-voiceover-chromium-1/probe-022ak.probe.ts-spinn-6ceb0-the-spinner-s-label-written-chromium	before=18.2-25.1 after=25.1-36.4
+chromium	sr-voiceover-chromium-1	status	status-repeat	0	video-voiceover-chromium-1/probe-022ak.probe.ts-statu-9731d--the-same-status-text-twice-chromium	before=20.0-27.5 first=27.5-36.8 again=36.8-48.5
+chromium	sr-voiceover-chromium-1	status	status-repeat?different	0	video-voiceover-chromium-1/probe-022ak.probe.ts-statu-dd540--the-same-status-text-twice-chromium	before=20.1-27.7 first=27.7-37.4 again=37.4-48.8
+chromium	sr-voiceover-chromium-1	status	status-repeat?w1	0	video-voiceover-chromium-1/probe-022ak.probe.ts-statu-aecc4--the-same-status-text-twice-chromium	before=21.2-29.1 first=29.1-38.9 again=39.0-51.2
+chromium	sr-voiceover-chromium-1	status	status-repeat?w2	0	video-voiceover-chromium-1/probe-022ak.probe.ts-statu-7781e--the-same-status-text-twice-chromium	before=21.4-29.4 first=29.4-38.8 again=38.9-49.6
+chromium	sr-voiceover-chromium-1	status	status-repeat?w3	0	video-voiceover-chromium-1/probe-022ak.probe.ts-statu-dd92c--the-same-status-text-twice-chromium	before=22.9-30.6 first=30.6-40.4 again=40.4-52.2
+chromium	sr-voiceover-chromium-1	tooltip	tooltip-described?atfocus	0	video-voiceover-chromium-1/probe-022ak.probe.ts-toolt-96118-ds-on-the-described-trigger-chromium	away=22.7-34.9 focus=34.9-53.5
+chromium	sr-voiceover-chromium-1	tooltip	tooltip-described?before	0	video-voiceover-chromium-1/probe-022ak.probe.ts-toolt-6f38b-ds-on-the-described-trigger-chromium	away=21.3-33.4 focus=33.4-45.7
+chromium	sr-voiceover-chromium-1	tooltip	tooltip-described?later	0	video-voiceover-chromium-1/probe-022ak.probe.ts-toolt-e674a-ds-on-the-described-trigger-chromium	away=22.5-34.8 focus=34.8-47.4
+chromium	sr-voiceover-chromium-1	two-regions	two-regions	0	video-voiceover-chromium-1/probe-022ak.probe.ts-two-r-4731c-rt-and-a-status-in-one-task-chromium	before=19.8-27.9 after=27.9-38.1
+chromium	sr-voiceover-chromium-2	alert-names	alert-names	0	video-voiceover-chromium-2/probe-022ak.probe.ts-alert-ec9c3--alert-s-five-message-forms-chromium	before=19.1-26.4 after=26.4-44.0
+chromium	sr-voiceover-chromium-2	alert-names	alert-names?only=4	0	video-voiceover-chromium-2/probe-022ak.probe.ts-alert-b10d6--alert-s-five-message-forms-chromium	before=31.3-38.8 after=38.8-51.4
+chromium	sr-voiceover-chromium-2	alert-names	alert-names?only=5	0	video-voiceover-chromium-2/probe-022ak.probe.ts-alert-d28ab--alert-s-five-message-forms-chromium	before=19.9-27.6 after=27.6-39.8
+chromium	sr-voiceover-chromium-2	alert-names	alert-names?summary	0	video-voiceover-chromium-2/probe-022ak.probe.ts-alert-59575--alert-s-five-message-forms-chromium	before=20.8-28.6 after=28.6-44.9
+chromium	sr-voiceover-chromium-2	at-load	summary-at-load?a	0	video-voiceover-chromium-2/probe-022ak.probe.ts-at-lo-7bce7-the-summary-at-load-focused-chromium	away=20.6-32.8 focus=32.8-43.1
+chromium	sr-voiceover-chromium-2	at-load	summary-at-load?cg	0	video-voiceover-chromium-2/probe-022ak.probe.ts-at-lo-572c8-the-summary-at-load-focused-chromium	away=20.1-32.5 focus=32.5-44.4
+chromium	sr-voiceover-chromium-2	at-load	summary-at-load?cg&describe-root	0	video-voiceover-chromium-2/probe-022ak.probe.ts-at-lo-db6f8-the-summary-at-load-focused-chromium	away=19.0-31.3 focus=31.3-43.1
+chromium	sr-voiceover-chromium-2	at-load	summary-at-load?cg&describe-root&message	0	video-voiceover-chromium-2/probe-022ak.probe.ts-at-lo-f0eb2-the-summary-at-load-focused-chromium	away=44.7-57.4 focus=57.4-70.7
+chromium	sr-voiceover-chromium-2	insertion	i-described-named-root	0	video-voiceover-chromium-2/probe-022ak.probe.ts-inser-998a3-med-root-page-I-s-insertion-chromium	before=20.0-28.2 after=28.2-47.3
+chromium	sr-voiceover-chromium-2	insertion	i-described-named-root?message	0	video-voiceover-chromium-2/probe-022ak.probe.ts-inser-f37ed--message-page-I-s-insertion-chromium	before=20.5-29.0 after=29.0-50.3
+chromium	sr-voiceover-chromium-2	pagination	pagination-end-words?a	1	video-voiceover-chromium-2/probe-022ak.probe.ts-pagin-ed3db-ocus-lands-on-Previous-page-chromium-repeat1	away=25.2-38.0 focus=38.0-53.3
+chromium	sr-voiceover-chromium-2	pagination	pagination-end-words?b	1	video-voiceover-chromium-2/probe-022ak.probe.ts-pagin-00f29-ocus-lands-on-Previous-page-chromium-repeat1	away=21.3-34.5 focus=34.5-49.7
+chromium	sr-voiceover-chromium-2	pagination	pagination-end-words?j	1	video-voiceover-chromium-2/probe-022ak.probe.ts-pagin-20295-ocus-lands-on-Previous-page-chromium-repeat1	away=19.4-32.1 focus=32.1-48.5
+chromium	sr-voiceover-chromium-2	second-submit	i-described-named-root	0	video-voiceover-chromium-2/probe-022ak.probe.ts-secon-cfff6-I-s-unchanged-second-submit-chromium	first=28.3-48.0 second=48.1-66.6
+chromium	sr-voiceover-chromium-2	tooltip	tooltip-described?atfocus	1	video-voiceover-chromium-2/probe-022ak.probe.ts-toolt-96118-ds-on-the-described-trigger-chromium-repeat1	away=21.9-34.1 focus=34.1-46.2
+chromium	sr-voiceover-chromium-2	tooltip	tooltip-described?before	1	video-voiceover-chromium-2/probe-022ak.probe.ts-toolt-6f38b-ds-on-the-described-trigger-chromium-repeat1	away=25.2-37.8 focus=37.8-50.9
+chromium	sr-voiceover-chromium-2	tooltip	tooltip-described?later	1	video-voiceover-chromium-2/probe-022ak.probe.ts-toolt-e674a-ds-on-the-described-trigger-chromium-repeat1	away=17.5-30.8 focus=30.8-48.9
+chromium	sr-voiceover-chromium-3	alert-names	alert-names	1	video-voiceover-chromium-3/probe-022ak.probe.ts-alert-ec9c3--alert-s-five-message-forms-chromium-repeat1	before=22.4-31.2 after=31.2-50.5
+chromium	sr-voiceover-chromium-3	alert-names	alert-names?only=1	1	video-voiceover-chromium-3/probe-022ak.probe.ts-alert-c343c--alert-s-five-message-forms-chromium-repeat1	before=21.8-29.6 after=29.6-42.7
+chromium	sr-voiceover-chromium-3	alert-names	alert-names?only=2	1	video-voiceover-chromium-3/probe-022ak.probe.ts-alert-c9deb--alert-s-five-message-forms-chromium-repeat1	before=22.9-31.0 after=31.0-43.7
+chromium	sr-voiceover-chromium-3	alert-names	alert-names?only=3	1	video-voiceover-chromium-3/probe-022ak.probe.ts-alert-62a13--alert-s-five-message-forms-chromium-repeat1	before=19.1-27.3 after=27.3-40.9
+chromium	sr-voiceover-chromium-3	alert-names	alert-names?only=4	1	video-voiceover-chromium-3/probe-022ak.probe.ts-alert-b10d6--alert-s-five-message-forms-chromium-repeat1	before=34.3-43.4 after=43.4-56.8
+chromium	sr-voiceover-chromium-3	alert-names	alert-names?only=5	1	video-voiceover-chromium-3/probe-022ak.probe.ts-alert-d28ab--alert-s-five-message-forms-chromium-repeat1	before=22.6-30.7 after=30.7-43.3
+chromium	sr-voiceover-chromium-3	alert-names	alert-names?summary	1	video-voiceover-chromium-3/probe-022ak.probe.ts-alert-59575--alert-s-five-message-forms-chromium-repeat1	before=23.3-32.0 after=32.0-51.9
+chromium	sr-voiceover-chromium-3	insertion	i-described-named-root	1	video-voiceover-chromium-3/probe-022ak.probe.ts-inser-998a3-med-root-page-I-s-insertion-chromium-repeat1	before=24.6-33.6 after=33.6-54.8
+chromium	sr-voiceover-chromium-3	insertion	i-described-named-root?message	1	video-voiceover-chromium-3/probe-022ak.probe.ts-inser-f37ed--message-page-I-s-insertion-chromium-repeat1	before=23.8-32.6 after=32.6-45.0
+chromium	sr-voiceover-chromium-3	spinner	spinner-label	1	video-voiceover-chromium-3/probe-022ak.probe.ts-spinn-876c7-the-spinner-s-label-written-chromium-repeat1	before=25.1-32.4 after=32.4-46.9
+chromium	sr-voiceover-chromium-3	spinner	spinner-label?different	1	video-voiceover-chromium-3/probe-022ak.probe.ts-spinn-6ceb0-the-spinner-s-label-written-chromium-repeat1	before=23.2-30.4 after=30.4-43.4
+chromium	sr-voiceover-chromium-3	status	status-repeat	1	video-voiceover-chromium-3/probe-022ak.probe.ts-statu-9731d--the-same-status-text-twice-chromium-repeat1	before=36.5-44.3 first=44.3-54.3 again=54.4-65.2
+chromium	sr-voiceover-chromium-3	status	status-repeat?different	1	video-voiceover-chromium-3/probe-022ak.probe.ts-statu-dd540--the-same-status-text-twice-chromium-repeat1	before=22.8-31.0 first=31.0-42.0 again=42.0-54.1
+chromium	sr-voiceover-chromium-3	status	status-repeat?w1	1	video-voiceover-chromium-3/probe-022ak.probe.ts-statu-aecc4--the-same-status-text-twice-chromium-repeat1	before=21.4-30.6 first=30.6-42.6 again=42.6-56.6
+chromium	sr-voiceover-chromium-3	status	status-repeat?w2	1	video-voiceover-chromium-3/probe-022ak.probe.ts-statu-7781e--the-same-status-text-twice-chromium-repeat1	before=21.8-30.2 first=30.2-40.5 again=40.5-52.3
+chromium	sr-voiceover-chromium-3	status	status-repeat?w3	1	video-voiceover-chromium-3/probe-022ak.probe.ts-statu-dd92c--the-same-status-text-twice-chromium-repeat1	before=22.9-31.2 first=31.2-41.6 again=41.6-54.7
+chromium	sr-voiceover-chromium-3	two-regions	two-regions	1	video-voiceover-chromium-3/probe-022ak.probe.ts-two-r-4731c-rt-and-a-status-in-one-task-chromium-repeat1	before=24.8-33.6 after=33.6-44.6
+chromium	sr-voiceover-chromium-4	at-load	summary-at-load?a	1	video-voiceover-chromium-4/probe-022ak.probe.ts-at-lo-7bce7-the-summary-at-load-focused-chromium-repeat1	away=22.8-35.8 focus=35.8-45.9
+chromium	sr-voiceover-chromium-4	at-load	summary-at-load?cg	1	video-voiceover-chromium-4/probe-022ak.probe.ts-at-lo-572c8-the-summary-at-load-focused-chromium-repeat1	away=22.9-37.3 focus=37.3-50.4
+chromium	sr-voiceover-chromium-4	at-load	summary-at-load?cg&describe-root	1	video-voiceover-chromium-4/probe-022ak.probe.ts-at-lo-db6f8-the-summary-at-load-focused-chromium-repeat1	away=23.4-36.7 focus=36.7-54.5
+chromium	sr-voiceover-chromium-4	at-load	summary-at-load?cg&describe-root&message	1	video-voiceover-chromium-4/probe-022ak.probe.ts-at-lo-f0eb2-the-summary-at-load-focused-chromium-repeat1	away=25.9-40.2 focus=40.2-53.2
+chromium	sr-voiceover-chromium-4	pagination	pagination-end-words?a	2	video-voiceover-chromium-4/probe-022ak.probe.ts-pagin-ed3db-ocus-lands-on-Previous-page-chromium-repeat2	away=26.1-38.4 focus=38.4-49.2
+chromium	sr-voiceover-chromium-4	pagination	pagination-end-words?b	2	video-voiceover-chromium-4/probe-022ak.probe.ts-pagin-00f29-ocus-lands-on-Previous-page-chromium-repeat2	away=19.3-32.0 focus=32.0-45.9
+chromium	sr-voiceover-chromium-4	pagination	pagination-end-words?j	2	video-voiceover-chromium-4/probe-022ak.probe.ts-pagin-20295-ocus-lands-on-Previous-page-chromium-repeat2	away=18.4-30.2 focus=30.2-41.5
+chromium	sr-voiceover-chromium-4	second-submit	i-described-named-root	1	video-voiceover-chromium-4/probe-022ak.probe.ts-secon-cfff6-I-s-unchanged-second-submit-chromium-repeat1	first=42.4-62.2 second=62.2-79.8
+chromium	sr-voiceover-chromium-4	spinner	spinner-label	2	video-voiceover-chromium-4/probe-022ak.probe.ts-spinn-876c7-the-spinner-s-label-written-chromium-repeat2	before=24.2-32.0 after=32.0-47.7
+chromium	sr-voiceover-chromium-4	status	status-repeat	2	video-voiceover-chromium-4/probe-022ak.probe.ts-statu-9731d--the-same-status-text-twice-chromium-repeat2	before=21.0-29.1 first=29.1-39.0 again=39.0-51.2
+chromium	sr-voiceover-chromium-4	status	status-repeat?different	2	video-voiceover-chromium-4/probe-022ak.probe.ts-statu-dd540--the-same-status-text-twice-chromium-repeat2	before=27.1-35.6 first=35.6-46.3 again=46.4-58.8
+chromium	sr-voiceover-chromium-4	status	status-repeat?w1	2	video-voiceover-chromium-4/probe-022ak.probe.ts-statu-aecc4--the-same-status-text-twice-chromium-repeat2	before=23.9-32.2 first=32.2-42.3 again=42.4-54.1
+chromium	sr-voiceover-chromium-4	status	status-repeat?w2	2	video-voiceover-chromium-4/probe-022ak.probe.ts-statu-7781e--the-same-status-text-twice-chromium-repeat2	before=22.4-30.4 first=30.4-41.3 again=41.3-55.3
+chromium	sr-voiceover-chromium-4	status	status-repeat?w3	2	video-voiceover-chromium-4/probe-022ak.probe.ts-statu-dd92c--the-same-status-text-twice-chromium-repeat2	before=28.6-37.0 first=37.0-48.3 again=48.4-63.9
+chromium	sr-voiceover-chromium-4	tooltip	tooltip-described?atfocus	2	video-voiceover-chromium-4/probe-022ak.probe.ts-toolt-96118-ds-on-the-described-trigger-chromium-repeat2	away=19.0-31.7 focus=31.7-43.6
+chromium	sr-voiceover-chromium-4	tooltip	tooltip-described?before	2	video-voiceover-chromium-4/probe-022ak.probe.ts-toolt-6f38b-ds-on-the-described-trigger-chromium-repeat2	away=19.7-31.8 focus=31.8-43.8
+chromium	sr-voiceover-chromium-4	tooltip	tooltip-described?later	2	video-voiceover-chromium-4/probe-022ak.probe.ts-toolt-e674a-ds-on-the-described-trigger-chromium-repeat2	away=21.4-34.7 focus=34.7-47.2
+chromium	sr-voiceover-chromium-5	alert-names	alert-names	2	video-voiceover-chromium-5/probe-022ak.probe.ts-alert-ec9c3--alert-s-five-message-forms-chromium-repeat2	before=21.2-29.1 after=29.1-45.9
+chromium	sr-voiceover-chromium-5	alert-names	alert-names?only=1	2	video-voiceover-chromium-5/probe-022ak.probe.ts-alert-c343c--alert-s-five-message-forms-chromium-repeat2	before=22.2-30.9 after=30.9-43.0
+chromium	sr-voiceover-chromium-5	alert-names	alert-names?only=2	2	video-voiceover-chromium-5/probe-022ak.probe.ts-alert-c9deb--alert-s-five-message-forms-chromium-repeat2	before=23.4-32.6 after=32.6-45.6
+chromium	sr-voiceover-chromium-5	alert-names	alert-names?only=3	2	video-voiceover-chromium-5/probe-022ak.probe.ts-alert-62a13--alert-s-five-message-forms-chromium-repeat2	before=22.5-30.3 after=30.3-43.1
+chromium	sr-voiceover-chromium-5	alert-names	alert-names?only=4	2	video-voiceover-chromium-5/probe-022ak.probe.ts-alert-b10d6--alert-s-five-message-forms-chromium-repeat2	before=20.9-28.4 after=28.4-40.7
+chromium	sr-voiceover-chromium-5	alert-names	alert-names?only=5	2	video-voiceover-chromium-5/probe-022ak.probe.ts-alert-d28ab--alert-s-five-message-forms-chromium-repeat2	before=19.7-28.7 after=28.7-42.9
+chromium	sr-voiceover-chromium-5	alert-names	alert-names?summary	2	video-voiceover-chromium-5/probe-022ak.probe.ts-alert-59575--alert-s-five-message-forms-chromium-repeat2	before=24.2-32.0 after=32.0-51.3
+chromium	sr-voiceover-chromium-5	at-load	summary-at-load?a	2	video-voiceover-chromium-5/probe-022ak.probe.ts-at-lo-7bce7-the-summary-at-load-focused-chromium-repeat2	away=25.7-39.7 focus=39.7-56.5
+chromium	sr-voiceover-chromium-5	at-load	summary-at-load?cg	2	video-voiceover-chromium-5/probe-022ak.probe.ts-at-lo-572c8-the-summary-at-load-focused-chromium-repeat2	away=29.5-42.6 focus=42.6-54.4
+chromium	sr-voiceover-chromium-5	at-load	summary-at-load?cg&describe-root	2	video-voiceover-chromium-5/probe-022ak.probe.ts-at-lo-db6f8-the-summary-at-load-focused-chromium-repeat2	away=24.0-37.3 focus=37.3-53.9
+chromium	sr-voiceover-chromium-5	at-load	summary-at-load?cg&describe-root&message	2	video-voiceover-chromium-5/probe-022ak.probe.ts-at-lo-f0eb2-the-summary-at-load-focused-chromium-repeat2	away=23.2-37.3 focus=37.3-51.3
+chromium	sr-voiceover-chromium-5	insertion	i-described-named-root	2	video-voiceover-chromium-5/probe-022ak.probe.ts-inser-998a3-med-root-page-I-s-insertion-chromium-repeat2	before=20.3-28.6 after=28.6-47.2
+chromium	sr-voiceover-chromium-5	insertion	i-described-named-root?message	2	video-voiceover-chromium-5/probe-022ak.probe.ts-inser-f37ed--message-page-I-s-insertion-chromium-repeat2	before=19.3-28.5 after=28.5-50.0
+chromium	sr-voiceover-chromium-5	second-submit	i-described-named-root	2	video-voiceover-chromium-5/probe-022ak.probe.ts-secon-cfff6-I-s-unchanged-second-submit-chromium-repeat2	first=26.9-48.1 second=48.2-69.4
+chromium	sr-voiceover-chromium-5	spinner	spinner-label?different	2	video-voiceover-chromium-5/probe-022ak.probe.ts-spinn-6ceb0-the-spinner-s-label-written-chromium-repeat2	before=46.2-53.0 after=53.0-65.2
+chromium	sr-voiceover-chromium-5	two-regions	two-regions	2	video-voiceover-chromium-5/probe-022ak.probe.ts-two-r-4731c-rt-and-a-status-in-one-task-chromium-repeat2	before=23.5-32.9 after=32.9-45.1
+webkit	sr-voiceover-webkit-1	alert-names	alert-names?only=1	0	video-voiceover-webkit-1/probe-022ak.probe.ts-alert-c343c--alert-s-five-message-forms-webkit	before=15.4-22.5 after=22.5-34.2
+webkit	sr-voiceover-webkit-1	alert-names	alert-names?only=2	0	video-voiceover-webkit-1/probe-022ak.probe.ts-alert-c9deb--alert-s-five-message-forms-webkit	before=15.6-22.6 after=22.6-34.3
+webkit	sr-voiceover-webkit-1	alert-names	alert-names?only=3	0	video-voiceover-webkit-1/probe-022ak.probe.ts-alert-62a13--alert-s-five-message-forms-webkit	before=16.0-23.6 after=23.6-35.4
+webkit	sr-voiceover-webkit-1	pagination	pagination-end-words?a	0	video-voiceover-webkit-1/probe-022ak.probe.ts-pagin-ed3db-ocus-lands-on-Previous-page-webkit	away=31.1-43.6 focus=43.6-60.7
+webkit	sr-voiceover-webkit-1	pagination	pagination-end-words?b	0	video-voiceover-webkit-1/probe-022ak.probe.ts-pagin-00f29-ocus-lands-on-Previous-page-webkit	away=22.4-35.5 focus=35.5-50.4
+webkit	sr-voiceover-webkit-1	pagination	pagination-end-words?j	0	video-voiceover-webkit-1/probe-022ak.probe.ts-pagin-20295-ocus-lands-on-Previous-page-webkit	away=17.7-30.6 focus=30.6-46.4
+webkit	sr-voiceover-webkit-1	spinner	spinner-label	0	video-voiceover-webkit-1/probe-022ak.probe.ts-spinn-876c7-the-spinner-s-label-written-webkit	before=20.9-27.5 after=27.5-38.3
+webkit	sr-voiceover-webkit-1	spinner	spinner-label?different	0	video-voiceover-webkit-1/probe-022ak.probe.ts-spinn-6ceb0-the-spinner-s-label-written-webkit	before=16.6-22.8 after=22.8-34.0
+webkit	sr-voiceover-webkit-1	status	status-repeat	0	video-voiceover-webkit-1/probe-022ak.probe.ts-statu-9731d--the-same-status-text-twice-webkit	before=18.6-26.2 first=26.2-35.8 again=35.8-47.4
+webkit	sr-voiceover-webkit-1	status	status-repeat?different	0	video-voiceover-webkit-1/probe-022ak.probe.ts-statu-dd540--the-same-status-text-twice-webkit	before=16.7-23.8 first=23.8-33.3 again=33.3-44.2
+webkit	sr-voiceover-webkit-1	status	status-repeat?w1	0	video-voiceover-webkit-1/probe-022ak.probe.ts-statu-aecc4--the-same-status-text-twice-webkit	before=19.1-26.9 first=26.9-36.9 again=36.9-48.4
+webkit	sr-voiceover-webkit-1	status	status-repeat?w2	0	video-voiceover-webkit-1/probe-022ak.probe.ts-statu-7781e--the-same-status-text-twice-webkit	before=19.3-27.0 first=27.0-36.4 again=36.5-46.9
+webkit	sr-voiceover-webkit-1	status	status-repeat?w3	0	video-voiceover-webkit-1/probe-022ak.probe.ts-statu-dd92c--the-same-status-text-twice-webkit	before=81.0-88.5 first=88.5-97.7 again=97.7-108.8
+webkit	sr-voiceover-webkit-1	tooltip	tooltip-described?atfocus	0	video-voiceover-webkit-1/probe-022ak.probe.ts-toolt-96118-ds-on-the-described-trigger-webkit	away=17.0-29.3 focus=29.3-41.6
+webkit	sr-voiceover-webkit-1	tooltip	tooltip-described?before	0	video-voiceover-webkit-1/probe-022ak.probe.ts-toolt-6f38b-ds-on-the-described-trigger-webkit	away=18.0-29.9 focus=29.9-41.9
+webkit	sr-voiceover-webkit-1	tooltip	tooltip-described?later	0	video-voiceover-webkit-1/probe-022ak.probe.ts-toolt-e674a-ds-on-the-described-trigger-webkit	away=18.4-31.2 focus=31.2-43.7
+webkit	sr-voiceover-webkit-1	two-regions	two-regions	0	video-voiceover-webkit-1/probe-022ak.probe.ts-two-r-4731c-rt-and-a-status-in-one-task-webkit	before=18.4-26.6 after=26.6-37.7
+webkit	sr-voiceover-webkit-2	alert-names	alert-names	0	video-voiceover-webkit-2/probe-022ak.probe.ts-alert-ec9c3--alert-s-five-message-forms-webkit	before=15.3-22.6 after=22.6-37.8
+webkit	sr-voiceover-webkit-2	alert-names	alert-names?only=4	0	video-voiceover-webkit-2/probe-022ak.probe.ts-alert-b10d6--alert-s-five-message-forms-webkit	before=27.6-34.9 after=34.9-46.9
+webkit	sr-voiceover-webkit-2	alert-names	alert-names?only=5	0	video-voiceover-webkit-2/probe-022ak.probe.ts-alert-d28ab--alert-s-five-message-forms-webkit	before=17.4-24.7 after=24.7-36.2
+webkit	sr-voiceover-webkit-2	alert-names	alert-names?summary	0	video-voiceover-webkit-2/probe-022ak.probe.ts-alert-59575--alert-s-five-message-forms-webkit	before=16.0-22.9 after=22.9-40.4
+webkit	sr-voiceover-webkit-2	at-load	summary-at-load?a	0	video-voiceover-webkit-2/probe-022ak.probe.ts-at-lo-7bce7-the-summary-at-load-focused-webkit	away=16.4-28.0 focus=28.0-40.1
+webkit	sr-voiceover-webkit-2	at-load	summary-at-load?cg	0	video-voiceover-webkit-2/probe-022ak.probe.ts-at-lo-572c8-the-summary-at-load-focused-webkit	away=15.9-27.5 focus=27.5-38.0
+webkit	sr-voiceover-webkit-2	at-load	summary-at-load?cg&describe-root	0	video-voiceover-webkit-2/probe-022ak.probe.ts-at-lo-db6f8-the-summary-at-load-focused-webkit	away=17.1-28.6 focus=28.6-39.4
+webkit	sr-voiceover-webkit-2	at-load	summary-at-load?cg&describe-root&message	0	video-voiceover-webkit-2/probe-022ak.probe.ts-at-lo-f0eb2-the-summary-at-load-focused-webkit	away=15.9-27.5 focus=27.5-39.5
+webkit	sr-voiceover-webkit-2	insertion	i-described-named-root	0	video-voiceover-webkit-2/probe-022ak.probe.ts-inser-998a3-med-root-page-I-s-insertion-webkit	before=17.2-24.9 after=24.9-38.7
+webkit	sr-voiceover-webkit-2	insertion	i-described-named-root?message	0	video-voiceover-webkit-2/probe-022ak.probe.ts-inser-f37ed--message-page-I-s-insertion-webkit	before=16.2-23.9 after=23.9-39.1
+webkit	sr-voiceover-webkit-2	pagination	pagination-end-words?a	1	video-voiceover-webkit-2/probe-022ak.probe.ts-pagin-ed3db-ocus-lands-on-Previous-page-webkit-repeat1	away=16.7-28.4 focus=28.4-38.9
+webkit	sr-voiceover-webkit-2	pagination	pagination-end-words?b	1	video-voiceover-webkit-2/probe-022ak.probe.ts-pagin-00f29-ocus-lands-on-Previous-page-webkit-repeat1	away=15.2-26.8 focus=26.8-37.2
+webkit	sr-voiceover-webkit-2	pagination	pagination-end-words?j	1	video-voiceover-webkit-2/probe-022ak.probe.ts-pagin-20295-ocus-lands-on-Previous-page-webkit-repeat1	away=17.2-28.7 focus=28.7-39.2
+webkit	sr-voiceover-webkit-2	second-submit	i-described-named-root	0	video-voiceover-webkit-2/probe-022ak.probe.ts-secon-cfff6-I-s-unchanged-second-submit-webkit	first=19.3-33.2 second=33.2-46.1
+webkit	sr-voiceover-webkit-2	tooltip	tooltip-described?atfocus	1	video-voiceover-webkit-2/probe-022ak.probe.ts-toolt-96118-ds-on-the-described-trigger-webkit-repeat1	away=15.5-27.3 focus=27.3-39.2
+webkit	sr-voiceover-webkit-2	tooltip	tooltip-described?before	1	video-voiceover-webkit-2/probe-022ak.probe.ts-toolt-6f38b-ds-on-the-described-trigger-webkit-repeat1	away=18.1-29.7 focus=29.7-41.3
+webkit	sr-voiceover-webkit-2	tooltip	tooltip-described?later	1	video-voiceover-webkit-2/probe-022ak.probe.ts-toolt-e674a-ds-on-the-described-trigger-webkit-repeat1	away=15.8-27.6 focus=27.6-39.3
+webkit	sr-voiceover-webkit-3	alert-names	alert-names	1	video-voiceover-webkit-3/probe-022ak.probe.ts-alert-ec9c3--alert-s-five-message-forms-webkit-repeat1	before=19.2-26.9 after=26.9-43.5
+webkit	sr-voiceover-webkit-3	alert-names	alert-names?only=1	1	video-voiceover-webkit-3/probe-022ak.probe.ts-alert-c343c--alert-s-five-message-forms-webkit-repeat1	before=16.2-23.7 after=23.7-35.6
+webkit	sr-voiceover-webkit-3	alert-names	alert-names?only=2	1	video-voiceover-webkit-3/probe-022ak.probe.ts-alert-c9deb--alert-s-five-message-forms-webkit-repeat1	before=17.0-24.6 after=24.6-36.8
+webkit	sr-voiceover-webkit-3	alert-names	alert-names?only=3	1	video-voiceover-webkit-3/probe-022ak.probe.ts-alert-62a13--alert-s-five-message-forms-webkit-repeat1	before=17.1-24.3 after=24.3-35.9
+webkit	sr-voiceover-webkit-3	alert-names	alert-names?only=4	1	video-voiceover-webkit-3/probe-022ak.probe.ts-alert-b10d6--alert-s-five-message-forms-webkit-repeat1	before=15.4-22.5 after=22.5-34.2
+webkit	sr-voiceover-webkit-3	alert-names	alert-names?only=5	1	video-voiceover-webkit-3/probe-022ak.probe.ts-alert-d28ab--alert-s-five-message-forms-webkit-repeat1	before=15.0-21.9 after=21.9-34.0
+webkit	sr-voiceover-webkit-3	alert-names	alert-names?summary	1	video-voiceover-webkit-3/probe-022ak.probe.ts-alert-59575--alert-s-five-message-forms-webkit-repeat1	before=18.1-26.5 after=26.5-46.3
+webkit	sr-voiceover-webkit-3	insertion	i-described-named-root	1	video-voiceover-webkit-3/probe-022ak.probe.ts-inser-998a3-med-root-page-I-s-insertion-webkit-repeat1	before=20.8-29.1 after=29.1-43.5
+webkit	sr-voiceover-webkit-3	insertion	i-described-named-root?message	1	video-voiceover-webkit-3/probe-022ak.probe.ts-inser-f37ed--message-page-I-s-insertion-webkit-repeat1	before=21.6-30.3 after=30.3-47.6
+webkit	sr-voiceover-webkit-3	spinner	spinner-label	1	video-voiceover-webkit-3/probe-022ak.probe.ts-spinn-876c7-the-spinner-s-label-written-webkit-repeat1	before=20.0-27.7 after=27.7-39.1
+webkit	sr-voiceover-webkit-3	spinner	spinner-label?different	1	video-voiceover-webkit-3/probe-022ak.probe.ts-spinn-6ceb0-the-spinner-s-label-written-webkit-repeat1	before=17.7-25.5 after=25.5-38.5
+webkit	sr-voiceover-webkit-3	status	status-repeat	1	video-voiceover-webkit-3/probe-022ak.probe.ts-statu-9731d--the-same-status-text-twice-webkit-repeat1	before=37.3-45.2 first=45.2-54.7 again=54.7-65.5
+webkit	sr-voiceover-webkit-3	status	status-repeat?different	1	video-voiceover-webkit-3/probe-022ak.probe.ts-statu-dd540--the-same-status-text-twice-webkit-repeat1	before=18.0-25.6 first=25.6-35.5 again=35.6-47.2
+webkit	sr-voiceover-webkit-3	status	status-repeat?w1	1	video-voiceover-webkit-3/probe-022ak.probe.ts-statu-aecc4--the-same-status-text-twice-webkit-repeat1	before=18.8-26.6 first=26.6-36.8 again=36.8-48.5
+webkit	sr-voiceover-webkit-3	status	status-repeat?w2	1	video-voiceover-webkit-3/probe-022ak.probe.ts-statu-7781e--the-same-status-text-twice-webkit-repeat1	before=20.7-27.9 first=27.9-38.4 again=38.4-49.9
+webkit	sr-voiceover-webkit-3	status	status-repeat?w3	1	video-voiceover-webkit-3/probe-022ak.probe.ts-statu-dd92c--the-same-status-text-twice-webkit-repeat1	before=44.8-52.6 first=52.6-62.5 again=62.5-73.8
+webkit	sr-voiceover-webkit-3	two-regions	two-regions	1	video-voiceover-webkit-3/probe-022ak.probe.ts-two-r-4731c-rt-and-a-status-in-one-task-webkit-repeat1	before=21.5-29.9 after=29.9-41.5
+webkit	sr-voiceover-webkit-4	at-load	summary-at-load?a	1	video-voiceover-webkit-4/probe-022ak.probe.ts-at-lo-7bce7-the-summary-at-load-focused-webkit-repeat1	away=16.9-28.6 focus=28.6-41.6
+webkit	sr-voiceover-webkit-4	at-load	summary-at-load?cg	1	video-voiceover-webkit-4/probe-022ak.probe.ts-at-lo-572c8-the-summary-at-load-focused-webkit-repeat1	away=18.3-31.0 focus=31.0-41.8
+webkit	sr-voiceover-webkit-4	at-load	summary-at-load?cg&describe-root	1	video-voiceover-webkit-4/probe-022ak.probe.ts-at-lo-db6f8-the-summary-at-load-focused-webkit-repeat1	away=19.2-32.5 focus=32.5-50.6
+webkit	sr-voiceover-webkit-4	at-load	summary-at-load?cg&describe-root&message	1	video-voiceover-webkit-4/probe-022ak.probe.ts-at-lo-f0eb2-the-summary-at-load-focused-webkit-repeat1	away=23.5-36.2 focus=36.2-48.7
+webkit	sr-voiceover-webkit-4	pagination	pagination-end-words?a	2	video-voiceover-webkit-4/probe-022ak.probe.ts-pagin-ed3db-ocus-lands-on-Previous-page-webkit-repeat2	away=19.9-32.9 focus=32.9-43.7
+webkit	sr-voiceover-webkit-4	pagination	pagination-end-words?b	2	video-voiceover-webkit-4/probe-022ak.probe.ts-pagin-00f29-ocus-lands-on-Previous-page-webkit-repeat2	away=22.3-35.1 focus=35.1-50.2
+webkit	sr-voiceover-webkit-4	pagination	pagination-end-words?j	2	video-voiceover-webkit-4/probe-022ak.probe.ts-pagin-20295-ocus-lands-on-Previous-page-webkit-repeat2	away=19.2-31.9 focus=31.9-47.4
+webkit	sr-voiceover-webkit-4	second-submit	i-described-named-root	1	video-voiceover-webkit-4/probe-022ak.probe.ts-secon-cfff6-I-s-unchanged-second-submit-webkit-repeat1	first=23.0-37.5 second=37.6-52.8
+webkit	sr-voiceover-webkit-4	spinner	spinner-label	2	video-voiceover-webkit-4/probe-022ak.probe.ts-spinn-876c7-the-spinner-s-label-written-webkit-repeat2	before=18.1-24.6 after=24.6-35.5
+webkit	sr-voiceover-webkit-4	status	status-repeat	2	video-voiceover-webkit-4/probe-022ak.probe.ts-statu-9731d--the-same-status-text-twice-webkit-repeat2	before=18.3-25.3 first=25.3-34.8 again=34.8-45.5
+webkit	sr-voiceover-webkit-4	status	status-repeat?different	2	video-voiceover-webkit-4/probe-022ak.probe.ts-statu-dd540--the-same-status-text-twice-webkit-repeat2	before=16.2-23.5 first=23.5-32.9 again=32.9-43.6
+webkit	sr-voiceover-webkit-4	status	status-repeat?w1	2	video-voiceover-webkit-4/probe-022ak.probe.ts-statu-aecc4--the-same-status-text-twice-webkit-repeat2	before=19.0-26.5 first=26.5-36.2 again=36.3-47.0
+webkit	sr-voiceover-webkit-4	status	status-repeat?w2	2	video-voiceover-webkit-4/probe-022ak.probe.ts-statu-7781e--the-same-status-text-twice-webkit-repeat2	before=18.8-27.0 first=27.0-37.5 again=37.5-48.4
+webkit	sr-voiceover-webkit-4	status	status-repeat?w3	2	video-voiceover-webkit-4/probe-022ak.probe.ts-statu-dd92c--the-same-status-text-twice-webkit-repeat2	before=83.5-90.8 first=90.8-100.3 again=100.3-111.2
+webkit	sr-voiceover-webkit-4	tooltip	tooltip-described?atfocus	2	video-voiceover-webkit-4/probe-022ak.probe.ts-toolt-96118-ds-on-the-described-trigger-webkit-repeat2	away=21.3-33.5 focus=33.5-45.5
+webkit	sr-voiceover-webkit-4	tooltip	tooltip-described?before	2	video-voiceover-webkit-4/probe-022ak.probe.ts-toolt-6f38b-ds-on-the-described-trigger-webkit-repeat2	away=18.7-31.4 focus=31.4-50.6
+webkit	sr-voiceover-webkit-4	tooltip	tooltip-described?later	2	video-voiceover-webkit-4/probe-022ak.probe.ts-toolt-e674a-ds-on-the-described-trigger-webkit-repeat2	away=21.1-33.1 focus=33.1-45.0
+webkit	sr-voiceover-webkit-5	alert-names	alert-names	2	video-voiceover-webkit-5/probe-022ak.probe.ts-alert-ec9c3--alert-s-five-message-forms-webkit-repeat2	before=19.7-28.2 after=28.2-45.2
+webkit	sr-voiceover-webkit-5	alert-names	alert-names?only=1	2	video-voiceover-webkit-5/probe-022ak.probe.ts-alert-c343c--alert-s-five-message-forms-webkit-repeat2	before=20.2-28.0 after=28.0-40.0
+webkit	sr-voiceover-webkit-5	alert-names	alert-names?only=2	2	video-voiceover-webkit-5/probe-022ak.probe.ts-alert-c9deb--alert-s-five-message-forms-webkit-repeat2	before=19.9-28.6 after=28.6-41.8
+webkit	sr-voiceover-webkit-5	alert-names	alert-names?only=3	2	video-voiceover-webkit-5/probe-022ak.probe.ts-alert-62a13--alert-s-five-message-forms-webkit-repeat2	before=21.9-29.3 after=29.3-42.0
+webkit	sr-voiceover-webkit-5	alert-names	alert-names?only=4	2	video-voiceover-webkit-5/probe-022ak.probe.ts-alert-b10d6--alert-s-five-message-forms-webkit-repeat2	before=17.6-26.3 after=26.3-40.6
+webkit	sr-voiceover-webkit-5	alert-names	alert-names?only=5	2	video-voiceover-webkit-5/probe-022ak.probe.ts-alert-d28ab--alert-s-five-message-forms-webkit-repeat2	before=22.8-30.3 after=30.3-42.2
+webkit	sr-voiceover-webkit-5	alert-names	alert-names?summary	2	video-voiceover-webkit-5/probe-022ak.probe.ts-alert-59575--alert-s-five-message-forms-webkit-repeat2	before=19.0-26.5 after=26.5-44.2
+webkit	sr-voiceover-webkit-5	at-load	summary-at-load?a	2	video-voiceover-webkit-5/probe-022ak.probe.ts-at-lo-7bce7-the-summary-at-load-focused-webkit-repeat2	away=17.8-29.7 focus=29.7-42.4
+webkit	sr-voiceover-webkit-5	at-load	summary-at-load?cg	2	video-voiceover-webkit-5/probe-022ak.probe.ts-at-lo-572c8-the-summary-at-load-focused-webkit-repeat2	away=79.8-92.0 focus=92.0-102.7
+webkit	sr-voiceover-webkit-5	at-load	summary-at-load?cg&describe-root	2	video-voiceover-webkit-5/probe-022ak.probe.ts-at-lo-db6f8-the-summary-at-load-focused-webkit-repeat2	away=16.6-28.5 focus=28.5-39.6
+webkit	sr-voiceover-webkit-5	at-load	summary-at-load?cg&describe-root&message	2	video-voiceover-webkit-5/probe-022ak.probe.ts-at-lo-f0eb2-the-summary-at-load-focused-webkit-repeat2	away=16.1-27.9 focus=27.9-39.8
+webkit	sr-voiceover-webkit-5	insertion	i-described-named-root	2	video-voiceover-webkit-5/probe-022ak.probe.ts-inser-998a3-med-root-page-I-s-insertion-webkit-repeat2	before=19.0-26.6 after=26.6-40.5
+webkit	sr-voiceover-webkit-5	insertion	i-described-named-root?message	2	video-voiceover-webkit-5/probe-022ak.probe.ts-inser-f37ed--message-page-I-s-insertion-webkit-repeat2	before=16.3-23.9 after=23.9-39.6
+webkit	sr-voiceover-webkit-5	second-submit	i-described-named-root	2	video-voiceover-webkit-5/probe-022ak.probe.ts-secon-cfff6-I-s-unchanged-second-submit-webkit-repeat2	first=37.8-51.8 second=51.8-65.0
+webkit	sr-voiceover-webkit-5	spinner	spinner-label?different	2	video-voiceover-webkit-5/probe-022ak.probe.ts-spinn-6ceb0-the-spinner-s-label-written-webkit-repeat2	before=35.0-41.9 after=41.9-53.9
+webkit	sr-voiceover-webkit-5	two-regions	two-regions	2	video-voiceover-webkit-5/probe-022ak.probe.ts-two-r-4731c-rt-and-a-status-in-one-task-webkit-repeat2	before=21.1-29.9 after=29.9-41.8

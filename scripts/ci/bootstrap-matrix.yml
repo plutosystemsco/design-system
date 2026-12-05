@@ -5,7 +5,7 @@
 # trigger and runs nothing by itself. When the release branch merges into
 # `main`, the full matrix.yml replaces it.
 name: matrix
-run-name: ${{ inputs.mutate && format('matrix (mutation {0})', inputs.set) || inputs.probe && inputs.probe != 'none' && format('matrix (probe {0})', inputs.probe) || 'matrix' }}
+run-name: ${{ inputs.mutate && format('matrix (mutation {0})', inputs.set) || inputs.probe && inputs.probe != 'none' && format('matrix (probe {0})', inputs.probe) || inputs.record == 'off' && 'matrix (record off)' || 'matrix' }}
 
 on:
   workflow_dispatch:

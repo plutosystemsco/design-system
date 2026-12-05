@@ -8,7 +8,7 @@
  * mutation expects exactly P1, which hears the status.
  */
 import type { Page } from "@playwright/test";
-import { declared, test } from "./fixtures.ts";
+import { declared, focusArrives, test } from "./fixtures.ts";
 import { F1, L1, L2, L3, normalise } from "./rules.ts";
 
 /** The pagination's parts a test may hear (027 decision 11). */
@@ -75,7 +75,20 @@ test(
     await page.setViewportSize({ width: 320, height: 900 });
     await sr.open("/example/pagination/narrow/");
     await button(page, "Next page").focus();
-    for (let i = 0; i < 6; i++) await page.keyboard.press("Enter");
+    // 022at: from page 5, six Enters on Next reach page 11. After each, a
+    // bounded wait for its state: Next, its node kept and still focused
+    // (027), now pointing at the page after the new one. A lost Enter fails
+    // here as X0 naming the page it did not reach and where focus was, not
+    // as the judged Enter's focus on Previous.
+    for (let to = 7; to <= 12; to++) {
+      await page.keyboard.press("Enter");
+      await focusArrives(
+        page.locator(
+          `[data-slot="pagination"] [data-slot="pagination-next-control"][data-pagination-to="${to}"]`,
+        ),
+        `Next page, pointing at page ${to}, after Enter,`,
+      );
+    }
     const after = await sr.after(() => page.keyboard.press("Enter"));
     await sr.focused(button(page, "Previous page"));
     await sr.judge(F1(after, "Previous page"));

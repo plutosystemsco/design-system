@@ -128,9 +128,16 @@ export const OSASCRIPT_TIMEDOUT = /^spawnSync \/usr\/bin\/osascript ETIMEDOUT$/;
  * (READ: 12.1 s); each test's next attempt, a fresh worker seconds later,
  * started. So the retry waits a little first (INFERRED: it may not need
  * to).
+ *
+ * 022ay: the retry's bound is 120 s, not 60. guidepup tries twice, and an
+ * attempt can take 65.5 s (osascript 5 s, `waitForReady` 30 s, 0.5 s,
+ * `waitForRunning` 30 s), so a retry whose first try timed out and whose
+ * second started slowly needs 70.5 s, and 60 s failed a start that worked.
+ * Before the first window: a matched first start (at most 70.5 s), the
+ * pause and this bound, 200.5 s, inside the suite's 5-minute timeout.
  */
 export const START_PAUSE_MS = 5_000;
-export const START_RETRY_MS = 60_000;
+export const START_RETRY_MS = 120_000;
 
 /** An error's message, if it has one. */
 const messageOf = (e: unknown): string | null =>
@@ -159,17 +166,19 @@ function chainText(e: unknown): string {
 
 /**
  * 022aw: whether `e` is the start failure seen: `CANNOT_START`, wrapped as
- * guidepup wraps it (once or more, each link exactly `CANNOT_START`), around
- * `OSASCRIPT_TIMEDOUT` alone. Any other link, wording or cause is not.
+ * guidepup wraps it (022ay: once or twice, as the spec says: `start.js`
+ * wraps the timeout, `VoiceOver.js` wraps that), each link exactly
+ * `CANNOT_START`, around `OSASCRIPT_TIMEDOUT` alone. Any other link,
+ * wording or cause is not; a cause under the timeout is one more link, so
+ * the length refuses it.
  */
 export function startTimedOut(e: unknown): boolean {
   const chain = causes(e);
   const last = chain.at(-1);
   return (
-    chain.length >= 2 &&
+    (chain.length === 2 || chain.length === 3) &&
     chain.slice(0, -1).every((l) => messageOf(l) === CANNOT_START) &&
     last instanceof Error &&
-    last.cause === undefined &&
     OSASCRIPT_TIMEDOUT.test(last.message)
   );
 }
@@ -284,6 +293,51 @@ export function appears(
   return locator.waitFor({ state, timeout }).then(() => true);
 }
 
+/**
+ * 022at: wait, with a bound, for `locator` to be `document.activeElement`,
+ * the focus `focusIs` and `Sr.focused` read. Not the `:focus` pseudo-class,
+ * which also needs the window to hold the system's focus, which a headed
+ * browser under a reader may not (022al's review, finding 4). On a timeout
+ * it fails as `appears()` does: a false fact, then X0 naming what was
+ * waited for and where focus was, judged after the window it is in.
+ */
+export function focusArrives(
+  locator: Locator,
+  what: string,
+  options: { timeout?: number } = {},
+): Promise<boolean> {
+  const sr = OWNERS.get(locator.page());
+  if (sr) return sr.focusArrives(locator, what, options);
+  return pollFocus(locator, options.timeout ?? WAIT_MS);
+}
+
+/** How often `focusArrives()` reads focus. */
+const FOCUS_POLL_MS = 50;
+
+/**
+ * Read whether `locator` is `document.activeElement` until it is or
+ * `timeout` ends. A locator with no element waits within what is left of
+ * the bound; any error but a timeout is thrown on.
+ */
+async function pollFocus(locator: Locator, timeout: number): Promise<boolean> {
+  const end = Date.now() + timeout;
+  for (;;) {
+    const left = end - Date.now();
+    const holds = await locator
+      .evaluate((el) => el === document.activeElement, undefined, {
+        timeout: Math.max(1, left),
+      })
+      .catch((e: unknown) => {
+        if (e instanceof Error && e.name === "TimeoutError") return false;
+        throw e;
+      });
+    if (holds) return true;
+    const rest = end - Date.now();
+    if (rest <= 0) return false;
+    await locator.page().waitForTimeout(Math.min(FOCUS_POLL_MS, rest));
+  }
+}
+
 /** The focused element, by tag, `data-slot` and text. Runs in the page. */
 function focusedElement(): string {
   const a = document.activeElement;
@@ -353,6 +407,29 @@ export class Sr {
         throw e;
       },
     );
+    return this.waited(came, what, state, timeout);
+  }
+
+  /** `focusArrives()`, on this test. */
+  async focusArrives(
+    locator: Locator,
+    what: string,
+    { timeout = WAIT_MS }: { timeout?: number } = {},
+  ): Promise<boolean> {
+    const came = await pollFocus(locator, timeout);
+    return this.waited(came, what, "focused", timeout);
+  }
+
+  /**
+   * A bounded wait's end: its fact, and on a timeout X0 naming what was
+   * waited for and where focus was, judged now or after the window.
+   */
+  private async waited(
+    came: boolean,
+    what: string,
+    state: string,
+    timeout: number,
+  ): Promise<boolean> {
     const bound = `${timeout / 1000} s`;
     this.fact(`${what} is ${state} within ${bound}`, came);
     if (came) return true;

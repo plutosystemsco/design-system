@@ -22,8 +22,14 @@ import {
 import { tmpdir } from "node:os";
 import path from "node:path";
 import {
+  ATTEMPT_MS,
+  breakerShared,
   captionPanel,
   CLIP,
+  KEEP_MS,
+  OVERHEAD_BUDGET_MS,
+  PS_MS,
+  STRIKES,
   finishAttempt,
   QUIT_UNFRAMED_MS,
   shardBreaker,
@@ -441,7 +447,9 @@ describe("022as: the fixture's body (startAttempt, finishAttempt)", () => {
     expect(json.clip).toBeNull();
   });
 
-  test("the review's finding 1: the breaker trips on an attempt with no first frame, and holds across a worker restart", async () => {
+  // 022av R2: one slow start is a strike, not the end of the shard's
+  // recording; the second degraded attempt trips the breaker.
+  test("022av R2: an attempt with no first frame is a strike; the second trips the breaker, which holds across a worker restart", async () => {
     const root = mkdtempSync(path.join(dir, "breaker-"));
     const ran = path.join(root, "ran");
     const counting = fake(
@@ -453,15 +461,36 @@ describe("022as: the fixture's body (startAttempt, finishAttempt)", () => {
     const a = (await startAttempt(info, opts(counting, lines)))!;
     expect(a).not.toBeNull();
     await finishAttempt(a, info, opts(counting, lines));
-    expect(lines.filter((l) => l.includes("for this shard"))).toEqual([
-      "[sr:record] recording stops for this shard: attempt 1 of status.sr.ts › a test had no first frame within 0.3 s; no later attempt is recorded (status.sr.ts › a test, attempt 1)",
-    ]);
-    const json = JSON.parse(
+    const strike =
+      "recording degraded: attempt 1 of status.sr.ts › a test had no first frame within 0.3 s (1 of 2; the shard stops recording at 2, or past 180 s of recording)";
+    expect(lines).toContain(
+      `[sr:record] ${strike} (status.sr.ts › a test, attempt 1)`,
+    );
+    expect(lines.filter((l) => l.includes("for this shard"))).toEqual([]);
+    expect(shardBreaker(info.project.outputDir).tripped()).toBeNull();
+    const first = JSON.parse(
       readFileSync(path.join(path.dirname(a.out), TIMES), "utf8"),
     );
-    expect(json.notes).toContain(
-      "recording stops for this shard: attempt 1 of status.sr.ts › a test had no first frame within 0.3 s; no later attempt is recorded",
+    expect(first.notes).toContain(strike);
+
+    // The next attempt still records, and is the second strike.
+    const retry = attemptInfo(mkdtempSync(path.join(root, "r-")), {
+      status: "failed",
+      retry: 1,
+      project: info.project,
+    });
+    const b = (await startAttempt(retry, opts(counting, lines)))!;
+    expect(b).not.toBeNull();
+    await finishAttempt(b, retry, opts(counting, lines));
+    const stops =
+      "recording stops for this shard: 2 degraded attempts (attempt 1 of status.sr.ts › a test had no first frame within 0.3 s; attempt 2 of status.sr.ts › a test had no first frame within 0.3 s); no later attempt is recorded";
+    expect(lines.filter((l) => l.includes("for this shard"))).toEqual([
+      `[sr:record] ${stops} (status.sr.ts › a test, attempt 2)`,
+    ]);
+    const json = JSON.parse(
+      readFileSync(path.join(path.dirname(b.out), TIMES), "utf8"),
     );
+    expect(json.notes).toContain(stops);
     expect(shardBreaker(info.project.outputDir).tripped()).toContain(
       "no first frame",
     );
@@ -492,26 +521,123 @@ describe("022as: the fixture's body (startAttempt, finishAttempt)", () => {
       attempt: null,
       lines: [],
     });
-    // The fake ran once: the second attempt spawned nothing.
-    expect(readFileSync(ran, "utf8")).toBe("run\n");
+    // The fake ran twice: the third attempt spawned nothing.
+    expect(readFileSync(ran, "utf8")).toBe("run\nrun\n");
   });
 
-  test("the review's finding 1: a stop that needed a signal trips the breaker too", async () => {
+  test("022av R2: a stop that needed a signal is a strike too; a pass keeps its recording.json to say why", async () => {
     const root = mkdtempSync(path.join(dir, "signal-"));
     const lines: string[] = [];
     const info = attemptInfo(root);
     const a = (await startAttempt(info, opts(DEAF, lines)))!;
     expect(a.recording.firstFrameAt).not.toBeNull();
     await finishAttempt(a, info, opts(DEAF, lines));
-    expect(shardBreaker(info.project.outputDir).tripped()).toContain(
-      "needed SIGTERM",
-    );
+    expect(shardBreaker(info.project.outputDir).tripped()).toBeNull();
     // Its recording.json is kept, a first-try pass or not, to say why.
     const json = JSON.parse(
       readFileSync(path.join(path.dirname(a.out), TIMES), "utf8"),
     );
-    expect(json.kept).toBe("breaker");
+    expect(json.kept).toBe("degraded");
+    expect(json.notes.at(-1)).toContain("'s stop needed SIGTERM (1 of 2;");
+    const b = (await startAttempt(info, opts(DEAF, lines)))!;
+    expect(b).not.toBeNull();
+    await finishAttempt(b, info, opts(DEAF, lines));
+    expect(shardBreaker(info.project.outputDir).tripped()).toContain(
+      "needed SIGTERM",
+    );
+    const kept = JSON.parse(
+      readFileSync(path.join(path.dirname(b.out), TIMES), "utf8"),
+    );
+    expect(kept.kept).toBe("breaker");
     expect(await startAttempt(info, opts(DEAF, lines))).toBeNull();
+  });
+
+  test("022av R2: the shard's recording time past its budget trips the breaker, with no strike", async () => {
+    const root = mkdtempSync(path.join(dir, "budget-"));
+    const lines: string[] = [];
+    const info = attemptInfo(root);
+    const o = opts(FRAMES, lines, { budgetMs: 100 });
+    const a = (await startAttempt(info, o))!;
+    expect(a.recording.firstFrameAt).not.toBeNull();
+    await finishAttempt(a, info, o);
+    const tripped = shardBreaker(info.project.outputDir).tripped();
+    expect(tripped).toMatch(
+      /^its recording has cost \d+(\.\d+)? s, past its 0\.1 s budget$/,
+    );
+    expect(lines.some((l) => l.includes("recording degraded"))).toBe(false);
+    expect(await startAttempt(info, o)).toBeNull();
+  });
+
+  test("022av R2: the default budget and strikes fit the shard's headroom", () => {
+    expect(STRIKES).toBe(2);
+    expect(OVERHEAD_BUDGET_MS).toBe(180_000);
+    // The worst a shard can spend recording: the budget, then the attempt
+    // that crosses it at its worst (no frame, then the whole stop). Run 10's
+    // slowest shard took 28.3 of its 40 minutes (022as's review).
+    const attempt = FIRST_FRAME_MS + STOP_MS.quit + STOP_MS.term + STOP_MS.kill;
+    expect(OVERHEAD_BUDGET_MS + attempt).toBeLessThan((40 - 28.3) * 60_000);
+  });
+
+  test("022av R3: the fixture's one time slot holds its set-up and its teardown together", () => {
+    // Playwright gives a fixture's set-up and teardown one slot, not one
+    // each (022as's re-check, R3): the leftover check, the first frame, the
+    // stop at its slowest, and the keep must fit in it together.
+    expect(
+      PS_MS +
+        FIRST_FRAME_MS +
+        STOP_MS.quit +
+        STOP_MS.term +
+        STOP_MS.kill +
+        KEEP_MS,
+    ).toBeLessThan(ATTEMPT_MS);
+  });
+
+  test("022av R5: a breaker held by the worker leaves no file, and a new worker records afresh", async () => {
+    const root = mkdtempSync(path.join(dir, "local-"));
+    const lines: string[] = [];
+    const info = attemptInfo(root);
+    const o = opts(DEAF, lines, { shared: false });
+    for (let i = 0; i < 2; i++) {
+      const a = (await startAttempt(info, o))!;
+      expect(a).not.toBeNull();
+      await finishAttempt(a, info, o);
+    }
+    expect(await startAttempt(info, o)).toBeNull();
+    expect(shardBreaker(info.project.outputDir, false).tripped()).toContain(
+      "needed SIGTERM",
+    );
+    expect(shardBreaker(info.project.outputDir).tripped()).toBeNull();
+    expect(
+      existsSync(path.join(info.project.outputDir, ".sr-record", "shard.json")),
+    ).toBe(false);
+    // A new worker (a fresh process, as the next run's is) records again.
+    const child = Bun.spawnSync(
+      [
+        process.execPath,
+        "-e",
+        `import { startAttempt } from ${JSON.stringify(path.resolve("tests/sr/record.ts"))};
+         const root = ${JSON.stringify(root)};
+         const a = await startAttempt({
+           outputPath: (n) => root + "/attempt3/" + n,
+           attach: async () => {},
+           status: "passed", expectedStatus: "passed", retry: 0,
+           titlePath: ["", "status.sr.ts", "a test"],
+           project: { outputDir: root + "/test-results", use: {} },
+         }, { mode: "failed", source: "screen", audio: false, shared: false,
+              ffmpeg: ${JSON.stringify(FRAMES)}, firstFrameMs: 300, log: () => {} });
+         console.log(JSON.stringify(a !== null));
+         await a?.recording.stop({ quit: 300, term: 300, kill: 300 });`,
+      ],
+      { stdout: "pipe", stderr: "pipe" },
+    );
+    expect(child.stderr.toString()).toBe("");
+    expect(child.stdout.toString().trim()).toBe("true");
+  });
+
+  test("022av R5: the breaker is shared by files in CI only; a local run's lasts its worker", () => {
+    expect(breakerShared({ CI: "true" })).toBe(true);
+    expect(breakerShared({})).toBe(false);
+    expect(breakerShared({ CI: "" })).toBe(false);
   });
 
   test("the review's finding 4: an ffmpeg a dead worker left running is killed at the next start", async () => {
@@ -554,6 +680,58 @@ describe("022as: the fixture's body (startAttempt, finishAttempt)", () => {
     await new Promise((r) => setTimeout(r, 200));
     expect(alive(orphan)).toBe(false);
     await finishAttempt(b, info, opts(FRAMES, lines));
+  });
+
+  // 022as's re-check, R1: a pid file is matched by the process's whole
+  // command line, as it was when its ffmpeg started, not by the clip's path.
+  test("022av R1: a live process whose command line holds the clip's path, but is not its ffmpeg, is left alone", async () => {
+    const root = mkdtempSync(path.join(dir, "r1-"));
+    const out = path.join(root, "attempt-old", CLIP);
+    // Not ffmpeg, but it names the clip, as an ffprobe of it would.
+    const other = Bun.spawn(["/bin/sh", "-c", "sleep 5; true", "probe", out]);
+    await new Promise((r) => setTimeout(r, 100));
+    const pids = path.join(root, "test-results", ".sr-record", "pids");
+    mkdirSync(pids, { recursive: true });
+    writeFileSync(
+      path.join(pids, `${other.pid}.json`),
+      JSON.stringify({
+        pid: other.pid,
+        out,
+        command: `${FFMPEG} -hide_banner -y ${out}`,
+      }),
+    );
+    const lines: string[] = [];
+    const info = attemptInfo(root, { status: "failed" });
+    const b = (await startAttempt(info, opts(FRAMES, lines)))!;
+    expect(alive(other.pid)).toBe(true);
+    expect(b.recording.notes.some((n) => n.startsWith("killed"))).toBe(false);
+    other.kill();
+    await finishAttempt(b, info, opts(FRAMES, lines));
+  });
+
+  test("022av R1: the pid file holds ffmpeg's command line as ps gave it at the start", async () => {
+    const root = mkdtempSync(path.join(dir, "r1-file-"));
+    const info = attemptInfo(root, { status: "failed" });
+    const a = (await startAttempt(info, opts(FRAMES, [])))!;
+    const file = path.join(
+      info.project.outputDir,
+      ".sr-record",
+      "pids",
+      `${a.recording.pid}.json`,
+    );
+    const saved = JSON.parse(readFileSync(file, "utf8"));
+    const ps = Bun.spawnSync([
+      "ps",
+      "-ww",
+      "-p",
+      String(a.recording.pid),
+      "-o",
+      "command=",
+    ]);
+    expect(saved.command).toBe(ps.stdout.toString().trim());
+    expect(saved.command).toContain(a.out);
+    await finishAttempt(a, info, opts(FRAMES, []));
+    expect(existsSync(file)).toBe(false);
   });
 
   test("the review's finding 4: a pid file naming another process kills nothing", async () => {
