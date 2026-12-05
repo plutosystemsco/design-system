@@ -1,0 +1,7 @@
+# One long-lived JXA process (rate.js), then one osascript process a read (rate.py); Finder, on an M1 Pro (10 cores), macOS 26.5.2, 2026-12-05. Each twice.
+200 reads in 3402 ms: 17.0 ms a read
+200 reads in 3479 ms: 17.4 ms a read
+one process a read, return 1 (launch alone): median 86 ms, min 61, max 183 (20 reads)
+one process a read, Finder: name of home (one Apple event): median 207 ms, min 157, max 418 (20 reads)
+one process a read, return 1 (launch alone): median 112 ms, min 72, max 165 (20 reads)
+one process a read, Finder: name of home (one Apple event): median 295 ms, min 148, max 416 (20 reads)

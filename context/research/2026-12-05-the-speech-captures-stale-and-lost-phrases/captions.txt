@@ -1,0 +1,886 @@
+# The judged windows in full: each caption (seconds from the window's start, OCR text) and the log (judge.py).
+== r15 chr app-shell the skip link moves focu r0 [failed] window after
+   caption   prev  X You are currently on a link. To click this link, press Control-Option-Space.
+   caption   1.13  X main
+   caption   2.53  * You are currently on a heading level 1-
+   caption   2.80  X You are currently on a heading level 1.
+   log      main. You are currently on a heading level 1.
+r15 chr app-shell the skip link moves focu r0 [failed]: after:F1 "Projects" UNSAID
+== r15 chr app-shell the skip link moves focu r1 [failed] window after
+   caption   prev  X You are currently on a link. To click this link, press Control-Option-Space.
+   caption   1.30  X main
+   caption   2.73  * You are currently on a heading level 1-
+   caption   2.97  X You are currently on a heading level 1.
+   log      main. You are currently on a heading level 1.
+r15 chr app-shell the skip link moves focu r1 [failed]: after:F1 "Projects" UNSAID
+== r15 chr app-shell the skip link moves focu r2 [failed] window after
+   caption   prev  X You are currently on a link. To click this link, press Control-Option-Space.
+   caption   0.50  Xmain
+   caption   2.00  * You are currently on a heading level 1-
+   caption   2.13  X You are currently on a heading level 1.
+   log      main. You are currently on a heading level 1.
+r15 chr app-shell the skip link moves focu r2 [failed]: after:F1 "Projects" UNSAID
+== r15 chr composer Stop from the button mov r0 [failed] window after
+   caption   prev  * Estima
+   caption   prev  * Estima
+   caption   0.33  X Send message, button
+   caption   0.43  X Message Enter to send. Shift Enter for a new line., text entry area
+   caption   0.67  X Message Enter to send, Shift Enter for a new line., text entry area
+   caption   5.47  X Stopped
+   caption   7.13  You are currently on a text area, Press Contral-Option- Command-Slash to bring up the more content menu.
+   caption   7.47  X You are currently on a text area. Press Control-Option- Command-Slash to bring up the more content menu.
+   log      Stopped || You are currently on a text area. Press Control-Option-Command-Slash to bring up the more content menu.
+r15 chr composer Stop from the button mov r0 [failed]: after:F1 "Message" CAPTURE
+== r15 chr composer Stop from the button mov r1 [failed] window after
+   caption   prev  X Estimate pi
+   caption   prev  X Estimate pi
+   caption   prev  X Estimate pi
+   caption   0.40  X Send message, button
+   caption   0.63  X Message Enter to send, Shift Enter for a new line., text entry area
+   caption   5.47  x Stopped
+   caption   5.83  X Stopped
+   caption   7.23  You are currently on a text area, Press Contral-Option- Command-Slash to bring up the more content menu.
+   caption   7.43  X You are currently on a text area. Press Control-Option- Command-Slash to bring up the more content menu.
+   log      Stopped || You are currently on a text area. Press Control-Option-Command-Slash to bring up the more content menu.
+r15 chr composer Stop from the button mov r1 [failed]: after:F1 "Message" CAPTURE
+== r15 chr composer Stop from the button mov r2 [failed] window after
+   caption   prev  X Estimate pi
+   caption   0.43  X Send message, button
+   caption   0.60  X Message Enter to send. Shift Enter for a new line., text tentry area
+   caption   0.73  X Message Enter to send, Shift Enter for a new line., text entry area
+   caption   5.60  x Stopped
+   caption   5.93  X Stopped
+   caption   7.37  You are currently on a text area, Press Contral-Option- Command-Slash to bring up the more content menu.
+   caption   7.53  X You are currently on a text area. Press Control-Option- Command-Slash to bring up the more content menu.
+   log      Stopped || You are currently on a text area. Press Control-Option-Command-Slash to bring up the more content menu.
+r15 chr composer Stop from the button mov r2 [failed]: after:F1 "Message" CAPTURE
+== r15 chr error-summary the insertion: the title r0 [failed] window after
+   caption   prev  X You are currently on a button. To click this button, press Control-Option-Space.
+   caption   0.60  X There is a problern, and 1 more item, group
+   caption   0.87  XThere is a problem, and 1 more item, group
+   caption   3.27  X There is a problem Enter a project name Enter a project name Enter the owner's email address Enter the owner's email address Choose who can see the 
+   caption  14.10  x You are currently on a heading level 2.
+   caption  14.47  X You are currently on a heading level 2.
+   log      There is a problem and 1 more item group. There is a problem Enter a project name Enter a project name Enter the owner's email address Enter the owner's email address Choose who can see the project Choose who can see the project || You are currently on a heading level 2.
+r15 chr error-summary the insertion: the title r0 [failed]: after:L3 "There is a problem" BOTH; after:L3 "Enter a project name" BOTH; after:L3 "Enter the owner's email address" BOTH; after:L3 "Choose who can see the project" BOTH
+== r15 chr error-summary the insertion: the title r1 [failed] window after
+   caption   prev  X You are currently on a button. To click this button, press Control-Option-Space.
+   caption   0.53  X There is a problern, and 1 more item, group
+   caption   0.73  XThere is a problem, and 1 more item, group
+   caption   3.17  X There is a problem Enter a project name Enter a project name Enter the owner's email address Enter the owner's email address Choose who can see the 
+   caption   3.53  X There is a problem Enter a project name Enter a project name Enter the owner's email address Enter the owner's email address Choose who can see the 
+   caption  14.07  x You are currently on a heading level 2.
+   caption  14.33  X You are currently on a heading level 2.
+   log      There is a problem Enter a project name Enter a project name Enter the owner's email address Enter the owner's email address Choose who can see the project Choose who can see the project || You are currently on a heading level 2.
+r15 chr error-summary the insertion: the title r1 [failed]: after:L3 "Enter a project name" BOTH; after:L3 "Enter the owner's email address" BOTH; after:L3 "Choose who can see the project" BOTH
+== r15 chr error-summary the insertion: the title r2 [failed] window after
+   caption   prev  X You are currently on a button. To click this button, press Control-Option-Space.
+   caption   0.60  XThere is a problem, and 1 more item, group
+   caption   3.20  X There is a problem Enter a project name Enter a project name Enter the owner's email address Enter the owner's email address Choose who can see the 
+   caption   3.40  X There is a problem Enter a project name Enter a project name Enter the owner's email address Enter the owner's email address Choose who can see the 
+   caption  14.03  x You are currently on a heading level 2.
+   caption  14.20  X You are currently on a heading level 2.
+   log      There is a problem Enter a project name Enter a project name Enter the owner's email address Enter the owner's email address Choose who can see the project Choose who can see the project || You are currently on a heading level 2.
+r15 chr error-summary the insertion: the title r2 [failed]: after:L3 "Enter a project name" BOTH; after:L3 "Enter the owner's email address" BOTH; after:L3 "Choose who can see the project" BOTH
+== r15 chr error-summary the second submit, uncha r0 [failed] window first
+   caption   prev  x You are currently on a main, inside of web content.
+   caption   0.47  x Create project, button, main
+   caption   0.57  XThere is a problem, and 1 more item, group
+   caption   0.80  XThere is a problem, and 1 more item, group
+   caption   3.20  X There is a problem Enter a project name Enter a project name Enter the owner's email address Enter the owner's email address Choose who can see the 
+   caption  14.03  x You are currently on a heading level 2.
+   caption  14.40  X You are currently on a heading level 2.
+   log      There is a problem Enter a project name Enter a project name Enter the owner's email address Enter the owner's email address Choose who can see the project Choose who can see the project || You are currently on a heading level 2.
+== r15 chr error-summary the second submit, uncha r0 [failed] window second
+   caption   prev  X You are currently on a heading level 2.
+   caption   0.43  X Create project, button
+   caption   0.53  XThere is a problem, and 1 more item, group
+   caption   0.83  XThere is a problem, and 1 more item, group
+   caption   3.23  X There is a problem Enter a project name Enter a project name Enter the owner's email address Enter the owner's email address Choose who can see the 
+   caption  14.07  x You are currently on a heading level 2.
+   caption  14.43  X You are currently on a heading level 2.
+   log      There is a problem and 1 more item group. There is a problem Enter a project name Enter a project name Enter the owner's email address Enter the owner's email address Choose who can see the project Choose who can see the project || You are currently on a heading level 2.
+r15 chr error-summary the second submit, uncha r0 [failed]: first:L3 "There is a problem" BOTH; first:L3 "Enter a project name" BOTH; first:L3 "Enter the owner's email address" BOTH; first:L3 "Choose who can see the project" BOTH; second:L3 "There is a problem" BOTH; second:L3 "Enter a project name" BOTH; second:L3 "Enter the owner's email address" BOTH; second:L3 "Choose who can see the project" BOTH
+== r15 chr error-summary the second submit, uncha r1 [failed] window first
+   caption   prev  x You are currently on a main, inside of web content.
+   caption   0.67  x Create project, button, main
+   caption   0.83  XThere is a problem, and 1 more item, group
+   caption   0.93  XThere is a problem, and 1 more item, group
+   caption   3.47  X There is a problem Enter a project name Enter a project name Enter the owner's email address Enter the owner's email address Choose who can see the 
+   caption   3.73  X There is a problem Enter a project name Enter a project name Enter the owner's email address Enter the owner's email address Choose who can see the 
+   caption  14.43  x You are currently on a heading level 2.
+   caption  14.53  X You are currently on a heading level 2.
+   log      There is a problem Enter a project name Enter a project name Enter the owner's email address Enter the owner's email address Choose who can see the project Choose who can see the project || You are currently on a heading level 2.
+== r15 chr error-summary the second submit, uncha r1 [failed] window second
+   caption   prev  X You are currently on a heading level 2.
+   caption   0.43  x Create project, button
+   caption   0.63  XThere is a problem, and 1 more item, group
+   caption   3.23  X There is a problem Enter a project name Enter a project name Enter the owner's email address Enter the owner's email address Choose who can see the 
+   caption   3.43  X There is a problem Enter a project name Enter a project name Enter the owner's email address Enter the owner's email address Choose who can see the 
+   caption  14.13  x You are currently on a heading level 2.
+   caption  14.23  X You are currently on a heading level 2.
+   log      There is a problem and 1 more item group. There is a problem Enter a project name Enter a project name Enter the owner's email address Enter the owner's email address Choose who can see the project Choose who can see the project || You are currently on a heading level 2.
+r15 chr error-summary the second submit, uncha r1 [failed]: first:L3 "There is a problem" BOTH; first:L3 "Enter a project name" BOTH; first:L3 "Enter the owner's email address" BOTH; first:L3 "Choose who can see the project" BOTH; second:L3 "There is a problem" BOTH; second:L3 "Enter a project name" BOTH; second:L3 "Enter the owner's email address" BOTH; second:L3 "Choose who can see the project" BOTH
+== r15 chr error-summary the second submit, uncha r2 [failed] window first
+   caption   prev  x You are currently on a main, inside of web content.
+   caption   0.47  x Create project, button, main
+   caption   0.63  XThere is a problem, and 1 more item, group
+   caption   0.73  XThere is a problem, and 1 more item, group
+   caption   3.23  X There is a problem Enter a project name Enter a project name Enter the owner's email address Enter the owner's email address Choose who can see the 
+   caption   3.53  X There is a problem Enter a project name Enter a project name Enter the owner's email address Enter the owner's email address Choose who can see the 
+   caption  14.10  x You are currently on a heading level 2.
+   caption  14.33  X You are currently on a heading level 2.
+   log      There is a problem Enter a project name Enter a project name Enter the owner's email address Enter the owner's email address Choose who can see the project Choose who can see the project || You are currently on a heading level 2.
+== r15 chr error-summary the second submit, uncha r2 [failed] window second
+   caption   prev  X You are currently on a heading level 2.
+   caption   0.40  x Create project, button
+   caption   0.53  XThere is a problem, and 1 more item, group
+   caption   3.13  X There is a problem Enter a project name Enter a project name Enter the owner's email address Enter the owner's email address Choose who can see the 
+   caption   3.33  X There is a problem Enter a project name Enter a project name Enter the owner's email address Enter the owner's email address Choose who can see the 
+   caption  14.00  x You are currently on a heading level 2.
+   caption  14.13  X You are currently on a heading level 2.
+   log      There is a problem Enter a project name Enter a project name Enter the owner's email address Enter the owner's email address Choose who can see the project Choose who can see the project || You are currently on a heading level 2.
+r15 chr error-summary the second submit, uncha r2 [failed]: first:L3 "Enter a project name" BOTH; first:L3 "Enter the owner's email address" BOTH; first:L3 "Choose who can see the project" BOTH; second:L3 "Enter a project name" BOTH; second:L3 "Enter the owner's email address" BOTH; second:L3 "Choose who can see the project" BOTH
+== r15 chr marketing-bar the skip link moves focu r0 [failed] window after
+   caption   prev  X You are currently on a link. To click this link, press Control-Option-Space.
+   caption   0.70  Xmain
+   caption   2.23  * You are currently on a heading level 1-
+   caption   2.60  X You are currently on a heading level 1.
+   log      main. You are currently on a heading level 1.
+r15 chr marketing-bar the skip link moves focu r0 [failed]: after:F1 "Marketing bar" UNSAID
+== r15 chr marketing-bar the skip link moves focu r1 [failed] window after
+   caption   prev  X You are currently on a link. To click this link, press Control-Option-Space.
+   caption   0.50  Xmain
+   caption   2.07  * You are currently on a heading level 1-
+   caption   2.27  X You are currently on a heading level 1.
+   log      main. You are currently on a heading level 1.
+r15 chr marketing-bar the skip link moves focu r1 [failed]: after:F1 "Marketing bar" UNSAID
+== r15 chr marketing-bar the skip link moves focu r2 [failed] window after
+   caption   prev  X You are currently on a link. To click this link, press Control-Option-Space.
+   caption   0.57  X main
+   caption   2.10  * You are currently on a heading level 1-
+   caption   2.23  X You are currently on a heading level 1.
+   log      main. You are currently on a heading level 1.
+r15 chr marketing-bar the skip link moves focu r2 [failed]: after:F1 "Marketing bar" UNSAID
+== r15 chr page-states the loading state's stat r0 [failed] window after
+   caption   prev  * You are currently on a main, inside of web content.
+   caption   0.67  X Projects, web content
+   caption   3.30  X You are currently on web content. To enter the web area, press Control-Option-Shift-Down Arrow.
+   caption   3.47  X You are currently on web content. To enter the web area, press Control-Option-Shift-Down Arrow.
+   log      Projects web content. You are currently on web content. To enter the web area, press Control-Option-Shift-Down Arrow.
+r15 chr page-states the loading state's stat r0 [failed]: after:L1 "Loading projects" UNSAID
+== r15 chr page-states the loading state's stat r1 [failed] window after
+   caption   prev  * You are currently on a main, inside of web content.
+   caption   0.47  X Projects, web content
+   caption   0.67  X Projects, web content
+   caption   3.23  X You are currently on web content. To enter the web area, press Control-Option-Shift-Down Arrow.
+   caption   3.47  X You are currently on web content. To enter the web area, press Control-Option-Shift-Down Arrow.
+   log      Projects web content. You are currently on web content. To enter the web area, press Control-Option-Shift-Down Arrow.
+r15 chr page-states the loading state's stat r1 [failed]: after:L1 "Loading projects" UNSAID
+== r15 chr page-states the loading state's stat r2 [failed] window after
+   caption   prev  * You are currently on a main, inside of web content.
+   caption   0.67  X Projects, web content
+   caption   3.30  X You are currently on web content. To enter the web area, press Control-Option-Shift-Down Arrow.
+   caption   3.47  X You are currently on web content. To enter the web area, press Control-Option-Shift-Down Arrow.
+   log      Projects web content. You are currently on web content. To enter the web area, press Control-Option-Shift-Down Arrow.
+r15 chr page-states the loading state's stat r2 [failed]: after:L1 "Loading projects" UNSAID
+== r15 chr pagination P2 the end: Next onto th r0 [failed] window after
+   caption   prev  * You are currently on a main, inside of web content.
+   caption   0.67  x Page 12, current page, button, list 6 items
+   caption   0.83  X Page 12, current page, button, list 6 items
+   caption   4.13  X Page 12 of 12
+   caption   6.43  X You are currently on a button. To click this button, press Control-Option-Space.
+   log      Page 12 of 12 || You are currently on a button. To click this button, press Control-Option-Space.
+r15 chr pagination P2 the end: Next onto th r0 [failed]: after:F1 "Page 12" CAPTURE
+== r15 chr pagination P2 the end: Next onto th r1 [failed] window after
+   caption   prev  X You are currently on a main, inside of web content.
+   caption   0.87  x Page 12, current page, button, list 6 items
+   caption   1.13  X Page 12, current page, button, list 6 items
+   caption   4.30  X Page 12 of 12
+   caption   6.73  X You are currently on a button. To click this button, press Control-Option-Space.
+   log      Page 12 of 12 || You are currently on a button. To click this button, press Control-Option-Space.
+r15 chr pagination P2 the end: Next onto th r1 [failed]: after:F1 "Page 12" CAPTURE
+== r15 chr pagination P2 the end: Next onto th r2 [failed] window after
+   caption   prev  * You are currently on a main, inside of web content.
+   caption   0.43  x Page 12, button, list 6 items
+   caption   0.67  X Next page, button, Invoice pages, navigation
+   caption   0.77  X Page 12, current page, button, list 6 items
+   caption   1.03  X Page 12, current page, button, list 6 items
+   caption   4.30  X Page 12 of 12
+   caption   6.67  X You are currently on a button. To click this button, press Control-Option-Space.
+   caption   7.03  X You are currently on a button. To click this button, press Control-Option-Space.
+   log      Page 12 of 12 || You are currently on a button. To click this button, press Control-Option-Space.
+r15 chr pagination P2 the end: Next onto th r2 [failed]: after:F1 "Page 12" CAPTURE
+== r15 chr search-field S2 the count again: one  r0 [failed] window second
+   caption   prev  X You are currently on a text field. To enter text in this field, type.
+   caption   0.40  
+   caption   1.83  x desi
+   log      i. desi
+r15 chr search-field S2 the count again: one  r0 [failed]: second:L1 "3 results" UNSAID
+== r15 chr search-field S2 the count again: one  r1 [failed] window second
+   caption   prev  X You are currently on a text field. To enter text in this field, type.
+   caption   0.37  
+   caption   1.70  X desi
+   log      i. desi
+r15 chr search-field S2 the count again: one  r1 [failed]: second:L1 "3 results" UNSAID
+== r15 chr search-field S2 the count again: one  r2 [failed] window second
+   caption   prev  X You are currently on a text field. To enter text in this field, type.
+   caption   0.43  
+   caption   1.67  X desi
+   log      i. desi
+r15 chr search-field S2 the count again: one  r2 [failed]: second:L1 "3 results" UNSAID
+== r15 chr settings a save with an empty nam r0 [failed] window after
+   caption   prev  X You are currently on a button. To click this button, press Control-Option-Space.
+   caption   0.67  X There is a problern, and 1 more item, group
+   caption   0.83  XThere is a problem, and 1 more item, group
+   caption   3.13  X There is a problem
+   caption   5.27  X You are currently on a heading level 2.
+   caption   5.63  X You are currently on a heading level 2.
+   log      There is a problem || You are currently on a heading level 2.
+r15 chr settings a save with an empty nam r0 [failed]: after:L1 "Enter your name" UNSAID
+== r15 chr settings a save with an empty nam r1 [failed] window after
+   caption   prev  X You are currently on a button. To click this button, press Control-Option-Space.
+   caption   0.43  X There is a problern, and 1 more item, group
+   caption   0.60  XThere is a problem, and 1 more item, group
+   caption   3.07  X There is a problem Enter your name Enter your name
+   caption   3.40  X There is a problem Enter your name Enter your name
+   caption   6.60  X You are currently on a heading level 2.
+   log      There is a problem Enter your name Enter your name || You are currently on a heading level 2.
+r15 chr settings a save with an empty nam r1 [failed]: after:L3 "Enter your name" BOTH
+== r15 chr settings a save with an empty nam r2 [failed] window after
+   caption   prev  X You are currently on a button. To click this button, press Control-Option-Space.
+   caption   0.47  X There is a problern, and 1 more item, group
+   caption   0.80  XThere is a problem, and 1 more item, group
+   caption   3.07  X There is a problem Enter your name Enter your name
+   caption   3.20  X There is a problem Enter your name Enter your name
+   caption   6.60  X You are currently on a heading level 2.
+   caption   6.80  X You are currently on a heading level 2.
+   log      There is a problem Enter your name Enter your name || You are currently on a heading level 2.
+r15 chr settings a save with an empty nam r2 [failed]: after:L3 "Enter your name" BOTH
+== r15 chr sign-in an empty submit: the sum r0 [failed] window after
+   caption   prev  X You are currently on a button. To click this button, press Control-Option-Space.
+   caption   0.80  X There is a problern, and 1 more item, group
+   caption   1.10  XThere is a problem, and 1 more item, group
+   caption   3.40  X There is a problem Enter your email address Enter your email address Enter your password Enter your password
+   caption   3.50  XThere is a problem Enter your email address Enter your email address Enter your password Enter your password
+   caption  10.07  x You are currently on a heading level 2.
+   caption  10.30  X You are currently on a heading level 2.
+   log      There is a problem and 1 more item group. There is a problem Enter your email address Enter your email address Enter your password Enter your password || You are currently on a heading level 2.
+r15 chr sign-in an empty submit: the sum r0 [failed]: after:L3 "There is a problem" BOTH; after:L3 "Enter your email address" BOTH; after:L3 "Enter your password" BOTH
+== r15 chr sign-in an empty submit: the sum r1 [failed] window after
+   caption   prev  X You are currently on a button. To click this button, press Control-Option-Space.
+   caption   0.80  X There is a problern, and 1 more item, group
+   caption   1.03  XThere is a problem, and 1 more item, group
+   caption   3.47  X There is a problem Enter your email address Enter your email address Enter your password Enter your password
+   caption   3.83  XThere is a problem Enter your email address Enter your email address Enter your password Enter your password
+   caption  10.10  x You are currently on a heading level 2.
+   caption  10.23  X You are currently on a heading level 2.
+   log      There is a problem Enter your email address Enter your email address Enter your password Enter your password || You are currently on a heading level 2.
+r15 chr sign-in an empty submit: the sum r1 [failed]: after:L3 "Enter your email address" BOTH; after:L3 "Enter your password" BOTH
+== r15 chr sign-in an empty submit: the sum r2 [failed] window after
+   caption   prev  X You are currently on a button. To click this button, press Control-Option-Space.
+   caption   0.60  X There is a problern, and 1 more item, group
+   caption   0.73  XThere is a problem, and 1 more item, group
+   caption   3.20  X There is a problem Enter your email address Enter your email address Enter your password Enter your password
+   caption   3.53  XThere is a problem Enter your email address Enter your email address Enter your password Enter your password
+   caption   9.83  x You are currently on a heading level 2.
+   caption   9.93  X You are currently on a heading level 2.
+   log      There is a problem Enter your email address Enter your email address Enter your password Enter your password || You are currently on a heading level 2.
+r15 chr sign-in an empty submit: the sum r2 [failed]: after:L3 "Enter your email address" BOTH; after:L3 "Enter your password" BOTH
+== r15 chr sign-up an empty submit: the sum r0 [failed] window after
+   caption   prev  X You are currently on a button. To click this button, press Control-Option-Space.
+   caption   0.80  X There is a problern, and 1 more item, group
+   caption   1.07  XThere is a problem, and 1 more item, group
+   caption   3.33  X There is a problem
+   caption   5.47  X You are currently on a heading level 2.
+   log      There is a problem || You are currently on a heading level 2.
+r15 chr sign-up an empty submit: the sum r0 [failed]: after:L1 "Enter your email address" UNSAID; after:L1 "Enter a password" UNSAID
+== r15 chr sign-up an empty submit: the sum r1 [failed] window after
+   caption   prev  X You are currently on a button. To click this button, press Control-Option-Space.
+   caption   0.63  X There is a problern, and 1 more item, group
+   caption   0.90  XThere is a problem, and 1 more item, group
+   caption   3.30  x There is a problem Enter your email address Enter your email address Enter a password Enter a password
+   caption   9.80  x You are currently on a heading level 2.
+   caption  10.10  X You are currently on a heading level 2.
+   log      There is a problem Enter your email address Enter your email address Enter a password Enter a password || You are currently on a heading level 2.
+r15 chr sign-up an empty submit: the sum r1 [failed]: after:L3 "Enter your email address" BOTH; after:L3 "Enter a password" BOTH
+== r15 chr sign-up an empty submit: the sum r2 [failed] window after
+   caption   prev  X You are currently on a button. To click this button, press Control-Option-Space.
+   caption   0.73  X There is a problern, and 1 more item, group
+   caption   0.87  XThere is a problem, and 1 more item, group
+   caption   3.37  X There is a problem Enter your email address Enter your email address Enter a password Enter a password
+   caption   3.67  x There is a problem Enter your email address Enter your email address Enter a password Enter a password
+   caption   9.90  x You are currently on a heading level 2.
+   caption  10.07  X You are currently on a heading level 2.
+   log      There is a problem and 1 more item group. There is a problem Enter your email address Enter your email address Enter a password Enter a password || You are currently on a heading level 2.
+r15 chr sign-up an empty submit: the sum r2 [failed]: after:L3 "There is a problem" BOTH; after:L3 "Enter your email address" BOTH; after:L3 "Enter a password" BOTH
+== r15 chr spinner a labelled spinner's sta r0 [failed] window after
+   caption   prev  * You are currently on a main, inside of web content.
+   log      You are currently on a main, inside of web content.
+r15 chr spinner a labelled spinner's sta r0 [failed]: after:L1 "Loading runs" UNSAID; after: stale "You are currently on a main, inside of web content."
+== r15 chr spinner a labelled spinner's sta r1 [failed] window after
+   caption   prev  * You are currently on a main, inside of web content.
+   log      You are currently on a main, inside of web content.
+r15 chr spinner a labelled spinner's sta r1 [failed]: after:L1 "Loading runs" UNSAID; after: stale "You are currently on a main, inside of web content."
+== r15 chr spinner a labelled spinner's sta r2 [failed] window after
+   caption   prev  * You are currently on a main, inside of web content.
+   log      You are currently on a main, inside of web content.
+r15 chr spinner a labelled spinner's sta r2 [failed]: after:L1 "Loading runs" UNSAID; after: stale "You are currently on a main, inside of web content."
+== r15 chr tag T3 the list: removing ev r1 [passed] window after
+   caption   prev  * You are currently on a main, inside of web content.
+   caption   0.27  X no action available, button, list Filters 1 item
+   caption   0.47  xmain, list Filters 1 item
+   caption   0.60  X main, list Filters 1 item
+   caption   3.47  X You are currently on a list. To move between items in this Jist, press Control-Option-Right Arrow or Control- Option-Left Arrow.
+   caption   3.80  X You are currently on a list. To move between items in this list, press Control-Option-Right Arrow or Control- Option-Left Arrow.
+   log      main list Filters 1 item. You are currently on a list. To move between items in this list, press Control-Option-Right Arrow or Control-Option-Left Arrow.
+r15 chr tag T3 the list: removing ev r1 [passed]: no fault
+== r15 chr toast S4 repeat: Save twice, 3 r0 [failed] window second
+   caption   prev  X You are currently on a button. To click this button, press Control-Option-Space.
+   log      You are currently on a button. To click this button, press Control-Option-Space.
+r15 chr toast S4 repeat: Save twice, 3 r0 [failed]: second:L4 "Success: Project saved" UNSAID; second: stale "You are currently on a button."; second: stale "To click this button, press Control-Option-Space."
+== r15 chr toast S4 repeat: Save twice, 3 r1 [failed] window second
+   caption   prev  X You are currently on a button. To click this button, press Control-Option-Space.
+   log      You are currently on a button. To click this button, press Control-Option-Space.
+r15 chr toast S4 repeat: Save twice, 3 r1 [failed]: second:L4 "Success: Project saved" UNSAID; second: stale "You are currently on a button."; second: stale "To click this button, press Control-Option-Space."
+== r15 chr toast S4 repeat: Save twice, 3 r2 [failed] window second
+   caption   prev  X You are currently on a button. To click this button, press Control-Option-Space.
+   log      You are currently on a button. To click this button, press Control-Option-Space.
+r15 chr toast S4 repeat: Save twice, 3 r2 [failed]: second:L4 "Success: Project saved" UNSAID; second: stale "You are currently on a button."; second: stale "To click this button, press Control-Option-Space."
+== r15 chr toast S8 after the title: the  r0 [failed] window after
+   caption   prev  * You are currently on a main, inside of web content.
+   caption   0.53  X no action available, button, main
+   caption   0.67  x Route, web content
+   caption   0.77  X Route, web content
+   caption   2.97  X You are currently on web content. To enter the web area, press Control-Option-Shift-Down Arrow.
+   caption   3.17  X You are currently on web content. To enter the web area, press Control-Option-Shift-Down Arrow.
+   log      Route web content. You are currently on web content. To enter the web area, press Control-Option-Shift-Down Arrow.
+r15 chr toast S8 after the title: the  r0 [failed]: after:X0 "Success: Project created" UNSAID
+== r15 chr toast S8 after the title: the  r1 [failed] window after
+   caption   prev  * You are currently on a main, inside of web content.
+   caption   0.43  x Create project, button, main
+   caption   0.60  X Route, web content
+   caption   3.00  X You are currently on web content. To enter the web area, press Control-Option-Shift-Down Arrow.
+   log      Route web content. You are currently on web content. To enter the web area, press Control-Option-Shift-Down Arrow.
+r15 chr toast S8 after the title: the  r1 [failed]: after:X0 "Success: Project created" UNSAID
+== r15 chr toast S8 after the title: the  r2 [failed] window after
+   caption   prev  * You are currently on a main, inside of web content.
+   caption   0.47  X Create project, button, main
+   caption   0.63  X Route, web content
+   caption   0.87  X Route, web content
+   caption   3.00  X You are currently on web content. To enter the web area, press Control-Option-Shift-Down Arrow.
+   caption   3.27  X You are currently on web content. To enter the web area, press Control-Option-Shift-Down Arrow.
+   log      Route web content. You are currently on web content. To enter the web area, press Control-Option-Shift-Down Arrow.
+r15 chr toast S8 after the title: the  r2 [failed]: after:X0 "Success: Project created" UNSAID
+== r15 chr toast S10 both channels: the e r0 [failed] window after
+   caption   prev  * You are currently on a main, inside of web content.
+   caption   0.57  x Save two records, button, main
+   caption   0.67  X Save two records, button, main
+   caption   2.77  X Error: Couldn't save Record B.
+   caption   3.07  x Error: Couldn't save Record B.
+   caption   4.90  X Success: Record A saved.
+   caption   5.07  X Success: Record A saved.
+   caption   8.03  X You are currently on a button. To click this button, press Control-Option-Space.
+   caption   8.27  X You are currently on a button. To click this button, press Control-Option-Space.
+   log      Success: Record A saved. || You are currently on a button. To click this button, press Control-Option-Space.
+r15 chr toast S10 both channels: the e r0 [failed]: after:L1 "Error: Couldn't save Record B" CAPTURE
+== r15 chr toast S10 both channels: the e r1 [failed] window after
+   caption   prev  * You are currently on a main, inside of web content.
+   caption   0.47  x Save two records, button, main
+   caption   0.67  X Save two records, button, main
+   caption   2.70  X Error: Couldn't save Record B.
+   caption   3.07  x Error: Couldn't save Record B.
+   caption   5.87  X You are currently on a button. To click this button, press Control-Option-Space.
+   log      Error: Couldn't save Record B. || You are currently on a button. To click this button, press Control-Option-Space.
+r15 chr toast S10 both channels: the e r1 [failed]: after:L1 "Success: Record A saved" UNSAID
+== r15 chr toast S10 both channels: the e r2 [failed] window after
+   caption   prev  * You are currently on a main, inside of web content.
+   caption   0.53  x Save two records, button, main
+   caption   0.63  X Save two records, button, main
+   caption   2.73  X Error: Couldn't save Record B.
+   caption   3.03  x Error: Couldn't save Record B.
+   caption   4.90  X Success: Record A saved.
+   caption   5.03  X Success: Record A saved.
+   caption   7.97  X You are currently on a button. To click this button, press Control-Option-Space.
+   caption   8.23  X You are currently on a button. To click this button, press Control-Option-Space.
+   log      Success: Record A saved. || You are currently on a button. To click this button, press Control-Option-Space.
+r15 chr toast S10 both channels: the e r2 [failed]: after:L1 "Error: Couldn't save Record B" CAPTURE
+== r15 web alert-dialog opening speaks the alert r1 [passed] window after
+   caption   prev  X You are currently on a button. To display a list of options, press Control-Option-Space.
+   caption   0.87  x Cancel, button, Delete pluto-sandbox? Its 412 runs and their logs are deleted. This cannot be undone, web alert dialog
+   caption   1.17  x Cancel, button, Delete pluto-sandbox? Its 412 runs and their logs are deleted. This cannot be undone., web alert dialog
+   caption  10.37  X You are currently on a button. To click this button, press Control-Option-Space.
+   log      Cancel button Delete pluto-sandbox? Its 412 runs and their logs are deleted. This cannot be undone. web alert dialog || You are currently on a button. To click this button, press Control-Option-Space.
+r15 web alert-dialog opening speaks the alert r1 [passed]: no fault
+== r15 web app-shell the skip link moves focu r0 [failed] window after
+   caption   prev  X You are currently on a link, inside of web content. To click this link, press Control-Option-Space. To exit this web area, press Control-Option-Shif
+   caption   0.90  Xmain
+   caption   1.23  Xmain
+   caption   2.27  * You are currently on a heading level 1-
+   caption   2.43  X You are currently on a heading level 1.
+   log      main. You are currently on a heading level 1.
+r15 web app-shell the skip link moves focu r0 [failed]: after:F1 "Projects" UNSAID
+== r15 web app-shell the skip link moves focu r1 [failed] window after
+   caption   prev  X You are currently on a link, inside of web content. To click this link, press Control-Option-Space. To exit this web area, press Control-Option-Shif
+   caption   0.60  Xmain
+   caption   0.80  Xmain
+   caption   2.00  X You are currently on a heading level 1.
+   log      main. You are currently on a heading level 1.
+r15 web app-shell the skip link moves focu r1 [failed]: after:F1 "Projects" UNSAID
+== r15 web app-shell the skip link moves focu r2 [failed] window after
+   caption   prev  X You are currently on a link, inside of web content. To click this link, press Control-Option-Space. To exit this web area, press Control-Option-Shif
+   caption   0.67  Xmain
+   caption   1.00  Xmain
+   caption   2.07  * You are currently on a heading level 1-
+   caption   2.20  X You are currently on a heading level 1.
+   log      main. You are currently on a heading level 1.
+r15 web app-shell the skip link moves focu r2 [failed]: after:F1 "Projects" UNSAID
+== r15 web composer Stop from the button mov r0 [failed] window after
+   caption   prev  X Estimate pi
+   caption   0.43  X Message Enter to send. Shift Enter for a new line., text entry area
+   caption   0.77  X Message Enter to send, Shift Enter for a new line., text entry area
+   caption   5.40  x Stopped
+   caption   5.57  X Stopped
+   caption   7.17  Xactions available, You are currently on a text area. To Show Writing Tools, press Control-Option-Command- Space first to bring up the action menu. Pr
+   log      Stopped || actions available You are currently on a text area. To Show Writing Tools, press Control-Option-Command-Space first to bring up the action menu. Press Control-Option-Command-Slash to bring up the more content menu.
+r15 web composer Stop from the button mov r0 [failed]: after:F1 "Message" CAPTURE
+== r15 web composer Stop from the button mov r1 [failed] window after
+   caption   prev  X Estimate pi
+   caption   prev  X Estimate pi
+   caption   0.43  X Message Enter to send, Shift Enter for a new line., text entry area
+   caption   5.40  x Stopped
+   caption   5.63  X Stopped
+   caption   7.23  Xactions available, You are currently on a text area. To Show Writing Tools, press Control-Option-Command- Space first to bring up the action menu. Pr
+   log      Stopped || actions available You are currently on a text area. To Show Writing Tools, press Control-Option-Command-Space first to bring up the action menu. Press Control-Option-Command-Slash to bring up the more content menu.
+r15 web composer Stop from the button mov r1 [failed]: after:F1 "Message" CAPTURE
+== r15 web composer Stop from the button mov r2 [failed] window after
+   caption   prev  X Estimate pi
+   caption   prev  X Estimate pi
+   caption   prev  X Estimate pi
+   caption   0.37  X Send message, button
+   caption   0.50  X Message Enter to send. Shift Enter for a new line., text tentry area
+   caption   0.77  X Message Enter to send, Shift Enter for a new line., text entry area
+   caption   5.40  x Stopped
+   caption   5.57  X Stopped
+   caption   7.17  Xactions available, You are currently on a text area. To Show Writing Tools, press Control-Option-Command- Space first to bring up the action menu. Pr
+   log      Stopped || actions available You are currently on a text area. To Show Writing Tools, press Control-Option-Command-Space first to bring up the action menu. Press Control-Option-Command-Slash to bring up the more content menu.
+r15 web composer Stop from the button mov r2 [failed]: after:F1 "Message" CAPTURE
+== r15 web marketing-bar the skip link moves focu r0 [failed] window after
+   caption   prev  x You are currently on a banner, inside of web content.
+   caption   0.43  
+   caption   2.00  X You are currently on a heading level 1.
+   log      main. You are currently on a heading level 1.
+r15 web marketing-bar the skip link moves focu r0 [failed]: after:F1 "Marketing bar" UNSAID
+== r15 web marketing-bar the skip link moves focu r1 [failed] window after
+   caption   prev  x You are currently on a banner, inside of web content.
+   caption   0.40  X main
+   caption   1.87  X You are currently on a heading level 1.
+   log      main. You are currently on a heading level 1.
+r15 web marketing-bar the skip link moves focu r1 [failed]: after:F1 "Marketing bar" UNSAID
+== r15 web marketing-bar the skip link moves focu r2 [failed] window after
+   caption   prev  x You are currently on a banner, inside of web content.
+   caption   0.50  Xmain
+   caption   2.03  * You are currently on a heading level 1-
+   caption   2.27  X You are currently on a heading level 1.
+   log      main. You are currently on a heading level 1.
+r15 web marketing-bar the skip link moves focu r2 [failed]: after:F1 "Marketing bar" UNSAID
+== r15 web page-states the loading state's stat r0 [failed] window after
+   caption   prev  * You are currently on a main, inside of web content.
+   caption   0.67  X Projects, web content
+   caption   3.47  X You are currently on web content. To enter the web area, press Control-Option-Shift-Down Arrow.
+   log      Projects web content. You are currently on web content. To enter the web area, press Control-Option-Shift-Down Arrow.
+r15 web page-states the loading state's stat r0 [failed]: after:L1 "Loading projects" UNSAID
+== r15 web page-states the loading state's stat r1 [failed] window after
+   caption   prev  * You are currently on a main, inside of web content.
+   caption   0.57  X Projects, web content
+   caption   3.37  X You are currently on web content. To enter the web area, press Control-Option-Shift-Down Arrow.
+   log      Projects web content. You are currently on web content. To enter the web area, press Control-Option-Shift-Down Arrow.
+r15 web page-states the loading state's stat r1 [failed]: after:L1 "Loading projects" UNSAID
+== r15 web page-states the loading state's stat r2 [failed] window after
+   caption   prev  * You are currently on a main, inside of web content.
+   caption   0.60  X Projects, web content
+   caption   3.27  X You are currently on web content. To enter the web area, press Control-Option-Shift-Down Arrow.
+   caption   3.40  X You are currently on web content. To enter the web area, press Control-Option-Shift-Down Arrow.
+   log      Projects web content. You are currently on web content. To enter the web area, press Control-Option-Shift-Down Arrow.
+r15 web page-states the loading state's stat r2 [failed]: after:L1 "Loading projects" UNSAID
+== r15 web pagination P2 the end: Next onto th r0 [failed] window after
+   caption   prev  * You are currently on a main, inside of web content.
+   caption   0.47  x Page 12, current page, button, list 6 items
+   caption   0.67  X Page 12, current page, button, list 6 items
+   caption   3.90  X Page 12 of 12
+   caption   6.27  X You are currently on a button. To click this button, press Control-Option-Space.
+   log      Page 12 of 12 || You are currently on a button. To click this button, press Control-Option-Space.
+r15 web pagination P2 the end: Next onto th r0 [failed]: after:F1 "Page 12" CAPTURE
+== r15 web pagination P2 the end: Next onto th r1 [failed] window after
+   caption   prev  * You are currently on a main, inside of web content.
+   caption   0.47  x Page 12, button, list 6 items
+   caption   0.63  X Page 12, button, list 6 items
+   caption   3.00  X Page 12 of 12
+   caption   5.33  X You are currently on a button. To click this button, press Control-Option-Space.
+   caption   5.43  X You are currently on a button. To click this button, press Control-Option-Space.
+   log      Page 12 of 12 || You are currently on a button. To click this button, press Control-Option-Space.
+r15 web pagination P2 the end: Next onto th r1 [failed]: after:F1 "Page 12" CAPTURE
+== r15 web pagination P2 the end: Next onto th r2 [failed] window after
+   caption   prev  * You are currently on a main, inside of web content.
+   caption   0.37  x Page 12, current page, button, list 6 items
+   caption   0.57  X Page 12, current page, button, list 6 items
+   caption   3.80  X Page 12 of 12
+   caption   6.20  X You are currently on a button. To click this button, press Control-Option-Space.
+   caption   6.57  X You are currently on a button. To click this button, press Control-Option-Space.
+   log      Page 12 of 12 || You are currently on a button. To click this button, press Control-Option-Space.
+r15 web pagination P2 the end: Next onto th r2 [failed]: after:F1 "Page 12" CAPTURE
+== r15 web pagination P3 the end, narrow: Next r0 [failed] window after
+   caption   prev  * You are currently on a main, inside of web content.
+   caption   0.17  x Next page, button, Run pages, navigation
+   caption   0.30  x Previous page, button
+   caption   0.47  X Previous page, button
+   caption   1.87  X Page 12 of 12
+   caption   2.07  X Page 12 of 12
+   caption   4.27  X You are currently on a button. To click this button, press Control-Option-Space.
+   caption   4.47  X You are currently on a button. To click this button, press Control-Option-Space.
+   log      Page 12 of 12. You are currently on a button. To click this button, press Control-Option-Space.
+r15 web pagination P3 the end, narrow: Next r0 [failed]: after:F1 "Previous page" CAPTURE
+== r15 web pagination P3 the end, narrow: Next r1 [failed] window after
+   caption   prev  X You are currently on a main, inside of web content.
+   caption   0.30  X Next page, button, Run pages, navigation
+   caption   0.43  X Previous page, button
+   caption   0.70  X Previous page, button
+   caption   2.00  X Page 12 of 12
+   caption   2.30  X Page 12 of 12
+   caption   4.37  X You are currently on a button. To click this button, press Control-Option-Space.
+   caption   4.70  X You are currently on a button. To click this button, press Control-Option-Space.
+   log      Page 12 of 12. You are currently on a button. To click this button, press Control-Option-Space.
+r15 web pagination P3 the end, narrow: Next r1 [failed]: after:F1 "Previous page" CAPTURE
+== r15 web pagination P3 the end, narrow: Next r2 [passed] window after
+   caption   prev  * You are currently on a main, inside of web content.
+   caption   0.37  x Previous page, button
+   caption   0.67  X Previous page, button
+   caption   1.90  X Page 12 of 12
+   caption   2.27  X Page 12 of 12
+   caption   4.27  X You are currently on a button. To click this button, press Control-Option-Space.
+   log      Previous page button. Page 12 of 12. You are currently on a button. To click this button, press Control-Option-Space.
+r15 web pagination P3 the end, narrow: Next r2 [passed]: no fault
+== r15 web search-field S3 Clear: focus returns  r0 [failed] window after
+   caption   prev  X You are currently on a text field. To enter text in this field, type.
+   log      You are currently on a text field. To enter text in this field, type.
+r15 web search-field S3 Clear: focus returns  r0 [failed]: after:F1 "Search projects" UNSAID; after: stale "You are currently on a text field."; after: stale "To enter text in this field, type."
+== r15 web search-field S3 Clear: focus returns  r1 [failed] window after
+   caption   prev  X You are currently on a text field. To enter text in this field, type.
+   log      You are currently on a text field. To enter text in this field, type.
+r15 web search-field S3 Clear: focus returns  r1 [failed]: after:F1 "Search projects" UNSAID; after: stale "You are currently on a text field."; after: stale "To enter text in this field, type."
+== r15 web search-field S3 Clear: focus returns  r2 [failed] window after
+   caption   prev  X You are currently on a text field. To enter text in this field, type.
+   log      You are currently on a text field. To enter text in this field, type.
+r15 web search-field S3 Clear: focus returns  r2 [failed]: after:F1 "Search projects" UNSAID; after: stale "You are currently on a text field."; after: stale "To enter text in this field, type."
+== r15 web toast S8 after the title: the  r0 [failed] window after
+   caption   prev  * You are currently on a main, inside of web content.
+   caption   0.60  X Route
+   caption   1.03  X Success: Project created.
+   caption   1.40  X Success: Project created.
+   log      Success: Project created.
+r15 web toast S8 after the title: the  r0 [failed]: after:B1 "Route" CAPTURE
+== r15 web toast S8 after the title: the  r1 [failed] window after
+   caption   prev  * You are currently on a main, inside of web content.
+   caption   0.87  X no action available, button, main
+   caption   1.13  X no action available, button, main
+   caption   2.87  X Route
+   caption   3.13  X Route
+   caption   3.40  X Success: Project created.
+   caption   3.53  X Success: Project created.
+   caption   6.50  X You are currently in a main.
+   caption   6.73  * You are currently in a main.
+   log      Success: Project created. || You are currently in a main.
+r15 web toast S8 after the title: the  r1 [failed]: after:B1 "Route" CAPTURE
+== r15 web toast S8 after the title: the  r2 [failed] window after
+   caption   prev  * You are currently on a main, inside of web content.
+   caption   0.50  X no action available, button, main
+   caption   0.73  X no action available, button, main
+   caption   2.73  X Route
+   caption   3.20  X Success: Project created.
+   caption   3.53  X Success: Project created.
+   caption   6.33  * You are currently in a main.
+   log      Success: Project created. || You are currently in a main.
+r15 web toast S8 after the title: the  r2 [failed]: after:B1 "Route" CAPTURE
+== r15 web toast S10 both channels: the e r0 [failed] window after
+   caption   prev  * You are currently on a main, inside of web content.
+   caption   0.53  x Save two records, button, main
+   caption   0.67  X Save two records, button, main
+   caption   2.77  X Error: Couldn't save Record B.
+   caption   3.07  x Error: Couldn't save Record B.
+   caption   5.97  X You are currently on a button. To click this button, press Control-Option-Space.
+   caption   6.27  X You are currently on a button. To click this button, press Control-Option-Space.
+   log      Error: Couldn't save Record B. || You are currently on a button. To click this button, press Control-Option-Space.
+r15 web toast S10 both channels: the e r0 [failed]: after:L1 "Success: Record A saved" UNSAID
+== r15 web toast S10 both channels: the e r1 [failed] window after
+   caption   prev  * You are currently on a main, inside of web content.
+   caption   0.57  x Save two records, button, main
+   caption   0.93  X Save two records, button, main
+   caption   2.73  X Error: Couldn't save Record B.
+   caption   2.93  x Error: Couldn't save Record B.
+   caption   5.87  X You are currently on a button. To click this button, press Control-Option-Space.
+   caption   6.13  X You are currently on a button. To click this button, press Control-Option-Space.
+   log      Error: Couldn't save Record B. || You are currently on a button. To click this button, press Control-Option-Space.
+r15 web toast S10 both channels: the e r1 [failed]: after:L1 "Success: Record A saved" UNSAID
+== r15 web toast S10 both channels: the e r2 [failed] window after
+   caption   prev  * You are currently on a main, inside of web content.
+   caption   0.70  X Save two records, button, main
+   caption   2.77  X Error: Couldn't save Record B.
+   caption   3.10  x Error: Couldn't save Record B.
+   caption   4.90  X Success: Record A saved.
+   caption   5.10  X Success: Record A saved.
+   caption   8.03  X You are currently on a button. To click this button, press Control-Option-Space.
+   caption   8.30  X You are currently on a button. To click this button, press Control-Option-Space.
+   log      Success: Record A saved. || You are currently on a button. To click this button, press Control-Option-Space.
+r15 web toast S10 both channels: the e r2 [failed]: after:L1 "Error: Couldn't save Record B" CAPTURE
+== r16 chr app-shell the skip link moves focu r0 [failed] window after
+   caption   prev  X You are currently on a link. To click this link, press Control-Option-Space.
+   caption   0.43  Xmain
+   caption   2.03  X You are currently on a heading level 1.
+   log      main. You are currently on a heading level 1.
+r16 chr app-shell the skip link moves focu r0 [failed]: after:F1 "Projects" UNSAID
+== r16 chr app-shell the skip link moves focu r1 [failed] window after
+   caption   prev  X You are currently on a link. To click this link, press Control-Option-Space.
+   caption   0.60  X main
+   caption   2.10  * You are currently on a heading level 1-
+   caption   2.40  X You are currently on a heading level 1.
+   log      main. You are currently on a heading level 1.
+r16 chr app-shell the skip link moves focu r1 [failed]: after:F1 "Projects" UNSAID
+== r16 chr app-shell the skip link moves focu r2 [failed] window after
+   caption   prev  X You are currently on a link. To click this link, press Control-Option-Space.
+   caption   0.60  X main
+   caption   2.10  * You are currently on a heading level 1-
+   caption   2.40  X You are currently on a heading level 1.
+   log      main. You are currently on a heading level 1.
+r16 chr app-shell the skip link moves focu r2 [failed]: after:F1 "Projects" UNSAID
+== r16 chr composer Stop from the button mov r0 [failed] window after
+   caption   prev  X Estimate pi
+   caption   prev  X Estimate pi
+   caption   prev  X Estimate pi
+   caption   0.33  X Send message, button
+   caption   0.43  X Message Enter to send. Shift Enter for a new line., text tentry area
+   caption   0.70  X Message Enter to send, Shift Enter for a new line., text entry area
+   caption   5.37  x Stopped
+   caption   5.50  X Stopped
+   caption   7.13  You are currently on a text area, Press Contral-Option- Command-Slash to bring up the more content menu.
+   caption   7.50  X You are currently on a text area. Press Control-Option- Command-Slash to bring up the more content menu.
+   log      Stopped || You are currently on a text area. Press Control-Option-Command-Slash to bring up the more content menu.
+r16 chr composer Stop from the button mov r0 [failed]: after:F1 "Message" CAPTURE
+== r16 chr composer Stop from the button mov r1 [failed] window after
+   caption   prev  x Estimate
+   caption   prev  x Estimate
+   caption   0.13  X Responding
+   caption   0.30  X Send message, button
+   caption   0.43  X Message Enter to send. Shift Enter for a new line., text entry area
+   caption   0.80  X Message Enter to send, Shift Enter for a new line., text entry area
+   caption   5.37  x Stopped
+   caption   5.60  X Stopped
+   caption   7.20  X You are currently on a text area. Press Control-Option- Command-Slash to bring up the more content menu.
+   log      Stopped || You are currently on a text area. Press Control-Option-Command-Slash to bring up the more content menu.
+r16 chr composer Stop from the button mov r1 [failed]: after:F1 "Message" CAPTURE
+== r16 chr composer Stop from the button mov r2 [failed] window after
+   caption   prev  X Estimate p
+   caption   prev  X Estimate p
+   caption   0.43  X Message Enter to send. Shift Enter for a new line., text entry area
+   caption   0.53  X Message Enter to send, Shift Enter for a new line., text entry area
+   caption   5.37  x Stopped
+   caption   5.73  X Stopped
+   caption   7.17  You are currently on a text area, Press Contral-Option- Command-Slash to bring up the more content menu.
+   caption   7.33  X You are currently on a text area. Press Control-Option- Command-Slash to bring up the more content menu.
+   log      Stopped || You are currently on a text area. Press Control-Option-Command-Slash to bring up the more content menu.
+r16 chr composer Stop from the button mov r2 [failed]: after:F1 "Message" CAPTURE
+== r16 web app-shell the skip link moves focu r0 [failed] window after
+   caption   prev  X You are currently on a link, inside of web content. To click this link, press Control-Option-Space. To exit this web area, press Control-Option-Shif
+   caption   0.57  Xmain
+   caption   0.83  Xmain
+   caption   2.07  * You are currently on a heading level 1-
+   caption   2.43  X You are currently on a heading level 1.
+   log      main. You are currently on a heading level 1.
+r16 web app-shell the skip link moves focu r0 [failed]: after:F1 "Projects" UNSAID
+== r16 web app-shell the skip link moves focu r1 [failed] window after
+   caption   prev  X You are currently on a link, inside of web content. To click this link, press Control-Option-Space. To exit this web area, press Control-Option-Shif
+   caption   0.70  Xmain
+   caption   0.93  Xmain
+   caption   2.23  * You are currently on a heading level 1-
+   caption   2.53  X You are currently on a heading level 1.
+   log      main. You are currently on a heading level 1.
+r16 web app-shell the skip link moves focu r1 [failed]: after:F1 "Projects" UNSAID
+== r16 web app-shell the skip link moves focu r2 [failed] window after
+   caption   prev  X You are currently on a link, inside of web content. To click this link, press Control-Option-Space. To exit this web area, press Control-Option-Shif
+   caption   0.50  Xmain
+   caption   0.63  Xmain
+   caption   2.07  * You are currently on a heading level 1-
+   caption   2.23  X You are currently on a heading level 1.
+   log      main. You are currently on a heading level 1.
+r16 web app-shell the skip link moves focu r2 [failed]: after:F1 "Projects" UNSAID
+== r16 web composer Stop from the button mov r0 [failed] window after
+   caption   prev  X Estimate pi
+   caption   prev  X Estimate pi
+   caption   0.40  X Message Enter to send. Shift Enter for a new line., text tentry area
+   caption   0.50  X Message Enter to send, Shift Enter for a new line., text entry area
+   caption   5.30  X Stopped
+   caption   7.07  Xactions available, You are currently on a text area. To Show Writing Tools, press Control-Option-Command- Space first to bring up the action menu. Pr
+   caption   7.30  Xactions available, You are currently on a text area. To Show Writing Tools, press Control-Option-Command- Space first to bring up the action menu. Pr
+   log      Stopped || actions available You are currently on a text area. To Show Writing Tools, press Control-Option-Command-Space first to bring up the action menu. Press Control-Option-Command-Slash to bring up the more content menu.
+r16 web composer Stop from the button mov r0 [failed]: after:F1 "Message" CAPTURE
+== r16 web composer Stop from the button mov r1 [failed] window after
+   caption   prev  X Estimate pi
+   caption   0.33  X Message Enter to send, Shift Enter for a new line., text entry area
+   caption   5.33  x Stopped
+   caption   5.53  X Stopped
+   caption   7.13  Xactions available, You are currently on a text area. To Show Writing Tools, press Control-Option-Command- Space first to bring up the action menu. Pr
+   log      Stopped || actions available You are currently on a text area. To Show Writing Tools, press Control-Option-Command-Space first to bring up the action menu. Press Control-Option-Command-Slash to bring up the more content menu.
+r16 web composer Stop from the button mov r1 [failed]: after:F1 "Message" CAPTURE
+== r16 web composer Stop from the button mov r2 [failed] window after
+   caption   prev  X Estimate pi
+   caption   prev  X Estimate pi
+   caption   0.40  X Message Enter to send. Shift Enter for a new line., text tentry area
+   caption   0.57  X Message Enter to send, Shift Enter for a new line., text entry area
+   caption   5.37  X Stopped
+   caption   7.07  Xactions available, You are currently on a text area. To Show Writing Tools, press Control-Option-Command- Space first to bring up the action menu. Pr
+   caption   7.37  Xactions available, You are currently on a text area. To Show Writing Tools, press Control-Option-Command- Space first to bring up the action menu. Pr
+   log      Stopped || actions available You are currently on a text area. To Show Writing Tools, press Control-Option-Command-Space first to bring up the action menu. Press Control-Option-Command-Slash to bring up the more content menu.
+r16 web composer Stop from the button mov r2 [failed]: after:F1 "Message" CAPTURE
+== r16 web pagination P2 the end: Next onto th r0 [failed] window after
+   caption   prev  * You are currently on a main, inside of web content.
+   caption   0.37  X Page 12, current page, button, list 6 items
+   caption   3.80  X Page 12 of 12
+   caption   6.23  X You are currently on a button. To click this button, press Control-Option-Space.
+   caption   6.37  X You are currently on a button. To click this button, press Control-Option-Space.
+   log      Page 12 of 12 || You are currently on a button. To click this button, press Control-Option-Space.
+r16 web pagination P2 the end: Next onto th r0 [failed]: after:F1 "Page 12" CAPTURE
+== r16 web pagination P2 the end: Next onto th r1 [failed] window after
+   caption   prev  * You are currently on a main, inside of web content.
+   caption   0.60  xPage 12, current page, button
+   caption   0.93  X Page 12, current page, button
+   caption   2.90  X Page 12 of 12
+   caption   5.23  X You are currently on a button. To click this button, press Control-Option-Space.
+   caption   5.33  X You are currently on a button. To click this button, press Control-Option-Space.
+   log      Page 12 of 12 || You are currently on a button. To click this button, press Control-Option-Space.
+r16 web pagination P2 the end: Next onto th r1 [failed]: after:F1 "Page 12" CAPTURE
+== r16 web pagination P2 the end: Next onto th r2 [failed] window after
+   caption   prev  * You are currently on a main, inside of web content.
+   caption   0.40  X no action available, button, Invoice pages, navigation.
+   caption   0.53  x Page 12, current page, button
+   caption   0.70  X Page 12, current page, button
+   caption   2.80  X Page 12 of 12
+   caption   5.17  X You are currently on a button. To click this button, press Control-Option-Space.
+   caption   5.50  X You are currently on a button. To click this button, press Control-Option-Space.
+   log      Page 12 of 12 || You are currently on a button. To click this button, press Control-Option-Space.
+r16 web pagination P2 the end: Next onto th r2 [failed]: after:F1 "Page 12" CAPTURE
+== r16 web pagination P3 the end, narrow: Next r0 [failed] window after
+   caption   prev  * You are currently on a main, inside of web content.
+   caption   0.37  x Previous page, button:
+   caption   0.60  X Previous page, button
+   caption   1.97  X Page 12 of 12
+   caption   2.20  X Page 12 of 12
+   caption   4.37  X You are currently on a button. To click this button, press Control-Option-Space.
+   caption   4.60  X You are currently on a button. To click this button, press Control-Option-Space.
+   log      Page 12 of 12. You are currently on a button. To click this button, press Control-Option-Space.
+r16 web pagination P3 the end, narrow: Next r0 [failed]: after:F1 "Previous page" CAPTURE
+== r16 web pagination P3 the end, narrow: Next r1 [failed] window after
+   caption   prev  * You are currently on a main, inside of web content.
+   caption   0.47  X Previous page, button
+   caption   2.07  X Page 12 of 12
+   caption   4.47  X You are currently on a button. To click this button, press Control-Option-Space.
+   log      Page 12 of 12. You are currently on a button. To click this button, press Control-Option-Space.
+r16 web pagination P3 the end, narrow: Next r1 [failed]: after:F1 "Previous page" CAPTURE
+== r16 web pagination P3 the end, narrow: Next r2 [failed] window after
+   caption   prev  * You are currently on a main, inside of web content.
+   caption   0.43  X Previous page, button
+   caption   2.03  X Page 12 of 12
+   caption   4.43  X You are currently on a button. To click this button, press Control-Option-Space.
+   log      Page 12 of 12. You are currently on a button. To click this button, press Control-Option-Space.
+r16 web pagination P3 the end, narrow: Next r2 [failed]: after:F1 "Previous page" CAPTURE
+== r16 web search-field S2 the count again: one  r0 [failed] window second
+   caption   prev  X You are currently on a text field. To enter text in this field, type.
+   caption   0.37  
+   caption   1.23  x 3 results
+   caption   1.37  *desi
+   log      i. desi
+r16 web search-field S2 the count again: one  r0 [failed]: second:L1 "3 results" CAPTURE
+== r16 web search-field S2 the count again: one  r1 [failed] window second
+   caption   prev  X You are currently on a text field. To enter text in this field, type.
+   caption   0.33  
+   caption   1.20  x 3 results
+   caption   1.40  *desi
+   log      i. desi
+r16 web search-field S2 the count again: one  r1 [failed]: second:L1 "3 results" CAPTURE
+== r16 web search-field S2 the count again: one  r2 [passed] window second
+   caption   prev  X You are currently on a text field. To enter text in this field, type.
+   caption   0.40  
+   caption   1.27  x 3 results
+   caption   1.37  Xdesi
+   log      i. 3 results. desi
+r16 web search-field S2 the count again: one  r2 [passed]: no fault
+== r16 web search-field S3 Clear: focus returns  r0 [failed] window after
+   caption   prev  X You are currently on a text field. To enter text in this field, type.
+   log      You are currently on a text field. To enter text in this field, type.
+r16 web search-field S3 Clear: focus returns  r0 [failed]: after:F1 "Search projects" UNSAID; after: stale "You are currently on a text field."; after: stale "To enter text in this field, type."
+== r16 web search-field S3 Clear: focus returns  r1 [failed] window after
+   caption   prev  X You are currently on a text field. To enter text in this field, type.
+   log      You are currently on a text field. To enter text in this field, type.
+r16 web search-field S3 Clear: focus returns  r1 [failed]: after:F1 "Search projects" UNSAID; after: stale "You are currently on a text field."; after: stale "To enter text in this field, type."
+== r16 web search-field S3 Clear: focus returns  r2 [failed] window after
+   caption   prev  X You are currently on a text field. To enter text in this field, type.
+   log      You are currently on a text field. To enter text in this field, type.
+r16 web search-field S3 Clear: focus returns  r2 [failed]: after:F1 "Search projects" UNSAID; after: stale "You are currently on a text field."; after: stale "To enter text in this field, type."
+== r16 web toast S8 after the title: the  r0 [failed] window after
+   caption   prev  X You are currently on a main, inside of web content.
+   caption   0.50  x Route
+   caption   0.70  X Route
+   caption   0.97  X Success: Project created.
+   caption   1.10  X Success: Project created.
+   log      Success: Project created.
+r16 web toast S8 after the title: the  r0 [failed]: after:B1 "Route" CAPTURE
+== r16 web toast S8 after the title: the  r1 [failed] window after
+   caption   prev  * You are currently on a main, inside of web content.
+   caption   0.57  X no action available, button, main
+   caption   0.93  X no action available, button, main
+   caption   2.77  X Route
+   caption   2.93  X Route
+   caption   3.33  X Success: Project created.
+   caption   6.33  X You are currently in a main.
+   caption   6.53  * You are currently in a main.
+   log      Success: Project created. || You are currently in a main.
+r16 web toast S8 after the title: the  r1 [failed]: after:B1 "Route" CAPTURE
+== r16 web toast S8 after the title: the  r2 [failed] window after
+   caption   prev  * You are currently on a main, inside of web content.
+   caption   0.47  X no action available, button, main
+   caption   0.83  X no action available, button, main
+   caption   2.60  X Route
+   caption   2.83  X Route
+   caption   3.13  X Success: Project created.
+   caption   3.23  X Success: Project created.
+   caption   6.23  X You are currently in a main.
+   caption   6.43  * You are currently in a main.
+   log      Success: Project created. || You are currently in a main.
+r16 web toast S8 after the title: the  r2 [failed]: after:B1 "Route" CAPTURE
+== r16 web toast S10 both channels: the e r0 [failed] window after
+   caption   prev  * You are currently on a main, inside of web content.
+   caption   0.60  x Save two records, button, main
+   caption   0.90  X Save two records, button, main
+   caption   2.90  x Error: Couldn't save Record B.
+   caption   4.93  X Success: Record A saved.
+   caption   5.30  X Success: Record A saved.
+   caption   8.10  X You are currently on a button. To click this button, press Control-Option-Space.
+   log      Success: Record A saved. || You are currently on a button. To click this button, press Control-Option-Space.
+r16 web toast S10 both channels: the e r0 [failed]: after:L1 "Error: Couldn't save Record B" CAPTURE
+== r16 web toast S10 both channels: the e r1 [failed] window after
+   caption   prev  * You are currently on a main, inside of web content.
+   caption   0.60  x Save two records, button, main
+   caption   0.70  X Save two records, button, main
+   caption   2.77  X Error: Couldn't save Record B.
+   caption   3.10  x Error: Couldn't save Record B.
+   caption   5.90  X You are currently on a button. To click this button, press Control-Option-Space.
+   log      Error: Couldn't save Record B. || You are currently on a button. To click this button, press Control-Option-Space.
+r16 web toast S10 both channels: the e r1 [failed]: after:L1 "Success: Record A saved" UNSAID
+== r16 web toast S10 both channels: the e r2 [failed] window after
+   caption   prev  * You are currently on a main, inside of web content.
+   caption   0.57  x Save two records, button, main
+   caption   0.80  X Save two records, button, main
+   caption   2.70  X Error: Couldn't save Record B.
+   caption   2.80  x Error: Couldn't save Record B.
+   caption   4.80  X Success: Record A saved.
+   caption   8.00  X You are currently on a button. To click this button, press Control-Option-Space.
+   log      Success: Record A saved. || You are currently on a button. To click this button, press Control-Option-Space.
+r16 web toast S10 both channels: the e r2 [failed]: after:L1 "Error: Couldn't save Record B" CAPTURE
