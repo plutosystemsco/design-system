@@ -344,6 +344,38 @@
     {
       "patch": "4-error-summary.patch",
       "file": "sign-in.sr.ts",
+      "title": "a refused sign-in: the summary's title and message spoken whole, none twice in a row",
+      "reader": "nvda",
+      "browser": "chromium",
+      "fault": "L1"
+    },
+    {
+      "patch": "4-error-summary.patch",
+      "file": "sign-in.sr.ts",
+      "title": "a refused sign-in: the summary's title and message spoken whole, none twice in a row",
+      "reader": "nvda",
+      "browser": "firefox",
+      "fault": "L1"
+    },
+    {
+      "patch": "4-error-summary.patch",
+      "file": "sign-in.sr.ts",
+      "title": "a refused sign-in: the summary's title and message spoken whole, none twice in a row",
+      "reader": "voiceover",
+      "browser": "chromium",
+      "fault": "L1"
+    },
+    {
+      "patch": "4-error-summary.patch",
+      "file": "sign-in.sr.ts",
+      "title": "a refused sign-in: the summary's title and message spoken whole, none twice in a row",
+      "reader": "voiceover",
+      "browser": "webkit",
+      "fault": "L1"
+    },
+    {
+      "patch": "4-error-summary.patch",
+      "file": "sign-in.sr.ts",
       "title": "an empty submit: the summary's title and messages spoken whole, none twice in a row",
       "reader": "nvda",
       "browser": "chromium",
