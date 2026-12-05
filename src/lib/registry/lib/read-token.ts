@@ -29,7 +29,8 @@
  * Under forced colours it still returns the token's colour, not the
  * reader's palette: the probe opts out of the forced palette. A canvas is
  * not forced by the browser, so drawing one under forced colours is the
- * app's to adapt; `matchMedia("(forced-colors: active)")` tells it when.
+ * app's to adapt; the `forced-colors` media query, matched with
+ * `matchMedia`, tells it when.
  */
 export function readToken(name: string, element?: Element): string {
   if (typeof document === "undefined") return "";
