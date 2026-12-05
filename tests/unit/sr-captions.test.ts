@@ -455,14 +455,15 @@ describe("022bf 1.3: the helper, on macOS", () => {
       for (const [name, want] of Object.entries(crops)) {
         const got = read.texts.get(files[name]!)!;
         expect(got.revision).toBe(3);
-        if (want === null) expect(got.text).toBe("");
+        const text = got.text ?? "(not read)";
+        if (want === null) expect(text).toBe("");
         else
           expect({
             name,
-            text: got.text,
-            holds: holds(got.text, want),
-          }).toEqual({ name, text: got.text, holds: true });
-        expect({ name, glyph: /^[xX×*•]/.test(got.text.trim()) }).toEqual({
+            text,
+            holds: holds(text, want),
+          }).toEqual({ name, text, holds: true });
+        expect({ name, glyph: /^[xX×*•]/.test(text.trim()) }).toEqual({
           name,
           glyph: false,
         });
