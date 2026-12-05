@@ -508,6 +508,26 @@
           }
         }
       }
+    },
+    "paper-sunken": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.8627, 0.8431, 0.7922],
+        "hex": "#DCD7CA"
+      },
+      "$description": "Paper pressed below the page: the sunken ground in light, for a well or an inset region.",
+      "$extensions": { "co.plutosystems.kuiper": { "since": "0.13.0" } }
+    },
+    "ink-sunken": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.0431, 0.0392, 0.0275],
+        "hex": "#0B0A07"
+      },
+      "$description": "Graphite pressed below the page: the sunken ground in dark, for a well or an inset region.",
+      "$extensions": { "co.plutosystems.kuiper": { "since": "0.13.0" } }
     }
   },
   "radius": {

@@ -16,7 +16,9 @@
       id: "surfaces",
       title: "Surfaces",
       test: (n) =>
-        /^(background|card|popover|secondary|muted|accent|raised)$/.test(n),
+        /^(background|card|popover|secondary|muted|accent|raised|sunken)$/.test(
+          n,
+        ),
     },
     {
       id: "text",
@@ -155,6 +157,15 @@
           </li>
         {/each}
       </ul>
+      <p>
+        A restricted pair is one no part sets, in either theme. They are the
+        pairs on <code>sunken</code>, the ground below the page, that a part
+        cannot keep above its minimum: status text, a control's edge, a status
+        fill and a chart colour. A part's colours do not change with the theme,
+        so a pair that fails in one is restricted in both. In a well, set these
+        on a <code>surface-plain</code> card. Each table lists them last, with the
+        ratio they read.
+      </p>
     </div>
     {#each [{ theme: "Light", rows: light }, { theme: "Dark", rows: dark }] as t (t.theme)}
       <h3 class="site-h3 mt-10">{t.theme}</h3>
@@ -173,7 +184,9 @@
                 ? "Passes"
                 : r.result === "exception"
                   ? "Exception"
-                  : "Fails"}</td
+                  : r.result === "restricted"
+                    ? "Restricted"
+                    : "Fails"}</td
             >
           </tr>
         {/each}

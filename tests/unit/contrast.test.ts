@@ -15,8 +15,11 @@ import {
 } from "../../scripts/contrast.ts";
 import { deltaEUnder, oklch } from "../helpers/colour.ts";
 import {
+  lowerTokens,
+  readTokenFiles,
   readTokens,
   resolveColor,
+  TokenError,
   validateTokens,
 } from "../../scripts/tokens.ts";
 import { readFileSync } from "node:fs";
@@ -123,6 +126,10 @@ const LIGHT: Row[] = [
   // 029 decision 10: the solid tints, as text pairs.
   ["destructive on destructive-tint", "#C11E31", "#F9E9EA", 5.1, 4.5, "pass"],
   ["success on success-tint", "#007351", "#E6F1EE", 5.09, 4.5, "pass"],
+  // 031a decision 1a: the text allowed on sunken.
+  ["foreground on sunken", "#0B0F17", "#DCD7CA", 13.34, 4.5, "pass"],
+  ["muted-foreground on sunken", "#505661", "#DCD7CA", 5.13, 4.5, "pass"],
+  ["primary on sunken", "#2D48D4", "#DCD7CA", 4.88, 4.5, "pass"],
   ["input on background", "#857E70", "#F3F0E8", 3.53, 3, "pass"],
   ["input on card", "#857E70", "#FFFFFF", 4.02, 3, "pass"],
   ["input on muted", "#857E70", "#E9E5DB", 3.2, 3, "pass"],
@@ -144,6 +151,8 @@ const LIGHT: Row[] = [
   ["chart-5 on background", "#505661", "#F3F0E8", 6.48, 3, "pass"],
   ["chart-5 on card", "#505661", "#FFFFFF", 7.38, 3, "pass"],
   ["primary on syntax-active-line", "#2D48D4", "#F3F0E8", 6.16, 3, "pass"],
+  // 031a decision 1a: the focus ring on sunken.
+  ["ring on sunken", "#2D48D4", "#DCD7CA", 4.88, 3, "pass"],
 ];
 
 const DARK: Row[] = [
@@ -235,6 +244,10 @@ const DARK: Row[] = [
   // 029 decision 10: the solid tints, as text pairs.
   ["destructive on destructive-tint", "#FF9491", "#4E3631", 5.21, 4.5, "pass"],
   ["success on success-tint", "#60C498", "#2E4032", 5.19, 4.5, "pass"],
+  // 031a decision 1a: the text allowed on sunken.
+  ["foreground on sunken", "#F3F0E8", "#0B0A07", 17.38, 4.5, "pass"],
+  ["muted-foreground on sunken", "#A39D90", "#0B0A07", 7.33, 4.5, "pass"],
+  ["primary on sunken", "#93B0FF", "#0B0A07", 9.32, 4.5, "pass"],
   ["input on background", "#7A7366", "#16140F", 3.91, 3, "pass"],
   ["input on card", "#7A7366", "#221F19", 3.49, 3, "pass"],
   ["input on muted", "#7A7366", "#2C2821", 3.12, 3, "pass"],
@@ -256,6 +269,8 @@ const DARK: Row[] = [
   ["chart-5 on background", "#A39D90", "#16140F", 6.82, 3, "pass"],
   ["chart-5 on card", "#A39D90", "#221F19", 6.08, 3, "pass"],
   ["primary on syntax-active-line", "#93B0FF", "#221F19", 7.74, 3, "pass"],
+  // 031a decision 1a: the focus ring on sunken.
+  ["ring on sunken", "#93B0FF", "#0B0A07", 9.32, 3, "pass"],
 ];
 
 describe("the arithmetic", () => {
@@ -281,9 +296,10 @@ describe.each([
   const rows = contrastTable(tokens, theme);
 
   // 029 decision 10: 58 + the two solid tints, less the four translucent
-  // tint rows, retired with them.
-  test("computes 56 pairs", () => {
-    expect(rows).toHaveLength(56);
+  // tint rows, retired with them. 031a decision 1a: + 4, the rows allowed
+  // on sunken; its restricted rows are not pairs of this table.
+  test("computes 60 pairs", () => {
+    expect(rows).toHaveLength(60);
   });
 
   test.each(expected.map((row, i) => [i + 1, ...row] as const))(
@@ -314,9 +330,9 @@ describe("across both themes", () => {
     ...contrastTable(tokens, "dark"),
   ];
 
-  test("112 pairs: 110 pass, exactly 2 are the chart-3 exceptions, 0 fail", () => {
-    expect(all).toHaveLength(112);
-    expect(all.filter((r) => r.result === "pass")).toHaveLength(110);
+  test("120 pairs: 118 pass, exactly 2 are the chart-3 exceptions, 0 fail", () => {
+    expect(all).toHaveLength(120);
+    expect(all.filter((r) => r.result === "pass")).toHaveLength(118);
     expect(all.filter((r) => r.result === "fail")).toHaveLength(0);
     const exceptions = all.filter((r) => r.result === "exception");
     expect(exceptions.map((r) => `${r.theme} ${r.label}`)).toEqual([
@@ -1468,5 +1484,215 @@ describe("029 T8: the solid tints", () => {
     );
     expect(row?.ratio).toBe(ratio);
     expect(row?.result).toBe("pass");
+  });
+});
+
+/**
+ * 031a test 2: CIEDE2000, from sRGB hex through CIELAB (D65) with the exact
+ * CIE constants. Sharma, Wu and Dalal (2005), "The CIEDE2000 color-difference
+ * formula: implementation notes, supplementary test data, and mathematical
+ * observations", Table 1: 34 pairs in CIELAB and their ΔE00, to 4 places.
+ */
+describe("031a test 2: ΔE is computed right", () => {
+  type Lab = [number, number, number];
+  const SHARMA: [Lab, Lab, number][] = [
+    [[50, 2.6772, -79.7751], [50, 0, -82.7485], 2.0425],
+    [[50, 3.1571, -77.2803], [50, 0, -82.7485], 2.8615],
+    [[50, 2.8361, -74.02], [50, 0, -82.7485], 3.4412],
+    [[50, -1.3802, -84.2814], [50, 0, -82.7485], 1.0],
+    [[50, -1.1848, -84.8006], [50, 0, -82.7485], 1.0],
+    [[50, -0.9009, -85.5211], [50, 0, -82.7485], 1.0],
+    [[50, 0, 0], [50, -1, 2], 2.3669],
+    [[50, -1, 2], [50, 0, 0], 2.3669],
+    [[50, 2.49, -0.001], [50, -2.49, 0.0009], 7.1792],
+    [[50, 2.49, -0.001], [50, -2.49, 0.001], 7.1792],
+    [[50, 2.49, -0.001], [50, -2.49, 0.0011], 7.2195],
+    [[50, 2.49, -0.001], [50, -2.49, 0.0012], 7.2195],
+    [[50, -0.001, 2.49], [50, 0.0009, -2.49], 4.8045],
+    [[50, -0.001, 2.49], [50, 0.001, -2.49], 4.8045],
+    [[50, -0.001, 2.49], [50, 0.0011, -2.49], 4.7461],
+    [[50, 2.5, 0], [50, 0, -2.5], 4.3065],
+    [[50, 2.5, 0], [73, 25, -18], 27.1492],
+    [[50, 2.5, 0], [61, -5, 29], 22.8977],
+    [[50, 2.5, 0], [56, -27, -3], 31.903],
+    [[50, 2.5, 0], [58, 24, 15], 19.4535],
+    [[50, 2.5, 0], [50, 3.1736, 0.5854], 1.0],
+    [[50, 2.5, 0], [50, 3.2972, 0], 1.0],
+    [[50, 2.5, 0], [50, 1.8634, 0.5757], 1.0],
+    [[50, 2.5, 0], [50, 3.2592, 0.335], 1.0],
+    [[60.2574, -34.0099, 36.2677], [60.4626, -34.1751, 39.4387], 1.2644],
+    [[63.0109, -31.0961, -5.8663], [62.8187, -29.7946, -4.0864], 1.263],
+    [[61.2901, 3.7196, -5.3901], [61.4292, 2.248, -4.962], 1.8731],
+    [[35.0831, -44.1164, 3.7933], [35.0232, -40.0716, 1.5901], 1.8645],
+    [[22.7233, 20.0904, -46.694], [23.0331, 14.973, -42.5619], 2.0373],
+    [[36.4612, 47.858, 18.3852], [36.2715, 50.5065, 21.2231], 1.4146],
+    [[90.8027, -2.0831, 1.441], [91.1528, -1.6435, 0.0447], 1.4441],
+    [[90.9257, -0.5406, -0.9208], [88.6381, -0.8985, -0.7239], 1.5381],
+    [[6.7747, -0.2908, -2.4247], [5.8714, -0.0985, -2.2286], 0.6377],
+    [[2.0776, 0.0795, -1.135], [0.9033, -0.0636, -0.5514], 0.9082],
+  ];
+
+  test("34 pairs", () => expect(SHARMA).toHaveLength(34));
+
+  test.each(SHARMA.map((row, i) => [i + 1, ...row] as const))(
+    "Sharma pair %d",
+    async (_n, a, b, expected) => {
+      const { deltaE2000 } = await import("../../scripts/contrast.ts");
+      expect(deltaE2000(a, b).toFixed(4)).toBe(expected.toFixed(4));
+      // Symmetric.
+      expect(deltaE2000(b, a).toFixed(4)).toBe(expected.toFixed(4));
+    },
+  );
+
+  test("from hex: paper to wash is 2.51; ink-sunken to ink-raised is 6.36", async () => {
+    const { deltaE2000 } = await import("../../scripts/contrast.ts");
+    expect(deltaE2000("#F3F0E8", "#E9E5DB").toFixed(2)).toBe("2.51");
+    expect(deltaE2000("#0B0A07", "#221F19").toFixed(2)).toBe("6.36");
+    expect(deltaE2000("#DCD7CA", "#DCD7CA")).toBe(0);
+  });
+});
+
+/**
+ * 031a test 4 (decision 1a): what may sit on `sunken`. The allowed rows are
+ * pairs of the table and pass, in every context present. The `restricted`
+ * block holds the rest, each row with its kind, its floor, its reason and a
+ * reading per context: a measured reading equals the computed ratio and is
+ * below the floor, so a row that starts to pass fails here, and the block
+ * cannot go stale; a by-rule reading passes there and is restricted anyway,
+ * since an item cannot change its colours by scheme.
+ */
+describe("031a test 4: sunken's pairs", () => {
+  const ALLOWED_TEXT = ["foreground", "muted-foreground", "primary"];
+  const ALLOWED_NON_TEXT = ["ring"];
+  type Reading = number | "by rule";
+  /** Decision 1a's table: role, kind, floor, light, dark. */
+  const RESTRICTED: [string, "text" | "nonText", number, Reading, Reading][] = [
+    ["destructive", "text", 4.5, 4.17, "by rule"],
+    ["success", "text", 4.5, 4.09, "by rule"],
+    ["caution-text", "text", 4.5, 3.98, "by rule"],
+    ["input", "nonText", 3, 2.8, "by rule"],
+    ["caution", "nonText", 3, 1.39, "by rule"],
+    ["destructive-fill", "nonText", 3, "by rule", "by rule"],
+    ["success-fill", "nonText", 3, "by rule", "by rule"],
+    ["chart-1", "nonText", 3, "by rule", "by rule"],
+    ["chart-2", "nonText", 3, "by rule", "by rule"],
+    ["chart-3", "nonText", 3, 1.39, "by rule"],
+    ["chart-4", "nonText", 3, "by rule", "by rule"],
+    ["chart-5", "nonText", 3, "by rule", "by rule"],
+  ];
+  type Row = {
+    pair: [string, string];
+    kind: string;
+    floor: number;
+    why: string;
+    readings: Record<string, Reading>;
+  };
+  const file = JSON.parse(
+    readFileSync("tokens/kuiper.contrast.json", "utf8"),
+  ) as { restricted?: Row[]; text: string[][]; nonText: string[][] };
+  const block = file.restricted ?? [];
+
+  test.each(["light", "dark"] as const)(
+    "the allowed rows are pairs of the %s table, and pass",
+    (theme) => {
+      const rows = contrastTable(tokens, theme);
+      for (const [roles, kind, floor] of [
+        [ALLOWED_TEXT, "text", 4.5],
+        [ALLOWED_NON_TEXT, "non-text", 3],
+      ] as const)
+        for (const role of roles) {
+          const row = rows.find((r) => r.label === `${role} on sunken`);
+          expect(row, `${role} on sunken`).toBeDefined();
+          expect(row!.kind).toBe(kind);
+          expect(row!.minimum).toBe(floor);
+          expect(row!.result).toBe("pass");
+        }
+      // No other pair on sunken is allowed.
+      expect(
+        rows.filter((r) => r.label.endsWith(" on sunken")).map((r) => r.label),
+      ).toEqual(
+        [...ALLOWED_TEXT, ...ALLOWED_NON_TEXT].map((r) => `${r} on sunken`),
+      );
+    },
+  );
+
+  test("the restricted block holds decision 1a's rows, each with its kind, floor and reason", () => {
+    expect(
+      block.map((r) => [
+        r.pair[0],
+        r.kind,
+        r.floor,
+        r.readings.light,
+        r.readings.dark,
+      ]),
+    ).toEqual(RESTRICTED);
+    for (const row of block) {
+      expect(row.pair[1]).toBe("sunken");
+      expect(row.why.length, row.pair[0]).toBeGreaterThan(0);
+      expect(Object.keys(row.readings).sort()).toEqual(["dark", "light"]);
+    }
+    // A restricted pair is never also allowed.
+    const allowed = [...file.text, ...file.nonText].map((p) => p.join(" "));
+    for (const row of block) expect(allowed).not.toContain(row.pair.join(" "));
+  });
+
+  test("each measured reading is the computed ratio, below its floor; each by-rule reading passes", async () => {
+    const { restrictedRows } = await import("../../scripts/contrast.ts");
+    for (const theme of ["light", "dark"] as const) {
+      const rows = restrictedRows(tokens, theme);
+      expect(rows).toHaveLength(RESTRICTED.length);
+      for (const row of rows) {
+        const own = `${theme} ${row.label}`;
+        expect(row.ratio, own).toBe(
+          contrastRatio(
+            resolveColor(tokens, theme, row.pair[0]).slice(0, 7),
+            resolveColor(tokens, theme, row.pair[1]).slice(0, 7),
+          ),
+        );
+        if (row.reading === "by rule")
+          expect(
+            row.ratio,
+            `${own}: passes, so by rule`,
+          ).toBeGreaterThanOrEqual(row.floor);
+        else {
+          expect(row.reading, `${own}: measured`).toBe(row.ratio);
+          expect(row.ratio, `${own}: below its floor`).toBeLessThan(row.floor);
+        }
+        expect(row.result).toBe("restricted");
+      }
+    }
+  });
+
+  test("the validator rejects a row with no kind, a bad floor, a stray context or a reading that is neither", () => {
+    const files = readTokenFiles();
+    const contrast = files["kuiper.contrast.json"] as {
+      restricted: Record<string, unknown>[];
+    };
+    expect(contrast.restricted?.length).toBeGreaterThan(0);
+    const broken = (change: (row: Record<string, unknown>) => void) => {
+      const copy = structuredClone(files);
+      const row = (
+        copy["kuiper.contrast.json"] as {
+          restricted: Record<string, unknown>[];
+        }
+      ).restricted[0];
+      change(row);
+      return () => lowerTokens(copy);
+    };
+    expect(broken((r) => delete r.kind)).toThrow(TokenError);
+    expect(broken((r) => (r.kind = "non-text"))).toThrow(/kind/);
+    expect(broken((r) => (r.floor = 0))).toThrow(/floor/);
+    expect(broken((r) => delete r.why)).toThrow(/why/);
+    expect(
+      broken((r) => ((r.readings as Record<string, unknown>).sepia = 1)),
+    ).toThrow(/readings/);
+    expect(
+      broken((r) => ((r.readings as Record<string, unknown>).light = "maybe")),
+    ).toThrow(/readings/);
+    expect(broken((r) => (r.pair = ["destructive", "nowhere"]))).toThrow(
+      /not a role/,
+    );
+    // The unbroken file lowers.
+    expect(() => lowerTokens(files)).not.toThrow();
   });
 });

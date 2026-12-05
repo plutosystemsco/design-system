@@ -4,6 +4,7 @@
   import Swatch from "#lib/site/foundations/swatch.svelte";
   import Table from "#lib/site/foundations/table.svelte";
   import Leaf from "#lib/site/page/leaf.svelte";
+  import Snippet from "#lib/site/page/snippet.svelte";
   import { GITHUB_REGISTRY, SITE_ORIGIN, SITE_REGISTRY } from "#lib/site/site";
   import { sitePage } from "#lib/site/sitemap";
   import type { PageProps } from "./$types";
@@ -23,6 +24,7 @@
   summary={page.summary}
   sections={[
     { id: "roles", title: "Theme roles" },
+    { id: "well", title: "A well" },
     { id: "primitives", title: "Primitives" },
     { id: "anywhere", title: "Use the tokens anywhere" },
   ]}
@@ -54,16 +56,65 @@
     <p class="mt-4">
       {roles.length} roles. Each reads one primitive in light and one in dark.
     </p>
-    <Table label="Theme roles" head={["Role", "Light", "Dark", "Its job"]}>
+    <!-- 031a's visual re-check, R1: the role column holds a one-hyphen
+         name whole (a longer one wraps at its hyphens), the job keeps room
+         to read, and the two swatches share a column, light above dark, so
+         the table fits the page's column at 1440. -->
+    <Table
+      label="Theme roles"
+      head={["Role", "Light, then dark", "Its job"]}
+      widths={["md:min-w-44", "", "md:min-w-56"]}
+    >
       {#each roles as r (r.id)}
         <tr id={r.id} data-token-row={r.id}>
           <td><CopyName name={r.copy} copy={r.copy} /></td>
-          <td><Swatch value={r.light} theme="light" /></td>
-          <td><Swatch value={r.dark} theme="dark" /></td>
+          <td>
+            <span class="grid gap-2">
+              <Swatch value={r.light} theme="light" />
+              <Swatch value={r.dark} theme="dark" />
+            </span>
+          </td>
           <td>{r.words}</td>
         </tr>
       {/each}
     </Table>
+  </section>
+
+  <section
+    aria-labelledby="well"
+    class="mt-16 grid grid-cols-[minmax(0,1fr)] gap-4"
+  >
+    <h2 id="well" class="text-2xl font-semibold tracking-section">A well</h2>
+    <p>
+      <a href="#sunken" class={link}
+        ><code class="whitespace-nowrap">sunken</code></a
+      >
+      is the ground below the page, for a well or an inset region. With Tailwind,
+      paint it with the theme's
+      <code class="whitespace-nowrap">surface-sunken</code>
+      utility, not <code class="whitespace-nowrap">bg-sunken</code>: it gives
+      back the theme's text roles, which a colour field changes, then paints the
+      ground. Without Tailwind, give a well these declarations, in this order:
+    </p>
+    <Snippet
+      step="well"
+      code={data.well.code}
+      lines={data.well.lines}
+      label="surface-sunken's declarations"
+      language="css"
+    />
+    <p>
+      In a well, set text in <code class="whitespace-nowrap">foreground</code>,
+      <code class="whitespace-nowrap">muted-foreground</code> or
+      <code class="whitespace-nowrap">primary</code>. Set status messages,
+      controls, badges and charts on a
+      <code class="whitespace-nowrap">surface-plain</code>
+      card inside the well: on <code class="whitespace-nowrap">sunken</code>
+      their colours fall below their minimums in light. The restricted pairs are listed
+      under
+      <a href="/foundations/colour/#contrast" class={link}>Colour › Contrast</a
+      >.
+    </p>
   </section>
 
   <section aria-labelledby="primitives" class="mt-16">

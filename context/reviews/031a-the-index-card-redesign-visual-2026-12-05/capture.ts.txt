@@ -1,0 +1,191 @@
+/**
+ * 031a's visual-review captures, after 029's recapture method. Full height,
+ * no cap: a page taller than 8,000 px is shot in 8,000 px tiles (-t1, -t2,
+ * …). The site's bar and every sticky or fixed layer are hidden in place
+ * (opacity), so nothing moves. Every lazy picture is loaded by scrolling
+ * through first. PNG here; converted to lossless WebP after.
+ *
+ *   bun capture.ts <engine> <build-dir> <out> <set>
+ *
+ * Sets: pages (the page set and the touched pages, 1440 and 390, light and
+ * dark); index (the Components index alone, 1440, light and dark: the
+ * Firefox and WebKit look); widths (the index at 1024 and 768, light and
+ * dark, and under forced colours at 1440 and 390, Chromium: the
+ * checkpoint's widths); recheck (the visual review's re-check: the index
+ * at 1440 and 390, Tokens and the theme page at 1440, light and dark);
+ * recheck2 (Tokens at 1440 and 390, light and dark).
+ */
+import { chromium, firefox, webkit, type Page } from "@playwright/test";
+import { existsSync, mkdirSync, statSync } from "node:fs";
+import path from "node:path";
+
+const [engine, buildDir, out, set] = process.argv.slice(2);
+const launcher = { chromium, firefox, webkit }[engine]!;
+mkdirSync(out, { recursive: true });
+
+const server = Bun.serve({
+  port: 0,
+  fetch(req) {
+    let p = decodeURIComponent(new URL(req.url).pathname);
+    if (p.includes("..")) return new Response("", { status: 400 });
+    if (p.endsWith("/")) p += "index.html";
+    const f = path.join(buildDir, p);
+    return existsSync(f) && statSync(f).isFile()
+      ? new Response(Bun.file(f))
+      : new Response("not found", { status: 404 });
+  },
+});
+const base = `http://localhost:${server.port}`;
+
+const PAGE_SET: [string, string][] = [
+  ["components", "/components/"],
+  ["button", "/components/button/"],
+  ["home", "/"],
+  ["foundations-colour", "/foundations/colour/"],
+  ["foundations-tokens", "/foundations/tokens/"],
+  ["kuiper-theme", "/components/kuiper-theme/"],
+];
+const TILE = 8000;
+
+async function settle(page: Page) {
+  await page.evaluate(() => document.fonts.ready);
+  await page.evaluate(async () => {
+    for (let y = 0; y < document.documentElement.scrollHeight; y += 600) {
+      scrollTo(0, y);
+      await new Promise((r) => setTimeout(r, 60));
+    }
+    scrollTo(0, 0);
+    const imgs = [...document.querySelectorAll("img")];
+    for (const i of imgs) i.loading = "eager";
+    await Promise.all(imgs.map((i) => i.decode().catch(() => undefined)));
+  });
+  await page.addStyleTag({
+    content: '[data-slot="site-bar"] { opacity: 0 !important; }',
+  });
+  await page.evaluate(() => {
+    for (const e of document.querySelectorAll("body *")) {
+      const p = getComputedStyle(e).position;
+      if (p === "sticky" || p === "fixed")
+        (e as HTMLElement).style.setProperty("opacity", "0", "important");
+    }
+  });
+  await page.waitForTimeout(600);
+}
+
+async function full(page: Page, file: string) {
+  const width = page.viewportSize()!.width;
+  const height = await page.evaluate(
+    () => document.documentElement.scrollHeight,
+  );
+  if (height <= TILE) {
+    await page.screenshot({
+      path: `${file}.png`,
+      fullPage: true,
+      animations: "disabled",
+    });
+    return;
+  }
+  for (let i = 0, y = 0; y < height; i++, y += TILE)
+    await page.screenshot({
+      path: `${file}-t${i + 1}.png`,
+      fullPage: true,
+      clip: { x: 0, y, width, height: Math.min(TILE, height - y) },
+      animations: "disabled",
+    });
+}
+
+const browser = await launcher.launch();
+const context = (
+  scheme: "light" | "dark",
+  width: number,
+  forced = false,
+) =>
+  browser.newContext({
+    viewport: { width, height: 900 },
+    colorScheme: scheme,
+    reducedMotion: "reduce",
+    forcedColors: forced ? "active" : "none",
+  });
+
+async function open(page: Page, url: string): Promise<boolean> {
+  const res = await page.goto(base + url, { waitUntil: "networkidle" });
+  if (!res || (!res.ok() && res.status() !== 304)) {
+    console.log(`skip ${url}: ${res?.status()}`);
+    return false;
+  }
+  await settle(page);
+  return true;
+}
+
+try {
+  if (set === "pages")
+    for (const scheme of ["light", "dark"] as const)
+      for (const width of [1440, 390]) {
+        const c = await context(scheme, width);
+        const page = await c.newPage();
+        for (const [name, url] of PAGE_SET)
+          if (await open(page, url))
+            await full(page, path.join(out, `${name}-${width}-${scheme}`));
+        await c.close();
+      }
+
+  if (set === "index")
+    for (const scheme of ["light", "dark"] as const) {
+      const c = await context(scheme, 1440);
+      const page = await c.newPage();
+      if (await open(page, "/components/"))
+        await full(page, path.join(out, `components-1440-${scheme}`));
+      await c.close();
+    }
+
+  if (set === "recheck")
+    for (const scheme of ["light", "dark"] as const)
+      for (const [name, url, widths] of [
+        ["components", "/components/", [1440, 390]],
+        ["foundations-tokens", "/foundations/tokens/", [1440]],
+        ["kuiper-theme", "/components/kuiper-theme/", [1440]],
+      ] as const)
+        for (const width of widths) {
+          const c = await context(scheme, width);
+          const page = await c.newPage();
+          if (await open(page, url))
+            await full(page, path.join(out, `${name}-${width}-${scheme}`));
+          await c.close();
+        }
+
+  if (set === "recheck2")
+    for (const scheme of ["light", "dark"] as const)
+      for (const width of [1440, 390]) {
+        const c = await context(scheme, width);
+        const page = await c.newPage();
+        if (await open(page, "/foundations/tokens/"))
+          await full(page, path.join(out, `foundations-tokens-${width}-${scheme}`));
+        await c.close();
+      }
+
+  if (set === "widths") {
+    for (const scheme of ["light", "dark"] as const)
+      for (const width of [1024, 768]) {
+        const c = await context(scheme, width);
+        const page = await c.newPage();
+        if (await open(page, "/components/"))
+          await full(page, path.join(out, `components-${width}-${scheme}`));
+        await c.close();
+      }
+    for (const scheme of ["light", "dark"] as const)
+      for (const width of [1440, 390]) {
+        const c = await context(scheme, width, true);
+        const page = await c.newPage();
+        if (await open(page, "/components/"))
+          await full(
+            page,
+            path.join(out, `components-${width}-${scheme}-forced`),
+          );
+        await c.close();
+      }
+  }
+} finally {
+  await browser.close();
+  server.stop(true);
+}
+console.log(`${engine} ${set}: done`);

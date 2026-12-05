@@ -54,6 +54,17 @@
  * `readToken`'s probe, its `cssText` set to the token it reads and
  * `forced-color-adjust: none`, in `read-token`'s `read-token.ts`; its
  * colour is a token.
+ * 031a decisions 1a and 1b add L28. An item paints the public `sunken`
+ * ground only through `surface-sunken`: any other form of it (`bg-sunken`
+ * under any variant, a gradient stop, any other paint, the variable forms,
+ * an arbitrary property, `var(--sunken)` in a `.ts` string, or anywhere in
+ * a `.svelte` file: a style, a `style:` directive, a script) fails outside
+ * the theme's own files. Inside an element that carries `surface-sunken`,
+ * outside any card within it (an element carrying `surface-plain`, or a
+ * `Card`), a class or a `var()` that paints a role of the contrast file's
+ * `restricted` block fails, and so does the component of a restricted
+ * item: one whose own files, or whose registry dependencies' files, paint
+ * a restricted role.
  * The CSS-variable form `-(--token)` is always allowed: its value is a token.
  */
 import { existsSync, readFileSync } from "node:fs";
@@ -83,6 +94,20 @@ export type Rules = {
   textSteps: Set<string>;
   /** The tracking names, for L9. */
   tracking: Set<string>;
+  /** 031a decision 1a, L28: what may not sit in a well. */
+  sunken: SunkenRules;
+};
+
+/**
+ * 031a, L28: the roles the contrast file's `restricted` block names, in its
+ * order; the items whose own files, or whose registry dependencies' files,
+ * paint one of them; and each registry directory's items, so an import
+ * names the item it brings.
+ */
+export type SunkenRules = {
+  restrictedRoles: string[];
+  restrictedItems: string[];
+  dirs: Map<string, string[]>;
 };
 
 /** L11 and L13: the files, by name, in which one otherwise forbidden class is allowed. */
@@ -348,8 +373,362 @@ export function loadRules(root: string = process.cwd()): Rules {
     colours: new Set(Object.keys(tokens.themes.light)),
     textSteps: new Set(Object.keys(tokens.type.scale)),
     tracking: new Set(Object.keys(tokens.type.tracking)),
+    sunken: sunkenRules(
+      root,
+      tokens.contrast.restricted
+        .filter((r) => r.pair[1] === "sunken")
+        .map((r) => r.pair[0]),
+    ),
   };
 }
+
+/**
+ * 031a, L28: the utilities that paint with a colour, the prefix of a class
+ * that names one. A border's sides are borders too.
+ */
+const PAINTS =
+  "(?:bg|from|via|to|fill|stroke|border(?:-[xytrblse])?|text|ring|ring-offset|outline|shadow|inset-shadow|inset-ring|divide|decoration|accent|caret|placeholder)";
+const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+/** A class that paints with one of `roles`, in any form: bare, `-(--x)`, `-[var(--x)]`, with an alpha. */
+const paintsWith = (roles: string[]) => {
+  const names = roles.map(escape).join("|");
+  return new RegExp(
+    `^${PAINTS}-(?:(?:${names})|\\(--(?:color-)?(?:${names})\\)|\\[(?:color:)?var\\(--(?:color-)?(?:${names})\\)\\])(?:/\\S*)?$`,
+  );
+};
+/** L28: `sunken` as any paint. `surface-sunken` is not a paint class, so it passes. */
+const SUNKEN_PAINT = paintsWith(["sunken"]);
+/** L28: `var(--sunken)` in a quoted string of a `.ts` file. */
+const SUNKEN_STRING =
+  /(["'`])(?:(?!\1)[^\n])*?var\(\s*--(?:color-)?sunken\s*[,)](?:(?!\1)[^\n])*?\1/g;
+/** L28: the items whose files may paint `sunken` bare: the theme's own. */
+const SUNKEN_ITEMS = new Set(["kuiper-theme"]);
+/** L28: a restricted role through `var()`, as a chart's config writes it. */
+const varOf = (roles: string[]) =>
+  new RegExp(
+    `var\\(\\s*--(?:color-)?(?:${roles.map(escape).join("|")})\\s*[,)]`,
+  );
+
+/** True when a text holds a class or a `var()` that paints with a restricted role. */
+function paintsRestricted(text: string, roles: string[]): boolean {
+  if (!roles.length) return false;
+  const cls = paintsWith(roles);
+  for (const match of text.matchAll(WHOLE_TOKEN))
+    if (cls.test(splitClass(match[0].replace(/:$/, "")).utility)) return true;
+  return varOf(roles).test(text);
+}
+
+/**
+ * 031a, L28: the restricted items, from the registry. An item is restricted
+ * if its own files paint a restricted role, or if any item it depends on is
+ * restricted. The theme's own files never make an item restricted. An
+ * installed app has no registry: no item is restricted by name there, and
+ * the class rule still holds.
+ */
+function sunkenRules(root: string, restrictedRoles: string[]): SunkenRules {
+  const file = path.join(root, "registry.json");
+  const dirs = new Map<string, string[]>();
+  if (!existsSync(file)) return { restrictedRoles, restrictedItems: [], dirs };
+  const registry = JSON.parse(readFileSync(file, "utf8")) as {
+    items: {
+      name: string;
+      files?: { path: string }[];
+      registryDependencies?: string[];
+    }[];
+  };
+  const items = registry.items.filter(isListed);
+  const own = new Map<string, boolean>();
+  for (const item of items) {
+    for (const { path: f } of item.files ?? []) {
+      const dir = path.posix.dirname(f);
+      for (const key of [dir, f.replace(/\.(svelte\.ts|svelte|ts|js)$/, "")])
+        dirs.set(key, [...new Set([...(dirs.get(key) ?? []), item.name])]);
+    }
+    own.set(
+      item.name,
+      !SUNKEN_ITEMS.has(item.name) &&
+        (item.files ?? []).some(({ path: f }) =>
+          paintsRestricted(
+            readFileSync(path.join(root, f), "utf8"),
+            restrictedRoles,
+          ),
+        ),
+    );
+  }
+  const deps = new Map(
+    items.map((i) => [i.name, i.registryDependencies ?? []]),
+  );
+  const memo = new Map<string, boolean>();
+  const restricted = (name: string, seen = new Set<string>()): boolean => {
+    if (memo.has(name)) return memo.get(name)!;
+    if (SUNKEN_ITEMS.has(name) || seen.has(name)) return false;
+    seen.add(name);
+    const out =
+      own.get(name) === true ||
+      (deps.get(name) ?? []).some((d) => restricted(d, seen));
+    memo.set(name, out);
+    return out;
+  };
+  return {
+    restrictedRoles,
+    restrictedItems: items.map((i) => i.name).filter((n) => restricted(n)),
+    dirs,
+  };
+}
+
+/** The registry directory or file an import specifier names, from `file`. */
+function importTarget(specifier: string, file: string): string {
+  let p = specifier.replace(/^[#$]lib\//, "src/lib/");
+  if (p.startsWith(".")) p = path.posix.join(path.posix.dirname(file), p);
+  return p
+    .replace(/\/index(?:\.(?:js|ts))?$/, "")
+    .replace(/\.(svelte\.ts|svelte|ts|js)$/, "");
+}
+
+/**
+ * The names a file imports from registry items, each with the item it
+ * comes from: a component's tag names.
+ */
+function itemImports(
+  text: string,
+  file: string,
+  sunken: SunkenRules,
+): Map<string, string[]> {
+  const out = new Map<string, string[]>();
+  const IMPORT = /import\s+([^;]*?)\s+from\s+["']([^"']+)["']/g;
+  for (const [, clause, specifier] of text.matchAll(IMPORT)) {
+    const items = sunken.dirs.get(importTarget(specifier, file)) ?? [];
+    if (!items.length) continue;
+    const names = [
+      ...(/\*\s+as\s+([\w$]+)/.exec(clause)?.slice(1) ?? []),
+      ...(/^\s*([\w$]+)\s*(?:,|$)/.exec(clause)?.slice(1) ?? []),
+      ...[...(/\{([^}]*)\}/.exec(clause)?.[1] ?? "").split(",")]
+        .map((s) =>
+          s
+            .trim()
+            .split(/\s+as\s+/)
+            .at(-1)!,
+        )
+        .filter((s) => /^[\w$]+$/.test(s) && s !== "type"),
+    ];
+    for (const name of names) out.set(name, items);
+  }
+  return out;
+}
+
+/** A tag in a Svelte file's markup: its name, its span, and its attributes' text. */
+type MarkupTag = {
+  name: string;
+  start: number;
+  end: number;
+  close: boolean;
+  self: boolean;
+  attrs: string;
+};
+
+/**
+ * 031a, L28 (the change review, Low 4): the tags of a Svelte file's markup.
+ * A tag ends at the first `>` outside quotes and outside `{…}`, so an
+ * attribute's arrow function (`onclick={() => …}`) does not end it. The
+ * contents of `<script>` and `<style>` are blanked first, so their code is
+ * never read as markup.
+ */
+function markupTags(text: string): MarkupTag[] {
+  const masked = text.replace(/<(script|style)\b[\s\S]*?<\/\1\s*>/g, (m) =>
+    " ".repeat(m.length),
+  );
+  const out: MarkupTag[] = [];
+  const NAME = /<(\/?)([A-Za-z][\w.:-]*)/y;
+  for (let i = masked.indexOf("<"); i >= 0; i = masked.indexOf("<", i + 1)) {
+    NAME.lastIndex = i;
+    const m = NAME.exec(masked);
+    if (!m) continue;
+    let j = i + m[0].length;
+    let depth = 0;
+    let quote = "";
+    for (; j < masked.length; j++) {
+      const c = masked[j];
+      if (quote) {
+        if (c === quote) quote = "";
+      } else if (depth === 0 && (c === '"' || c === "'")) quote = c;
+      else if (c === "{") depth++;
+      else if (c === "}") depth = Math.max(0, depth - 1);
+      else if (c === ">" && depth === 0) break;
+    }
+    const attrs = masked.slice(i + m[0].length, j);
+    out.push({
+      name: m[2]!,
+      start: i,
+      end: Math.min(j + 1, masked.length),
+      close: m[1] === "/",
+      self: attrs.trimEnd().endsWith("/"),
+      attrs,
+    });
+    i = j;
+  }
+  return out;
+}
+
+/** The span from an opening tag to the end of its closing tag (its own span if it closes itself). */
+function elementSpan(tags: MarkupTag[], at: number): [number, number] {
+  const open = tags[at]!;
+  if (open.self) return [open.start, open.end];
+  let depth = 1;
+  for (let k = at + 1; k < tags.length; k++) {
+    const t = tags[k]!;
+    if (t.name !== open.name || t.self) continue;
+    depth += t.close ? -1 : 1;
+    if (depth === 0) return [open.start, t.end];
+  }
+  return [open.start, Number.MAX_SAFE_INTEGER];
+}
+
+/** True when a tag's attributes carry the class token `name`. */
+/** A tag's `class` attribute, quoted or braced; the empty string if it has none. */
+const classOf = (attrs: string) =>
+  /(?:^|\s)class\s*=\s*(?:"([^"]*)"|'([^']*)'|\{([^}]*)\})/
+    .exec(attrs)
+    ?.slice(1)
+    .find((v) => v !== undefined) ?? "";
+/** True when a tag's `class` carries the class token `name` (no variant). */
+const carries = (attrs: string, name: string) =>
+  new RegExp(`(?:^|[\\s"'\`])${escape(name)}(?=[\\s"'\`]|$)`).test(
+    classOf(attrs),
+  );
+/**
+ * The change review's re-check, R1: `surface-plain` restores the theme's
+ * roles but paints no ground, so it makes a card only with an opaque
+ * ground of its own beside it in the same `class`.
+ */
+const CARD_GROUNDS = ["bg-card", "bg-background", "bg-popover"];
+const isCard = (attrs: string) =>
+  carries(attrs, "surface-plain") &&
+  CARD_GROUNDS.some((g) => carries(attrs, g));
+
+/**
+ * 031a decision 1a, L28 (the change review, Medium 2): the items whose
+ * component ends a well's region, as a `surface-plain` element does. A
+ * `Card` is drawn on `card`, where every restricted pair passes, and the
+ * role's words send status messages, controls, badges and charts there.
+ */
+const WELL_STOPS = new Set(["card"]);
+
+/**
+ * 031a, L28: each well, an element carrying `surface-sunken`, as its span
+ * less the spans of the cards inside it: an element whose `class` carries
+ * `surface-plain` and an opaque card ground, or a `WELL_STOPS` item's
+ * component. What sits on such a
+ * card sits on the card, not on the well.
+ */
+function wells(
+  tags: MarkupTag[],
+  imported: Map<string, string[]>,
+): { start: number; end: number; holes: [number, number][] }[] {
+  const out: { start: number; end: number; holes: [number, number][] }[] = [];
+  const isStop = (t: MarkupTag) =>
+    isCard(t.attrs) ||
+    (imported.get(t.name.split(".")[0]!) ?? []).some((i) => WELL_STOPS.has(i));
+  tags.forEach((t, k) => {
+    if (t.close || !carries(t.attrs, "surface-sunken")) return;
+    const [start, end] = elementSpan(tags, k);
+    const holes: [number, number][] = [];
+    for (let n = k + 1; n < tags.length && tags[n]!.start < end; n++) {
+      const inner = tags[n]!;
+      if (inner.close || !isStop(inner)) continue;
+      const hole = elementSpan(tags, n);
+      holes.push(hole);
+      while (n + 1 < tags.length && tags[n + 1]!.start < hole[1]) n++;
+    }
+    out.push({ start, end, holes });
+  });
+  return out;
+}
+
+/** L28: `var(--sunken)` anywhere in a `.svelte` file: a style, a directive, a script. */
+const SUNKEN_VAR = /var\(\s*--(?:color-)?sunken\s*[,)]/g;
+
+/**
+ * 031a decision 1a, L28: `sunken` painted outside `surface-sunken`, and a
+ * restricted class, a restricted role through `var()`, or a restricted
+ * item's component inside a well, outside any card within it. Reported in
+ * the order they stand in the file.
+ */
+function sunkenViolations(
+  text: string,
+  file: string,
+  rules: Rules,
+  items: readonly string[],
+  add: (rule: string, index: number, match: string) => void,
+): void {
+  const hits: [rule: string, index: number, match: string][] = [];
+  const theme = items.length > 0 && items.every((i) => SUNKEN_ITEMS.has(i));
+  if (!theme) {
+    const taken: [number, number][] = [];
+    for (const match of text.matchAll(WHOLE_TOKEN)) {
+      const { utility } = splitClass(match[0].replace(/:$/, ""));
+      const index = match.index ?? 0;
+      if (
+        SUNKEN_PAINT.test(utility) ||
+        /^\[[\w-]+:[^\]]*var\(--(?:color-)?sunken\b[^\]]*\]$/.test(utility)
+      ) {
+        hits.push([SUNKEN_OUTSIDE, index, match[0]]);
+        taken.push([index, index + match[0].length]);
+      }
+    }
+    if (/\.ts$/.test(file)) {
+      SUNKEN_STRING.lastIndex = 0;
+      for (const match of text.matchAll(SUNKEN_STRING))
+        hits.push([SUNKEN_OUTSIDE, match.index ?? 0, match[0]]);
+    } else
+      for (const match of text.matchAll(SUNKEN_VAR)) {
+        const index = match.index ?? 0;
+        if (!taken.some(([a, b]) => index >= a && index < b))
+          hits.push([SUNKEN_OUTSIDE, index, match[0].replace(/[,\s]+$/, ")")]);
+      }
+  }
+  const { restrictedRoles } = rules.sunken;
+  if (restrictedRoles.length && text.includes("surface-sunken")) {
+    const cls = paintsWith(restrictedRoles);
+    const restrictedVar = new RegExp(varOf(restrictedRoles).source, "g");
+    const restricted = new Set(rules.sunken.restrictedItems);
+    const imported = itemImports(text, file, rules.sunken);
+    const tags = markupTags(text);
+    for (const { start, end, holes } of wells(tags, imported)) {
+      const inWell = (index: number) =>
+        index >= start &&
+        index < end &&
+        !holes.some(([a, b]) => index >= a && index < b);
+      const region = text.slice(start, Math.min(end, text.length));
+      for (const match of region.matchAll(WHOLE_TOKEN)) {
+        const index = start + (match.index ?? 0);
+        if (
+          inWell(index) &&
+          cls.test(splitClass(match[0].replace(/:$/, "")).utility)
+        )
+          hits.push([SUNKEN_INSIDE, index, match[0]]);
+      }
+      for (const match of region.matchAll(restrictedVar)) {
+        const index = start + (match.index ?? 0);
+        if (inWell(index)) hits.push([SUNKEN_INSIDE, index, match[0]]);
+      }
+      for (const t of tags) {
+        if (t.close || !inWell(t.start)) continue;
+        const [base, ...rest] = t.name.split(".");
+        const item = (imported.get(base!) ?? []).find((i) => restricted.has(i));
+        if (item)
+          hits.push([
+            SUNKEN_INSIDE,
+            t.start,
+            `<${[base, ...rest].join(".")}> (${item})`,
+          ]);
+      }
+    }
+  }
+  hits.sort((a, b) => a[1] - b[1]);
+  for (const [rule, index, match] of hits) add(rule, index, match);
+}
+const SUNKEN_OUTSIDE = "L28 sunken outside surface-sunken";
+const SUNKEN_INSIDE = "L28 restricted in a well";
 
 /** The files registry items carry, from `registry.json`. */
 export function itemFiles(root: string = process.cwd()): string[] {
@@ -759,6 +1138,9 @@ export function lintText(
     const rule = forcedRule(match[0]);
     if (rule) add(rule, match.index ?? 0, match[0]);
   }
+
+  // L28 (031a): sunken only through surface-sunken; nothing restricted in a well.
+  sunkenViolations(text, file, rules, items, add);
   return found;
 }
 

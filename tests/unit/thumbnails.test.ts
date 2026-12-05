@@ -76,8 +76,75 @@ describe("018 decision 13: the thumbnails", () => {
     expect(wrong).toEqual([]);
   });
 
+  // 031a's visual review, M1 and M2: each picture's crop, as the script
+  // recorded it. An open overlay starts at its left edge, so its title and
+  // its lines keep their start; and no crop cuts a word or a control.
+  describe("031a: the crops", () => {
+    type Crop = {
+      scale: number;
+      scaleAt300: number;
+      overlay: boolean;
+      leading: boolean;
+      cut: string[];
+    };
+    const crops = (): Record<string, Crop> => {
+      const f = path.join(THUMBNAILS, "crops.json");
+      return existsSync(f) ? JSON.parse(readFileSync(f, "utf8")) : {};
+    };
+
+    test("every picture's crop is recorded", () => {
+      expect(Object.keys(crops())).toHaveLength(164);
+    });
+
+    test("no open overlay is cut on its leading edge", () => {
+      const cut = Object.entries(crops())
+        .filter(([, c]) => c.overlay && c.leading)
+        .map(([n]) => n);
+      expect(cut).toEqual([]);
+    });
+
+    // 031a's visual re-check, R2, refined at the second re-check (S1): a
+    // line that loses words, under a patch or past the crop's edge, ends
+    // its paragraph or heading. The script reads each line's full text
+    // against what is drawn.
+    test("no line that loses words has a following visible line in the same block", () => {
+      const all = crops() as Record<string, Crop & { runOn?: string[] }>;
+      for (const [n, c] of Object.entries(all))
+        expect(Array.isArray(c.runOn), n).toBe(true);
+      const runOn = Object.entries(all)
+        .filter(([, c]) => c.runOn?.length)
+        .map(([n, c]) => `${n}: ${c.runOn!.join("; ")}`);
+      expect(runOn).toEqual([]);
+    });
+
+    // S2: in code each line is its own block. A numbered line that would be
+    // cut is hidden whole, with its number; the lines around it stay; an
+    // unnumbered line loses its tail, or goes whole if its head would leave
+    // a bracket or a quote open.
+    test("every code line is drawn as its own rule says", () => {
+      const all = crops() as Record<string, Crop & { codeWrong?: string[] }>;
+      for (const [n, c] of Object.entries(all))
+        expect(Array.isArray(c.codeWrong), n).toBe(true);
+      const wrong = Object.entries(all)
+        .filter(([, c]) => c.codeWrong?.length)
+        .map(([n, c]) => `${n}: ${c.codeWrong!.join("; ")}`);
+      expect(wrong).toEqual([]);
+    });
+
+    test("no picture cuts a word or a control at its edge", () => {
+      const cut = Object.entries(crops())
+        .filter(([, c]) => c.cut.length)
+        .map(([n, c]) => `${n}: ${c.cut.join(", ")}`);
+      expect(cut).toEqual([]);
+    });
+  });
+
   // 018 checkpoint 2: the picture's smallest text, as the tile shows it.
-  test("no picture sets text below 9 px at its shown size", () => {
+  // 031a test 9: measured at card B's stage at 1440, 275 px for 480.
+  test("no picture sets text below 9 px at its shown size, 275 px wide", () => {
+    const script = readFileSync("scripts/site/thumbnails.ts", "utf8");
+    expect(script).toMatch(/const TILE_STAGE_WIDTH = 275;/);
+    expect(script).toMatch(/const SHOWN = TILE_STAGE_WIDTH \/ W;/);
     const sizes = JSON.parse(
       readFileSync(path.join(THUMBNAILS, "text-sizes.json"), "utf8"),
     ) as Record<string, number | null>;

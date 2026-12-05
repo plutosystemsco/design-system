@@ -130,7 +130,7 @@ function keysDeep(tree: CssTree): string[] {
 describe("029 T1: each colour is one value or a pair", () => {
   test("every role in cssVars.light is its two schemes' pair, or one hex when they agree", () => {
     const roles = Object.keys(tokens.themes.light);
-    expect(roles.length).toBe(63);
+    expect(roles.length).toBe(64);
     const wrong = roles.filter(
       (role) => item.cssVars.light[role] !== rolePair(role),
     );
@@ -403,7 +403,7 @@ describe("029 T7: the CLI gets every utility", () => {
     const colours = Object.keys(item.cssVars.light).filter(
       (k) => k !== "radius",
     );
-    expect(colours.length).toBe(63 + 16);
+    expect(colours.length).toBe(64 + 16);
     const missing = colours.filter(
       (name) => item.cssVars.theme[`color-${name}`] !== `var(--${name})`,
     );

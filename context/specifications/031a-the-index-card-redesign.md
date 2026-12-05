@@ -1,6 +1,6 @@
 # 031a — The index card redesign
 
-- **Status:** Ready to build, first in lane T in wave 3, after `029`. Its reviewer found it ready on the third look, with a cross-check that `031a`, `031b` and `031` agree ([`../reviews/031a-the-index-card-redesign-spec-2026-11-15.md`](../reviews/031a-the-index-card-redesign-spec-2026-11-15.md), "Third look"). The owner answered Q1 to Q5 on 2026-11-15, Q1 changed to B the same evening (Landing notes). Not built. History:
+- **Status:** landed 2026-12-05, after its change review and re-check (fit to land) and its visual review's third re-check (lands).
   - The spec review, [`../reviews/031a-the-index-card-redesign-spec-2026-11-15.md`](../reviews/031a-the-index-card-redesign-spec-2026-11-15.md), said **revise**. Its first re-check said **ready**, with R1 to R4. Its second re-check, after the owner's answers, said **revise**, with S1 to S6 and ten items for card B. All are answered under "Review response".
   - The owner answered Q1 to Q5 (Landing notes). Q1 changed the same day from A to **B, the matted well**. Q2 chose a **public role**, which this spec had not recommended. Q5 chose to **restrict the pairs**.
   - The design lead ruled on the second re-check's findings under the owner's overnight delegation (Landing notes, "The design lead's rulings"). No question is open.
@@ -660,3 +660,245 @@ What the answers changed:
 `031b`'s re-check added two more: cards in a well take `surface-plain` (R1), and the two disabled pairs are restricted (R3).
 
 **Confirmed by the owner, 2026-12-04.** Every ruling the design lead made here under the overnight delegation of 2026-11-15 to 16 stands, as written above ("Confirm them all", asked at the morning status).
+
+### The build, 2026-12-05
+
+Not landed. Built on the worktree branch `worktree-agent-ab515d010429a9f7b`, from `release/0.13.0` at `ab13ff4` (`029` landed). It waits for its change review, its visual review and the design lead's checkpoint look. The build held lane T (the token files, `scripts/tokens.ts`, `scripts/build-tokens.ts`, `src/app.css`, the theme item) and lane S (the index, the thumbnail script, every picture, the Foundations pages and the theme page's contrast example); its lane-I part is the literal lint's rule and its test. No item's source changed.
+
+**The owner's written yes for this identity-adjacent change** (a public colour role, and a new card), from "Owner answers, 2026-11-15" above, confirmed on 2026-12-04:
+
+- Q1, card B: "I like this structure" (the owner, sending `png/b-1440-light.png`).
+- Q2: "**Public role**". Q3: "#0B0A07". Q5: "**restrict the pairs**".
+- And on 2026-12-04, of every ruling made under the overnight delegation, `031a`'s among them: "Confirm them all".
+
+No other identity change: faces, weights, grid, art style and the signature device are untouched. The palette gains two primitives, `paper-sunken` `#DCD7CA` and `ink-sunken` `#0B0A07`, as the owner answered.
+
+**Commits**, in order:
+
+1. `0d9fc2c` tests 1 to 4 and 12, seen failing.
+2. `91dfce7` the sunken role, `surface-sunken`, the restricted block and L28 (lane T, and the lint).
+3. `1c5bbaa` tests 5 to 8 and 13, seen failing or proven by mutation.
+4. `4cdbaf6` the index as card B, and every picture on sunken (lane S).
+5. `c767979` the site's contrast tables, the tokens page's well, the changelog.
+6. `66a561c` the cost report's sizes, regenerated.
+7. `ec25127` the visual review's evidence.
+8. `21d47d8` two browser tests count the new role.
+9. This record and the scorecard.
+
+**What was built:** decisions 1, 1a, 1b (`031a`'s lines), 2, 3, 4, 5, 7, 8, 9 and 11, as written; decision 10 by leaving the component pages' frames alone.
+
+- **Tokens.** `paper-sunken` and `ink-sunken` close the base file's primitives, each described, from 0.13.0. `role.sunken` follows `raised` in both scheme files, with decision 1's words, equal in both. `kuiper-theme` writes `--sunken: light-dark(#dcd7ca, #0b0a07)` on `:root` and `.dark`, `#0b0a07` and `#dcd7ca` in the fallback's two sets, and `color-sunken` in `cssVars.theme`. `kuiper.removed.json` is unchanged.
+- **`surface-sunken`**, generated from `SURFACE_ROLES` less `WELL_ROLES` (empty until `031b`), then `background-color: var(--sunken)` and `color: var(--foreground)`. `kuiper.css`'s header gives the list, in order, to copy.
+- **The contrast file**: the four allowed rows, and a `restricted` block of twelve rows, each `{ pair, kind, floor, why, readings: { light, dark } }`. `scripts/tokens.ts` types and validates it: a role pair, a kind of `text` or `nonText`, a floor above 0, a reason, one reading per scheme, each a number or `"by rule"`, and no pair both allowed and restricted. `scripts/contrast.ts` gains `restrictedRows` and `deltaE2000` (with `lab`).
+- **L28**, in `scripts/lint-literals.ts`: any paint form of `sunken` outside `surface-sunken` fails in an item file, but in the theme's own; inside an element carrying `surface-sunken`, a class that paints a restricted role, or the component of a restricted item, fails.
+- **The index**: decision 8's classes, with `data-slot="tile-stage"`. **The thumbnail script**: decision 7's four changes; the shown width is one constant, `TILE_STAGE_WIDTH = 275`.
+- **The site**: Foundations › Colour and the theme page's contrast example list each scheme's restricted pairs after its pairs, marked "Restricted", and say why; `sunken` joins Colour's Surfaces group. Foundations › Tokens gains "A well", `surface-sunken`'s declarations read from the theme item, with a copy button; the role's row and its search entry come from the token file.
+- **The changelog**: decision 11's bullet, a tokens bullet and the site's line.
+
+**Rulings at the build** (the builder, under the owner's delegation of choices among a specification's options, `roadmap.md` §2; the design lead may reverse any):
+
+1. **The readings are the contrast file's own arithmetic, truncated** (`001` decision 12): `destructive` 4.17, `success` 4.09, `caution-text` 3.98, `input` 2.80, `caution` 1.39 and `chart-3` 1.39 in light. Decision 1a's table rounds: 4.18, 3.99, 1.40. Test 4 holds each reading equal to `contrastRatio`, so the file cannot drift from the code.
+2. **The block's shape.** Readings are keyed by scheme, `light` and `dark`. `031` adds its contexts' readings and widens the validator's list of contexts; `031b` adds its two rows. The validator rejects a reading for an unknown context, which is how a typo is caught.
+3. **Test 12 lives in `tests/unit/literals.test.ts`**, the lint's existing test; the specification named `lint-literals.test.ts`, which does not exist. The rule is **L28**, with two messages: "sunken outside surface-sunken" and "restricted in a well". Its fixtures are `tests/unit/fixtures/031a-sunken/`: five forms and five well cases.
+4. **The restricted items**, derived from the registry through `registryDependencies`, transitively, the theme's own files never counting: 47 today, among them every item the specification names and every form control (`theme`, `button`, `toggle`, `toggle-group`, `button-group`, `tag`, `tabs`, `alert`, `alert-dialog`, `badge`, `error-summary`, `progress`, `toast`, `field`, `input`, `textarea`, `input-group`, `native-select`, `checkbox`, `radio-group`, `switch`, `input-otp`, `search-field`, `code-block`, `code-editor`, `code-languages`, `chart`, `dropdown-menu`, `sheet`, `dialog`, `sidebar`, `pagination`, `message-log`, `composer`, `stage-card`, `marketing-bar`, `stage-hero`, `live-console`, `cta-band`, and the eight blocks). A component counts when the file imports it from a restricted item's folder or file.
+5. **Test 13 reads colours, so a hex an allowed role shares is allowed.** In light, `chart-1` is `primary`'s blue and `chart-5` is `muted-foreground`'s grey; their pixels cannot be told apart. The browser check allows those hexes; L28 tells the roles apart by name. Its messages name every role a hex writes ("destructive, destructive-fill, chart-2" in dark).
+6. **Test 13's pages** are the sitemap's 110 and the blocks' 31 views, at 1280 and 390, in each project. A component page renders its examples inline, so "every item example page" is read through it. The three mutations are a test view, `/view/sunken-fixtures/?fixture=`, one component file each; `blocks.test.ts` lists it. Its words cite no internal document (`015` criterion 29).
+7. **`surface-sunken` prints before `rounded-action`**, not after `surface-plain`. `generated.test.ts` holds every utility after `rounded-action` to L22's expressive list; the well binds every mode.
+8. **The pictures are made now, not at the wave's last landing.** Test 9's hash check and tests 6, 6a and 7 need this landing's pictures to pass at this landing, and the gate requires all thumbnails regenerated. `031b` and `031` stale them again; each regenerates.
+9. **The changelog bullet** ends with "See also the code-map `kuiper-theme` bullet under "Also since 0.11.0", below.", which `020d`'s test 16 asks of every first-part `kuiper-theme` bullet; its count is 3 → 4. **No upgrade guide section:** decision 11 says "Migration: none", and the change is additive.
+10. **Two files outside the lanes, one entry each:** `scripts/bench/kuiper.ts` counts the allowed pairs only, `restricted` excluded (decision 1, "the bench gains no key"); `tests/e2e/engine-only.ts` lists test 8's forced half as not in WebKit, with `028`'s reason, as `toast` and `tag` do. Neither is the shared harness the brief named.
+11. **Test 7's mutation** paints both the stage and the canvas `card`. With the stage alone `card`, the trim removes it and the canvas stays sunken, so the frame is not "Card on card".
+12. **The theme page's contrast caption** reads "N pairs, then 12 restricted", so a restricted row is not counted as a pair.
+
+**Tests first.** Evidence in the session scratchpad, `031a/unit-before.txt` and `031a/e2e-before-index-cards.txt`.
+
+- **Seen failing on `ab13ff4`:** tests 1 to 4 and 12, **136** of 658 in their four files, with the 4 count pins of `021` T2, T4 and T5, each for the specification's reason (no role, no function, no block, no rule). *Corrected from 132 by the change review, Low 6.* The count pins moved with them (primitives 52 → 54, roles 63 → 64, colours 232 → 236, `contrastTable` 56 → 60 per scheme, 112 → 120 in all, the pluto allowlist's vendor key 1,180 → 1,194).
+- **Seen failing on the token step's build, before the index's markup**, in Chromium light and dark: test 5 (no stage, no inset), test 6 (84 frames on the page), test 8 (no stage; with it, the 10% hairline). Tests 6a and 7 passed, as the specification says.
+- **Proven by mutation:**
+  - 6a: the draft's `html, body` rule, applied to the views, fails the share on **16 of 34** pictures and the run on **14**, exactly the specification's forecast.
+  - 7: Card on card fails, frame ΔE 0.74 (light) and 0.00 (dark) from `card`.
+  - 13: every page passes, and each fixture fails, naming the element and the pair: `<span badge> "Failed": text … (destructive) on sunken`; `<input input>: border … (input) on sunken`; `<p> "Words on the well…": text #ffffff on sunken #dcd7ca reads 1.43, below 4.5`. In all six projects.
+  - 9: test 9 now also reads the script's 275 px constant; it passes on this tree.
+- Test 10 is a guard (below).
+
+**Figures.**
+
+- **Tokens:** 54 primitives, 64 roles per scheme, 236 colours in the DTCG files. `contrastTable` 60 rows per scheme, 120 in all, 118 pass, the 2 `chart-3` exceptions. Restricted: 12 rows per scheme, 24 in all. `kuiper.ts`, `ab13ff4` → `ec25127`: primitives 52 → 54, roles 63 → 64, contrast pairs 125 → 129 (the four allowed rows; restricted rows uncounted), `lightDarkFn` 169 → 171, e2e specs 45 → 47.
+- **Sunken against the neutral grounds** (test 3, `deltaE2000`): light 3.41 (`muted`) to 10.46 (`card`), dark 2.74 (`background`) to 9.20 (`muted`); darker than the page in both.
+- **The literal lint:** 0 literals, 2 allowances (L24, L27).
+- **Cost** (`bun run cost --sizes-only`): the theme floor's CSS 9,088 → 9,127 bytes gzipped (+39); every item within budget.
+- **The pictures:** 164 regenerated, 711,600 → 718,792 bytes, **+1.01%** (forecast +1.04%); light +0.98%, dark +1.04%; per picture −26.5% (`name-strip`, dark) to +33.7% (`tabs`, dark), as forecast. **46 of 164 text sizes re-fitted** at 275 px, the light and dark pictures of `avatar`, `badge`, `breadcrumb`, `button-group`, `checkbox`, the three fonts, `input`, `input-otp`, `kbd`, `label`, `marker`, `native-select`, `popover`, `radio-group`, `read-token`, `status`, `switch`, `tag`, `textarea`, `theme` and `tooltip` (forecast 42; `tag`, `button-group` and the other items since the forecast add the rest), the least 9.00.
+- **Weight on every page:** the root stylesheet gains `--sunken`, its two fallback lines, `color-sunken` and `surface-sunken`: under 0.1 kB gzipped, as decision 9 says.
+
+**Checkpoint (criterion 10).** The design lead's look is owed. Its evidence is the visual review's folder: the index at 1440, 1024, 768 and 390, in both schemes and under forced colours (1440 and 390), and Firefox's and WebKit's index at 1440. For the look:
+
+- *Superseded by the review response below (the visual review, M2): the list here was read from `text-sizes.json` and missed every picture already at the floor; the true list is read from the drawn scale.* **Pictures that changed other than by their ground:** the 17 views, each now a window of its own page on sunken with the one radius (`name-strip` the least share of its page); the 46 re-fitted at 275 px, larger and so tighter in their crops (their names are under "Figures"). Decision 7 names two crops for the look, Card's "Rerun" and `chat`'s "No m…"; neither item's text size moved in this run, so both are as the base drew them, now on sunken. The contact sheets in `thumbnails/` show every picture before and after.
+- The non-concentric corners, from `md`; the phone rows in dark, ΔE 2.74 to the page, for the dim-LCD look; the fallback `#080705` is the design lead's.
+- The three-column floor at 1024 (about 6.5 px) is unchanged and carried to `034`.
+
+**The visual review's evidence:** [`../reviews/031a-the-index-card-redesign-visual-2026-12-05/`](../reviews/031a-the-index-card-redesign-visual-2026-12-05/). `before/` is `ab13ff4`; `after/` is this branch. Full height in 8,000 px tiles, no cap, the bar and every sticky layer hidden, every lazy picture loaded, lossless WebP (`capture.ts.txt`, `package.py.txt`):
+
+- Chromium, 1440 and 390, light and dark: the Components index, Button, the home page, Foundations › Colour and › Tokens, and the theme page.
+- The index at 1024 and 768, light and dark, and under forced colours at 1440 and 390.
+- `firefox/` and `webkit/`: the index at 1440, light and dark, for the design lead's look.
+- `thumbnails/`: every picture, before and after, as contact sheets per scheme.
+- `results.json` counts each pair's differing pixels. Button and the home page differ by the footer's build hash alone (329 to 331 pixels). The index is 217 px shorter at 1440 (the words' padding); Colour and the theme page grow by the restricted rows; Tokens by "A well".
+
+**The gate,** on `21d47d8`'s tree, rebuilt, macOS, with other worktrees' builds running:
+
+- `bun run check`: 2,478 files, **0 errors, 0 warnings**. `bun run lint`: clean. `bun scripts/lint-literals.ts`: 0 literals, 2 allowances (L24, L27).
+- `bun test ./tests/unit`: **2,391 pass, 5 fail of 2,396**, the 5 timeouts at 5 s under the machine's load, in `queries.test.ts` (1) and `thumbnails.test.ts` (4). Re-run with `--timeout 30000`: those two files **18 pass, 0 fail**.
+- `bun scripts/site/release-check.ts --before-ci`: **exit 0**, skipping the ledger, the matrix run, the runner's LCP figures and the cost run, as before CI.
+- **`031a`'s tests with `029`'s and `028`'s suites, in all six projects** (`index-cards`, `sunken-pairs`, `scoped-schemes`, `theme`, `frames`, `expressive`, `upgrade`, `build-output`, `forced-colors`, `forced/`): **3,199 passed, 2 failed, 347 skipped.** The 2 are `upgrade.spec.ts`'s "a paragraph that holds code keeps its line height" in `webkit-light` and `webkit-dark`, WebKit's inline code chip on macOS, failing on the base as `029`'s review response (Low 3) records.
+- **The full Chromium suite** (`chromium-light`, `chromium-dark`; 4,502 tests in 22.8 min): **4,367 passed, 9 failed, 126 skipped.** The 9: `code.spec.ts` E6 at full height and E7, in each project, as on the base; two role-count pins, 63 in `expressive.spec.ts` (029's read of every role) and `tokens-files.spec.ts` (021 T16), in each project, fixed in `21d47d8` (the two files then **195 passed** in both projects); and `expressive.spec.ts` criterion 3's `/components/card/` in `chromium-dark`, a 30 s wait under load, which passed in that re-run.
+- **The perf probes, the `index` template.** Its budget is now **385 kB and 2,720 ms locally**, 0.02 CLS (`tests/e2e/budgets.ts`, `index`: 349.5 kB and 2,472 ms, each + 10%); decision 9's and test 10's 395 kB and 3,060 ms are `024`'s first figures. *Corrected by the change review, Medium 1:* the builder's own A/B swapped `build/`, but `vite preview` serves `.svelte-kit/output/`, so its "base" runs served the head. The figures are the review's true back-to-back, five alternating rounds, each tree serving its own `.svelte-kit/output/`: LCP medians **base 2,700, 2,688, 2,716, 2,692 and 2,708 ms; head 2,676, 2,676, 2,696, 2,692 and 2,688 ms**, every probe within 2,720; transfer **344.1 → 344.8 kB**; CLS 0. The change costs 0.7 kB and no measurable paint time. No ruling is needed; the template's own nearness to its local budget, with or without `031a`, is the design lead's to watch.
+- **Test figures** (Chromium, both schemes): 82 frames, at most **ΔE 1.11** (light) and **0.69** (dark) from `sunken`, at least **6.13** and **2.94** from the page; the views keep at least **6.8%** of their page (`name-strip`, light) and the longest stage run across a view's middle is **13 px** (`marketing-bar` and `product-home`, dark). Each as the revision probe forecast.
+- Not run: the full smoke suite, and the full Firefox and WebKit suites beyond the files named; the `matrix` push run is their evidence.
+
+**The scorecard** (roadmap §4, steps 1 to 3; [`../research/benchmark-scorecard.md`](../research/benchmark-scorecard.md), its run log of 2026-12-05 for `031a`). **No row moves**, as this specification predicted: rows 1–14 hold at **38** (40 of 60 with row 15). Row 4, theming, holds at 3: one role added, no criterion turns on it. Row 5 holds at 4. Rows 6, 7 and 8 hold (`site.ts --only kuiper`: Button 370 kB, LCP 1,040 ms, CLS 0, the part at 572 and 661). Row 15 holds at 2. `kuiper.ts`: primitives 52 → 54, roles 63 → 64, contrast pairs 125 → 129. Step 4, the re-rank, is the design lead's.
+
+**What is left:**
+
+- The change review and the visual review, by agents who wrote neither.
+- The design lead's checkpoint look (criterion 10), and its rulings.
+- The roadmap's re-rank (§4, step 4).
+- `031b` next in lane T: `sunken-line`, its four lines in `surface-sunken` and the capture rule, `surface-plain`'s extension, and its two restricted rows; then `031`.
+
+### The design lead's checkpoint, 2026-12-05 (criterion 10)
+
+Ruled by the design lead on the evidence of the visual review's folder, and recorded here by the builder:
+
+- **`ink-sunken` stays `#0B0A07`.** The owner's written yes covers it (Q3). The fallback `#080705` is not taken.
+- **The 390 row's picture box gets back its hairline edge**, the existing line role, `border-border`, so the dark well reads on the dark page at 390. From `md` the stage keeps no edge, as decision 5 says. The hairline is 10% ink until `031b` makes the line solid; test 8 allows exactly that one border, and reads it.
+- **The builder's rulings 1 to 12 stand**, ruling 8 (the pictures now, not at the wave's last landing) among them.
+- Nothing goes to the owner.
+
+### Review response, 2026-12-05
+
+The change review ([`../reviews/031a-the-index-card-redesign-pr-2026-12-05.md`](../reviews/031a-the-index-card-redesign-pr-2026-12-05.md), `7002b09`: land with fixes; 0 High, 3 Medium, 4 Low) and the visual review ([`../reviews/031a-the-index-card-redesign-visual-2026-12-05.md`](../reviews/031a-the-index-card-redesign-visual-2026-12-05.md), `37583a1`: does not land yet; 0 blocker, 2 major, 5 minor, 4 polish), answered with the design lead's rulings of this round. First, `release/0.13.0` at `a8a3d52` (019f landing A, lane E's `022at` to `022az`) was merged (`d7b7c04`): no conflict, and `build:tokens`, `build:registry` and the site's build left `git status` clean, so no ledger moved in the merge; the pictures and the cost report were regenerated after this round's changes (below).
+
+**The change review.**
+
+1. **Medium 1, the notes' base LCP figures were the head's.** Closed in the notes, the design lead's ruling: no new measurement. The builder's A/B swapped `build/`, but `vite preview` serves `.svelte-kit/output/`, so its "base" runs served the head. "The gate" now gives the review's true back-to-back: base 2,688 to 2,716 ms, head 2,676 to 2,696 ms, transfer 344.1 → 344.8 kB. The change costs 0.7 kB and no measurable paint time; no ruling is needed.
+2. **Medium 2, L28 failed the card the role's words prescribe.** Closed (`5ce1552`). A well's region now ends at a nested element carrying `surface-plain`, and at a `Card` (the `card` item's components): status text, a badge or a control on such a card inside a well passes. A restricted item placed directly in a well still fails, beside a card or not. Its fixture, `well-card.svelte`, must pass; it was seen failing on the first L28 (`text-destructive`, `<Badge>`, `<Input>`, and the `Card`'s badge). Ruling 13 below.
+3. **Medium 3, the checkpoint.** Closed by the design lead's checkpoint above: `ink-sunken` stays `#0B0A07`; the 390 row's picture box gets back its hairline; rulings 1 to 12 stand.
+4. **Low 4, L28's missing forms.** Closed (`5ce1552`), each with a refusal case seen failing first:
+   - `var(--sunken)` anywhere in a `.svelte` file: a `style` attribute, a `style:` directive, a `<script>`, and a `<style>` block (which also fails as a style block); `form-style.svelte` and an inline case;
+   - an arbitrary property, `[background-color:var(--sunken)]`;
+   - a well whose opening tag holds `=>` before its class (`well-arrow.svelte`): the rule now reads markup through a small scanner that ends a tag only at a `>` outside quotes and `{…}`, and blanks `<script>` and `<style>` first;
+   - `var(--destructive)` inside a well (`well-var.svelte`): any restricted role through `var()`.
+5. **Low 5, the contrast file's reformatting.** Closed (`72d64e6`): `field`, `glass` and `glassOverGlass` return to one object per line; the diff against `ab13ff4` is additions only.
+6. **Low 6, two records.** Closed in the notes: "136 of 658, with the 4 count pins of `021` T2, T4 and T5"; and the `index` budget is now 385 kB and 2,720 ms locally (`budgets.ts`), decision 9's 395 kB and 3,060 ms being `024`'s first figures.
+7. **Low 7, test 8 read 12 tiles.** Closed: test 8 reads every tile (82), at rest and with each tile hovered across its padding in turn, at 1440 and 390, and under forced colours every tile and every row box.
+- **Outside this change:** `tests/smoke/registry-add.test.ts` fails 2 of 20 on the base too; it is queued as `022bg` in lane E.
+
+**The visual review.**
+
+1. **M1, `alert-dialog`'s picture cut its title's start.** Closed. Every crop now starts at the content's left edge, an open overlay's too, so a cut falls at a line's end; an overlay keeps its foot as before unless it opens from the top. `alert-dialog` is photographed on a 600 px page (a new `width` on its `THUMB_STATE`), where the dialog is 320 px wide and its actions stack, so the picture holds it whole: "Delete pluto-sandbox?", "Its 412 runs…", "Delete project" and "Cancel". **The check:** the thumbnail script records each crop in `src/lib/site/thumbnails/crops.json`, and `thumbnails.test.ts` holds that no open overlay is cut on its leading edge, and that no crop cuts a word or a small control. Seen failing first on a run of the old crop (`alert-dialog` cut on its leading edge, "Delete" and "412"; and Card, `chat`, `four-dot`, `label`, `progress`, `toggle` and `button` cut at their trailing edges), then passing on every picture.
+2. **M2, the re-fitted list, and the cut words.** Closed.
+   - **The list is read from the drawn scale** (`crops.json`: `scale` against `scaleAt300`, the old 300 px floor on the same measurements), not from `text-sizes.json`. **65 of 82 items' pictures, 130 of 164, are drawn larger than the old 300 px floor would draw them**; the 17 whose scale did not change are `avatar`, `breadcrumb`, `button-group`, `checkbox`, the three fonts, `kbd`, `popover`, `radio-group`, `skeleton`, `spinner`, `status`, `switch`, `tag`, `theme` and `tooltip` (their content fits above the floor, or at 2×). `text-sizes.json` cannot show it: a picture already at 9 px stays at 9 while drawn 9% larger, so the first round's "46" counted only the pictures whose smallest text moved. 31 items' crops stepped back from a cut; 17 items hide words at an edge: `accordion`, `code-editor`, `code-languages`, `cta-band`, `dialog`, `empty`, `error-summary`, `hero`, `link`, `liquid-glass`, `marker`, `marketing-footer`, `message`, `progress`, `stage`, `stage-card` and `utils`. The pictures: 711,600 → **662,214 bytes against `ab13ff4` (−6.94%)**, smaller than the first round's because tighter crops leave more of the plain stage; the least text 9.00 px.
+   - **No picture cuts a word or a small control at its edge.** The script's `fitClip`: the crop's right and bottom edges step back past a word or a small control (a button, a badge, a check, an icon, a dot) by up to a quarter of the crop; past that, a word a long line still carries past the edge is hidden for the photograph by a patch of its own ground, so the line ends at its last whole word; a small control the edge still cuts, or a wide form control it leaves as a sliver, goes whole with its label; a short text the edge would leave at one word goes whole ("3" is not "3 of 12 files"). Each picture's hidden words and trimmed share are in `crops.json`. Ruling 14 below.
+   - Of the review's list: Card keeps "Open logs" and "Share", whole; `chat` is photographed on a 360 px page, where its header, "New chat" and "No messages yet" share the first screen; `four-dot` shows three whole columns (`text-xs` to `text-base`); `progress` its bar and button, the "3 of 12 files" line hidden whole; `label` "Accept the" ends whole; `toggle` and `toggle-group` end on whole buttons; `empty` keeps its outline, "Create" hidden; `pagination` ends at "…"; `marketing-footer`'s paragraph ends at whole words; `stage-hero` reads "Work runs"; `page-states` "No projects"; `read-token`'s canvas panel still runs past the edge (a drawing, not a word); `button` ends on its third row, with no sliver.
+3. **m1, `--destructive` broke in Tokens' role table.** Fixed: a token's name never breaks (`whitespace-nowrap` on `CopyName`'s code).
+4. **m2, `surface-plain` broke in "A well".** Fixed: the section's inline code never breaks.
+5. **m3, the theme page's Result column.** Fixed: the contrast example's columns are Number, Pair, Result, Ratio, Minimum, then Kind and the two swatches, so the pair, its result and its ratio stay in view and the swatches scroll.
+6. **m4, the dark well at 390.** Fixed by the design lead's checkpoint: the row's picture box keeps the hairline.
+7. **m5, tile titles in one row did not share a top.** Fixed: `md:content-start` on the tile.
+8. **Polish**, left as notes, each with the builder's view:
+   - *p1, restricted rows look like passing rows.* Agree: a group row, "Restricted on sunken", and "measured" or "by rule" beside each ratio, as the file records. A Foundations page change for `043`–`047`'s rollout.
+   - *p2, `sunken`'s description names roles in prose.* Accept: the description is the token file's text, and every role's words are set as prose on both pages; setting role names as code there is a site-wide rendering change.
+   - *p3, "A well" shows no well.* Agree: a small live well with a `surface-plain` card, in both schemes, belongs on the page; better after `031b`, whose lines a well draws.
+   - *p4, two pictures near blank.* Agree, pre-existing (`composer`, `empty`): their first examples photograph poorly; a better first state for each is for the polish batch.
+
+**Rulings at this round** (the builder, under the owner's delegation of choices among a specification's options; the design lead may reverse any):
+
+13. **A well's region ends at a card.** Decision 1a's "Inside an element carrying `surface-sunken` … fails" reads "… outside a `surface-plain` element or a `Card` within it". `Card` counts because it is drawn on `card`, where every restricted pair passes; when `031b` makes `card` carry `surface-plain`, the element rule covers it too.
+14. **How a picture avoids a cut.** Decision 7 says pictures near the floor crop tighter. This round's crop starts at the content's start, steps back from a cut by at most a quarter of the crop, and hides what it still cuts by word, never mid-word. Hiding is a photograph's treatment of an example's own overflow, like the capture rule's sunken stage; it is recorded per picture. A view whose first screen lies far past a 9 px crop would show little; `chat`, the one such view, is photographed on a 360 px page instead (ruling 15).
+15. **Two pictures are taken on a narrower page:** `alert-dialog` on a 600 px page, the one overlay that cannot fit whole at the floor on the 1,000 px page; and `chat`'s view on a 360 × 640 page, where at 800 px its empty state lay past the crop and test 6a's 5% share failed (4.8% and 3.5%). Each is a `THUMB_STATE` entry, `open.width` and the new `page`.
+16. **Test 8's one allowed translucent border** is the 390 row box's hairline, read as exactly `--border`; `031b`'s solid line retires the allowance.
+
+**The re-check's evidence:** [`../reviews/031a-the-index-card-redesign-visual-2026-12-05/recheck/`](../reviews/031a-the-index-card-redesign-visual-2026-12-05/recheck/): the index at 1440 and 390, Tokens and the theme page at 1440, light and dark, against `after/` (the first round's), lossless WebP, full height; and `thumbnails/after2-light.webp` and `after2-dark.webp`, every picture as this round draws it.
+
+**The gate, after the response,** on this round's tree, rebuilt:
+
+- `bun run check`: 2,482 files, **0 errors, 0 warnings**. `bun run lint`: clean. `bun scripts/lint-literals.ts`: 0 literals, 2 allowances (L24, L27).
+- `bun test ./tests/unit`: **2,429 pass, 2 fail of 2,431**, the 2 timeouts at 5 s in `thumbnails.test.ts` ("the component page template stales every example item", "the site layout stales every example item") while other agents' runs loaded the machine. Re-run with `--timeout 30000`: that file **13 pass, 0 fail**.
+- `bun scripts/site/release-check.ts --before-ci`: **exit 0**, skipping the ledger, the matrix run, the runner's LCP figures and the cost run, as before CI. `build:tokens` and `build:registry` write nothing; the cost report is unchanged (no item, theme or `utils` file changed in this round).
+- **The smoke suite** (the design lead's ruling of 2026-12-05: `bun run build`, then `bun run test:smoke`), on `924375c`'s tree (the later commits change only the pictures, their records and this file): **149 pass, 9 fail of 158**, in 415 s. The 9 are the base's known failures, none `031a`'s:
+  - `code-add` test 9, apps A and B (`.dark .surface-ink`'s `--background` is `029`'s pair), queued as `022bi`;
+  - `compositions-add` test 6, apps A and B (the lint's allowances add `029`'s L27; no L28 violation), `022bi`;
+  - `site-add`, 3 tests (the install guide's blocks), `022bi`;
+  - `registry-add` test 4, apps A and B (derived `@theme inline` lines beyond 16), fixed by `022bg`, not yet landed. **`031a` adds one line to this existing failure**, `--sunken: var(--sunken)`, the CLI's derived line for the new pair, as for every other role since `029`; it adds no failure of its own.
+- **`031a`'s tests with `029`'s and `028`'s suites, in all six projects** (`index-cards`, `sunken-pairs`, `scoped-schemes`, `theme`, `frames`, `expressive`, `upgrade`, `build-output`, `tokens-files`, `css-colour`, `forced-colors`, `forced/`): **3,280 passed, 2 failed, 350 skipped.** The 2 are `upgrade.spec.ts`'s WebKit line-height test, as on the base.
+- **The full Chromium suite** (4,502 tests, 17.6 min): **4,372 passed, 4 failed, 126 skipped.** The 4 are `code.spec.ts` E6 at full height and E7, in each project, as allowed. (A first attempt ran while the builder's own `svelte-kit sync` and registry build rewrote the preview's output, and failed by the thousand; it was stopped and run again alone.)
+- **The scorecard** is not moved by this round: no token, item, count or Button and Dialog page changes; the pictures and the index's tile padding are rows 16 to 23's, not yet scored.
+
+**What is left:** the change review's and the visual review's re-checks; then the landing, the roadmap's re-rank (§4, step 4), and `031b` next in lane T.
+
+### Review response, the re-checks, 2026-12-05
+
+The visual review's re-check (`fb3e365`: does not land yet; 1 blocker, 2 majors, 2 minors, 2 polish) and the change review's re-check (`42ff4ae`: lands from its side; one new Low), answered with the design lead's rulings of this round. First, `release/0.13.0` at `20538e8` (`022bg`, `019f`'s landing B) was merged (`1bd05b3`), with the three conflicts the change re-check foretold: the scorecard keeps both run-log rows, `019f`'s first; `scripts/cost/report.json` took the branch's copy and was regenerated (`bun run cost --sizes-only`: 4 items' sizes refreshed); the thumbnails' manifest took the branch's copy and was regenerated by this round's picture run.
+
+**The visual re-check.**
+
+1. **R1, blocker: Tokens' role table cut "Its job" to a letter a line.** Closed (`c417173`). `CopyName` keeps no `nowrap`; the Role column keeps at least 11 rem (`md:min-w-44`), so a one-hyphen name such as `--destructive` holds whole and a longer one wraps at its hyphens; "Its job" keeps at least 14 rem (`md:min-w-56`). With those, four columns measured 678 px against the page's 606 px column at 1440, so the light and dark swatches now share one column, light above dark ("Light, then dark"); at 1440 the table is 606 px, with Its job 285 px. **The check,** `tests/e2e/tokens-fit.spec.ts`: no cell on Tokens is narrower, as the reader sees it inside its scrolling region, than its longest word, at 1440, 1024 and 390, in all six projects; and from `md` no table is wider than its region. Seen failing on the previous page (Its job's words in a −7.6 px visible cell). Tokens is recaptured at 1440 and 390, both schemes (`recheck2/`).
+2. **R2, major: patches inside wrapped paragraphs made up sentences.** Closed by the design lead's rule (`fitClip`): when a line must lose words, the picture ends its whole paragraph or heading at that line, a patch of the block's own ground over everything below the cut line, its painted boxes included. No ellipsis. In code a cut line goes whole, and the block that ends is the code's list or panel. **The check:** `crops.json` records each picture's `runOn`, a visible word on a later line of a block a cut ended, and `thumbnails.test.ts` holds it empty everywhere. Seen failing with the rule's patch switched off: `hero` ("your … line"), `message` ("the … approaches") and `marketing-footer` ("commit, … absent"). Now `hero` reads "Say what", `message` "Throw points at a unit square and count", `accordion`'s first paragraph ends at "a WebAssembly instance", `link` and `stage` end their paragraphs at their cut lines.
+3. **R3, major: three pictures lost what they show.**
+   - `marketing-footer`: photographed on a 360 × 640 page, where its title wraps whole and its paragraph fits whole too, so nothing is hidden and nothing reads on. The ruling said to drop the paragraph; at this size it is whole, so it stays.
+   - `empty`: cropped to its own content (`THUMB_STATE`'s new `crop`, `[data-slot="empty"]`): the icon, "No projects", the first line of its description, and "New project", the heading and the description each ending at their cut line.
+   - `dialog`: photographed on a 420 px page, where it is 388 px wide, inside the picture's width at the 9 px floor, so no edge cuts it and no button is a sliver. At 420 px it is 341 px tall against the 237 px the floor allows (at 640 px and wider, 448 × 285 against 392 × 237), so no page size holds the title, the close button and both actions together. The design lead ruled to keep its top (ruling 17): the title, the close button, the description and the field, whole.
+4. **R4, minor: four-dot lost its largest mark.** Closed: photographed on a 420 px page, where its sizes wrap, so `text-xs` to `text-5xl` all show, the largest whole.
+5. **R5, minor: utils showed a cut expression.** Closed by rule 2: the cut code line goes whole and ends its list, so the picture is the first row, `cn("p-2", "p-4") returns "p-4"`, whole.
+6. **R6 and R7, polish:** left as notes. R6 (`progress` without its value): agree; a narrower page would show it, for the polish batch. R7 (`label` "Accept the", `error-summary` "…password do"): under rule 2 each ends at a whole word with nothing after it; a narrower page would settle each.
+
+**The change re-check.**
+
+- **R1, Low: L28 counted any `surface-plain` as a card.** Closed (`187e1c3`), as ruled: a well's region ends only at an element whose `class` carries `surface-plain` and an opaque `bg-card`, `bg-background` or `bg-popover`, or at a `Card`; class tokens are read from the `class` attribute alone. Two fixtures that must fail, a bare `surface-plain` div (`well-plain-bare.svelte`) and a `title` naming the classes (`well-plain-title.svelte`), were seen failing on the previous L28.
+
+**Rulings at this round** (the builder, under the delegation; the design lead may reverse any):
+
+17. **The dialog's picture keeps its top** (the design lead's ruling, 2026-12-05, option 2 of the question below). On an index card the title bar and the close button say "dialog" at a glance, and the 9 px floor stays. Under the R2 rule nothing after the cut stays visible, so no half action shows: the picture holds "Rename project", the close button, "The new name shows everywhere the project is listed.", "Name" and the field, "Dart throws"; "Save" and "Cancel" lie below it (`THUMB_STATE`: `width: 420, top: true`; `crops.json` records "Save" hidden whole at the bottom edge). The picture and the manifest were regenerated; the other pictures stand, so the manifest was rewritten with `--hash-only`.
+18. **Tokens' swatches share a column.** The ruled least widths cannot fit four columns in the page's column at 1440; one swatch column, light above dark, is the smallest change that keeps both least widths and every value.
+19. **`THUMB_STATE` gains `crop`, and `page` serves examples too:** `empty` is cropped to its content; `four-dot` and `marketing-footer` are photographed on narrower pages; `dialog` on a 420 px page.
+
+**For the design lead** (a choice among ways to meet R3's dialog ruling; recommended first). *Answered on 2026-12-05: option 2, ruling 17 above.*
+
+1. **Keep the dialog's foot, as now:** the field and both actions whole, the title and close button above the picture. The picture shows what the dialog asks of the reader.
+2. **Keep its top:** the title, the close button, the description and the field; the actions below the picture.
+3. **Let an overlay's picture fall below the 9 px floor** where it cannot hold it whole: at 7.5 px the dialog fits at 640 px, title to actions. This changes decision 7's floor, so it is the design lead's alone.
+
+**The re-check's evidence:** `recheck2/` (Tokens at 1440 and 390, light and dark) and `thumbnails/after3-light.webp` and `after3-dark.webp` (every picture as this round draws it).
+
+**The gate, after the re-checks,** on this round's tree, rebuilt:
+
+- `bun run check`: 2,487 files, **0 errors, 0 warnings**. `bun run lint`: clean. `bun scripts/lint-literals.ts`: 0 literals, 2 allowances (L24, L27).
+- `bun test ./tests/unit`: **2,472 pass, 0 fail**, 79 files; none timed out.
+- `bun scripts/site/release-check.ts --before-ci`: **exit 0**, skipping the ledger, the matrix run, the runner's LCP figures and the cost run, as before CI.
+- **`031a`'s browser tests in all six projects** (`index-cards`, `sunken-pairs`, `tokens-fit`): **928 passed, 0 failed, 2 skipped** (test 8's forced half in WebKit, as `engine-only.ts` lists).
+- **The smoke suite** (`bun run build`, then `bun run test:smoke`): **151 pass, 7 fail of 158**: exactly `022bi`'s seven (`code-add` test 9 and `compositions-add` test 6, apps A and B; `site-add`'s three). `registry-add` passes now that `022bg` has landed, with `--sunken`'s derived line among those it allows. `031a` adds no failure.
+- The pictures: 164 regenerated, the manifest included after the merge; 711,600 → **660,260 bytes** against `ab13ff4` (−7.21%); no word or small control cut, no run-on line; 15 items hide words at an edge; the least text 9.00 px. The cost report regenerated after the merge; every item within budget.
+
+### Review response, the second visual re-check, 2026-12-05
+
+The visual review's second re-check (`c16897e`: does not land yet; 0 blockers, 2 majors, 1 minor, 2 polish), answered with the design lead's rulings of this round, which refine the rule of the first re-check.
+
+1. **S1, major: `link` and `stage` read on across a cut.** Closed. The ruling: a line that loses words for any reason, under a patch or past the crop's edge, ends its block; nothing below it in that block stays visible. `fitClip` now groups each paragraph's or heading's words into lines, and a line that loses any word, hidden or lying past the right edge, ends the block, with a patch of the block's own ground over every later line. **The check** reads each line's full text against what is drawn, not only the patch list: `runOn` in `crops.json` names a block that shows a line after one that shows fewer words than it holds; `thumbnails.test.ts` holds it empty. Seen failing first, with the check in place and the old ending, on `link` ("Every colour in an item comes from a token, in both themes. Before you add one, read how … colour"), `stage` and `hero`. Now `link` shows its first line alone, and `stage` its heading and first line.
+2. **S2, major: the rule emptied code panels.** Closed. The ruling: in code each line is its own block. A numbered line (CodeMirror, or a code block with line numbers) that would be cut is hidden whole, with its number, by a strip across the panel; the lines above and below it stay. An unnumbered line (a shell command) loses only its tail, so `stage-card`'s shell panel shows `pip install` with the URL hidden; if its head would leave a bracket or a quote open, it goes whole, so `utils` hides its middle row (`cn("bg-primary",`) and keeps its first and third. **The check:** `codeWrong` in `crops.json` names a code line drawn otherwise than its rule says (a line that lost no word not shown whole; a numbered line that lost a word partly shown; an unnumbered line's head shown or hidden against its rule); `thumbnails.test.ts` holds it empty. Seen failing first on `code-editor` and `code-languages` (every line below the first hidden) and `stage-card` (`pip install` hidden). Now `code-editor` and `code-languages` show lines 3 and 4 whole, lines 1 and 2 (each longer than the picture) hidden with their numbers.
+3. **S3, minor: `--destructive` broke after its "--".** Closed (`e723ef9`): `CopyName` keeps a custom property's "--" and its first word in a no-wrap span; a longer name still breaks at its inner hyphens. `tokens-fit.spec.ts` asserts no role name's first three characters span two lines; seen failing first on `--destructive` and its three kin.
+4. **S4 and S5, polish:** left as notes. S4 (`hero` reads "Say what"): agree; a narrower page with the heading whole would read better, for the polish batch. S5 (the swatch pairs carry no "Light" and "Dark" words at 1440): agree; label both widths alike in the same batch.
+5. Two small fixes the run showed: a hidden word's own patch is not drawn over a larger patch that already covers it (it painted `utils`' chip ground back over the row's patch); an underlined word's patch reaches its underline (`empty`'s link left its line).
+
+**Left for the look:** `stage-card` still shows the top edge of its second panel at the picture's foot, a box, not a word or a control.
+
+**The evidence:** `recheck3/` (Tokens at 1440 and 390, light and dark) and `thumbnails/after4-light.webp` and `after4-dark.webp`; `src/lib/site/thumbnails/crops.json` holds every picture's record.
+
+**The gate, after the second re-check,** on this round's tree, rebuilt:
+
+- `bun run check`: 2,487 files, **0 errors, 0 warnings**. `bun run lint`: clean. `bun scripts/lint-literals.ts`: 0 literals, 2 allowances (L24, L27).
+- `bun test ./tests/unit`: **2,473 pass, 0 fail**, 79 files; none timed out. The thumbnail tests alone: **15 pass**.
+- `bun scripts/site/release-check.ts --before-ci`: **exit 0**, skipping the ledger, the matrix run, the runner's LCP figures and the cost run, as before CI.
+- **`031a`'s browser tests in all six projects** (`index-cards`, `sunken-pairs`, `tokens-fit`): **928 passed, 0 failed, 2 skipped** (test 8's forced half in WebKit).
+- **The smoke suite** (`bun run build`, then `bun run test:smoke`): **151 pass, 7 fail of 158**, exactly `022bi`'s seven. `031a` adds no failure.
+- The pictures: 164 regenerated, the manifest rewritten; 711,600 → **659,054 bytes** against `ab13ff4` (−7.38%); no word or small control cut, no run-on line, no code line drawn against its rule; 19 items hide words at an edge; the least text 9.00 px.
+
+**Landed** 2026-12-05. At the merge with release (31d1af4) every picture was re-photographed on the merged tree, so `chart`'s carries both the well and `029a`'s halo; the manifest and cost sizes were regenerated; the changelog joins both sides. The merged tree's gate: check 0 errors, unit 2,473 pass, `release-check --before-ci` exit 0, smoke 151 pass with `022bi`'s 7 known failures, and 031a's browser tests 310 of 310 in Chromium light and dark. The visual reviews' minors and polish (S6 the code pictures, S7 `utils`' gap, S8 `link` shows no link, first; p1 to p4, S4, S5) go to the polish batch as `031c`.

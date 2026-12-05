@@ -157,14 +157,54 @@ export type ThumbState =
         hover?: boolean;
         /** Keep the overlay's top where it cannot fit whole: a sheet's content is at its top. */
         top?: boolean;
+        /**
+         * The page's width while it is photographed, where the overlay at
+         * the 1,000 px page is wider than the picture can hold whole at the
+         * 9 px floor (031a's visual review, M1).
+         */
+        width?: number;
       };
     }
-  | { face: string };
+  | { face: string }
+  /**
+   * A view, or an example's page, photographed at another size, where at
+   * its own the picture cannot hold it whole at the 9 px floor (031a's
+   * visual review, M2, and its re-check, R3 and R4).
+   */
+  | { page: { width: number; height: number } }
+  /**
+   * An example cropped to one element's content, within its stage, where
+   * the example's own box is mostly empty (031a's visual re-check, R3).
+   */
+  | { crop: string };
 
 export const THUMB_STATE: Record<string, ThumbState> = {
-  dialog: { open: { trigger: "button", capture: '[role="dialog"]' } },
+  // At 800 px the chat's empty state sits past a 9 px crop; at a phone's
+  // width it, the header and the composer share the first screen.
+  chat: { page: { width: 360, height: 640 } },
+  // On a 420 px page the dialog narrows to 388 px, inside the picture's
+  // width at the 9 px floor, so no edge cuts it. It is 341 px tall against
+  // 237, so the picture keeps its top: the title, the close button, the
+  // description and the field; the actions lie below it (the design lead's
+  // ruling on 031a's visual re-check, R3).
+  dialog: {
+    open: {
+      trigger: "button",
+      capture: '[role="dialog"]',
+      width: 420,
+      top: true,
+    },
+  },
+  // The empty state's own content, not its mostly empty frame.
+  empty: { crop: '[data-slot="empty"]' },
+  // On a narrow page the footer's title fits whole (R3).
+  "marketing-footer": { page: { width: 360, height: 640 } },
+  // The sizes wrap on a narrow page, so the largest mark shows (R4).
+  "four-dot": { page: { width: 420, height: 900 } },
   "alert-dialog": {
-    open: { trigger: "button", capture: '[role="alertdialog"]' },
+    // Below sm the dialog is 320 px wide and its actions stack, so the
+    // picture holds it whole, its title's start and its actions both.
+    open: { trigger: "button", capture: '[role="alertdialog"]', width: 600 },
   },
   sheet: { open: { trigger: "button", capture: '[role="dialog"]', top: true } },
   popover: {

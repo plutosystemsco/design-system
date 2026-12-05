@@ -342,7 +342,7 @@ test.describe("criterion 12: read-token in the browser", () => {
     // A1 is dark, B1 is light: the level in the other scheme.
     const level = other === "dark" ? "A1" : "B1";
     const roles = Object.keys(tokens.themes.light);
-    expect(roles).toHaveLength(63);
+    expect(roles).toHaveLength(64);
     const read = await page.evaluate(
       ([roles, level]) => {
         const r = (

@@ -59,9 +59,11 @@ const tokensIn = (group: unknown): TokenJson[] =>
     .filter(([k, v]) => !k.startsWith("$") && typeof v === "object" && v)
     .map(([, v]) => v as TokenJson)
     .filter((v) => "$value" in v);
+// 031a decision 1: the pairs counted are the allowed ones; a restricted
+// pair is not a pair any item may draw, so its block is not counted.
 const countContrast = (rules: unknown) =>
   Object.entries((rules ?? {}) as TokenJson)
-    .filter(([k]) => !k.startsWith("$"))
+    .filter(([k]) => !k.startsWith("$") && k !== "restricted")
     .reduce(
       (n: number, [, v]) =>
         n + (Array.isArray(v) ? v.length : Object.keys(v as object).length),

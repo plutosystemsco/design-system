@@ -51,8 +51,8 @@ test.describe("021 T16: the site shows the files", () => {
     const roles = Object.entries(light.role).filter(
       ([name]) => !name.startsWith("$"),
     );
-    // 029 decision 10 adds the two tint roles.
-    expect(roles).toHaveLength(63);
+    // 029 decision 10 adds the two tint roles; 031a decision 1, sunken.
+    expect(roles).toHaveLength(64);
     const jobs = await page
       .locator("tr[data-token-row]")
       .evaluateAll((rows) =>

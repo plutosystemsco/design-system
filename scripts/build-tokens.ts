@@ -169,6 +169,32 @@ function surfacePlain(): Record<string, string> {
   );
 }
 
+/**
+ * 031a decision 1b: the roles a well sets itself, so `surface-sunken` does
+ * not restore them first. None yet; `031b` adds `background`, `border`,
+ * `groove-line` and `sidebar-border`, with their lines after the ground.
+ */
+const WELL_ROLES: readonly string[] = [];
+
+/**
+ * 031a decision 1b: `surface-sunken`, a well. `surface-plain`'s restorations,
+ * from the same list less the roles the well sets itself, so the two cannot
+ * drift and a well inside a field gets the theme's text; then the ground
+ * and its text.
+ */
+function surfaceSunken(): Record<string, string> {
+  return {
+    ...Object.fromEntries(
+      SURFACE_ROLES.filter((role) => !WELL_ROLES.includes(role)).map((role) => [
+        `--${role}`,
+        `var(--surface-${role})`,
+      ]),
+    ),
+    "background-color": "var(--sunken)",
+    color: "var(--foreground)",
+  };
+}
+
 /** The mark's four variables set from four values, in the mark's order. */
 function marks(values: readonly string[]): Record<string, string> {
   return Object.fromEntries(values.map((v, i) => [`--mark-${i + 1}`, v]));
@@ -692,6 +718,9 @@ export function themeCss(tokens: Tokens): CssTree {
     [LEGACY_SELECTORS.expressive]: markPairs(tokens, "expressive"),
     [LEGACY_SELECTORS.productive]: markPairs(tokens, "productive"),
     ...fallback(tokens),
+    // 031a decision 1b: a well, on the ground below the page, in any mode.
+    // Items paint `sunken` only through it (the literal lint's L28).
+    "@utility surface-sunken": surfaceSunken(),
     // 009 decision 7: the action radius. The fallback keeps 8 px corners in
     // an app that re-installs button but declines the theme update.
     "@utility rounded-action": {
@@ -1111,6 +1140,15 @@ export function kuiperCss(
     " * removes the schemes' scoping: exclude that lowering (for Lightning CSS,",
     " * Features.LightDark).",
     ` * It loads no font: the theme item loads ${packages}.`,
+    " * --sunken is the ground below the page, for a well. The theme item paints",
+    " * it through its surface-sunken utility; without it, give a well these",
+    " * declarations, in this order:",
+    " *   .well {",
+    ...Object.entries(surfaceSunken()).map(([p, v]) => ` *     ${p}: ${v};`),
+    " *   }",
+    " * In a well, set text in foreground, muted-foreground or primary. Set",
+    " * status messages, controls, badges and charts on a card inside it that",
+    " * restores the --surface-* copies, as the theme's surface-plain does.",
     " */",
     `@layer ${SCOPE_LAYER};`,
     "",

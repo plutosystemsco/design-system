@@ -51,6 +51,7 @@
   --caution-foreground: #0b0f17;
   --caution-text: light-dark(#806200, #f8d874);
   --raised: light-dark(#ffffff, #221f19);
+  --sunken: light-dark(#dcd7ca, #0b0a07);
   --mark-1: light-dark(#2d48d4, #f3f0e8);
   --mark-2: light-dark(#c92035, #f3f0e8);
   --mark-3: light-dark(#e2b000, #f3f0e8);
@@ -239,6 +240,7 @@
   --caution-foreground: #0b0f17;
   --caution-text: light-dark(#806200, #f8d874);
   --raised: light-dark(#ffffff, #221f19);
+  --sunken: light-dark(#dcd7ca, #0b0a07);
   --mark-1: light-dark(#2d48d4, #f3f0e8);
   --mark-2: light-dark(#c92035, #f3f0e8);
   --mark-3: light-dark(#e2b000, #f3f0e8);
@@ -399,6 +401,7 @@
   --color-caution-foreground: var(--caution-foreground);
   --color-caution-text: var(--caution-text);
   --color-raised: var(--raised);
+  --color-sunken: var(--sunken);
   --color-mark-1: var(--mark-1);
   --color-mark-2: var(--mark-2);
   --color-mark-3: var(--mark-3);
@@ -728,6 +731,7 @@ html [data-scheme="light"]:not(.surface-ink) {
     --caution-foreground: #0b0f17;
     --caution-text: #f8d874;
     --raised: #221f19;
+    --sunken: #0b0a07;
     --mark-1: #f3f0e8;
     --mark-2: #f3f0e8;
     --mark-3: #f3f0e8;
@@ -840,6 +844,7 @@ html [data-scheme="light"]:not(.surface-ink) {
     --caution-foreground: #0b0f17;
     --caution-text: #806200;
     --raised: #ffffff;
+    --sunken: #dcd7ca;
     --mark-1: #2d48d4;
     --mark-2: #c92035;
     --mark-3: #e2b000;
@@ -932,6 +937,18 @@ html [data-scheme="light"]:not(.surface-ink) {
     --mark-3: var(--_mark-expressive-3);
     --mark-4: var(--_mark-expressive-4);
   }
+}
+
+@utility surface-sunken {
+  --foreground: var(--surface-foreground);
+  --muted-foreground: var(--surface-muted-foreground);
+  --card-foreground: var(--surface-card-foreground);
+  --primary: var(--surface-primary);
+  --ring: var(--surface-ring);
+  --primary-foreground: var(--surface-primary-foreground);
+  --border: var(--surface-border);
+  background-color: var(--sunken);
+  color: var(--foreground);
 }
 
 @utility rounded-action {

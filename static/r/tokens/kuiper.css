@@ -16,6 +16,23 @@
  * removes the schemes' scoping: exclude that lowering (for Lightning CSS,
  * Features.LightDark).
  * It loads no font: the theme item loads @fontsource-variable/geist, @fontsource-variable/ibm-plex-sans, @fontsource-variable/jetbrains-mono.
+ * --sunken is the ground below the page, for a well. The theme item paints
+ * it through its surface-sunken utility; without it, give a well these
+ * declarations, in this order:
+ *   .well {
+ *     --foreground: var(--surface-foreground);
+ *     --muted-foreground: var(--surface-muted-foreground);
+ *     --card-foreground: var(--surface-card-foreground);
+ *     --primary: var(--surface-primary);
+ *     --ring: var(--surface-ring);
+ *     --primary-foreground: var(--surface-primary-foreground);
+ *     --border: var(--surface-border);
+ *     background-color: var(--sunken);
+ *     color: var(--foreground);
+ *   }
+ * In a well, set text in foreground, muted-foreground or primary. Set
+ * status messages, controls, badges and charts on a card inside it that
+ * restores the --surface-* copies, as the theme's surface-plain does.
  */
 @layer kuiper.scope;
 
@@ -63,6 +80,7 @@
   --caution-foreground: #0b0f17;
   --caution-text: light-dark(#806200, #f8d874);
   --raised: light-dark(#ffffff, #221f19);
+  --sunken: light-dark(#dcd7ca, #0b0a07);
   --mark-1: light-dark(#2d48d4, #f3f0e8);
   --mark-2: light-dark(#c92035, #f3f0e8);
   --mark-3: light-dark(#e2b000, #f3f0e8);
@@ -276,6 +294,7 @@
   --caution-foreground: #0b0f17;
   --caution-text: light-dark(#806200, #f8d874);
   --raised: light-dark(#ffffff, #221f19);
+  --sunken: light-dark(#dcd7ca, #0b0a07);
   --mark-1: light-dark(#2d48d4, #f3f0e8);
   --mark-2: light-dark(#c92035, #f3f0e8);
   --mark-3: light-dark(#e2b000, #f3f0e8);
@@ -409,6 +428,7 @@ html [data-scheme="dark"] {
     --caution-foreground: #0b0f17;
     --caution-text: #f8d874;
     --raised: #221f19;
+    --sunken: #0b0a07;
     --mark-1: #f3f0e8;
     --mark-2: #f3f0e8;
     --mark-3: #f3f0e8;
@@ -513,6 +533,7 @@ html [data-scheme="dark"] {
     --caution-foreground: #0b0f17;
     --caution-text: #806200;
     --raised: #ffffff;
+    --sunken: #dcd7ca;
     --mark-1: #2d48d4;
     --mark-2: #c92035;
     --mark-3: #e2b000;

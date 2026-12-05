@@ -289,6 +289,19 @@ export const ENGINE_ONLY: EngineOnly[] = [
       "::-webkit-search-cancel-button: Firefox draws no cancel button on a search input",
   },
   {
+    file: "index-cards.spec.ts",
+    title:
+      "031a test 8: solid, and edged under forced colours › under forced colours: each tile at 1440 and each row's box at 390 paints a 1 px edge; the inset stage paints none",
+    helper: "notIn",
+    engine: "webkit",
+    // 031a decision 5: WebKit paints none; no Safari platform has the mode.
+    reason:
+      "no Safari platform has a forced-colours mode; Kuiper's rules are checked to compute there",
+    gap: "no-user",
+    shown:
+      "Forced colours are not drawn in WebKit: no Safari platform has a forced-colours mode. Kuiper's rules are checked to compute there.",
+  },
+  {
     file: "tag.spec.ts",
     title:
       "027b: the tag › 40. a pressable tag keeps its check under forced colours",
