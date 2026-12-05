@@ -51,6 +51,8 @@
   reader gets; the tooltip is the pointer's affordance.
   Series take their colour from a token class or a var() prop on the mark;
   the overrides below are the only styling this component does to layerchart.
+  Its surfaces are the card's: a chart placed straight on the page, not on a
+  card, can set --color-surface-100 to the page's own role in its class.
   Nothing animates: no mark here carries `motion`.
 -->
 <figure
@@ -65,6 +67,10 @@
     // hover band (Highlight area) as the opaque muted inset, not layerchart's
     // 5% tint of the foreground. Render the band before the marks.
     "[&_.lc-axis-tick-label]:fill-muted-foreground [&_.lc-axis-tick]:stroke-border [&_.lc-rule]:stroke-border [&_.lc-rule-x-line]:stroke-border [&_.lc-rule-y-line]:stroke-border [&_.lc-grid-x-line]:stroke-border [&_.lc-grid-y-line]:stroke-border [&_.lc-rect]:stroke-0 [&_.lc-highlight-area]:fill-muted [&_.lc-text]:text-xs [&_.lc-root-container]:w-full",
+    // layerchart's surfaces as the card's roles: halos, marker strokes and
+    // neutral ink, which otherwise fall back to its own white and black; and
+    // the stroke around a highlight point, which it draws white.
+    "[--color-surface-100:var(--card)] [--color-surface-200:var(--muted)] [--color-surface-content:var(--card-foreground)] [&_.lc-highlight-point]:[--stroke-color:var(--card)]",
     className,
   )}
   {...restProps}
