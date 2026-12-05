@@ -46,11 +46,12 @@ class Theme {
     // Outside a component, so the effect needs a root of its own. It lives
     // for the page: the theme has no end.
     $effect.root(() => {
+      // The scheme in force, as the head script writes it: the attribute
+      // always, and the `dark` class, its alias until 0.15.0.
       $effect(() => {
-        document.documentElement.classList.toggle(
-          "dark",
-          this.resolved === "dark",
-        );
+        const root = document.documentElement;
+        root.setAttribute("data-scheme", this.resolved);
+        root.classList.toggle("dark", this.resolved === "dark");
       });
       const onStorage = (event: StorageEvent) => {
         if (event.key === null || event.key === THEME_KEY)

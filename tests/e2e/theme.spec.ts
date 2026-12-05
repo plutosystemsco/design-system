@@ -313,7 +313,9 @@ test.describe("029 T15: the head script and the store write data-scheme", () => 
   for (const [label, stored, system] of CASES)
     test(`the head script alone: ${label}`, async ({ page }) => {
       await page.emulateMedia({ colorScheme: system });
-      await page.route("**/_app/**", (r) => r.abort());
+      // Every module stopped, the stylesheets kept, so the body's ground
+      // shows what the head script wrote.
+      await page.route(/\/_app\/.*\.js(\?|$)/, (r) => r.abort());
       await page.goto("/");
       await page.evaluate((s) => {
         localStorage.clear();
