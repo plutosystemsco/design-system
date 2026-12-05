@@ -152,6 +152,65 @@ export async function serveProbe(
   );
 }
 
+/** An error as Playwright reports it on `TestInfo.error`. */
+export type ReportedError = {
+  message?: string;
+  value?: string;
+  cause?: ReportedError;
+};
+
+/** 022aw: a reported error's messages (or thrown values), outermost first, joined by ←. */
+export function reportedChain(e: ReportedError | undefined): string | null {
+  const links: string[] = [];
+  for (let at = e; at && links.length < 8; at = at.cause)
+    links.push(at.message ?? at.value ?? "");
+  return links.length ? links.join(" ← ") : null;
+}
+
+/** What a probe test that ran has to record: `Sr`'s, and its advisory faults. */
+export type ProbeRun = {
+  advisory: object;
+  windows: object;
+  dom: object[];
+  faults: object[];
+};
+
+/**
+ * 022ag fix 6, and 022aw: one probe test's record, pass or fail. `run` is
+ * absent when the test body never ran, as when the reader never started
+ * (the probe run's lost case): the record then still names the case, the
+ * status and the error's chain, with empty windows. `error` is null when
+ * the test raised none.
+ */
+export function probeRecord(
+  set: string,
+  reader: string,
+  c: ProbeCase | undefined,
+  info: {
+    project: { name: string };
+    repeatEachIndex: number;
+    retry: number;
+    status?: string;
+    error?: ReportedError;
+  },
+  run?: ProbeRun,
+) {
+  return {
+    set,
+    reader,
+    browser: info.project.name,
+    ...c,
+    repeat: info.repeatEachIndex,
+    retry: info.retry,
+    status: info.status,
+    windows: run?.windows ?? {},
+    advisory: run?.advisory ?? {},
+    dom: run?.dom ?? [],
+    faults: run?.faults ?? [],
+    error: reportedChain(info.error),
+  };
+}
+
 /** The job log's line for one probe test: its set, then its record as JSON. */
 export const probeLine = (set: string, record: object): string =>
   `[probe ${set}] ${JSON.stringify(record)}`;

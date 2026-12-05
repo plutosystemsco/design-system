@@ -7,7 +7,8 @@
  * the memo names as `advisory`: L1 and L3 for the title and every message,
  * L2 for the title, F1 for each link's field. After each test, pass or
  * fail, one `[probe 019f] {...}` line goes to the job log and the same
- * record is attached as `probe.json`. A test fails only on the harness's
+ * record is attached as `probe.json`; 022aw: also when the reader never
+ * started, with the error's chain. A test fails only on the harness's
  * own X0 (the page did not open, the reader did not reach it, NVDA's mode
  * is unknown). A dry run (`SR_DRY=1`) checks the DOM facts.
  *
@@ -21,11 +22,13 @@ import { appears, test, type Sr } from "./fixtures.ts";
 import {
   PROBES,
   probeLine,
+  probeRecord,
   probeUrl,
   serveProbe,
   type ProbeCase,
   type ProbeCheck,
 } from "./probe.ts";
+import { reader } from "./reader.ts";
 import { F1, L1, L2, L3, type Fault } from "./rules.ts";
 
 const SET = "019f";
@@ -134,29 +137,36 @@ const BODIES: Record<ProbeCheck, { what: string; body: Body }> = {
   K4: { what: "the alert alone, no focus move", body: insertion },
 };
 
-/** Each running test's case and advisory faults, for `afterEach`. */
-const RUNS = new Map<string, { case: ProbeCase; advisory: Advisory }>();
+/**
+ * Each case, by its test's title, and each running test's advisory faults
+ * and `Sr`, for `afterEach`. 022aw: the hook asks for no fixture and finds
+ * its case by title, so a test whose reader never started (guidepup's
+ * `screenReader` fixture threw before the body ran) still prints its
+ * record, with its status and the error's chain.
+ */
+const CASES = new Map<string, ProbeCase>();
+const RUNS = new Map<string, { advisory: Advisory; sr: Sr }>();
+const READER = reader();
 
 // One test is one shard's unit (the file alone would be one). The reader
 // is still one at a time: the config keeps one worker.
 test.describe.configure({ mode: "parallel" });
 
-test.afterEach(async ({ sr }, info) => {
+test.afterEach(async ({}, info) => {
   const run = RUNS.get(info.testId);
   RUNS.delete(info.testId);
-  const record = {
-    set: SET,
-    reader: sr.options.reader,
-    browser: info.project.name,
-    ...run?.case,
-    repeat: info.repeatEachIndex,
-    retry: info.retry,
-    status: info.status,
-    windows: sr.windows,
-    advisory: run?.advisory ?? {},
-    dom: sr.dom,
-    faults: sr.faults,
-  };
+  const record = probeRecord(
+    SET,
+    run?.sr.options.reader ?? READER,
+    CASES.get(info.title),
+    info,
+    run && {
+      advisory: run.advisory,
+      windows: run.sr.windows,
+      dom: run.sr.dom,
+      faults: run.sr.faults,
+    },
+  );
   console.log(probeLine(SET, record));
   await info.attach("probe.json", {
     body: JSON.stringify(record, null, 2),
@@ -166,8 +176,10 @@ test.afterEach(async ({ sr }, info) => {
 
 for (const c of PROBES[SET]!.cases) {
   const { what, body } = BODIES[c.check];
+  const title = `${c.check} ${c.page}${c.mode}: ${what}`;
+  CASES.set(title, c);
   test(
-    `${c.check} ${c.page}${c.mode}: ${what}`,
+    title,
     {
       annotation: [
         { type: "item", description: `probe-${SET}` },
@@ -176,7 +188,7 @@ for (const c of PROBES[SET]!.cases) {
     },
     async ({ page, sr }, info) => {
       const advisory: Advisory = {};
-      RUNS.set(info.testId, { case: c, advisory });
+      RUNS.set(info.testId, { advisory, sr });
       await serveProbe(page, SET);
       await sr.open(probeUrl(SET, c));
       await body(page, sr, c, advisory);

@@ -11,7 +11,9 @@
  * - 022as: `recording`, an automatic fixture that records the screen
  *   around each attempt under VoiceOver (`record.ts`), and keeps the clip
  *   and its `recording.json` for a failed attempt, a retry, or every
- *   attempt on a probe run.
+ *   attempt on a probe run;
+ * - 022aw: `startRetry`, an automatic fixture through which guidepup's
+ *   start of VoiceOver is retried once when osascript timed out.
  *
  * Every test declares `item`, `rules` and `hears` statically, through
  * `declared()` in its details. None is added at run time.
@@ -20,7 +22,10 @@ import {
   screenReaderTest,
   type ScreenReaderPlaywright,
 } from "@guidepup/playwright";
-import { orcaKeyCodeCommands } from "@guidepup/guidepup";
+import {
+  orcaKeyCodeCommands,
+  screenReader as guidepupReader,
+} from "@guidepup/guidepup";
 import type { TestDetails } from "@playwright/test";
 import { expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
@@ -39,7 +44,7 @@ import {
   type Attempt,
 } from "./record.ts";
 import type { RuleId } from "./rules.ts";
-import { appears, READY, Sr } from "./sr.ts";
+import { appears, onceWrapped, READY, Sr, startWithRetry } from "./sr.ts";
 
 export { appears, expect, READY, Sr };
 
@@ -137,11 +142,43 @@ if (READER === "orca") {
 const RECORD = recordMode(process.env, READER);
 const SOURCE = RECORD === "off" ? "screen" : recordSource(process.env);
 
+/** 022aw: what the start's one retry left for `sr` to record, if it ran. */
+type StartRetry = { note: string | null };
+
 export const test = screenReaderTest.extend<{
   recording: Attempt | null;
+  startRetry: StartRetry;
   ledger: void;
   sr: Sr;
 }>({
+  // 022aw: automatic, so it is set up before guidepup's `screenReader`
+  // fixture calls `start()`. Under VoiceOver, that one call goes through
+  // `startWithRetry()`: "VoiceOver cannot be started" by osascript's
+  // timeout is tried once more, and any other error is thrown on. guidepup
+  // is not changed: the wrapper is set on its `screenReader` object for one
+  // call, so 022ad's restart reaches guidepup's own `start()`.
+  startRetry: [
+    async ({}: object, use: (s: StartRetry) => Promise<void>, info) => {
+      const state: StartRetry = { note: null };
+      if (READER !== "voiceover" || DRY) return use(state);
+      const restore = onceWrapped(
+        guidepupReader,
+        "start",
+        (original) => async (options) => {
+          state.note = await startWithRetry(
+            () => original.call(guidepupReader, options),
+            { reader: READER, title: info.title },
+          );
+        },
+      );
+      try {
+        await use(state);
+      } finally {
+        restore();
+      }
+    },
+    { auto: true },
+  ],
   // 022as: automatic, so it is set up before guidepup's `screenReader`
   // starts VoiceOver and torn down after it stops; the clip holds the
   // reader's start, the test and its teardown. It never changes a verdict:
@@ -188,7 +225,7 @@ export const test = screenReaderTest.extend<{
   ),
   // 022ad: a restart of VoiceOver inside `open()` starts it as this fixture did.
   sr: async (
-    { page, screenReader, screenReaderStartOptions, recording },
+    { page, screenReader, screenReaderStartOptions, recording, startRetry },
     use,
     info,
   ) => {
@@ -197,6 +234,8 @@ export const test = screenReaderTest.extend<{
       dry: DRY,
       start: screenReaderStartOptions,
     });
+    // 022aw: a start retried once keeps its first error beside the windows.
+    if (startRetry.note) sr.windows["start: retry"] = [startRetry.note];
     if (recording) {
       // 022as: the windows' times go into the clip's recording.json, and,
       // once VoiceOver is up, the caption panel is read and turned on.

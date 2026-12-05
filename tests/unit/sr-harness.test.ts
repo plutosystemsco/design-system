@@ -12,16 +12,24 @@
  * or throws "VoiceOver not running".
  */
 import { describe, expect, spyOn, test } from "bun:test";
+import path from "node:path";
 import type { ScreenReaderPlaywright } from "@guidepup/playwright";
 import type { Locator, Page, TestInfo } from "@playwright/test";
 import { layCover, liftCover } from "../sr/cover.ts";
 import {
   appears,
+  CANNOT_START,
   HELPER_MS,
+  onceWrapped,
+  OSASCRIPT_TIMEDOUT,
   readOverlay,
   RESTART_MS,
   Sr,
   type SrOptions,
+  START_PAUSE_MS,
+  START_RETRY_MS,
+  startTimedOut,
+  startWithRetry,
   UNFOCUSED,
 } from "../sr/sr.ts";
 
@@ -766,5 +774,239 @@ describe('022ao: NVDA\'s "Unable to focus" is retried once, with its evidence', 
     expect(x0s(sr)).toEqual([
       "open: navigateToWebContent() did not end within 0.05 s",
     ]);
+  });
+});
+
+describe('022aw: "VoiceOver cannot be started" by osascript\'s timeout is retried once', () => {
+  /**
+   * guidepup 0.40.0's error, as the probe run's VO wk shard 1 and run 12's
+   * VO chr shard 4 printed it (READ): `start()` wraps its last attempt's
+   * error, which `requestStart()` wrapped around the `execFileSync`
+   * timeout (`macOS/VoiceOver/start.js`, `VoiceOver.js`).
+   */
+  const osascript = () => {
+    const e = new Error("spawnSync /usr/bin/osascript ETIMEDOUT");
+    e.name = "SystemError";
+    return e;
+  };
+  const SEEN = () =>
+    new Error(CANNOT_START, {
+      cause: new Error(CANNOT_START, { cause: osascript() }),
+    });
+  const FAST = { pauseMs: 20, retryMs: 50 };
+  const quiet = () => spyOn(console, "log").mockImplementation(() => undefined);
+  type End = Error | "hang" | undefined;
+
+  /** A start that ends, in turn, as `ends` says: an Error thrown, "hang", or started. */
+  function starter(ends: End[]) {
+    const calls: number[] = [];
+    const start = async () => {
+      calls.push(Date.now());
+      const end = ends.shift();
+      if (end === "hang") return new Promise<void>(() => undefined);
+      if (end) throw end;
+    };
+    return { start, calls };
+  }
+  const retried = (ends: End[], reader = "voiceover") => {
+    const { start, calls } = starter(ends);
+    const t0 = Date.now();
+    return startWithRetry(start, { reader, title: "a test", ...FAST }).then(
+      (note) => ({ note, error: undefined, calls, ms: Date.now() - t0 }),
+      (error: Error) => ({
+        note: undefined,
+        error,
+        calls,
+        ms: Date.now() - t0,
+      }),
+    );
+  };
+
+  test("the match is guidepup's chain, each message whole: the form seen, and its cause wrapped once", () => {
+    expect(startTimedOut(SEEN())).toBe(true);
+    expect(startTimedOut(new Error(CANNOT_START, { cause: osascript() }))).toBe(
+      true,
+    );
+    expect(
+      OSASCRIPT_TIMEDOUT.test("spawnSync /usr/bin/osascript ETIMEDOUT"),
+    ).toBe(true);
+  });
+
+  test("anything else is no match: no cause, another cause, another wording, or another link between", () => {
+    const wrap = (...messages: string[]) =>
+      messages.reduceRight<Error | undefined>(
+        (cause, m) => new Error(m, cause ? { cause } : undefined),
+        undefined,
+      );
+    for (const e of [
+      new Error(CANNOT_START),
+      wrap(CANNOT_START, "Timed out waiting."),
+      wrap(CANNOT_START, CANNOT_START, "spawnSync /usr/bin/osascript EACCES"),
+      wrap(CANNOT_START, "spawnSync /usr/bin/osascript ETIMEDOUT "),
+      wrap(CANNOT_START, "Error: spawnSync /usr/bin/osascript ETIMEDOUT"),
+      wrap(CANNOT_START, "spawnSync osascript ETIMEDOUT"),
+      wrap(
+        "VoiceOver cannot be started.",
+        "spawnSync /usr/bin/osascript ETIMEDOUT",
+      ),
+      wrap("VoiceOver not running", "spawnSync /usr/bin/osascript ETIMEDOUT"),
+      wrap(
+        CANNOT_START,
+        "Timed out waiting.",
+        "spawnSync /usr/bin/osascript ETIMEDOUT",
+      ),
+      osascript(),
+      "VoiceOver cannot be started",
+      undefined,
+    ])
+      expect(startTimedOut(e)).toBe(false);
+  });
+
+  test("a start that ends is called once, and nothing is logged", async () => {
+    const log = quiet();
+    try {
+      const { note, error, calls } = await retried([undefined]);
+      expect(error).toBeUndefined();
+      expect(note).toBeNull();
+      expect(calls).toHaveLength(1);
+      expect(log).not.toHaveBeenCalled();
+    } finally {
+      log.mockRestore();
+    }
+  });
+
+  test("it fails once, then starts: one retry after the pause, the first error kept in the note and on an [sr] line", async () => {
+    const log = quiet();
+    try {
+      const { note, error, calls } = await retried([SEEN(), undefined]);
+      expect(error).toBeUndefined();
+      expect(calls).toHaveLength(2);
+      expect(calls[1]! - calls[0]!).toBeGreaterThanOrEqual(FAST.pauseMs - 2);
+      expect(note).toMatch(
+        /^start: guidepup's start\(\) threw "VoiceOver cannot be started ← VoiceOver cannot be started ← SystemError: spawnSync \/usr\/bin\/osascript ETIMEDOUT" after \d+\.\d s; retried once, and VoiceOver started \(first \d+\.\d s, pause 0\.02 s, retry \d+\.\d s\)$/,
+      );
+      expect(log.mock.calls.map((c) => String(c[0]))).toEqual([
+        `[sr] a test: ${note}`,
+      ]);
+    } finally {
+      log.mockRestore();
+    }
+  });
+
+  test("it fails twice: the test fails, naming both, the second error as the cause, and there is no third start", async () => {
+    const log = quiet();
+    try {
+      const second = SEEN();
+      const { error, calls } = await retried([SEEN(), second, undefined]);
+      expect(calls).toHaveLength(2);
+      expect(error?.message).toMatch(
+        /^start: guidepup's start\(\) threw "VoiceOver cannot be started ← VoiceOver cannot be started ← SystemError: spawnSync \/usr\/bin\/osascript ETIMEDOUT" after \d+\.\d s, and again on its one retry: threw "VoiceOver cannot be started ← VoiceOver cannot be started ← SystemError: spawnSync \/usr\/bin\/osascript ETIMEDOUT" after \d+\.\d s \(first \d+\.\d s, pause 0\.02 s, retry \d+\.\d s\)$/,
+      );
+      expect(error?.cause).toBe(second);
+      // What is thrown is not the error retried, so nothing retries it again.
+      expect(startTimedOut(error)).toBe(false);
+      expect(log.mock.calls.map((c) => String(c[0]))).toEqual([
+        `[sr] a test: ${error?.message}`,
+      ]);
+    } finally {
+      log.mockRestore();
+    }
+  });
+
+  test("the retry never ends: the test fails within its bound", async () => {
+    const log = quiet();
+    try {
+      const { error, calls, ms } = await retried([SEEN(), "hang"]);
+      expect(calls).toHaveLength(2);
+      expect(ms).toBeLessThan(2000);
+      expect(error?.message).toContain(
+        "and again on its one retry: did not end within 0.05 s",
+      );
+    } finally {
+      log.mockRestore();
+    }
+  });
+
+  test("the retry throws another error: the test fails, naming both", async () => {
+    const log = quiet();
+    try {
+      const other = new Error("VoiceOver is already running");
+      const { error, calls } = await retried([SEEN(), other]);
+      expect(calls).toHaveLength(2);
+      expect(error?.message).toContain(
+        'and again on its one retry: threw "VoiceOver is already running"',
+      );
+      expect(error?.cause).toBe(other);
+    } finally {
+      log.mockRestore();
+    }
+  });
+
+  test("any other start error is thrown on, unchanged, with no retry and no line", async () => {
+    const log = quiet();
+    try {
+      for (const e of [
+        new Error(CANNOT_START),
+        new Error(CANNOT_START, { cause: new Error("Timed out waiting.") }),
+        new Error("VoiceOver is not supported"),
+        osascript(),
+      ]) {
+        const { error, calls } = await retried([e, undefined]);
+        expect(error).toBe(e);
+        expect(calls).toHaveLength(1);
+      }
+      expect(log).not.toHaveBeenCalled();
+    } finally {
+      log.mockRestore();
+    }
+  });
+
+  test("under NVDA, Orca or a dry run the same error is thrown on, with no retry", async () => {
+    for (const reader of ["nvda", "orca", "dry"]) {
+      const e = SEEN();
+      const { error, calls } = await retried([e, undefined], reader);
+      expect(error).toBe(e);
+      expect(calls).toHaveLength(1);
+    }
+  });
+
+  test("the bounds: a first start, the pause and a bounded retry fit inside the suite's 5-minute timeout", () => {
+    expect(START_PAUSE_MS).toBe(5_000);
+    expect(START_RETRY_MS).toBe(60_000);
+    // guidepup's own start: two attempts of about 5 s of osascript each
+    // (READ: the failures took 12.1 s); a minute is generous.
+    expect(60_000 + START_PAUSE_MS + START_RETRY_MS).toBeLessThan(5 * 60_000);
+  });
+
+  test("onceWrapped: the first call goes to the wrapper, the next to the original; restore leaves the object as it was", async () => {
+    class Reader {
+      async start(o: string) {
+        return `original ${o}`;
+      }
+    }
+    const r = new Reader();
+    const restore = onceWrapped(
+      r,
+      "start",
+      (original) => async (o: string) => `wrapped ${await original.call(r, o)}`,
+    );
+    expect(Object.hasOwn(r, "start")).toBe(true);
+    expect(await r.start("a")).toBe("wrapped original a");
+    expect(await r.start("b")).toBe("original b");
+    expect(Object.hasOwn(r, "start")).toBe(false);
+    restore();
+    expect(Object.hasOwn(r, "start")).toBe(false);
+    const unused = onceWrapped(r, "start", () => async () => "wrapped");
+    unused();
+    expect(await r.start("c")).toBe("original c");
+    expect(Object.hasOwn(r, "start")).toBe(false);
+  });
+
+  test("guidepup's fixture and the suite share one guidepup: @guidepup/playwright resolves the same @guidepup/guidepup", () => {
+    const ours = require.resolve("@guidepup/guidepup");
+    const theirs = require.resolve("@guidepup/guidepup", {
+      paths: [path.dirname(require.resolve("@guidepup/playwright"))],
+    });
+    expect(theirs).toBe(ours);
   });
 });
