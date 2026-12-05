@@ -11,6 +11,11 @@
 #   gh workflow run matrix.yml --ref release/0.13.0 -f probe=019f
 # It skips checks, browsers and perf, has its own concurrency group, and
 # never qualifies for the release check (its event and its title).
+# 022as: VoiceOver's attempts are recorded (tests/sr/record.ts). What the
+# recording itself changes is measured by a full dispatch of the same
+# commit with it off, the owner's to start (roadmap §6 Q9):
+#   gh workflow run matrix.yml --ref release/0.13.0 -f record=off
+# It shares the push run's concurrency group, so it waits for that run.
 name: matrix
 run-name: ${{ inputs.mutate && format('matrix (mutation {0})', inputs.set) || inputs.probe && inputs.probe != 'none' && format('matrix (probe {0})', inputs.probe) || 'matrix' }}
 
@@ -35,6 +40,11 @@ on:
         type: choice
         options: [none, "019f"]
         default: none
+      record:
+        description: "Record VoiceOver's attempts: auto (all on a probe run, failed otherwise), off, failed or all"
+        type: choice
+        options: [auto, "off", failed, all]
+        default: auto
 
 permissions:
   contents: read
@@ -259,6 +269,9 @@ jobs:
           defaults read com.apple.dock | grep wvous || true
       - run: bun run sr:install
       - run: bun --bun playwright install ${{ matrix.browser }}
+      # 022as: the display the clips are taken from (1024x768 on run 10's
+      # runner, smaller than the suite's 1440x900 viewport).
+      - run: system_profiler SPDisplaysDataType || true
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: site
@@ -275,7 +288,13 @@ jobs:
           MUTATION_SET: ${{ inputs.set }}
           # 022ag: a probe set loads only its probe file (playwright.sr.config.ts).
           SR_PROBE: ${{ inputs.probe }}
+          # 022as: a clip per attempt (tests/sr/record.ts), kept for a failed
+          # attempt or a retry; on a probe run, for every attempt. The review's
+          # finding 2: a dispatch's record input may say otherwise (off, to
+          # measure what recording itself changes).
+          SR_RECORD: ${{ (!inputs.record || inputs.record == 'auto') && (inputs.probe && inputs.probe != 'none' && 'all' || 'failed') || inputs.record }}
           PLAYWRIGHT_BLOB_OUTPUT_NAME: report-voiceover-${{ matrix.browser }}-${{ matrix.shard }}.zip
+      # 022as: the clips stay out of this artifact, which report downloads.
       - if: ${{ always() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -283,8 +302,19 @@ jobs:
           path: |
             blob-report/
             test-results/
+            !test-results/**/voiceover.mp4
             recordings/
           retention-days: 14
+      # 022as: the clips and their times, in their own artifact.
+      - if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: video-voiceover-${{ matrix.browser }}-${{ matrix.shard }}
+          path: |
+            test-results/**/voiceover.mp4
+            test-results/**/recording.json
+          retention-days: 14
+          if-no-files-found: ignore
 
   nvda:
     needs: build

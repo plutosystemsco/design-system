@@ -7,7 +7,11 @@
  *   default, missed them: one reason `019`'s pass rested on the owner's ear);
  * - the fault ledger's automatic fixture, by reader and browser;
  * - `sr`, the windows, the sentinel and the judging, with each test's
- *   phrases and faults attached as `phrases.json` and `faults.json`.
+ *   phrases and faults attached as `phrases.json` and `faults.json`;
+ * - 022as: `recording`, an automatic fixture that records the screen
+ *   around each attempt under VoiceOver (`record.ts`), and keeps the clip
+ *   and its `recording.json` for a failed attempt, a retry, or every
+ *   attempt on a probe run.
  *
  * Every test declares `item`, `rules` and `hears` statically, through
  * `declared()` in its details. None is added at run time.
@@ -25,6 +29,15 @@ import { LEDGER } from "../fault-ledger.ts";
 import { ledgerFixture, type LedgerLine } from "../ledger.ts";
 import { mutationLines, PAIRS, type Expected } from "./mutations/derive.ts";
 import { reader } from "./reader.ts";
+import {
+  ATTEMPT_MS,
+  captionPanel,
+  finishAttempt,
+  recordMode,
+  recordSource,
+  startAttempt,
+  type Attempt,
+} from "./record.ts";
 import type { RuleId } from "./rules.ts";
 import { appears, READY, Sr } from "./sr.ts";
 
@@ -116,7 +129,39 @@ if (READER === "orca") {
         flat[name] ??= command;
 }
 
-export const test = screenReaderTest.extend<{ ledger: void; sr: Sr }>({
+/**
+ * 022as: which attempts are recorded (`SR_RECORD`; only under VoiceOver on
+ * macOS, or a dry run that asks), and from what: the screen, or, locally,
+ * ffmpeg's test pattern (`SR_RECORD_SOURCE=pattern`).
+ */
+const RECORD = recordMode(process.env, READER);
+const SOURCE = RECORD === "off" ? "screen" : recordSource(process.env);
+
+export const test = screenReaderTest.extend<{
+  recording: Attempt | null;
+  ledger: void;
+  sr: Sr;
+}>({
+  // 022as: automatic, so it is set up before guidepup's `screenReader`
+  // starts VoiceOver and torn down after it stops; the clip holds the
+  // reader's start, the test and its teardown. It never changes a verdict:
+  // whatever fails here prints a line, and the test goes on.
+  recording: [
+    async ({}: object, use: (a: Attempt | null) => Promise<void>, info) => {
+      const options = {
+        mode: RECORD,
+        source: SOURCE,
+        audio: !!process.env.CI,
+      } as const;
+      const attempt = await startAttempt(info, options);
+      await use(attempt);
+      if (attempt) await finishAttempt(attempt, info, options);
+    },
+    // The review's finding 4: its own time slot, so a teardown before it
+    // that uses up the test's time (guidepup's `stop()`, say) cannot skip
+    // the clip's stop.
+    { auto: true, timeout: ATTEMPT_MS },
+  ],
   // 022q decision 2, amended after the change review (finding 1): NVDA
   // reports a mode change by a sound while `passThroughAudioIndication` is
   // on, its default. guidepup's NVDA `start()` merges `settings` into the
@@ -142,12 +187,23 @@ export const test = screenReaderTest.extend<{ ledger: void; sr: Sr }>({
     [...LEDGER, ...MUTATION_LINES],
   ),
   // 022ad: a restart of VoiceOver inside `open()` starts it as this fixture did.
-  sr: async ({ page, screenReader, screenReaderStartOptions }, use, info) => {
+  sr: async (
+    { page, screenReader, screenReaderStartOptions, recording },
+    use,
+    info,
+  ) => {
     const sr = new Sr(page, screenReader, info, {
       reader: READER,
       dry: DRY,
       start: screenReaderStartOptions,
     });
+    if (recording) {
+      // 022as: the windows' times go into the clip's recording.json, and,
+      // once VoiceOver is up, the caption panel is read and turned on.
+      recording.times = sr.times;
+      if (READER === "voiceover" && !DRY)
+        recording.captionPanel = await captionPanel();
+    }
     await use(sr);
     await info.attach("phrases.json", {
       body: JSON.stringify(
