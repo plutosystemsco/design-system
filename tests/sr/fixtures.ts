@@ -7,7 +7,11 @@
  *   default, missed them: one reason `019`'s pass rested on the owner's ear);
  * - the fault ledger's automatic fixture, by reader and browser;
  * - `sr`, the windows, the sentinel and the judging, with each test's
- *   phrases and faults attached as `phrases.json` and `faults.json`.
+ *   phrases and faults attached as `phrases.json` and `faults.json`;
+ * - 022as: `recording`, an automatic fixture that records the screen
+ *   around each attempt under VoiceOver (`record.ts`), and keeps the clip
+ *   and its `recording.json` for a failed attempt, a retry, or every
+ *   attempt on a probe run.
  *
  * Every test declares `item`, `rules` and `hears` statically, through
  * `declared()` in its details. None is added at run time.
@@ -19,12 +23,26 @@ import {
 import { orcaKeyCodeCommands } from "@guidepup/guidepup";
 import type { TestDetails } from "@playwright/test";
 import { expect } from "@playwright/test";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { LEDGER } from "../fault-ledger.ts";
 import { ledgerFixture, type LedgerLine } from "../ledger.ts";
 import { mutationLines, PAIRS, type Expected } from "./mutations/derive.ts";
 import { reader } from "./reader.ts";
+import {
+  captionPanel,
+  CLIP,
+  ffmpegArgs,
+  keepReason,
+  recordingJson,
+  recordMode,
+  recordSource,
+  startRecording,
+  TIMES,
+  type CaptionPanel,
+  type Recording,
+  type WindowTime,
+} from "./record.ts";
 import type { RuleId } from "./rules.ts";
 import { appears, READY, Sr } from "./sr.ts";
 
@@ -116,7 +134,86 @@ if (READER === "orca") {
         flat[name] ??= command;
 }
 
-export const test = screenReaderTest.extend<{ ledger: void; sr: Sr }>({
+/**
+ * 022as: which attempts are recorded (`SR_RECORD`; only under VoiceOver on
+ * macOS, or a dry run that asks), and from what: the screen, or, locally,
+ * ffmpeg's test pattern (`SR_RECORD_SOURCE=pattern`).
+ */
+const RECORD = recordMode(process.env, READER);
+const SOURCE = RECORD === "off" ? "screen" : recordSource(process.env);
+
+/** One attempt's recording, and what `sr` adds to its `recording.json`. */
+type Clip = {
+  recording: Recording;
+  times: WindowTime[];
+  captionPanel: CaptionPanel | null;
+};
+
+export const test = screenReaderTest.extend<{
+  recording: Clip | null;
+  ledger: void;
+  sr: Sr;
+}>({
+  // 022as: automatic, so it is set up before guidepup's `screenReader`
+  // starts VoiceOver and torn down after it stops; the clip holds the
+  // reader's start, the test and its teardown. It never changes a verdict:
+  // whatever fails here prints a line, and the test goes on.
+  recording: [
+    async ({}: object, use: (c: Clip | null) => Promise<void>, info) => {
+      if (RECORD === "off") return use(null);
+      const out = info.outputPath(CLIP);
+      const who = `${info.titlePath.slice(1).join(" › ")}, attempt ${info.retry + 1}`;
+      const said = (e: unknown) =>
+        console.log(
+          `[sr:record] ${e instanceof Error ? e.message : String(e)} (${who})`,
+        );
+      let recording: Recording;
+      try {
+        recording = await startRecording({
+          args: ffmpegArgs(out, { audio: !!process.env.CI, source: SOURCE }),
+          out,
+          log: (line) => console.log(`${line} (${who})`),
+        });
+      } catch (e) {
+        said(e);
+        return use(null);
+      }
+      const clip: Clip = { recording, times: [], captionPanel: null };
+      await use(clip);
+      try {
+        const stopped = await recording.stop();
+        const kept = keepReason(RECORD, info.status, info.retry);
+        if (!kept) {
+          rmSync(out, { force: true });
+          return;
+        }
+        const made = existsSync(out);
+        const body = JSON.stringify(
+          recordingJson({
+            clip: made ? CLIP : null,
+            kept,
+            recording,
+            stopped,
+            viewport: info.project.use.viewport ?? null,
+            captionPanel: clip.captionPanel,
+            windows: clip.times,
+          }),
+          null,
+          2,
+        );
+        writeFileSync(info.outputPath(TIMES), body);
+        await info.attach(TIMES, { body, contentType: "application/json" });
+        console.log(
+          made
+            ? `[sr:record] kept (${kept}): ${out}`
+            : `[sr:record] no clip; its ${TIMES} kept (${kept}): ${info.outputPath(TIMES)}`,
+        );
+      } catch (e) {
+        said(e);
+      }
+    },
+    { auto: true },
+  ],
   // 022q decision 2, amended after the change review (finding 1): NVDA
   // reports a mode change by a sound while `passThroughAudioIndication` is
   // on, its default. guidepup's NVDA `start()` merges `settings` into the
@@ -142,12 +239,23 @@ export const test = screenReaderTest.extend<{ ledger: void; sr: Sr }>({
     [...LEDGER, ...MUTATION_LINES],
   ),
   // 022ad: a restart of VoiceOver inside `open()` starts it as this fixture did.
-  sr: async ({ page, screenReader, screenReaderStartOptions }, use, info) => {
+  sr: async (
+    { page, screenReader, screenReaderStartOptions, recording },
+    use,
+    info,
+  ) => {
     const sr = new Sr(page, screenReader, info, {
       reader: READER,
       dry: DRY,
       start: screenReaderStartOptions,
     });
+    if (recording) {
+      // 022as: the windows' times go into the clip's recording.json, and,
+      // once VoiceOver is up, the caption panel is read and turned on.
+      recording.times = sr.times;
+      if (READER === "voiceover" && !DRY)
+        recording.captionPanel = await captionPanel();
+    }
     await use(sr);
     await info.attach("phrases.json", {
       body: JSON.stringify(

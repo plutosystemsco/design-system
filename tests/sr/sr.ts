@@ -10,6 +10,7 @@ import type { ScreenReaderPlaywright } from "@guidepup/playwright";
 import type { Locator, Page, TestInfo } from "@playwright/test";
 import { expect } from "@playwright/test";
 import { layCover, liftCover } from "./cover.ts";
+import type { WindowTime } from "./record.ts";
 import {
   AFTER_MS,
   BEFORE_MS,
@@ -164,6 +165,12 @@ export type SrOptions = {
 export class Sr {
   readonly windows: Record<string, string[]> = {};
   readonly faults: Fault[] = [];
+  /**
+   * 022as: each window's wall times, in order, for `recording.json`, so a
+   * reader of the attempt's clip seeks straight to it. A window that throws
+   * is still timed.
+   */
+  readonly times: WindowTime[] = [];
 
   constructor(
     readonly page: Page,
@@ -489,6 +496,7 @@ export class Sr {
       throw e;
     } finally {
       this.inWindow = false;
+      this.times.push({ name, start, end: Date.now() });
     }
     if (this.options.dry) phrases = [];
     this.windows[name] = phrases;
@@ -625,9 +633,15 @@ export class Sr {
     await this.reader.clearSpokenPhraseLog();
     if (this.options.reader === "voiceover")
       await this.reader.clearItemTextLog();
-    for (let i = 0; i < n; i++) await this.reader.next();
-    await this.page.waitForTimeout(this.options.dry ? 100 : 1000);
-    const phrases = this.options.dry ? [] : await this.reader.spokenPhraseLog();
+    const start = Date.now();
+    let phrases: string[];
+    try {
+      for (let i = 0; i < n; i++) await this.reader.next();
+      await this.page.waitForTimeout(this.options.dry ? 100 : 1000);
+      phrases = this.options.dry ? [] : await this.reader.spokenPhraseLog();
+    } finally {
+      this.times.push({ name, start, end: Date.now() });
+    }
     this.windows[name] = phrases;
     await this.itemText(name);
     if (
@@ -638,9 +652,18 @@ export class Sr {
       await this.reader.clearSpokenPhraseLog();
       if (this.options.reader === "voiceover")
         await this.reader.clearItemTextLog();
-      await this.reader.previous();
-      await this.page.waitForTimeout(1000);
-      this.back = [...(await this.reader.spokenPhraseLog())];
+      const back = Date.now();
+      try {
+        await this.reader.previous();
+        await this.page.waitForTimeout(1000);
+        this.back = [...(await this.reader.spokenPhraseLog())];
+      } finally {
+        this.times.push({
+          name: `${name}: back`,
+          start: back,
+          end: Date.now(),
+        });
+      }
       this.windows[`${name}: back`] = this.back;
       await this.itemText(`${name}: back`);
     }

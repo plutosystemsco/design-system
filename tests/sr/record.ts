@@ -1,0 +1,451 @@
+/**
+ * 022as: VoiceOver's tests recorded, one clip per test attempt.
+ *
+ * `@guidepup/setup`'s `--macos-record` stops when its `setup()` returns, so
+ * no test was ever recorded (the memo, `context/research/
+ * 2026-12-04-voiceovers-tests-recorded.md`, §1). Here the suite's own
+ * fixture (`fixtures.ts`) spawns the ffmpeg binary `022i` fetches and checks
+ * by hash, `node_modules/ffmpeg-static/ffmpeg`, around each attempt: before
+ * guidepup starts VoiceOver, until after it stops. It imports neither
+ * `ffmpeg-static` nor `@guidepup/record`, so no package is added.
+ *
+ * A recording is evidence and never a verdict. A missing binary, an ffmpeg
+ * that exits, a first frame that never comes, a stop that needs a signal:
+ * each prints one `[sr:record]` line and a note in `recording.json`, and
+ * the test goes on as before.
+ *
+ * This module imports only Node's `child_process`, `fs` and `path`, so the
+ * unit tests load it alone.
+ */
+import { spawn, type ChildProcess } from "node:child_process";
+import { existsSync, mkdirSync, rmSync } from "node:fs";
+import path from "node:path";
+
+/** `SR_RECORD`: nothing, failed attempts and retries, or every attempt. */
+export const RECORD_MODES = ["off", "failed", "all"] as const;
+export type RecordMode = (typeof RECORD_MODES)[number];
+
+/** The clip's name in the attempt's output folder. */
+export const CLIP = "voiceover.mp4";
+/** Its times, beside it. */
+export const TIMES = "recording.json";
+
+/** The binary `022i`'s step fetches, and checks by SHA-256. */
+export const FFMPEG = path.resolve(
+  import.meta.dirname,
+  "..",
+  "..",
+  "node_modules",
+  "ffmpeg-static",
+  "ffmpeg",
+);
+
+/** The memo's §2.2: a frame every 33 ms shows any phrase the panel holds longer. */
+export const FPS = 30;
+/** 022aa: the wait for ffmpeg's first frame. */
+export const FIRST_FRAME_MS = 10_000;
+/** `q`, then SIGTERM, then SIGKILL: 30 s in all, as `@guidepup/record`'s stages. */
+export const STOP_MS = { quit: 20_000, term: 5_000, kill: 5_000 };
+/**
+ * A clip stops itself at 15 minutes, so an ffmpeg left by a dead worker
+ * stops too. The longest test, the chart's walk, is bounded at 8.
+ */
+export const MAX_SECONDS = 900;
+/** The pattern's size: the runner's display (the memo, §1). */
+const PATTERN = "1024x768";
+
+/**
+ * Which attempts this run records. Only on macOS, under VoiceOver, or in a
+ * local dry run that asks (`SR_DRY=1 SR_RECORD=all`), so the fixture can be
+ * seen working without a reader. NVDA and Orca never record. An unknown
+ * value throws, so a typo fails the job, not silently records nothing.
+ */
+export function recordMode(
+  env: Record<string, string | undefined>,
+  reader: string,
+  platform: string = process.platform,
+): RecordMode {
+  const given = env.SR_RECORD ?? "";
+  const mode = given === "" ? "off" : given;
+  if (!(RECORD_MODES as readonly string[]).includes(mode))
+    throw new Error(
+      `SR_RECORD must be one of ${RECORD_MODES.join(", ")}, not ${JSON.stringify(given)}`,
+    );
+  if (platform !== "darwin") return "off";
+  if (reader !== "voiceover" && reader !== "dry") return "off";
+  return mode as RecordMode;
+}
+
+/**
+ * What is recorded: the screen, or, locally only, ffmpeg's own test
+ * pattern (`SR_RECORD_SOURCE=pattern`), so the fixture's keep rule and its
+ * times can be seen on a Mac that refuses screen capture to a script.
+ */
+export function recordSource(
+  env: Record<string, string | undefined>,
+): "screen" | "pattern" {
+  const given = env.SR_RECORD_SOURCE ?? "";
+  if (given === "") return "screen";
+  if (given !== "pattern")
+    throw new Error(
+      `SR_RECORD_SOURCE must be "pattern" or unset, not ${JSON.stringify(given)}`,
+    );
+  if (env.CI)
+    throw new Error("SR_RECORD_SOURCE is local only; CI records the screen");
+  return "pattern";
+}
+
+/**
+ * ffmpeg's arguments: `@guidepup/record`'s macOS ones (which ran on the
+ * runner, the memo's §1), at 30 fps not 60, into a fragmented MP4 that
+ * plays even if ffmpeg is killed, capped at `MAX_SECONDS`. Audio is the
+ * default input, in CI only: the memo found it silent there, and the
+ * first run measures it again; a local run never records a room.
+ */
+export function ffmpegArgs(
+  out: string,
+  { audio, source }: { audio: boolean; source: "screen" | "pattern" },
+): string[] {
+  const input =
+    source === "pattern"
+      ? // `-re`: at the wall clock's pace, as a screen is, not as fast as it encodes.
+        ["-re", "-f", "lavfi", "-i", `testsrc=size=${PATTERN}:rate=${FPS}`]
+      : [
+          "-f",
+          "avfoundation",
+          "-framerate",
+          String(FPS),
+          "-pixel_format",
+          "uyvy422",
+          "-capture_cursor",
+          "1",
+          "-capture_mouse_clicks",
+          "1",
+          "-i",
+          `Capture screen 0:${audio ? "default" : "none"}`,
+        ];
+  return [
+    "-hide_banner",
+    "-y",
+    "-stats_period",
+    "0.1",
+    ...input,
+    "-t",
+    String(MAX_SECONDS),
+    "-pix_fmt",
+    "yuv420p",
+    "-vcodec",
+    "mpeg4",
+    "-movflags",
+    "+frag_keyframe+empty_moov",
+    out,
+  ];
+}
+
+/** An attempt's outcome, as Playwright's `testInfo.status` gives it. */
+export type Status =
+  "passed" | "failed" | "timedOut" | "skipped" | "interrupted";
+
+/**
+ * Why a clip is kept, or null to delete it. Kept: an attempt that did not
+ * pass (a ledgered test's expected failure too: the clip is its line's
+ * evidence); a retry, so a flaky test's failing and passing attempts sit
+ * side by side; every attempt under `all`, a probe run's setting.
+ */
+export function keepReason(
+  mode: RecordMode,
+  status: Status | undefined,
+  retry: number,
+): "failed" | "retry" | "all" | null {
+  if (mode === "off") return null;
+  if (status === "failed" || status === "timedOut" || status === "interrupted")
+    return "failed";
+  if (retry > 0) return "retry";
+  if (mode === "all") return "all";
+  return null;
+}
+
+export type Size = { width: number; height: number };
+
+/** How the stop ended: by which step, or not at all. */
+export type Stopped = {
+  by: "q" | "SIGTERM" | "SIGKILL" | "exited" | "stuck" | "never started";
+  code: number | null;
+  signal: string | null;
+};
+
+/** One attempt's recording, from its spawn. */
+export type Recording = {
+  started: boolean;
+  spawnedAt: number;
+  /** The wall time ffmpeg reported its first frame, or null if none came. */
+  firstFrameAt: number | null;
+  /** The input's size, read from ffmpeg's stream line: the display. */
+  display: Size | null;
+  notes: string[];
+  stop(ms?: typeof STOP_MS): Promise<Stopped>;
+};
+
+/** A frame count above 0 on ffmpeg's stats line. */
+const FRAME = /frame=\s*([1-9]\d*)/;
+/** The first input's first video stream: its size, in pixels. */
+const SIZE =
+  /Input #0[\s\S]*?Stream #0:\d+[^\n]*?Video:[^\n]*?\b(\d{2,5})x(\d{2,5})\b/;
+/** How much of ffmpeg's stderr is kept: the head (its header), and its last lines. */
+const HEAD = 8_000;
+const TAIL = 2_000;
+
+const secs = (ms: number) => `${ms / 1000} s`;
+
+/**
+ * Spawn ffmpeg, and wait for its first frame, bounded by `firstFrameMs`. It
+ * resolves when a frame comes, when ffmpeg exits, or when the bound ends,
+ * and never rejects. The caller acts on, and stops, whatever it returns.
+ */
+export async function startRecording({
+  ffmpeg = FFMPEG,
+  args,
+  out,
+  firstFrameMs = FIRST_FRAME_MS,
+  log = (line: string) => console.log(line),
+}: {
+  ffmpeg?: string;
+  args: string[];
+  out: string;
+  firstFrameMs?: number;
+  log?: (line: string) => void;
+}): Promise<Recording> {
+  const notes: string[] = [];
+  const note = (n: string) => {
+    notes.push(n);
+    log(`[sr:record] ${n}`);
+  };
+  const spawnedAt = Date.now();
+  if (!existsSync(ffmpeg)) {
+    note(`ffmpeg not found at ${ffmpeg}`);
+    return {
+      started: false,
+      spawnedAt,
+      firstFrameAt: null,
+      display: null,
+      notes,
+      stop: async () => ({ by: "never started", code: null, signal: null }),
+    };
+  }
+  mkdirSync(path.dirname(out), { recursive: true });
+  rmSync(out, { force: true });
+  const child: ChildProcess = spawn(ffmpeg, args, {
+    stdio: ["pipe", "ignore", "pipe"],
+  });
+  const rec: Recording = {
+    started: true,
+    spawnedAt,
+    firstFrameAt: null,
+    display: null,
+    notes,
+    stop: (ms) => stop(ms),
+  };
+  let head = "";
+  let tail = "";
+  let exit: { code: number | null; signal: string | null } | null = null;
+  const closed = new Promise<void>((resolve) => {
+    child.once("close", (code, signal) => {
+      exit = { code, signal };
+      resolve();
+    });
+    child.once("error", (e) => {
+      exit ??= { code: null, signal: null };
+      tail += `\n${e.message}`;
+      resolve();
+    });
+  });
+  const lastLine = () =>
+    (head + tail)
+      .split(/[\r\n]+/)
+      .map((l) => l.trim())
+      .filter(Boolean)
+      .at(-1) ?? "";
+  // Errors on stdin (ffmpeg gone before `q`) are not the test's.
+  child.stdin?.on("error", () => undefined);
+
+  let framed: () => void = () => undefined;
+  const firstFrame = new Promise<void>((resolve) => (framed = resolve));
+  // The end of the last chunk, so a stats line split across two is still read.
+  let carry = "";
+  child.stderr?.setEncoding("utf8");
+  child.stderr?.on("data", (chunk: string) => {
+    if (head.length < HEAD) head += chunk;
+    else tail = (tail + chunk).slice(-TAIL);
+    if (rec.display === null) {
+      const m = SIZE.exec(head);
+      if (m) rec.display = { width: Number(m[1]), height: Number(m[2]) };
+    }
+    const seen = carry + chunk;
+    carry = seen.slice(-32);
+    if (rec.firstFrameAt === null && FRAME.test(seen)) {
+      rec.firstFrameAt = Date.now();
+      framed();
+    }
+  });
+
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const ended = await Promise.race([
+    firstFrame.then(() => "frame" as const),
+    closed.then(() => "exited" as const),
+    new Promise<"late">((resolve) => {
+      timer = setTimeout(() => resolve("late"), firstFrameMs);
+    }),
+  ]);
+  clearTimeout(timer);
+  if (ended === "late") note(`no frame within ${secs(firstFrameMs)}`);
+  if (ended === "exited") {
+    const e = exit as { code: number | null; signal: string | null } | null;
+    note(
+      `ffmpeg exited (${e?.signal ? `signal ${e.signal}` : `code ${e?.code}`}) before its first frame: ${lastLine()}`,
+    );
+  }
+
+  /** Resolve within `ms` if ffmpeg closes, else false. */
+  const closesWithin = async (ms: number) => {
+    let t: ReturnType<typeof setTimeout> | undefined;
+    const done = await Promise.race([
+      closed.then(() => true),
+      new Promise<boolean>((resolve) => {
+        t = setTimeout(() => resolve(false), ms);
+      }),
+    ]);
+    clearTimeout(t);
+    return done;
+  };
+
+  let stopping: Promise<Stopped> | undefined;
+  function stop(ms = STOP_MS): Promise<Stopped> {
+    stopping ??= (async (): Promise<Stopped> => {
+      const result = (by: Stopped["by"]): Stopped => {
+        const e = exit as { code: number | null; signal: string | null } | null;
+        return { by, code: e?.code ?? null, signal: e?.signal ?? null };
+      };
+      if (exit) return result("exited");
+      child.stdin?.end("q");
+      if (await closesWithin(ms.quit)) return result("q");
+      note(`ffmpeg ignored q for ${secs(ms.quit)}; sent SIGTERM`);
+      child.kill("SIGTERM");
+      if (await closesWithin(ms.term)) return result("SIGTERM");
+      note(`ffmpeg ignored SIGTERM for ${secs(ms.term)}; sent SIGKILL`);
+      child.kill("SIGKILL");
+      if (await closesWithin(ms.kill)) return result("SIGKILL");
+      note(`ffmpeg did not close within ${secs(ms.kill)} of SIGKILL`);
+      return result("stuck");
+    })();
+    return stopping;
+  }
+
+  return rec;
+}
+
+/** A window's wall times, as `Sr.times` holds them. */
+export type WindowTime = { name: string; start: number; end: number };
+
+/** The caption panel as found, or why it could not be read. */
+export type CaptionPanel =
+  { enabled: boolean; set: boolean } | { error: string };
+
+/**
+ * `recording.json`: what a reader of the clip needs to seek straight to a
+ * window. Times are milliseconds from the first frame, or, if none came,
+ * from ffmpeg's spawn, and it says which.
+ */
+export function recordingJson({
+  clip = CLIP,
+  kept,
+  recording,
+  stopped,
+  viewport,
+  captionPanel,
+  windows,
+}: {
+  /** The clip's name, or null when ffmpeg wrote none. */
+  clip?: string | null;
+  kept: string;
+  recording: Pick<
+    Recording,
+    "spawnedAt" | "firstFrameAt" | "display" | "notes"
+  >;
+  stopped: Stopped;
+  viewport: Size | null;
+  captionPanel: CaptionPanel | null;
+  windows: WindowTime[];
+}): object {
+  const zero = recording.firstFrameAt ?? recording.spawnedAt;
+  return {
+    clip,
+    kept,
+    fps: FPS,
+    firstFrameAt:
+      recording.firstFrameAt === null
+        ? null
+        : new Date(recording.firstFrameAt).toISOString(),
+    timesFrom:
+      recording.firstFrameAt === null ? "ffmpeg's spawn" : "first frame",
+    display: recording.display,
+    viewport,
+    captionPanel,
+    stopped,
+    notes: recording.notes,
+    windows: windows.map((w) => ({
+      name: w.name,
+      startMs: w.start - zero,
+      endMs: w.end - zero,
+    })),
+  };
+}
+
+/** Run one AppleScript, bounded; resolve its output, trimmed. */
+function osascript(script: string, ms = 5_000): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const child = spawn("/usr/bin/osascript", ["-e", script], {
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    let out = "";
+    let err = "";
+    child.stdout.setEncoding("utf8").on("data", (c: string) => (out += c));
+    child.stderr.setEncoding("utf8").on("data", (c: string) => (err += c));
+    const timer = setTimeout(() => {
+      child.kill("SIGKILL");
+      reject(new Error(`osascript did not end within ${secs(ms)}`));
+    }, ms);
+    child.once("error", (e) => {
+      clearTimeout(timer);
+      reject(e);
+    });
+    child.once("close", (code) => {
+      clearTimeout(timer);
+      if (code === 0) resolve(out.trim());
+      else reject(new Error(err.trim() || `osascript exited ${code}`));
+    });
+  });
+}
+
+/**
+ * The caption panel, through VoiceOver's own scripting dictionary
+ * (`VoiceOver.sdef`: `caption window`, `enabled`, read and write). Read
+ * once VoiceOver is up; set to true if it was false. What was found is
+ * recorded. An error is recorded, never thrown.
+ */
+export async function captionPanel(
+  run: (script: string) => Promise<string> = osascript,
+): Promise<CaptionPanel> {
+  try {
+    const found = await run(
+      'tell application "VoiceOver" to return enabled of caption window',
+    );
+    const enabled = found === "true";
+    if (!enabled)
+      await run(
+        'tell application "VoiceOver" to set enabled of caption window to true',
+      );
+    return { enabled, set: !enabled };
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : String(e) };
+  }
+}

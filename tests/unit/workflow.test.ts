@@ -447,6 +447,85 @@ describe("022ag: a probe run", () => {
   });
 });
 
+describe("022as: VoiceOver's tests recorded", () => {
+  const vo = () => steps(wf.jobs.voiceover!);
+  const testAt = (j: Job) =>
+    steps(j).findIndex((x) => (x.run ?? "").includes("test:sr"));
+  const uploads = (j: Job) =>
+    steps(j).filter((x) => x.uses?.startsWith("actions/upload-artifact@"));
+  const paths = (s: { with?: Record<string, unknown> }) =>
+    String(s.with?.path ?? "")
+      .split("\n")
+      .map((l) => l.trim())
+      .filter(Boolean);
+  const VIDEO = "video-voiceover-${{ matrix.browser }}-${{ matrix.shard }}";
+
+  test("the VoiceOver test step records failed attempts on a push, every attempt on a probe run; NVDA's records nothing", () => {
+    const s = vo()[testAt(wf.jobs.voiceover!)]!;
+    expect(s.env?.SR_RECORD).toBe(
+      "${{ inputs.probe && inputs.probe != 'none' && 'all' || 'failed' }}",
+    );
+    const n = steps(wf.jobs.nvda!)[testAt(wf.jobs.nvda!)]!;
+    expect(n.env?.SR_RECORD).toBeUndefined();
+  });
+
+  test("the display is printed before the tests; not on NVDA", () => {
+    const at = vo().findIndex((x) =>
+      (x.run ?? "").includes("system_profiler SPDisplaysDataType"),
+    );
+    expect(at).toBeGreaterThanOrEqual(0);
+    expect(at).toBeLessThan(testAt(wf.jobs.voiceover!));
+    expect(vo()[at]!.run).toContain("|| true");
+    expect(runs(wf.jobs.nvda!).some((x) => x.includes("system_profiler"))).toBe(
+      false,
+    );
+  });
+
+  test("the sr- artifact leaves the clips out, so report never downloads them", () => {
+    const sr = uploads(wf.jobs.voiceover!).find((s) =>
+      String(s.with?.name).startsWith("sr-voiceover-"),
+    )!;
+    expect(paths(sr)).toEqual([
+      "blob-report/",
+      "test-results/",
+      "!test-results/**/voiceover.mp4",
+      "recordings/",
+    ]);
+  });
+
+  test("the clips and their times upload as their own artifact, after the tests, on every outcome, for 14 days", () => {
+    const all = uploads(wf.jobs.voiceover!);
+    const video = all.filter((s) => s.with?.name === VIDEO);
+    expect(video).toHaveLength(1);
+    const v = video[0]!;
+    expect(v.if).toBe("${{ always() }}");
+    expect(paths(v)).toEqual([
+      "test-results/**/voiceover.mp4",
+      "test-results/**/recording.json",
+    ]);
+    expect(v.with?.["retention-days"]).toBe(14);
+    expect(v.with?.["if-no-files-found"]).toBe("ignore");
+    expect(vo().indexOf(v)).toBeGreaterThan(testAt(wf.jobs.voiceover!));
+    // The sr- upload stays the job's first, as 022l's test reads it.
+    expect(String(all[0]!.with?.name)).toStartWith("sr-voiceover-");
+  });
+
+  test("report's downloads match blob-* and sr-*, never video-*", () => {
+    const patterns = steps(wf.jobs.report!)
+      .filter((s) => s.uses?.startsWith("actions/download-artifact@"))
+      .map((s) => String(s.with?.pattern));
+    expect(patterns).toEqual(["blob-*", "sr-*"]);
+    for (const p of patterns)
+      expect(new Bun.Glob(p).match("video-voiceover-webkit-1")).toBe(false);
+  });
+
+  test("the nvda job uploads no video and excludes nothing", () => {
+    const n = uploads(wf.jobs.nvda!);
+    expect(n).toHaveLength(1);
+    expect(paths(n[0]!)).toEqual(["blob-report/", "test-results/"]);
+  });
+});
+
 describe("022 test 3: the bootstrap for main", () => {
   test("only workflow_dispatch, the same inputs, no push; one job that prints a line", () => {
     expect(Object.keys(boot.on)).toEqual(["workflow_dispatch"]);
