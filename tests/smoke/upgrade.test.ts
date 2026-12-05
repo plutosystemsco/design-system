@@ -322,7 +322,7 @@ describe("020 test 13: the alias installs the theme", () => {
 });
 
 /**
- * 029 T17: an app installed at v0.11.0 (v0.12.0 was never published,
+ * 029 T17: an app installed at v0.11.0 (the last release published before 0.13.0,
  * `020d`), set up per the guide's step 2, then `add kuiper-theme theme alert
  * read-token` from /r. Its source keeps no stale hex, the three legacy rules
  * hold pairs, a second add changes nothing, and its production build keeps

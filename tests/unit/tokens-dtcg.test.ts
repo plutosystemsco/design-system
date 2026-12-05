@@ -261,17 +261,18 @@ describe("021 T2: every token conforms", () => {
 
   // 021 criterion 2: 48 primitives, 61 roles in each scheme, 16 code slots,
   // 8 field colours and 7 glass colours in each scheme, and the 4
-  // expressive-mark colours in each scheme.
-  test("holds 224 colours: 48 + 61 × 2 + 16 + 8 × 2 + 7 × 2 + 4 × 2", () => {
+  // expressive-mark colours in each scheme. 029 decision 10 adds the four
+  // tint primitives and the two tint roles per scheme: 52 and 63.
+  test("holds 232 colours: 52 + 63 × 2 + 16 + 8 × 2 + 7 × 2 + 4 × 2", () => {
     const colours = (file: string, group: string) =>
       walk(files[file]).tokens.filter(
         (t) => t.token.$type === "color" && t.path.startsWith(`${group}.`),
       ).length;
-    expect(colours(BASE, "primitive")).toBe(48);
+    expect(colours(BASE, "primitive")).toBe(52);
     expect(colours(BASE, "code")).toBe(16);
     for (const scheme of THEMES) {
       const f = SCHEME_FILE(scheme);
-      expect(colours(f, "role"), scheme).toBe(61);
+      expect(colours(f, "role"), scheme).toBe(63);
       expect(colours(f, "field"), scheme).toBe(8);
       expect(colours(f, "glass"), scheme).toBe(7);
       expect(colours(f, "expressive-mark"), scheme).toBe(4);
@@ -279,7 +280,7 @@ describe("021 T2: every token conforms", () => {
     const all = TOKEN_FILES.flatMap((f) =>
       walk(files[f]).tokens.filter((t) => t.token.$type === "color"),
     );
-    expect(all).toHaveLength(48 + 61 * 2 + 16 + 8 * 2 + 7 * 2 + 4 * 2);
+    expect(all).toHaveLength(52 + 63 * 2 + 16 + 8 * 2 + 7 * 2 + 4 * 2);
   });
 
   test("every role and code slot is an alias", () => {
@@ -297,7 +298,7 @@ describe("021 T2: every token conforms", () => {
         n++;
         expect(aliasOf(token), `${scheme}: ${p}`).toBeDefined();
       }
-    expect(n).toBe(16 + 61 * 2);
+    expect(n).toBe(16 + 63 * 2);
   });
 
   // 021 decision 5 and criterion 3: no 2025.10 type carries em or vw, so each
@@ -431,7 +432,7 @@ describe("021 T4: the schemes match", () => {
       scheme(s)
         .filter((t) => t.path.startsWith("role."))
         .map((t) => [t.path, t.token.$description]);
-    expect(words("light")).toHaveLength(61);
+    expect(words("light")).toHaveLength(63);
     expect(words("dark")).toEqual(words("light"));
   });
 
@@ -449,15 +450,23 @@ describe("021 T5: roles and code are described", () => {
     readFileSync("tests/fixtures/021-before/words.json", "utf8"),
   ) as { roles: Record<string, string>; code: Record<string, string> };
 
-  test("61 roles have a $description equal to the words the site held, verbatim", () => {
+  // 029 decision 10's two tint roles are described from birth, not from
+  // the site's words; the 61 that were keep theirs verbatim.
+  const TINT_ROLES = ["destructive-tint", "success-tint"];
+  const without029 = (roles: Record<string, unknown>) =>
+    Object.fromEntries(
+      Object.entries(roles).filter(([name]) => !TINT_ROLES.includes(name)),
+    );
+
+  test("61 roles have a $description equal to the words the site held, verbatim; 029's two are described too", () => {
     for (const s of THEMES) {
       const roles = Object.fromEntries(
         walk(files[SCHEME_FILE(s)])
           .tokens.filter((t) => t.path.startsWith("role."))
           .map((t) => [t.path.slice("role.".length), t.token.$description]),
       );
-      expect(Object.keys(roles), s).toHaveLength(61);
-      expect(roles, s).toEqual(before.roles);
+      expect(Object.keys(roles), s).toHaveLength(63);
+      expect(without029(roles), s).toEqual(before.roles);
       for (const w of Object.values(roles)) expect(w).toMatch(/^[A-Z].*\.$/);
     }
   });
@@ -482,10 +491,12 @@ describe("021 T5: roles and code are described", () => {
       await import("../../src/lib/site/foundations/tables.ts");
     const tokens = readTokens();
     expect(
-      Object.fromEntries(
-        tokenRows(tokens)
-          .filter((r) => r.kind === "role")
-          .map((r) => [r.name, r.words]),
+      without029(
+        Object.fromEntries(
+          tokenRows(tokens)
+            .filter((r) => r.kind === "role")
+            .map((r) => [r.name, r.words]),
+        ),
       ),
     ).toEqual(before.roles);
     expect(

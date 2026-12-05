@@ -333,6 +333,13 @@
       "reason": "The tests of the aliases: the storage carry-over, and the upgrade from v0.11.0 (tests 10 to 13); they change in 0.14.0."
     },
     {
+      "files": "tests/unit/scoped-schemes.test.ts",
+      "pattern": "pluto-theme",
+      "count": 1,
+      "class": "record",
+      "reason": "029 T2 reads v0.11.0's published theme item, by its name then, to prove the alias restates every name its .dark declared."
+    },
+    {
       "files": "tests/e2e/theme.spec.ts",
       "pattern": "pluto-theme|pluto/gi|only pluto",
       "count": 13,

@@ -32,7 +32,9 @@
     ["destructive", "syntax-active-line"],
     ["caution-text", "background"],
     ["caution-text", "card"],
-    ["caution-text", "muted"]
+    ["caution-text", "muted"],
+    ["destructive", "destructive-tint"],
+    ["success", "success-tint"]
   ],
   "tints": [
     {

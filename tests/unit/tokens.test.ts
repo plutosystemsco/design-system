@@ -62,9 +62,10 @@ describe("the token file", () => {
   // decision 2 adds graphite, the dark canvas; 013 decision 12 removes 007's
   // nine and adds Tombaugh's twenty: 35 becomes 46.
   // 016 decision 1: amber goes; yellow, yellow-lifted and yellow-text come: 48.
-  test("holds 48 primitives, each #RRGGBB or #RRGGBBAA", () => {
+  // 029 decision 10: alert's four solid tints come: 52.
+  test("holds 52 primitives, each #RRGGBB or #RRGGBBAA", () => {
     const primitives = Object.entries(tokens.primitives);
-    expect(primitives).toHaveLength(48);
+    expect(primitives).toHaveLength(52);
     for (const [, hex] of primitives) expect(hex).toMatch(HEX);
   });
 
@@ -191,18 +192,18 @@ describe("the token file", () => {
   });
 
   // 007 decision 3: 48 becomes 53; 014 decision 1: 53 becomes 55; 013
-  // decision 12: 55 becomes 60.
+  // decision 12: 55 becomes 60; 016 makes 61; 029 decision 10's two tints, 63.
   test.each(["light", "dark"] as const)(
-    "%s holds 61 names, each naming a primitive",
+    "%s holds 63 names, each naming a primitive",
     (theme) => {
       const entries = Object.entries(tokens.themes[theme]);
-      expect(entries).toHaveLength(61);
+      expect(entries).toHaveLength(63);
       for (const [, primitive] of entries)
         expect(Object.keys(tokens.primitives)).toContain(primitive);
     },
   );
 
-  test("both themes name the same 61 tokens", () => {
+  test("both themes name the same 63 tokens", () => {
     expect(Object.keys(tokens.themes.dark).sort()).toEqual(
       Object.keys(tokens.themes.light).sort(),
     );
@@ -594,9 +595,11 @@ describe("the expressive group", () => {
   test("adds no primitive and no theme role", () => {
     // 011 decision 2 adds one, graphite; the theme roles are 53, and 55
     // since 014 decision 1's two code grounds; 013 decision 12 makes them 46
-    // primitives and 60 roles; 016 decisions 1 and 3, 48 and 61.
-    expect(Object.keys(tokens.primitives)).toHaveLength(48);
-    expect(Object.keys(tokens.themes.light)).toHaveLength(61);
+    // primitives and 60 roles; 016 decisions 1 and 3, 48 and 61. The
+    // expressive group still adds none: 029 decision 10's four tint
+    // primitives and two roles are alert's, 52 and 63.
+    expect(Object.keys(tokens.primitives)).toHaveLength(52);
+    expect(Object.keys(tokens.themes.light)).toHaveLength(63);
   });
 
   test("display names the heading family; each step is 600", () => {

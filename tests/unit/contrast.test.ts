@@ -121,6 +121,9 @@ const LIGHT: Row[] = [
   ["caution-text on background", "#806200", "#F3F0E8", 5.03, 4.5, "pass"],
   ["caution-text on card", "#806200", "#FFFFFF", 5.73, 4.5, "pass"],
   ["caution-text on muted", "#806200", "#E9E5DB", 4.55, 4.5, "pass"],
+  // 029 decision 10: the solid tints, as text pairs.
+  ["destructive on destructive-tint", "#C11E31", "#F9E9EA", 5.1, 4.5, "pass"],
+  ["success on success-tint", "#007351", "#E6F1EE", 5.09, 4.5, "pass"],
   [
     "destructive on destructive/10 over background",
     "#C11E31",
@@ -255,6 +258,9 @@ const DARK: Row[] = [
   ["caution-text on background", "#F8D874", "#16140F", 13.2, 4.5, "pass"],
   ["caution-text on card", "#F8D874", "#221F19", 11.78, 4.5, "pass"],
   ["caution-text on muted", "#F8D874", "#2C2821", 10.51, 4.5, "pass"],
+  // 029 decision 10: the solid tints, as text pairs.
+  ["destructive on destructive-tint", "#FF9491", "#4E3631", 5.21, 4.5, "pass"],
+  ["success on success-tint", "#60C498", "#2E4032", 5.19, 4.5, "pass"],
   [
     "destructive on destructive/20 over background",
     "#FF9491",
@@ -325,8 +331,9 @@ describe.each([
 ] as const)("the %s theme", (theme, expected) => {
   const rows = contrastTable(tokens, theme);
 
-  test("computes 58 pairs", () => {
-    expect(rows).toHaveLength(58);
+  // 029 decision 10: 58 + the two solid tints.
+  test("computes 60 pairs", () => {
+    expect(rows).toHaveLength(60);
   });
 
   test.each(expected.map((row, i) => [i + 1, ...row] as const))(
@@ -357,9 +364,9 @@ describe("across both themes", () => {
     ...contrastTable(tokens, "dark"),
   ];
 
-  test("116 pairs: 114 pass, exactly 2 are the chart-3 exceptions, 0 fail", () => {
-    expect(all).toHaveLength(116);
-    expect(all.filter((r) => r.result === "pass")).toHaveLength(114);
+  test("120 pairs: 118 pass, exactly 2 are the chart-3 exceptions, 0 fail", () => {
+    expect(all).toHaveLength(120);
+    expect(all.filter((r) => r.result === "pass")).toHaveLength(118);
     expect(all.filter((r) => r.result === "fail")).toHaveLength(0);
     const exceptions = all.filter((r) => r.result === "exception");
     expect(exceptions.map((r) => `${r.theme} ${r.label}`)).toEqual([

@@ -803,6 +803,25 @@ function tenths(value: Json, key: string): number {
 }
 
 /**
+ * An opaque colour at a whole number of tenths over an opaque ground, each
+ * channel rounded half up in integers: `compositeTenths` in
+ * `scripts/contrast.ts`, which imports this file, so it is written here
+ * again. `tests/unit/tokens-dtcg.test.ts` checks the two agree on every
+ * composite primitive.
+ */
+function compositeHex(colour: string, ground: string, alpha: number): string {
+  const k = Math.round(alpha * 10);
+  const channel = (hex: string, i: number) =>
+    parseInt(hex.slice(1 + 2 * i, 3 + 2 * i), 16);
+  const out = [0, 1, 2].map((i) =>
+    Math.floor(
+      (2 * (channel(colour, i) * k + channel(ground, i) * (10 - k)) + 10) / 20,
+    ),
+  );
+  return `#${out.map((n) => n.toString(16).toUpperCase().padStart(2, "0")).join("")}`;
+}
+
+/**
  * The files' Kuiper rules, then the lowering (021 decisions 3 to 7 and 12).
  * Every rule of the old validator is kept, each with its reason, on the DTCG
  * paths.
@@ -889,6 +908,7 @@ export function lowerTokens(files: TokenFiles): Tokens {
   // primitive: literal colours, each hex and alpha once.
   const primitives: Record<string, string> = {};
   const seen = new Map<string, string>();
+  const composites: [name: string, at: string, recipe: Json][] = [];
   for (const name of s.members("primitive")) {
     const p = `primitive.${name}`;
     const at = s.typed(p, "color");
@@ -907,6 +927,29 @@ export function lowerTokens(files: TokenFiles): Tokens {
       );
     seen.set(hex, name);
     primitives[name] = hex;
+    const own = vendorOf(at.token, s.where(p), "color");
+    if ("composite" in own) composites.push([name, s.where(p), own.composite]);
+  }
+  // 029 decision 10: a primitive made by compositing one primitive over
+  // another records how, and must equal that composite, so its value cannot
+  // drift from its parts. Its alpha is whole tenths (001 decision 12).
+  for (const [name, at, recipe] of composites) {
+    if (!isObject(recipe))
+      throw new TokenError(at, "its composite must be an object");
+    for (const part of ["of", "over"] as const)
+      if (typeof recipe[part] !== "string" || !(recipe[part] in primitives))
+        throw new TokenError(at, `its composite's ${part} must be a primitive`);
+    const alpha = tenths(recipe.alpha, `${at}: composite.alpha`);
+    const made = compositeHex(
+      primitives[recipe.of as string],
+      primitives[recipe.over as string],
+      alpha,
+    );
+    if (made !== primitives[name])
+      throw new TokenError(
+        at,
+        `must equal ${recipe.of} at ${alpha} over ${recipe.over}, ${made}`,
+      );
   }
 
   // role: each aliases a primitive, never a literal, in each scheme.
