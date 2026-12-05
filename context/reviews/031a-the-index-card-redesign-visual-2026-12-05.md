@@ -194,3 +194,59 @@ Before, a word cut at the edge showed that the line ran on. Now the cut is invis
 ### Verdict
 
 **Does not land yet.** R1 is a blocker: the Tokens page's main table is unreadable at desktop. R2 and R3 should be fixed in the same pass, since both come from ruling 14's patch rule and one more run of the script mends them. A re-check needs Tokens at 1440 and 390 in both schemes, and the contact sheets.
+
+## Re-check 2, 2026-12-05
+
+- **Reviewed:** the response at `f37e291` through its evidence, and only what the coordinator asked. That is [`recheck2/`](031a-the-index-card-redesign-visual-2026-12-05/recheck2/) (Tokens at 1440 and 390, light and dark), `thumbnails/after3-light.webp` and `after3-dark.webp`, and every picture in `src/lib/site/thumbnails/`, read at full size. I read `crops.json` for the pictures in question, and the source text of `link` and `stage`.
+- **Verdict: does not land yet.** No blocker. R1, R3, R4 and R5 are closed. R2 is closed in four pictures but still open in two, and its check cannot see them. Its new rule empties three code panels. That makes 2 majors.
+
+### The re-check's findings
+
+| Finding | Now |
+|---|---|
+| **R1** (blocker) Tokens' "Its job" column cut to a letter | **Closed.** The swatches share one column, "Light, then dark". Every job reads in full at 1440, in both schemes. At 390 each role stacks: name, "Light" and "Dark" with their values, then the job. Nothing is clipped or scrolls sideways. |
+| **R2** (major) patches make up sentences | **Closed in `hero`, `message`, `accordion` and `marketing-footer`. Open in `link` and `stage`** (S1). |
+| **R3** (major) pictures lose their subject | **Closed.** `dialog`: "Rename project", the close button, the description, "Name" and the field, with no sliver. `empty`: its icon, "No projects", its line and "New project". `marketing-footer`: its title and its whole paragraph, on a 360 px page. |
+| **R4** (minor) `four-dot` lost its largest mark | **Closed.** Five sizes in two rows, `text-xs` to `text-5xl`. The mark reads as itself. |
+| **R5** (minor) `utils`' cut row | **Closed.** One row, whole. |
+| R6, R7 (polish) | As before. `progress` and `label` unchanged, still honest. |
+
+### New findings
+
+**0 blockers, 2 majors, 1 minor, 2 polish.**
+
+#### Major
+
+**S1. `link` and `stage` still read on across a cut.** The index, every width, both schemes.
+- `link` reads "Every colour in an item comes from a token, in / colour works, then check its contrast on the". The example says "…from a token, in both themes. Before you add one, read how colour works, then check its contrast on the page and on a card."
+- `stage` reads "A full-bleed expressive section on the page's / colour field instead: the Grounds view". The example says "…on the page's canvas, in the page's theme. Its ground may be a colour field instead".
+- Both have `runOn: []` in `crops.json`. Each lists only the words the patch hid: `link` hides "page", `stage` "shows". The words lost from the *first* line fell past the crop's right edge, not under a patch. So the run-on rule never saw them, and the test that holds `runOn` empty passes on a made-up sentence.
+- *Fix:* apply the rule to any line that loses words, whether to a patch or to the crop's edge: a line that ends early ends its block. Make the check read the line's full text against what is drawn, not only the patch list. The likely pictures are then `link` with one line and `stage` with its heading and one line.
+
+**S2. The new rule empties code panels.** The index, every width, both schemes. A code block is treated as one paragraph, so one long line hides every line below it:
+- `code-editor` and `code-languages`: line 1, `"""A fuel ledger: a decorated`, then the numbers 2, 3 and 4 beside blank lines. It reads as an editor holding one line of a file.
+- `stage-card`: the `shell` panel's body is blank, because `pip install git+https://…` is hidden whole. The card shows a titled box with nothing in it.
+- Before this round each showed code. A picture of a code editor whose code is gone is not honest about its subject.
+- *Fix:* treat each code line as its own block. A long line loses its tail, and the lines below it stay, since lines of code do not run on into each other. Or, if a code line must go, hide its line number too. For `stage-card`, keep `pip install` and hide only the URL.
+
+#### Minor
+
+**S3. `--destructive` breaks after its leading "--" again.** Tokens › Theme roles, 1440, both schemes, at "--" / "destructive". It is m1, back now that role names wrap. Names with an inner hyphen break well ("--secondary-" / "foreground"). Only a name whose one hyphen is the leading pair breaks badly.
+- *Fix:* bind the leading "--" to the first segment, with a word joiner (U+2060) or a no-wrap span around "--" and the word up to the next hyphen. The new cell-width test could also assert that no line of a cell is "--" alone.
+
+#### Polish
+
+**S4.** `hero` reads "Say what", a heading ended early. It invents no sentence, and the line below it is whole. But "Say what" is itself a phrase. A narrower page, with the heading whole, would read better.
+
+**S5.** At 1440 the role table's swatch pairs carry no "Light" and "Dark" words; only the header says "Light, then dark". At 390 each value is labelled. Labelling both widths alike would help a reader who scrolls past the header.
+
+### What holds
+
+- Tokens fits at both widths, in both schemes. The "A well" section's chips stay whole.
+- No picture cuts a word mid-word, none sets text below 9 px, and the patches are seamless.
+- `alert-dialog`, `dialog`, `chat`, `empty`, `marketing-footer`, `four-dot` and `utils` each show their subject whole.
+- The owner's complaint stays resolved.
+
+### Verdict
+
+**Does not land yet.** There is no blocker. S1 and S2 are both honesty faults in the index's pictures, and one more run of the script mends both: a cut line ends its block wherever the cut falls; a code line is its own block. S3 is a one-line fix. A re-check needs only the contact sheets, `crops.json`, and Tokens at 1440.
