@@ -51,6 +51,7 @@ import {
   onceWrapped,
   READY,
   Sr,
+  START_RESERVE_MS,
   startWithRetry,
 } from "./sr.ts";
 
@@ -170,13 +171,22 @@ export const test = screenReaderTest.extend<{
     async ({}: object, use: (s: StartRetry) => Promise<void>, info) => {
       const state: StartRetry = { note: null };
       if (READER !== "voiceover" || DRY) return use(state);
+      // 022ba: the retry ends before the test's timeout, less a reserve,
+      // so its failure is named. No timeout (0) sets no deadline.
+      const began = Date.now();
       const restore = onceWrapped(
         guidepupReader,
         "start",
         (original) => async (options) => {
           state.note = await startWithRetry(
             () => original.call(guidepupReader, options),
-            { reader: READER, title: info.title },
+            {
+              reader: READER,
+              title: info.title,
+              deadline: info.timeout
+                ? began + info.timeout - START_RESERVE_MS
+                : undefined,
+            },
           );
         },
       );

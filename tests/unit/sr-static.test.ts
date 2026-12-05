@@ -192,6 +192,7 @@ export type KeyCall = {
   start: number;
   end: number;
   method: string;
+  /** Text entry that holds no newline, return or tab (022ba). */
   text: boolean;
   /** The key or the text, when it is a literal; else the call's arguments. */
   arg: string;
@@ -209,12 +210,17 @@ export function keyCalls(source: string): KeyCall[] {
     const end = closing(code, open);
     const args = code.slice(open, end - 1);
     const literal = /^\s*(["'`])((?:\\.|(?!\1)[^\\])*)\1\s*(?:,|$)/.exec(args);
+    const arg = literal ? literal[2]! : args.trim();
     return {
       start: m.index,
       end,
       method,
-      text: !["press", "down", "up"].includes(method),
-      arg: literal ? literal[2]! : args.trim(),
+      // 022ba: text that holds a newline, a return or a tab sends Enter or
+      // Tab, so it is a key.
+      text:
+        !["press", "down", "up"].includes(method) &&
+        !(literal && /\\[nrt]|[\n\r\t]/.test(arg)),
+      arg,
     };
   });
 }
@@ -240,8 +246,21 @@ const FOCUS_CALL = /\.\s*focus\s*\(\s*\)/;
 const TOP =
   /\n(?:export\s+)?(?:(?:async\s+)?function\b|class\b|test\b|describe\b|const\s+\w+\s*=\s*(?:async\s*)?\()/g;
 
-/** A loop's header, at its keyword: `for (…)`, `while (…)` or `do`. */
-const LOOP = /\b(?:for|while)\s*\(|\bdo\b(?=\s*\{)/g;
+/**
+ * A loop's header, at its keyword: `for (…)`, `for await (…)` (022ba),
+ * `while (…)` or `do`.
+ */
+const LOOP = /\b(?:for(?:\s+await)?|while)\s*\(|\bdo\b(?=\s*\{)/g;
+
+/**
+ * 022ba: an array method whose callback runs once an item and is not
+ * awaited in turn: an `async` callback's keys go out together, so no wait
+ * inside it orders one item's key after the last one's effect.
+ */
+const CALLBACK = /\.\s*(?:forEach|map|flatMap)\s*\(/g;
+
+/** 022ba: a window whose rule judges its action's effect: `sr.after(…)`. */
+const WINDOW = /\bsr\s*\.\s*after\s*\(/g;
 
 /**
  * 022al, widened by 022at: a key sent before the effect of the key before
@@ -249,32 +268,64 @@ const LOOP = /\b(?:for|while)\s*\(|\bdo\b(?=\s*\{)/g;
  * the next key or text entry, a speech test waits, bounded, for the first
  * key's effect (focus moved, a region shown, a page turned), so a key the
  * page has not acted on yet, or the reader took, is named where it was
- * lost. Text entry moves no focus and opens nothing, so what follows it
- * need not wait (022al's fixture: a typed string, then Enter). A
- * locator's `focus()` between two keys starts a new sequence: the next key
- * acts where the test put focus, not where the last key left it, and the
- * last key's effect is that window's to judge (the error summary's links,
- * each pressed after its own `focus()`, F1 judged on each).
+ * lost.
+ *
+ * Two rulings, each narrowed to its cases by 022ba (the change review of
+ * 022at to 022az, finding 1):
+ * - Text entry needs no wait before `Enter` or before more text entry
+ *   (022al's fixture, the composer and the marker: a typed string, then
+ *   Enter; the search field: more letters). Its characters go into the
+ *   focused field, and focus stays there even where typing opens a list,
+ *   so Enter and more text act where the text went. Any other key after
+ *   text waits: typing opens a combobox's list, and ArrowDown acts on it.
+ *   Text that holds a newline, a return or a tab is a key (`keyCalls()`).
+ * - A locator's `focus()` between two keys starts a new sequence only when
+ *   the key before it was sent inside a window (`sr.after(…)`): the next
+ *   key acts where the test put focus, and the last key's effect is that
+ *   window's rule to judge (the error summary's links, each pressed inside
+ *   its window after its own `focus()`, F1 judged on each). After a key
+ *   outside a window nothing judges its effect, so it is waited for.
  *
  * Keys are read in source order inside each top-level statement (a line
  * that starts at column 0), comments left out, so two keys on one line,
  * after a block's `}` or after a block comment are seen. A key inside a
- * loop's body also follows itself: the body must wait after its last key
- * or before its first. A key sent inside a helper the test calls is seen
- * in the helper, not where the helper is called.
+ * loop's body (`for`, `for await`, `while`, `do`) also follows itself: the
+ * body must wait after its last key or before its first. A key inside a
+ * `forEach`, `map` or `flatMap` callback is flagged, waits or not: the
+ * callbacks are not awaited in turn.
+ *
+ * What it does not see: a key sent inside a helper the test calls is seen
+ * in the helper, not where the helper is called; a key in another array
+ * method's callback (`reduce`, say) is read as straight-line code. Two
+ * false alarms fail safe: a web-first `toBeFocused()` between two keys is
+ * not taken as a wait (`focusArrives()` is), and tests indented inside a
+ * `test.describe` are read as one sequence.
  */
 export function pressesInARow(source: string, file = ""): string[] {
   const code = codeOnly(source, true);
   const calls = keyCalls(source);
   const lineOf = (at: number) => source.slice(0, at).split("\n").length;
   const top = (at: number) => code.slice(0, at).match(TOP)?.length ?? 0;
-  const waits = (between: string) =>
-    WAIT_FOR_STATE.test(between) || FOCUS_CALL.test(between);
+  /** Each call of `re`: from inside its parenthesis to just past its end. */
+  const spans = (re: RegExp) =>
+    [...code.matchAll(re)].map((m) => {
+      const open = m.index + m[0].length;
+      return [open, closing(code, open)] as const;
+    });
+  const windows = spans(WINDOW);
+  const inWindow = (c: KeyCall) =>
+    windows.some(([from, to]) => c.start >= from && c.end <= to);
+  /** Whether what lies after key `a` waits for its effect. */
+  const waits = (between: string, a: KeyCall) =>
+    WAIT_FOR_STATE.test(between) || (inWindow(a) && FOCUS_CALL.test(between));
+  /** Text entry needs no wait before Enter or more text entry. */
+  const free = (a: KeyCall, b: KeyCall) =>
+    a.text && (b.text || (b.method === "press" && b.arg === "Enter"));
   const found = new Set<number>();
   for (let i = 1; i < calls.length; i++) {
     const [a, b] = [calls[i - 1]!, calls[i]!];
-    if (a.text || top(a.start) !== top(b.start)) continue;
-    if (!waits(code.slice(a.end, b.start))) found.add(lineOf(b.start));
+    if (free(a, b) || top(a.start) !== top(b.start)) continue;
+    if (!waits(code.slice(a.end, b.start), a)) found.add(lineOf(b.start));
   }
   for (const m of code.matchAll(LOOP)) {
     let from = m.index + m[0].length;
@@ -289,9 +340,13 @@ export function pressesInARow(source: string, file = ""): string[] {
         : code.indexOf(";", from) + 1;
     const inside = calls.filter((c) => c.start >= from && c.end <= to);
     const [first, last] = [inside[0], inside.at(-1)];
-    if (!first || !last || last.text) continue;
+    if (!first || !last || free(last, first)) continue;
     const around = code.slice(last.end, to) + code.slice(from, first.start);
-    if (!waits(around)) found.add(lineOf(first.start));
+    if (!waits(around, last)) found.add(lineOf(first.start));
+  }
+  for (const [from, to] of spans(CALLBACK)) {
+    const first = calls.find((c) => c.start >= from && c.end <= to);
+    if (first) found.add(lineOf(first.start));
   }
   return [...found].sort((x, y) => x - y).map((l) => `${file}:${l}`);
 }
@@ -299,20 +354,34 @@ export function pressesInARow(source: string, file = ""): string[] {
 /**
  * 022at: the selectors in a source that name `:focus`, as `file:line`. A
  * selector is the arguments of a `locator`, `waitForSelector`, `$`, `$$`,
- * `querySelector`, `querySelectorAll`, `matches` or `closest` call.
+ * `querySelector`, `querySelectorAll`, `matches` or `closest` call. 022ba:
+ * a variable bound to a string that names `:focus` is seen where a
+ * selector call uses it. A selector built at run time is not seen.
  */
 export function focusSelectors(source: string, file = ""): string[] {
   const code = codeOnly(source);
+  const FOCUS = /:focus(?![-\w])/;
   const call =
     /\.\s*(?:locator|waitForSelector|\$\$?|querySelector(?:All)?|matches|closest)\s*\(/g;
+  const held = [
+    ...code.matchAll(
+      /\b(?:const|let|var)\s+([\w$]+)\s*=\s*(["'`])((?:\\.|(?!\2)[^\\])*)\2/g,
+    ),
+  ]
+    .filter((m) => FOCUS.test(m[3]!))
+    .map(
+      (m) => new RegExp(`(?<![\\w$.])${m[1]!.replace(/\$/g, "\\$")}(?![\\w$])`),
+    );
   const found: string[] = [];
   for (const m of code.matchAll(call)) {
     const open = m.index + m[0].length;
     const args = code.slice(open, closing(code, open));
-    const at = /:focus(?![-\w])/.exec(args);
-    if (at)
+    const at = [FOCUS, ...held]
+      .map((re) => re.exec(args)?.index)
+      .filter((i): i is number => i !== undefined);
+    if (at.length)
       found.push(
-        `${file}:${source.slice(0, open + at.index).split("\n").length}`,
+        `${file}:${source.slice(0, open + Math.min(...at)).split("\n").length}`,
       );
   }
   return found;
@@ -393,14 +462,15 @@ describe("022al, widened by 022at: no key pressed before the last one's effect i
         `for (let to = 7; to <= 12; to++) {\n  await page.keyboard.press("Enter");\n  await focusArrives(next(page, to), "Next");\n}\nconst after = await sr.after(() => page.keyboard.press("Enter"));`,
       ),
     ).toEqual([]);
-    // A focus() puts the next key where the test says, so it starts afresh.
+    // A focus() puts the next key where the test says, so it starts afresh
+    // (022ba: after a key whose effect its window judges).
     for (const between of [
       `await sr.after(() => page.getByRole("button").focus(), "focus");`,
       `await button(page).focus();`,
     ])
       expect(
         k(
-          `await page.keyboard.press("Enter");\n${between}\nawait page.keyboard.press("Enter");`,
+          `await sr.after(() => page.keyboard.press("Enter"), "x");\n${between}\nawait page.keyboard.press("Enter");`,
         ),
         between,
       ).toEqual([]);
@@ -597,6 +667,120 @@ describe("022at: no wait in tests/sr/ reads focus through :focus", () => {
       focusSelectors(`declared("toast", ["F1"], ["toast:focus"])`),
     ).toEqual([]);
     expect(focusSelectors(`// page.locator("a:focus")`)).toEqual([]);
+  });
+});
+
+/**
+ * 022ba, from the change review of 022at to 022az, finding 1: the two
+ * rulings narrowed to their cases, and the forms the scanner missed.
+ */
+describe("022ba: the key scanner's rulings fit their cases, and it sees what it missed", () => {
+  const k = (s: string) => pressesInARow(s);
+
+  test("a focus() starts afresh only after a key sent inside a window (fixture)", () => {
+    // The key's effect is judged by nothing: Escape is neither waited for
+    // nor inside a window.
+    expect(
+      k(
+        `await page.keyboard.press("Escape");\nawait other(page).focus();\nawait page.keyboard.press("Enter");`,
+      ),
+    ).toEqual([":3"]);
+    // Inside a window, the key's effect is that window's rule to judge.
+    expect(
+      k(
+        `await sr.after(() => page.keyboard.press("Escape"), "x");\nawait other(page).focus();\nawait page.keyboard.press("Enter");`,
+      ),
+    ).toEqual([]);
+    // A loop's body: the same, either way.
+    expect(
+      k(
+        `for (const link of LINKS) {\n  await link.focus();\n  await page.keyboard.press("Enter");\n}`,
+      ),
+    ).toEqual([":3"]);
+  });
+
+  test("text entry needs no wait only before Enter or more text (fixture)", () => {
+    // Typing opens a combobox's list: the key after it acts on what opened.
+    expect(
+      k(
+        `await page.keyboard.type("de");\nawait page.keyboard.press("ArrowDown");`,
+      ),
+    ).toEqual([":2"]);
+    expect(
+      k(
+        `await box.pressSequentially("de");\nawait page.keyboard.press("Tab");`,
+      ),
+    ).toEqual([":2"]);
+    // The composer's and the marker's case, and the search field's.
+    expect(
+      k(
+        `await page.keyboard.type("Estimate pi");\nawait page.keyboard.press("Enter");`,
+      ),
+    ).toEqual([]);
+    expect(
+      k(`await page.keyboard.type("de");\nawait page.keyboard.type("s");`),
+    ).toEqual([]);
+  });
+
+  test("text that holds a newline or a tab is a key (fixture)", () => {
+    expect(keyCalls(`await page.keyboard.type("x\\n");`)[0]!.text).toBe(false);
+    expect(keyCalls(`await box.fill; await box.type('a\\tb');`)[0]!.text).toBe(
+      false,
+    );
+    expect(keyCalls(`await page.keyboard.type("x");`)[0]!.text).toBe(true);
+    expect(
+      k(`await page.keyboard.type("x\\n");\nawait page.keyboard.press("Tab");`),
+    ).toEqual([":2"]);
+    expect(
+      k(`await page.keyboard.type("x\\n");\nawait page.keyboard.type("y");`),
+    ).toEqual([":2"]);
+  });
+
+  test("a for await loop is a loop (fixture)", () => {
+    expect(
+      k(
+        `for await (const key of keys) {\n  await page.keyboard.press(key);\n}`,
+      ),
+    ).toEqual([":2"]);
+    expect(
+      k(
+        `for await (const key of keys) {\n  await page.keyboard.press(key);\n  await appears(x, "x");\n}`,
+      ),
+    ).toEqual([]);
+  });
+
+  test("a key inside a forEach, map or flatMap callback is flagged, waits or not (fixture)", () => {
+    for (const method of ["forEach", "map", "flatMap"])
+      expect(
+        k(
+          `keys.${method}(async (key) => {\n  await page.keyboard.press(key);\n  await appears(x, "x");\n});`,
+        ),
+        method,
+      ).toEqual([":2"]);
+    // A callback with no key is nothing.
+    expect(k(`const n = xs.map((x) => x + 1);`)).toEqual([]);
+  });
+
+  test("a :focus selector held in a variable is seen where it is used (fixture)", () => {
+    expect(
+      focusSelectors(
+        `const SEL = "a:focus";\nawait page.locator(SEL).waitFor();`,
+      ),
+    ).toEqual([":2"]);
+    expect(
+      focusSelectors(
+        `const sel = '[data-slot="x"]:focus';\nawait appears(\n  menu(page).locator(sel),\n  "x",\n);`,
+      ),
+    ).toEqual([":3"]);
+    expect(
+      focusSelectors(
+        `const SEL = "a:focus-visible";\nawait page.locator(SEL).waitFor();`,
+      ),
+    ).toEqual([]);
+    // Held, but not used as a selector.
+    expect(
+      focusSelectors(`const PART = "toast:focus";\ndeclared("toast", [PART]);`),
+    ).toEqual([]);
   });
 });
 
