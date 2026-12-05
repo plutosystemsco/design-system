@@ -12,7 +12,8 @@
  * Firefox and WebKit look); widths (the index at 1024 and 768, light and
  * dark, and under forced colours at 1440 and 390, Chromium: the
  * checkpoint's widths); recheck (the visual review's re-check: the index
- * at 1440 and 390, Tokens and the theme page at 1440, light and dark).
+ * at 1440 and 390, Tokens and the theme page at 1440, light and dark);
+ * recheck2 (Tokens at 1440 and 390, light and dark).
  */
 import { chromium, firefox, webkit, type Page } from "@playwright/test";
 import { existsSync, mkdirSync, statSync } from "node:fs";
@@ -151,6 +152,16 @@ try {
             await full(page, path.join(out, `${name}-${width}-${scheme}`));
           await c.close();
         }
+
+  if (set === "recheck2")
+    for (const scheme of ["light", "dark"] as const)
+      for (const width of [1440, 390]) {
+        const c = await context(scheme, width);
+        const page = await c.newPage();
+        if (await open(page, "/foundations/tokens/"))
+          await full(page, path.join(out, `foundations-tokens-${width}-${scheme}`));
+        await c.close();
+      }
 
   if (set === "widths") {
     for (const scheme of ["light", "dark"] as const)
