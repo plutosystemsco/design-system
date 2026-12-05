@@ -565,3 +565,235 @@ describe("022ak: the config and the listing", () => {
     expect(nvda).toEqual([28, 28, 28]);
   }, 120_000);
 });
+
+/**
+ * 022be: the status re-probe with words between, from the 022ak probe
+ * run's memo (§2.3, §3.1, §3.2, §3.6, §6 item 3). Its three pages, nine
+ * cases and five repeats; the routes; the config; the listing and its
+ * shards.
+ */
+const BE = "022be";
+const BE_FOLDER =
+  "context/research/2026-12-05-the-status-re-probe-with-words-between";
+const BE_PAGES: Record<string, string[]> = {
+  "status-words-between": ["", "?w1", "?w2", "?w3", "?different"],
+  "two-regions-rewrite": ["", "?rewrite"],
+  "spinner-insert": ["?different", "?insert"],
+};
+const BE_CASES = [
+  ...BE_PAGES["status-words-between"]!.map(
+    (m) => `status status-words-between${m}`,
+  ),
+  ...BE_PAGES["two-regions-rewrite"]!.map(
+    (m) => `two-regions two-regions-rewrite${m}`,
+  ),
+  ...BE_PAGES["spinner-insert"]!.map((m) => `spinner spinner-insert${m}`),
+];
+
+describe("022be: the set resolves every page and mode", () => {
+  const set = () => PROBES[BE]!;
+
+  test("its folder holds its three pages, each stating its question, rows and memo", () => {
+    expect(set().folder).toBe(BE_FOLDER);
+    expect(set().pages).toEqual(Object.keys(BE_PAGES));
+    for (const p of set().pages) {
+      const file = path.join(BE_FOLDER, `${p}.html`);
+      expect(existsSync(file), p).toBe(true);
+      const head = readFileSync(file, "utf8").match(/<!--([\s\S]*?)-->/)?.[1];
+      expect(head, p).toContain(`022be probe page ${p}.html`);
+      expect(head, p).toMatch(/Question: \S/);
+      expect(head, p).toMatch(/Rows?: \S/);
+      expect(head, p).toMatch(/From: \.\.\/\S+\.md/);
+      expect(readFileSync(file, "utf8"), p).toContain("data-view-ready");
+    }
+  });
+
+  test("its cases are the nine of the spec, each a page of the set in one of its modes, none twice; five repeats", () => {
+    expect(set().cases.map(key)).toEqual(BE_CASES);
+    expect(set().cases).toHaveLength(9);
+    for (const c of set().cases) expect(BE_PAGES[c.page]).toContain(c.mode);
+    expect(new Set(set().cases.map(key)).size).toBe(set().cases.length);
+    expect(set().repeats).toBe(5);
+  });
+
+  test("022ak's and 019f's sets are unchanged", () => {
+    expect(PROBES[AK]!.cases.map(key)).toEqual(AK_CASES);
+    expect(PROBES[AK]!.repeats).toBe(3);
+    expect(PROBES[SET]!.cases).toHaveLength(27);
+  });
+
+  test("022be is a set; its URLs are under /probe/022be/", () => {
+    expect(probeSet({ SR_PROBE: BE })).toBe(BE);
+    expect(
+      probeUrl(BE, {
+        check: "two-regions",
+        page: "two-regions-rewrite",
+        mode: "?rewrite",
+      }),
+    ).toBe("/probe/022be/two-regions-rewrite.html?rewrite");
+  });
+});
+
+/**
+ * 022be's review, finding 1 (High): W2's trailing no-break space was lost
+ * as a plain space in both the page and the probe, so W2 read as W0. The
+ * status page's second texts are 022ak's, character for character, and
+ * the probe expects W2's as 022ak's probe does.
+ */
+describe("022be: the status page writes 022ak's texts", () => {
+  /** A page's `SECOND` texts, each string literal read as JavaScript reads it. */
+  const secondTexts = (file: string): Record<string, string> => {
+    const block =
+      /const SECOND = \{([\s\S]*?)\};/.exec(readFileSync(file, "utf8"))?.[1] ??
+      "";
+    return Object.fromEntries(
+      [...block.matchAll(/(\w+):\s*("(?:\\.|[^"\\])*")/g)].map((m) => [
+        m[1]!,
+        JSON.parse(m[2]!) as string,
+      ]),
+    );
+  };
+  /** What a probe file expects the region to say under W2. */
+  const w2Want = (file: string): string => {
+    const m = /mode === "w2" \? `([^`]*)`/.exec(readFileSync(file, "utf8"));
+    return JSON.parse(`"${(m?.[1] ?? "").replace("${FIRST}", "3 results")}"`);
+  };
+
+  test("W0 to W3 and the control write 022ak's texts; W2 ends in U+00A0", () => {
+    const ak = secondTexts(path.join(AK_FOLDER, "status-repeat.html"));
+    const be = secondTexts(path.join(BE_FOLDER, "status-words-between.html"));
+    expect(Object.keys(be)).toEqual(["w0", "w1", "w2", "w3", "different"]);
+    expect(be).toEqual(ak);
+    expect(be.w2).toBe("3 results\u00a0");
+    expect(be.w2).not.toBe(be.w0 + " ");
+  });
+
+  test("the probe expects W2's no-break space, as 022ak's does", () => {
+    expect(w2Want("tests/sr/probe-022ak.probe.ts")).toBe("3 results\u00a0");
+    expect(w2Want("tests/sr/probe-022be.probe.ts")).toBe("3 results\u00a0");
+  });
+});
+
+/**
+ * 022be's review, finding 7: the change's one new idea, the words between
+ * the writes, is pinned. The status body records a `between` window after
+ * `first` and before `again`, and in it waits for focus on Filter, then on
+ * Save.
+ */
+describe("022be: the status body says other words between the writes", () => {
+  test("first, then a between window that focuses Filter and then Save, then again", () => {
+    const source = readFileSync("tests/sr/probe-022be.probe.ts", "utf8");
+    const from = source.indexOf("const status: Body");
+    const to = source.indexOf("\n};", from);
+    expect(from).toBeGreaterThan(0);
+    const body = source.slice(from, to).replace(/^\s*\/\/.*$/gm, "");
+    const at = (re: RegExp) => {
+      const m = re.exec(body);
+      expect(m, String(re)).not.toBeNull();
+      return m!.index;
+    };
+    const first = at(/enter\(page, sr, "first"\)/);
+    const opens = at(/sr\.after\(async \(\) => \{/);
+    const filter = at(/await filter\.focus\(\);\s*await focusArrives\(filter,/);
+    const save = at(/await save\.focus\(\);\s*await focusArrives\(save,/);
+    const named = at(/\}, "between"\);/);
+    const again = at(/enter\(page, sr, "again"\)/);
+    expect(first < opens).toBe(true);
+    expect(opens < filter && filter < save && save < named).toBe(true);
+    expect(named < again).toBe(true);
+    // Its words are recorded beside the windows, as advisory F1s.
+    expect(body).toMatch(
+      /advisory\.between = \[\s*\.\.\.F1\(between, "Filter"\),\s*\.\.\.F1\(between, "Save"\),?\s*\]/,
+    );
+  });
+});
+
+describe("022be: the routes serve each file", () => {
+  const base = "http://127.0.0.1:4173";
+
+  test("every page, in each of its modes, is served whole as HTML", () => {
+    for (const [p, modes] of Object.entries(BE_PAGES))
+      for (const m of modes) {
+        const r = probeResponse(BE, `${base}/probe/022be/${p}.html${m}`);
+        expect(r.status, `${p}${m}`).toBe(200);
+        expect(r.body).toBe(
+          readFileSync(path.join(BE_FOLDER, `${p}.html`), "utf8"),
+        );
+      }
+  });
+
+  test("a 022ak page, a traversal or another path is 404, and 022ak does not serve 022be's pages", () => {
+    for (const url of [
+      `${base}/probe/022be/status-repeat.html`,
+      `${base}/probe/022be/../../../package.json`,
+      `${base}/probe/022be/sub/spinner-insert.html`,
+      `${base}/probe/022ak/spinner-insert.html`,
+    ])
+      expect(probeResponse(BE, url).status, url).toBe(404);
+    expect(
+      probeResponse(AK, `${base}/probe/022ak/spinner-insert.html`).status,
+    ).toBe(404);
+  });
+
+  test("the probe file's afterEach asks for no fixture (022aw)", () => {
+    const source = readFileSync("tests/sr/probe-022be.probe.ts", "utf8");
+    const hooks = [
+      ...source.matchAll(/test\.afterEach\(\s*async\s*\(([^)]*)\)/g),
+    ];
+    expect(hooks).toHaveLength(1);
+    expect(hooks[0]![1]!.replace(/\s+/g, "")).toBe("{},info");
+  });
+});
+
+describe("022be: the config and the listing", () => {
+  test("SR_PROBE=022be: only its probe file, no retries, five repeats, no server, one worker", () => {
+    for (const env of [
+      { CI: "1", SR_READER: "voiceover", SR_PROBE: BE },
+      { SR_PROBE: BE },
+    ]) {
+      const c = ok(load(env));
+      expect(c.testMatch).toEqual(["/probe-022be\\.probe\\.ts$/"]);
+      expect(c.retries).toBe(0);
+      expect(c.repeatEach).toBe(5);
+      expect(c.webServer).toBe(false);
+      expect(c.workers).toBe(1);
+    }
+  });
+
+  const listed = (project: string, shard?: string) => {
+    const base = { ...process.env };
+    for (const k of ["CI", "SR_READER", "SR_PROBE"]) delete base[k];
+    const r = Bun.spawnSync(
+      [
+        "bun",
+        "--bun",
+        "playwright",
+        "test",
+        "-c",
+        "playwright.sr.config.ts",
+        "--list",
+        `--project=${project}`,
+        ...(shard ? [`--shard=${shard}`] : []),
+      ],
+      { env: { ...base, SR_DRY: "1", SR_PROBE: BE } },
+    );
+    expect(r.exitCode, r.stderr.toString()).toBe(0);
+    return r.stdout
+      .toString()
+      .split("\n")
+      .filter((l) => l.includes(`[${project}] ›`));
+  };
+
+  test("the listing holds the 45 runs of probe-022be.probe.ts and nothing else", () => {
+    const lines = listed("chromium");
+    expect(lines).toHaveLength(45);
+    expect(lines.every((l) => l.includes("probe-022be.probe.ts"))).toBe(true);
+  }, 60_000);
+
+  test("CI's shards cut them 9 a VoiceOver shard and 15 an NVDA shard", () => {
+    const vo = [1, 2, 3, 4, 5].map((k) => listed("webkit", `${k}/5`).length);
+    expect(vo).toEqual([9, 9, 9, 9, 9]);
+    const nvda = [1, 2, 3].map((k) => listed("firefox", `${k}/3`).length);
+    expect(nvda).toEqual([15, 15, 15]);
+  }, 120_000);
+});

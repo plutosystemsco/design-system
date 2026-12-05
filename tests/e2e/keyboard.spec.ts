@@ -1297,7 +1297,9 @@ test.describe("behaviours", () => {
     const summary = fixture(page).locator('[data-slot="error-summary"]');
     await expect(summary).toBeFocused();
     // 019 decision 1: the alert is the content; the root takes focus.
-    expect(await summary.getAttribute("role")).toBeNull();
+    // 019f criterion 5: the root is a group named by `label`.
+    await expect(summary).toHaveAttribute("role", "group");
+    await expect(summary).toHaveAccessibleName("Error summary");
     await expect(
       summary.locator('[data-slot="error-summary-content"]'),
     ).toHaveAttribute("role", "alert");

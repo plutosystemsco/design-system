@@ -1,0 +1,14 @@
+# run A, 47534964670, on a8f8a1b
+nvda-chromium: attempts 8, title-fault attempts 3, summary windows 9, group phrase 0, "Error summary group" 0, lost-message windows 0; link windows 5, alert summary in them 0
+nvda-firefox: attempts 18, title-fault attempts 3, summary windows 21, group phrase 0, "Error summary group" 0, lost-message windows 0; link windows 5, alert summary in them 0
+voiceover-chromium: attempts 16, title-fault attempts 5, summary windows 19, group phrase 6, "Error summary group" 0, lost-message windows 3; link windows 5, alert summary in them 1
+   lost: error-summary.sr.ts the insertion r2 [after] heard 2 of 3
+   lost: error-summary.sr.ts the second submit r1 [first] heard 0 of 3
+   lost: sign-up.sr.ts an empty submit r2 [after] heard 0 of 2
+voiceover-webkit: attempts 7, title-fault attempts 1, summary windows 8, group phrase 0, "Error summary group" 0, lost-message windows 0; link windows 5, alert summary in them 0
+# run B, 47540849215, on 0e4acb0
+nvda-chromium: attempts 6, title-fault attempts 0, summary windows 7, group phrase 0, "Error summary group" 7, lost-message windows 0; link windows 5, alert summary in them 0
+nvda-firefox: attempts 6, title-fault attempts 0, summary windows 7, group phrase 0, "Error summary group" 7, lost-message windows 0; link windows 5, alert summary in them 0
+voiceover-chromium: attempts 16, title-fault attempts 0, summary windows 19, group phrase 0, "Error summary group" 5, lost-message windows 1; link windows 5, alert summary in them 4
+   lost: sign-in.sr.ts an empty submit r2 [after] heard 1 of 2
+voiceover-webkit: attempts 6, title-fault attempts 0, summary windows 7, group phrase 0, "Error summary group" 0, lost-message windows 0; link windows 5, alert summary in them 2

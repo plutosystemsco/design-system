@@ -1,6 +1,6 @@
 # 019d — A long error message wraps at 320 px
 
-- **Status:** to be rebuilt on the list markup `019e` restored. Lane I. Its first build (`c51b65b`, on `019b`'s box markup) was held back and not carried over when its branch, `claude/elegant-brown-vrunf7`, was pruned on 2026-12-04; the fix is the one line under "The fix".
+- **Status:** rebuilt on the list markup `019e` restored, in `019f`'s landing B (its landing notes, below); it lands with `019f`. Lane I. Its first build (`c51b65b`, on `019b`'s box markup) was held back and not carried over when its branch, `claude/elegant-brown-vrunf7`, was pruned on 2026-12-04; the fix is the one line under "The fix".
 - **Date:** 2026-11-17
 - **Author:** a lane-I builder
 - **Kind:** small change (`context/README.md`: a fix with no interface change, no new token or dependency, in one item and its page). No research memo of its own and no spec review. Its check is seen failing first, and the built change is reviewed by someone who did not write it (constitution §5).
@@ -63,6 +63,15 @@ Built 2026-11-17 by a lane-I builder, in the worktree `lane-i-run8`, at `db8fb65
 - `error-summary.spec.ts` and `blocks.spec.ts`, `chromium-light` and `webkit-light`: 170 passed, 1 skipped (`019b` criterion 3 in WebKit), 1 failed: `blocks.spec.ts` 24 in WebKit, at its 30 s timeout under the same load. Alone, 2 of 2 passed.
 - The axe spec, its error-summary and app-shell tests, both projects: 56 passed.
 - The dry speech run (`SR_DRY=1`), `error-summary.sr.ts` and `app-shell.sr.ts`: 8 of 8 in Chromium, 8 of 8 in WebKit. Dry mode drives the steps and does not judge speech.
+
+### Rebuilt in `019f`'s build (2026-12-05, by the lane-I builder)
+
+`019f` decision 10 folds this change in, on `019e`'s list markup. The fix is the one class above, on `error-summary-content`. The test is `error-summary.spec.ts`, "019d: a long error message wraps at 320 px › 1.", as "The check" states it: a 64-letter word appended to the title and to the first link, at 320 × 700 on the keyboard example (EXECUTED, `chromium-light` and `webkit-light`).
+
+- **Seen failing on the base, `019e`'s list:** 2 of 2 failed. The page was 669 px wide in Chromium and 669 in WebKit, against 320. (The figures differ from this build's 654 and 653 because the test's words differ, and the base is the list, not `019b`'s box.)
+- **With `wrap-anywhere` on the links alone** (the mutation): 2 of 2 still failed, at 669: the title widens the box.
+- **After the fix:** 2 of 2 passed, and in all six projects.
+- **The look:** `019f` criterion 8's screenshot set, base against change, is byte-identical (`019f`'s landing notes). "Your part" gains the review's line, "Give the summary its own row", and the sentence joins `019f`'s changelog bullet.
 
 ### The change review (2026-11-17, written in by the design lead)
 

@@ -129,15 +129,33 @@ export const OSASCRIPT_TIMEDOUT = /^spawnSync \/usr\/bin\/osascript ETIMEDOUT$/;
  * started. So the retry waits a little first (INFERRED: it may not need
  * to).
  *
- * 022ay: the retry's bound is 120 s, not 60. guidepup tries twice, and an
- * attempt can take 65.5 s (osascript 5 s, `waitForReady` 30 s, 0.5 s,
- * `waitForRunning` 30 s), so a retry whose first try timed out and whose
- * second started slowly needs 70.5 s, and 60 s failed a start that worked.
- * Before the first window: a matched first start (at most 70.5 s), the
- * pause and this bound, 200.5 s, inside the suite's 5-minute timeout.
+ * 022ay raised the retry's bound to 120 s. 022ba (the change review of
+ * 022at to 022az, finding 5) counts the steps 022ay left out, from
+ * guidepup 0.40.0's `lib/`: `start()` first stops any VoiceOver (`pgrep`,
+ * 2 s, when none runs; `waitForNotRunning`, 30 s), then tries twice. A
+ * try is `pgrep` (2 s), `waitForNotRunning` (30 s), osascript (5 s),
+ * `waitForReady` (30 s), 0.5 s, `activate` (three tries of osascript's
+ * 5 s and its 1 s grace, each then 0.5 s: 19.5 s) and `waitForRunning`
+ * (30 s): 117 s, each step at its bound. A retry whose first try times
+ * out at osascript (37 s) and whose second starts slowly (117 s) needs
+ * 32 + 37 + 117 = 186 s, so the bound is 190 s. One whose first try fails
+ * late, or that must first quit a VoiceOver the timed-out request
+ * started, can need more, and is failed, naming both errors.
+ *
+ * The bound never runs past the test's deadline, less `START_RESERVE_MS`
+ * (the fixture passes it), so the retry's failure is always named before
+ * the suite's 5-minute timeout. The first start seen took 12.1 s; with
+ * the pause and the full bound that is 207.1 s. A slower first start cuts
+ * the bound (the slowest that still matches, 32 + 117 + 37 = 186 s,
+ * leaves the retry 94 s).
  */
 export const START_PAUSE_MS = 5_000;
-export const START_RETRY_MS = 120_000;
+export const START_RETRY_MS = 190_000;
+/**
+ * 022ba: what the retry leaves of the test's time: its failure's throw,
+ * and the fixtures set up before the retry's own clock starts.
+ */
+export const START_RESERVE_MS = 15_000;
 
 /** An error's message, if it has one. */
 const messageOf = (e: unknown): string | null =>
@@ -205,6 +223,11 @@ export async function startWithRetry(
     title: string;
     pauseMs?: number;
     retryMs?: number;
+    /**
+     * 022ba: the wall time by which the retry must end, if any: the test's
+     * deadline less `START_RESERVE_MS`. The retry's bound is cut to it.
+     */
+    deadline?: number;
   },
 ): Promise<string | null> {
   const secs = (ms: number) => `${(ms / 1000).toFixed(1)} s`;
@@ -219,15 +242,17 @@ export async function startWithRetry(
     const pause = options.pauseMs ?? START_PAUSE_MS;
     await new Promise((r) => setTimeout(r, pause));
     const t1 = Date.now();
+    let bound = options.retryMs ?? START_RETRY_MS;
+    if (options.deadline !== undefined)
+      bound = Math.min(
+        bound,
+        Math.max(0, Math.floor((options.deadline - t1) / 100) * 100),
+      );
     let second: unknown;
-    const again = await bounded(
-      start(),
-      options.retryMs ?? START_RETRY_MS,
-      (e2, s) => {
-        second = e2;
-        return `threw ${JSON.stringify(chainText(e2))} after ${s}`;
-      },
-    );
+    const again = await bounded(start(), bound, (e2, s) => {
+      second = e2;
+      return `threw ${JSON.stringify(chainText(e2))} after ${s}`;
+    });
     const times = `(first ${took}, pause ${pause / 1000} s, retry ${secs(Date.now() - t1)})`;
     if (again.ok) {
       const note = `${first}; retried once, and VoiceOver started ${times}`;
@@ -315,22 +340,43 @@ export function focusArrives(
 const FOCUS_POLL_MS = 50;
 
 /**
+ * 022ba: the bound on reading where focus was, for a wait's X0. A page
+ * that does not answer within it is named as such.
+ */
+export const WHERE_MS = 2_000;
+
+/** 022ba: `p`, or `fallback` once `ms` has passed, whichever comes first. */
+function within<T>(p: Promise<T>, ms: number, fallback: T): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  return Promise.race([
+    p,
+    new Promise<T>((resolve) => {
+      timer = setTimeout(() => resolve(fallback), ms);
+    }),
+  ]).finally(() => clearTimeout(timer));
+}
+
+/**
  * Read whether `locator` is `document.activeElement` until it is or
  * `timeout` ends. A locator with no element waits within what is left of
- * the bound; any error but a timeout is thrown on.
+ * the bound; any error but a timeout is thrown on. 022ba: each read is
+ * also raced against what is left, since Playwright bounds only the
+ * finding of the element, not the evaluation, so a page whose main thread
+ * hangs still ends the wait at its bound.
  */
 async function pollFocus(locator: Locator, timeout: number): Promise<boolean> {
   const end = Date.now() + timeout;
   for (;;) {
-    const left = end - Date.now();
-    const holds = await locator
+    const left = Math.max(1, end - Date.now());
+    const read = locator
       .evaluate((el) => el === document.activeElement, undefined, {
-        timeout: Math.max(1, left),
+        timeout: left,
       })
       .catch((e: unknown) => {
         if (e instanceof Error && e.name === "TimeoutError") return false;
         throw e;
       });
+    const holds = await within(read, left, false);
     if (holds) return true;
     const rest = end - Date.now();
     if (rest <= 0) return false;
@@ -433,9 +479,13 @@ export class Sr {
     const bound = `${timeout / 1000} s`;
     this.fact(`${what} is ${state} within ${bound}`, came);
     if (came) return true;
-    const where = await this.page
-      .evaluate(focusedElement)
-      .catch(() => "(the page did not answer)");
+    // 022ba: bounded, so a hung page still gets its X0.
+    const silent = "(the page did not answer)";
+    const where = await within(
+      this.page.evaluate(focusedElement).catch(() => silent),
+      WHERE_MS,
+      silent,
+    );
     const fault: Fault = {
       rule: "X0",
       message: `${what} was not ${state} within ${bound}; focus was on ${where}`,

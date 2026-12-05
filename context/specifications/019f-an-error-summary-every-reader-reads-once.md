@@ -1,6 +1,6 @@
 # 019f — An error summary every reader reads once
 
-- **Status:** ready to build; reviewed, changes applied. The spec review ([`../reviews/019f-an-error-summary-every-reader-reads-once-spec-2026-12-05.md`](../reviews/019f-an-error-summary-every-reader-reads-once-spec-2026-12-05.md), approve with changes) raised 1 High, 2 Medium and 8 Low findings. Each is answered under "Review response", from the design lead's rulings of 2026-12-05 (roadmap §6 Q12).
+- **Status:** landed 2026-12-05 (both landings); run B (47540849215) met criteria 13 to 15; `019c` closed.
 - **Date:** 2026-12-05
 - **Author:** the design lead
 - **Kind:** specification, lane I. An additive interface change to one item, `error-summary`: a new optional prop, `label`; the root becomes a group named by it; the alert gains a description. Five components in three blocks (`sign-in`, `sign-up`, `settings`) install the item and change with it, with no change to their own source. The item's page, its changelog bullet and the 0.13.0 upgrade step change. No token and no dependency changes. A specification, not a small change: it adds a prop, and it changes what an app's tests find by role and name on the root.
@@ -473,3 +473,73 @@ The spec review ([`../reviews/019f-an-error-summary-every-reader-reads-once-spec
 
 **Landing A merged 2026-12-05** (the change review, [`../reviews/019f-an-error-summary-every-reader-reads-once-pr-2026-12-05.md`](../reviews/019f-an-error-summary-every-reader-reads-once-pr-2026-12-05.md): lands with fixes). Its two Lows, corrected here: A1, each mutation set gains 4 entries (32 lines), main 84 → 88 and double-read 20 → 24, not 32 entries; A2, under NVDA run A's `faults.json` holds the title's L1 and its follow-on X0 "L3: L1 does not hold", one reason, not two. **The design lead's rulings on landing B (2026-12-05):** B3, the item page's change is words and one API row drawn by the page's existing list and table, so it needs no visual review (120 of 120 screenshot pairs elsewhere are byte-identical); B5, the checkpoint for criterion 17: the markup, the `label` prop and the speech expectations are as decided, and B lands after run A is read and B1, B2 and B4 are fixed.
 
+### Landing B, the item (built 2026-12-05 by the lane-I builder)
+
+Built on landing A's commit, in its own worktree, in one pass after the tests. Runs used `E2E_PREBUILT=1` on a port of its own, a rebuild after each source change, and Playwright's own browsers. Nothing here changes the spec's design; three findings for the change review are marked **Finding**.
+
+**The item.** `error-summary.svelte` as the Design states: `label = "Error summary"` with its 33-word doc comment; `$props.id()` and the two ids; `describedBy` as a `$derived`; the root `role="group"` and `aria-label={label}` before `{...restProps}`; the content's `aria-describedby` only while `announce`; `wrap-anywhere` on the content; the header comment's two sentences, and `019d`'s intent sentence. The test view's summary B passes `label="Form errors"`. The page, the changelog bullet, the folded `019` bullet and the upgrade step say what decisions 15 and 16 say; the page's opening paragraph now says "no alert role" where it said "no role", since the root now has one.
+
+#### Seen failing first (EXECUTED, on landing A's tree, `019e`'s item)
+
+- **Unit, criteria 10 and 11:** the 11 new `registry.test.ts` checks, 11 of 11 failed.
+- **Browser, criteria 1 to 5 and 7, `chromium-light` and `webkit-light`:** 26 of 26 failed. In each project: `error-summary.spec.ts` "1. the root is focused, a group named Error summary…" (criterion 5), "1. the raw prerendered HTML…" (criterion 4), "019f › 1." (criterion 1), "019f › 3." (criteria 3 and 5's test view) and "019d › 1." (criterion 7); `blocks.spec.ts` 1, 3b (criterion 2), 4, 28, 30 and 31; `primitives.spec.ts` E1 and E2.
+- **Criterion 7's figures on the base:** the page 669 px wide in Chromium and in WebKit, against 320 (`019d`'s 654 and 653 were `019b`'s box, with other words).
+- **Dry run, criterion 9:** `SR_DRY=1`, the four files, `chromium` and `webkit`: 4 failed, 28 passed. The insertion test failed on "the root is a group named Error summary" and "the alert's description is its title"; "a refused sign-in" on "the alert's description is its title and its message". Both projects.
+
+#### Proven by mutation (EXECUTED, `chromium-light` and `webkit-light`, a rebuild each)
+
+- **Criterion 1:** the content's `aria-describedby` removed: "019f › 1." and "019f › 3." fail, 4 of 4.
+- **Criteria 2, 4 and 7, in one build** (three independent edits, each read in its own test's failure): `describedBy` without the message id fails "3b." (description "There is a problem", 2 of 2); `aria-describedby={describedBy}` without the `announce` condition fails the raw-HTML test (3 specimens with a description, 2 of 2); `wrap-anywhere` on the links alone fails "019d › 1." at 669 px, by the title (2 of 2).
+- The item was restored from a copy saved before the mutations, and rebuilt.
+
+#### After the change (EXECUTED)
+
+- All 40 of the targeted browser checks pass in `chromium-light` and `webkit-light`; the dry run's four files, 32 of 32.
+- **Finding 1, a sixth root-role check the spec did not list.** `keyboard.spec.ts`, "Enter on Create project inserts the error summary and focuses it…", also asserted the root has no role, and failed in all six projects on the change. It is restated as criterion 5 restates the others: `role="group"` and the name "Error summary". 6 of 6 pass.
+- **Finding 2, decision 14's "`expected.json` does not change" holds for landing B, not A.** Landing A's new test hears `error-summary` with L1 and L3, so both sets' `expected.json` gained its 4 entries (32 lines) there (landing A's notes). Landing B changes neither file.
+- **The mutation patches,** re-made by `022t` decision 11's procedure (`prettier --check`, `git add` of the built item, the edit by hand, `git diff` into the patch, `git checkout --`, `git reset`): patch 4 sets the content's `role` to `null` and leaves `aria-describedby`; patch 7b sets the root's `role` to `"alert"`, removes its `aria-label`, and removes the content's `role` and `aria-describedby`. `mutations.test.ts`: 29 of 29.
+
+#### The look (EXECUTED, criterion 8)
+
+A scratch script outside the repository took `019d`'s set, base (landing A's item and page, built) against change: Chromium and WebKit, light and dark, 1440 × 900, 390 × 844 and 320 × 700; the keyboard example after an empty submit, the summary alone, each of its three links focused, and the page's first three specimens; and, for this landing, `/view/sign-in/` after an empty submit and after a refused one. **120 of 120 pairs byte-identical** (96 in `019d`'s set, 24 of the sign-in block). So no pixel of the item or the block moves, and the visual review is not needed (decision 17).
+
+The item's page, taken whole, differs in all 12 pairs, and only by its words: the new sentences under "What Kuiper provides" and "Your part", and the API table's `label` row (1440: 6,828 → 7,245 px tall). That is the page's copy, not the item's look; the shots are kept for the change review if it wants them.
+
+#### The ledgers (EXECUTED)
+
+- `bun run build`: of `static/`, `error-summary.json` alone changed, in `static/r/` and `static/v0.13.0/r/`.
+- `bun scripts/site/thumbnails.ts --hash-only`: four hashes moved, `error-summary`, `sign-in`, `sign-up` and `settings`; no picture changed (above).
+- `bun run cost --sizes-only`: `error-summary` JS 11,859 → 12,041 B, CSS 809 → 829 (brotli 10,658 → 10,794 and 700 → 732), under its 12,900 B budget. Its importers: `sign-in` 22,156 → 22,260, `sign-up` 29,992 → 30,073, `settings` 40,941 → 41,024. The catalogue moved too; its figures drift between runs (`022v`'s notes). Runtime figures kept. The change review runs `bun run cost --only error-summary`.
+- The API table lists `label`, "The summary's name, which a screen reader says as focus lands on it. …", default `"Error summary"` (seen on the built page).
+- **The scorecard,** re-run: one run-log row. `kuiper.ts` against `--rev eab2e0c`: interface marks 19 → 20; nothing else moves; no row moves, as criterion 18 predicts.
+- The roadmap's `019f`, `019c` and `019d` rows are the design lead's to update at landing.
+
+#### The gate (EXECUTED)
+
+- `bun run check`: 0 errors, 0 warnings, 2,461 files. `bun run lint`: clean (after `prettier --write` reflowed the page's new lines; the words did not change). `bun scripts/lint-literals.ts`: 0 literals in item files, 2 allowances.
+- `bun test ./tests/unit`: 2,316 pass, 0 fail, 78 files. No file timed out.
+- `bun scripts/site/release-check.ts --before-ci`: exit 0.
+- `error-summary.spec.ts`, all six projects: 156 passed.
+- The item's and the blocks' other checks, all six projects (`blocks.spec.ts`, `primitives.spec.ts`, `axe.spec.ts` and `keyboard.spec.ts`, filtered to the summary, the three blocks and their views): 588 passed, 6 failed, all six the keyboard test of Finding 1; after its restatement, 6 of 6 pass.
+- The dry speech suite (`SR_DRY=1`), every `.sr.ts`, `chromium` and `webkit`: 176 passed.
+- The full Chromium e2e (`chromium-light`, `chromium-dark` and `perf`, 6 workers, at a load average near 15 on 10 cores): 4,076 passed, 126 skipped, 4 failed, 26 did not run. The 4 are `code.spec.ts` E6 and E7 in both schemes, the two the brief allows; E7 in `chromium-dark` failed as "expected to fail, but passed", its ledger line's own case. The 26 are the `perf` project, which waits on both Chromium projects and so does not start after a failure there.
+
+#### Finding 3, for run B: what it must show
+
+As criteria 13 to 15 state, in each pair: the new test passes in all four; the five summary tests pass under N-chr, N-ff and VO wk; under VO chr each fails with exactly one L3 per message it judges and nothing else, inside decision 8's lost-message bounds; the three link tests pass; 0 title faults and 0 group phrases under VO chr. NVDA's insertion phrase is expected to begin "Error summary, grouping. alert, There is a problem". The dry facts do not affect a real run: `Sr.judge` checks them only when dry.
+
+#### The change review's fixes for landing B (the lane-I builder)
+
+- **B1:** "Your part" now says "Never pass an empty one: VoiceOver with Chrome may then say the title twice." The evidence is VoiceOver with Chrome's group phrase in 10 of 72 nameless windows, not every window or every browser. Decision 15's quoted sentence is read in this form.
+- **B2:** the folded `019` bullet now says "No export or class name changes, and the box looks the same; the new props are `attempt` and `label` (above)." Against 0.11.0, both props are new.
+- **B4:** the Status line is the design lead's to set at merge. Nothing in these notes says landing B has landed.
+
+**Run A** (47534964670, on a8f8a1b, 2026-12-05): as decision 13 and criterion 12 predicted. Under NVDA with Chrome and with Firefox, the refused sign-in's window reads "Signing in.... busy. section. alert, That email address and password do not match an account…" with no title, the phrase run 10 recorded; the test fails L1 on the title with its follow-on X0. **Landing B merged** 2026-12-05, after B1, B2 and B4 were fixed (61aaade). Its push run is run B.
+
+**Run B** (47540849215, on 0e4acb0, 2026-12-05; [memo](../research/2026-12-05-019f-run-b.md)): criteria 13 to 15 are met.
+
+- **Criterion 13.** Every cell holds, each pass on its first attempt. The refused sign-in passes in all four pairs. The five older summary tests pass under N-chr, N-ff and VO wk, and fail under VO chr in criterion 14's shape. The three link tests pass in all four. NVDA's insertion, in both browsers: "Error summary, grouping. alert, There is a problem. Enter a project name, link, same page. Enter the owner's email address, link, same page. Choose who can see the project, link, same page". The refused sign-in, in both: "Signing in.... busy. Error summary, grouping. alert, There is a problem That email address and password do not match an account. Check them and try again."
+- **Criterion 14.** 14 of 15 VO chr attempts hold exactly one L3 per message and nothing else. One is excused under decision 8: sign-in's empty submit, retry 2, "There is a problem Enter your email address Enter your email address", then "You are currently on a group."; L3 on the email, L1 and its X0 "L3: L1 does not hold" on "Enter your password". All four bounds hold: only that message's L1 and X0, nothing on the title; the last message lost, one heard; one such attempt in the test; 1 lost-message window of 19. The clip shows VoiceOver did not say it. Run A, for the record: the title faulted in 5 of the five tests' 15 VO chr attempts, and 3 windows lost messages, each unsaid on its clip.
+- **Criterion 15.** 32 VO chr windows read (19 summary windows): 0 title faults, 0 group phrases. "Error summary group" logged in 5 of the 19. The clips of the 15 failing attempts caption "Error summary, group" in 18 of 18 summary windows and the group phrase in 0; run A's caption the group phrase in 18 of 18. **`019c` is closed.**
+- **No follow-up landing.** The ids hold across the second submit, so decision 2's fallback is not needed. The changelog bullet's NVDA claims are heard, so decision 16 needs no amendment.
+- **What remains** is decision 8's: VO chr's message double, shown in VoiceOver's caption panel 18 of 18 times. It waits for `022af` and a reader line naming `chromium` (`022bj`). The five tests stay red under VO chr until then.

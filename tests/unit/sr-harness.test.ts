@@ -28,10 +28,12 @@ import {
   Sr,
   type SrOptions,
   START_PAUSE_MS,
+  START_RESERVE_MS,
   START_RETRY_MS,
   startTimedOut,
   startWithRetry,
   UNFOCUSED,
+  WHERE_MS,
 } from "../sr/sr.ts";
 
 const ORIGIN = "http://127.0.0.1:4173";
@@ -580,6 +582,44 @@ describe("022at: a bounded wait for focus", () => {
     await expect(focusArrives(locator, "the list")).rejects.toThrow("crash");
     expect(sr.faults).toEqual([]);
   });
+
+  // 022ba, from the change review of 022at to 022az, finding 2: Playwright
+  // bounds a locator's evaluate only while it finds the element; the
+  // evaluation itself has no deadline. A page whose main thread hangs must
+  // still end the wait at its bound, and the X0 must still be written.
+  test("022ba: a read that never answers ends at the bound, and so does the read of where focus was", async () => {
+    const hang = () => new Promise<never>(() => undefined);
+    class HungPage extends FakePage {
+      override async evaluate(): Promise<unknown> {
+        return hang();
+      }
+    }
+    const page = new HungPage();
+    const sr = new Sr(
+      page as unknown as Page,
+      new FakeReader() as unknown as ScreenReaderPlaywright,
+      info,
+      { reader: "voiceover", dry: false },
+    );
+    const locator = {
+      page: () => page,
+      evaluate: () => hang(),
+    } as unknown as Locator;
+    const t0 = Date.now();
+    const ended = await Promise.race([
+      focusArrives(locator, "the list", { timeout: 200 }).then(
+        () => "resolved",
+        () => "rejected",
+      ),
+      new Promise((r) => setTimeout(() => r("hung"), 4_000)),
+    ]);
+    expect(ended).toBe("rejected");
+    expect(WHERE_MS).toBe(2_000);
+    expect(Date.now() - t0).toBeLessThan(200 + WHERE_MS + 1_000);
+    expect(x0s(sr)).toEqual([
+      "the list was not focused within 0.2 s; focus was on (the page did not answer)",
+    ]);
+  });
 });
 
 describe("022ad: a stalled web-content helper fails fast, by name", () => {
@@ -1103,22 +1143,83 @@ describe('022aw: "VoiceOver cannot be started" by osascript\'s timeout is retrie
 
   test("the bounds: a first start, the pause and a bounded retry fit inside the suite's 5-minute timeout", () => {
     expect(START_PAUSE_MS).toBe(5_000);
-    // 022ay, from 022aw's review, finding 3: guidepup 0.40.0 tries twice
-    // (`VoiceOver.js`, `#START_ATTEMPTS`). An attempt asks by osascript
-    // (5 s, `start.js`), waits for VoiceOver to answer (`waitForReady`,
-    // 30 s), pauses 0.5 s, then waits for it to run (`waitForRunning`,
-    // 30 s). A retry whose first try times out at osascript and whose
-    // second starts slowly needs 70.5 s; 60 s failed it. 120 s does not.
-    const attempt = 5_000 + 30_000 + 500 + 30_000;
-    const slowRetry = 5_000 + attempt;
-    expect(START_RETRY_MS).toBe(120_000);
+    // 022ba, from the change review of 022at to 022az, finding 5 (READ,
+    // guidepup 0.40.0's `lib/`). `start()` first stops any VoiceOver
+    // (`terminateVoiceOverProcess`, then `waitForNotRunning`), then tries
+    // twice (`#START_ATTEMPTS`). Each try stops any VoiceOver again, waits
+    // for it not to run, asks by osascript, waits for it to answer, pauses,
+    // activates it and waits for it to run. Each step at its bound:
+    const pgrep = 2_000; // `isRunning`'s `pgrep`, when nothing runs
+    const notRunning = 30_000; // `waitForNotRunning`
+    const osascript = 5_000; // `requestStart`'s `execFileSync`
+    const ready = 30_000; // `waitForReady`
+    const pause = 500;
+    // `activate`: three tries (`DEFAULT_RETRY_COUNT`), each osascript's
+    // 5 s timeout and its 1 s grace, then 0.5 s.
+    const activate = 3 * (5_000 + 1_000 + 500);
+    const running = 30_000; // `waitForRunning`
+    expect(activate).toBe(19_500);
+    const stops = pgrep + notRunning;
+    const slow =
+      pgrep + notRunning + osascript + ready + pause + activate + running;
+    const timedOut = pgrep + notRunning + osascript;
+    expect(slow).toBe(117_000);
+    // The case the bound covers: the retry's first try times out at
+    // osascript, as the one before it did, and its second starts slowly,
+    // every step near its bound: 186 s. 120 s failed it.
+    const slowRetry = stops + timedOut + slow;
+    expect(slowRetry).toBe(186_000);
+    expect(START_RETRY_MS).toBe(190_000);
     expect(slowRetry).toBeLessThanOrEqual(START_RETRY_MS);
-    // A first start that matches: its last try timed out at osascript
-    // (5 s), its first may have run whole. Then the pause and the retry's
-    // bound: 200.5 s before the first window, inside the 5 minutes.
-    const firstStart = attempt + 5_000;
-    expect(firstStart + START_PAUSE_MS + START_RETRY_MS).toBeLessThan(
+    // A retry whose first try fails late (another 117 s), or that must
+    // quit a VoiceOver the timed-out request started, can need more, and
+    // is failed, naming both errors.
+    expect(stops + slow + slow).toBeGreaterThan(START_RETRY_MS);
+    // Before the first window: the first start seen (12.1 s, the 022aw
+    // memo's READ), the pause and the bound fit the 5 minutes, less the
+    // reserve. A slower first start cuts the bound to the test's deadline
+    // (below), so the retry's failure is still named before the timeout.
+    expect(START_RESERVE_MS).toBe(15_000);
+    expect(12_100 + START_PAUSE_MS + START_RETRY_MS).toBeLessThan(
+      5 * 60_000 - START_RESERVE_MS,
+    );
+    // The worst first start that still matches: a slow try, then one timed
+    // out at osascript. With it, the full bound would not fit.
+    const worstFirst = stops + slow + timedOut;
+    expect(worstFirst + START_PAUSE_MS + START_RETRY_MS).toBeGreaterThan(
       5 * 60_000,
+    );
+  });
+
+  test("022ba: the retry's bound is cut to the test's deadline, so its failure is named before the timeout", async () => {
+    const log = quiet();
+    try {
+      const { start, calls } = starter([SEEN(), "hang"]);
+      const t0 = Date.now();
+      const error = await startWithRetry(start, {
+        reader: "voiceover",
+        title: "a test",
+        pauseMs: 20,
+        retryMs: 60_000,
+        deadline: Date.now() + 400,
+      }).then(
+        () => undefined,
+        (e: Error) => e,
+      );
+      expect(calls).toHaveLength(2);
+      expect(Date.now() - t0).toBeLessThan(1_500);
+      expect(error?.message).toMatch(
+        /and again on its one retry: did not end within 0\.[1-4] s/,
+      );
+    } finally {
+      log.mockRestore();
+    }
+  });
+
+  test("022ba: the fixture gives the retry the test's deadline, less the reserve", async () => {
+    const source = await Bun.file("tests/sr/fixtures.ts").text();
+    expect(source).toMatch(
+      /deadline:\s*info\.timeout\s*\?\s*began \+ info\.timeout - START_RESERVE_MS\s*:\s*undefined/,
     );
   });
 

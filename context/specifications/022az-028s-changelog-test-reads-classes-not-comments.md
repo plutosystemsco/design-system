@@ -43,6 +43,6 @@ Built in a lane-E worktree on `022ay`, macOS, Bun 1.4.4, Playwright 1.64.1.
 
 **What the next push run must show.** Nothing in the speech jobs: this test runs in `checks`. There, "028: the changelog" passes with the same 27 items.
 
-**The scorecard:** no row moves (test and harness changes). `bun scripts/bench/kuiper.ts` on this tree reads 90 specifications and 109 reviews in its governance counts; the change review cites the movement once these four land.
+**The scorecard:** no row moves (test and harness changes). `bun scripts/bench/kuiper.ts` on this tree reads 94 specifications (90 before these four) and 109 reviews in its governance counts (corrected by `022ba`, from its change review's finding 6: the notes first gave the base's 90); the change review cites the movement once these four land.
 
 **The change review** ([`../reviews/022at-022av-022ay-022az-pr-2026-12-05.md`](../reviews/022at-022av-022ay-022az-pr-2026-12-05.md)): lands. Its Lows for this change go to `022ba`.

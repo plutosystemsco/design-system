@@ -139,16 +139,19 @@ async function rawPage(
 }
 
 test.describe("019: the error summary", () => {
-  // Criterion 1.
-  test("1. the root is focused with no role or name; the alert is its content, holding the heading and the 3 links", async ({
+  // Criterion 1; 019f criterion 5: the root is a group named by `label`,
+  // never by the title (019f decision 4), and the alert is its content.
+  test("1. the root is focused, a group named Error summary; the alert is its content, holding the heading and the 3 links", async ({
     page,
   }) => {
     await open(page, PAGE);
     await submitEmpty(page);
     const root = summary(page);
     await expect(root).toHaveAttribute("tabindex", "-1");
-    for (const attr of ["role", "aria-label", "aria-labelledby"])
-      expect(await root.getAttribute(attr), attr).toBeNull();
+    await expect(root).toHaveAttribute("role", "group");
+    await expect(root).toHaveRole("group");
+    await expect(root).toHaveAccessibleName("Error summary");
+    expect(await root.getAttribute("aria-labelledby")).toBeNull();
     const content = root.locator('[data-slot="error-summary-content"]');
     await expect(content).toHaveCount(1);
     await expect(content).toHaveAttribute("role", "alert");
@@ -161,19 +164,22 @@ test.describe("019: the error summary", () => {
     await expect(icon).toHaveAttribute("aria-hidden", "true");
     expect(await content.locator("svg").count()).toBe(0);
     await expect(root).toMatchAriaSnapshot(`
-      - alert:
-        - heading "There is a problem" [level=2]
-        - list:
-          - listitem:
-            - link "Enter a project name"
-          - listitem:
-            - link "Enter the owner's email address"
-          - listitem:
-            - link "Choose who can see the project"
+      - group "Error summary":
+        - alert:
+          - heading "There is a problem" [level=2]
+          - list:
+            - listitem:
+              - link "Enter a project name"
+            - listitem:
+              - link "Enter the owner's email address"
+            - listitem:
+              - link "Choose who can see the project"
     `);
   });
 
-  test("1. the raw prerendered HTML: the 3 specimens hold 0 elements with a role", async ({
+  // 019f criterion 4: rendered from props, no live role and no description;
+  // each root a group named Error summary, and nothing else with a role.
+  test("1. the raw prerendered HTML: the 3 specimens hold 0 live roles and 0 descriptions; each root is a group named Error summary, with no other role", async ({
     browser,
     request,
   }) => {
@@ -185,15 +191,32 @@ test.describe("019: the error summary", () => {
     // The icon is Phosphor's, an aria-hidden svg that carries role="img":
     // nothing under aria-hidden is in the accessibility tree, so it is not
     // counted.
-    const roles = await specimens.evaluateAll(
-      (all) =>
-        all
-          .flatMap((s) => [s, ...s.querySelectorAll("[role]")])
-          .filter(
-            (e) => e.hasAttribute("role") && !e.closest('[aria-hidden="true"]'),
-          ).length,
+    const read = await specimens.evaluateAll((all) =>
+      all.map((s) => {
+        const shown = [s, ...s.querySelectorAll("*")].filter(
+          (e) => !e.closest('[aria-hidden="true"]'),
+        );
+        const live = ["alert", "status", "log", "marquee", "timer"];
+        return {
+          role: s.getAttribute("role"),
+          label: s.getAttribute("aria-label"),
+          live: shown.filter((e) => live.includes(e.getAttribute("role") ?? ""))
+            .length,
+          described: shown.filter((e) => e.hasAttribute("aria-describedby"))
+            .length,
+          otherRoles: shown.filter((e) => e !== s && e.hasAttribute("role"))
+            .length,
+        };
+      }),
     );
-    expect(roles).toBe(0);
+    const want = {
+      role: "group",
+      label: "Error summary",
+      live: 0,
+      described: 0,
+      otherRoles: 0,
+    };
+    expect(read).toEqual([want, want, want]);
     await close();
   });
 
@@ -730,5 +753,160 @@ test.describe("022t: the error summary speaks again on an unchanged submit", () 
     expect(seen.sameRoot, "the same root").toBe(true);
     expect(seen.oldConnected, "the old content node is connected").toBe(false);
     await expect(root.locator(CONTENT)).toHaveAttribute("role", "alert");
+  });
+});
+
+/**
+ * 019f: an error summary every reader reads once. Criteria 1, 3 and 5's
+ * test view. The alert is described by its title (and its message), and the
+ * root is a group named by `label`.
+ */
+test.describe("019f: an error summary every reader reads once", () => {
+  // Criterion 1.
+  test("1. the alert is described by its title: one id, the heading's; the description There is a problem, and in Chromium the engine's alert node says so", async ({
+    page,
+    browserName,
+  }) => {
+    await openView(page, EXAMPLE);
+    await submitEmpty(page);
+    const content = summary(page).locator(CONTENT);
+    const ids = (await content.getAttribute("aria-describedby")) ?? "";
+    const heading = summary(page).locator('[data-slot="error-summary-title"]');
+    expect(ids.split(/\s+/).filter(Boolean)).toEqual([
+      (await heading.getAttribute("id")) ?? "the heading's id",
+    ]);
+    await expect(content).toHaveAccessibleDescription("There is a problem");
+    // The engine's own tree, which a reader reads (the 019f memo, §6).
+    if (browserName === "chromium") {
+      const cdp = await page.context().newCDPSession(page);
+      const { nodes } = (await cdp.send("Accessibility.getFullAXTree")) as {
+        nodes: { role?: { value: string }; description?: { value: string } }[];
+      };
+      const alerts = nodes.filter((n) => n.role?.value === "alert");
+      expect(alerts.map((n) => n.description?.value)).toEqual([
+        "There is a problem",
+      ]);
+    }
+  });
+
+  // Criteria 3 and 5: two summaries, two names, two id sets.
+  test("3. on the test view: every described id belongs to one element in its own summary; A's and B's differ; A's description is its title, and its value the same, on both submits; A is named Error summary and B Form errors", async ({
+    page,
+  }) => {
+    const form = page.getByTestId("attempt-fixture");
+    const a = form.getByTestId("summary-a");
+    const b = form.getByTestId("summary-b");
+    const send = () => form.getByRole("button", { name: "Send" }).click();
+    /** Each aria-describedby in a summary: its summary, and where each id it names is. */
+    const described = () =>
+      page.evaluate(() =>
+        [...document.querySelectorAll("[aria-describedby]")].map((el) => {
+          const own = el.closest('[data-slot="error-summary"]');
+          return {
+            summary: own?.getAttribute("data-testid") ?? null,
+            ids: el
+              .getAttribute("aria-describedby")!
+              .split(/\s+/)
+              .filter(Boolean)
+              .map((id) => {
+                const found = document.querySelectorAll(`[id="${id}"]`);
+                return {
+                  id,
+                  count: found.length,
+                  inside: found.length === 1 && !!own?.contains(found[0]!),
+                };
+              }),
+          };
+        }),
+      );
+    const check = async () => {
+      const mine = (await described()).filter((d) => d.summary !== null);
+      expect(mine.map((d) => d.summary).sort()).toEqual([
+        "summary-a",
+        "summary-b",
+      ]);
+      for (const d of mine)
+        for (const id of d.ids)
+          expect(id, `${d.summary} ${id.id}`).toMatchObject({
+            count: 1,
+            inside: true,
+          });
+      const idsOf = (who: string) =>
+        mine.find((d) => d.summary === who)!.ids.map((i) => i.id);
+      for (const id of idsOf("summary-a"))
+        expect(idsOf("summary-b")).not.toContain(id);
+    };
+    await openView(page, "/view/error-summary-attempt/");
+    await send();
+    await expect(a).toBeFocused();
+    await check();
+    await expect(a).toHaveAccessibleName("Error summary");
+    await expect(b).toHaveAccessibleName("Form errors");
+    const aContent = a.locator(CONTENT);
+    await expect(aContent).toHaveAccessibleDescription(
+      "There is a problem (A)",
+    );
+    const first = await aContent.getAttribute("aria-describedby");
+    const old = await aContent.elementHandle();
+    await send();
+    await expect(a).toBeFocused();
+    expect(
+      await old!.evaluate((n) => n.isConnected),
+      "A's old content node is connected",
+    ).toBe(false);
+    await check();
+    await expect(aContent).toHaveAccessibleDescription(
+      "There is a problem (A)",
+    );
+    // 019f decision 2: the same ids on every attempt.
+    expect(await aContent.getAttribute("aria-describedby")).toBe(first);
+  });
+});
+
+/**
+ * 019d, rebuilt by 019f decision 10: a long word wraps at 320 px. The test
+ * as 019d's "The check" states it.
+ */
+test.describe("019d: a long error message wraps at 320 px", () => {
+  test("1. at 320 × 700, a 64-letter word in the title and the first link: no sideways scroll; the summary inside the viewport, not overflowing; each text's range inside the summary, ± 0.5 px", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 700 });
+    await openView(page, EXAMPLE);
+    await submitEmpty(page);
+    const word = "a".repeat(64);
+    const got = await summary(page).evaluate((el, word) => {
+      const title = el.querySelector('[data-slot="error-summary-title"]')!;
+      const link = el.querySelector("a")!;
+      title.textContent = `There is a ${word}`;
+      link.textContent = `Enter a ${word}`;
+      const box = el.getBoundingClientRect();
+      const rangeOf = (node: Element) => {
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        const r = range.getBoundingClientRect();
+        return { left: r.left, right: r.right };
+      };
+      const html = document.documentElement;
+      return {
+        scrollWidth: html.scrollWidth,
+        clientWidth: html.clientWidth,
+        viewport: window.innerWidth,
+        box: { left: box.left, right: box.right },
+        overflow: el.scrollWidth - el.clientWidth,
+        texts: { title: rangeOf(title), link: rangeOf(link) },
+      };
+    }, word);
+    expect(got.scrollWidth, "the page's scrollWidth").toBeLessThanOrEqual(
+      got.clientWidth,
+    );
+    expect(got.box.right, "the summary's right edge").toBeLessThanOrEqual(
+      got.viewport,
+    );
+    expect(got.overflow, "the summary overflows itself").toBeLessThanOrEqual(0);
+    for (const [name, r] of Object.entries(got.texts)) {
+      expect(r.left, `${name} left`).toBeGreaterThanOrEqual(got.box.left - 0.5);
+      expect(r.right, `${name} right`).toBeLessThanOrEqual(got.box.right + 0.5);
+    }
   });
 });

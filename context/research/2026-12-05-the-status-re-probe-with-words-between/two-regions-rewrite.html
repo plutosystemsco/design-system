@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>022be probe: two live regions, and the toaster's rewrite</title>
+<!--
+  022be probe page two-regions-rewrite.html.
+  Question: when a polite status and an assertive alert are set in one
+  task, and the status is then emptied and written again with the same
+  words, as the toaster does, does each pair speak both messages? 022ak's
+  two-regions page had no rewrite: in 4 of 6 VoiceOver runs the panel
+  showed only the error, and in 2 of 6 both, with the log losing the
+  error. The toaster writes the polite message first, lets the error
+  interrupt it, and writes the polite message again 1000 ms later
+  (toast-queue.ts, "The interruption may flush the polite message: write
+  it again after"). Under VO chr that rewrite is row 18's case: the same
+  words into a region that was emptied, here with the error said between.
+  Rows: 23 and 24 (toast S8 and S10, both VoiceOver pairs); the NVDA
+  pairs, which pass S10, as a control.
+  From: ../2026-12-05-the-022ak-probe-run.md, sections 2.4, 3.6 and 6
+  item 3; ../2026-12-04-the-ninth-matrix-run.md, section 4.10.
+  Save two records, by mode:
+    (none)      022ak's page, the calibration: in one task the alert's
+                text "Error: Couldn't save Record B", then the status's
+                "Success: Record A saved". No rewrite
+    ?rewrite    the toaster's order and rewrite: in one task the status's
+                text, then the alert's; 1000 ms later both are emptied;
+                at the next frame the status is written again, the same
+                words; 1000 ms after that it is emptied
+  Every write is logged on window.probeWrites, for the probe's DOM facts.
+  Bare HTML, no framework, no Kuiper code: the item's structure, not its source.
+-->
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 2rem; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border-width: 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Records</h1>
+  <button type="button" id="save">Save two records</button>
+</main>
+<!-- The toaster's two announcers, as it renders them: present from load, empty. -->
+<div id="polite" data-slot="toaster-status" role="status" aria-live="polite" aria-atomic="true" class="sr-only"> </div>
+<div id="assertive" data-slot="toaster-alert" role="alert" aria-live="assertive" aria-atomic="true" class="sr-only"> </div>
+<script>
+  const rewrite = new URLSearchParams(location.search).has("rewrite");
+  const polite = document.getElementById("polite");
+  const assertive = document.getElementById("assertive");
+  const ERROR = "Error: Couldn't save Record B";
+  const SUCCESS = "Success: Record A saved";
+  const SPEECH_MS = 1000;
+  window.probeWrites = [];
+  let task = 0;
+  const put = (region, text) => {
+    region.firstChild.data = text;
+    window.probeWrites.push({ region: region.id, text, task });
+  };
+  polite.firstChild.data = "";
+  assertive.firstChild.data = "";
+  document.getElementById("save").addEventListener("click", () => {
+    task += 1;
+    if (!rewrite) {
+      put(assertive, ERROR);
+      put(polite, SUCCESS);
+      return;
+    }
+    put(polite, SUCCESS);
+    put(assertive, ERROR);
+    setTimeout(() => {
+      task += 1;
+      put(polite, "");
+      put(assertive, "");
+      requestAnimationFrame(() => {
+        task += 1;
+        put(polite, SUCCESS);
+        setTimeout(() => {
+          task += 1;
+          put(polite, "");
+          document.body.setAttribute("data-rewritten", "");
+        }, SPEECH_MS);
+      });
+    }, SPEECH_MS);
+  });
+  document.body.setAttribute("data-mode", rewrite ? "rewrite" : "same-task");
+  document.body.setAttribute("data-view-ready", "");
+</script>
+</body>
+</html>

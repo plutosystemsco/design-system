@@ -9,6 +9,7 @@ import type {
   Locator,
   Page,
 } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "../test.ts";
 import { adaptsIn } from "./engines.ts";
 import { scheme } from "./scheme.ts";
@@ -47,6 +48,14 @@ async function rawPage(
 const summary = (scope: Page | Locator) =>
   scope.locator('[data-slot="error-summary"]');
 
+/** 019f criterion 5: the summary's root is a group named "Error summary", never by the title. */
+async function expectNamedGroup(root: Locator): Promise<void> {
+  await expect(root).toHaveAttribute("role", "group");
+  await expect(root).toHaveRole("group");
+  await expect(root).toHaveAccessibleName("Error summary");
+  expect(await root.getAttribute("aria-labelledby")).toBeNull();
+}
+
 /** The element with keyboard focus, as a locator-free description. */
 async function activeId(page: Page): Promise<string | null> {
   return page.evaluate(() => {
@@ -73,8 +82,9 @@ test.describe("sign in", () => {
     await page.getByRole("button", { name: "Sign in" }).click();
     const s = summary(page);
     await expect(s).toBeFocused();
-    // 019 decision 1: the alert is the content; the root has none.
-    expect(await s.getAttribute("role")).toBeNull();
+    // 019 decision 1: the alert is the content; 019f criterion 5: the root
+    // is a group named by `label`.
+    await expectNamedGroup(s);
     await expect(
       s.locator('[data-slot="error-summary-content"]'),
     ).toHaveAttribute("role", "alert");
@@ -135,18 +145,53 @@ test.describe("sign in", () => {
     await expect(status).toHaveText("");
   });
 
-  test("4. the errors view's summary has no role and takes no focus; the credentials view's footer links to /", async ({
+  // 019f criterion 2: a message only, the shape every block's server
+  // failure renders.
+  test("3b. a refused sign-in: the alert is described by the title, then the message; the summary holds no link; axe reports 0 violations", async ({
+    page,
+  }) => {
+    await openView(page, "/view/sign-in/");
+    await page.locator("#sign-in-email").fill("ada@example.com");
+    await page.locator("#sign-in-password").fill("correct horse battery");
+    await page.getByRole("button", { name: "Sign in" }).click();
+    const s = summary(page);
+    await expect(s).toBeFocused();
+    await expect(s).toContainText(CREDENTIALS);
+    await expect(s.getByRole("link")).toHaveCount(0);
+    await expect(
+      s.locator('[data-slot="error-summary-content"]'),
+    ).toHaveAccessibleDescription(`There is a problem ${CREDENTIALS}`);
+    const results = await new AxeBuilder({ page })
+      .withTags([
+        "wcag2a",
+        "wcag2aa",
+        "wcag21a",
+        "wcag21aa",
+        "wcag22aa",
+        "best-practice",
+      ])
+      .analyze();
+    expect(
+      results.violations.map(
+        (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`,
+      ),
+    ).toEqual([]);
+  });
+
+  test("4. the errors view's summary is a named group with no alert and no description, and takes no focus; the credentials view's footer links to /", async ({
     page,
   }) => {
     await openView(page, "/view/sign-in/errors/");
     await expect(summary(page)).toHaveCount(1);
-    expect(await summary(page).getAttribute("role")).toBeNull();
-    // 019 decision 1: nor on its content, rendered from props.
-    expect(
-      await summary(page)
-        .locator('[data-slot="error-summary-content"]')
-        .getAttribute("role"),
-    ).toBeNull();
+    // 019f criterion 5: the root is a group named by `label`.
+    await expectNamedGroup(summary(page));
+    // 019 decision 1, 019f decision 3: no role on its content, rendered
+    // from props, and so no description.
+    const content = summary(page).locator(
+      '[data-slot="error-summary-content"]',
+    );
+    expect(await content.getAttribute("role")).toBeNull();
+    expect(await content.getAttribute("aria-describedby")).toBeNull();
     expect(await activeId(page)).toBeNull();
     await openView(page, "/view/sign-in/credentials/");
     await expect(
@@ -749,8 +794,9 @@ test.describe("a callback that rejects", () => {
     await page.getByRole("button", { name: "Sign in" }).click();
     const s = summary(page);
     await expect(s).toBeFocused();
-    // 019 decision 1: the alert is the content; the root has none.
-    expect(await s.getAttribute("role")).toBeNull();
+    // 019 decision 1: the alert is the content; 019f criterion 5: the root
+    // is a group named by `label`.
+    await expectNamedGroup(s);
     await expect(
       s.locator('[data-slot="error-summary-content"]'),
     ).toHaveAttribute("role", "alert");
@@ -785,8 +831,9 @@ test.describe("a callback that rejects", () => {
       '[data-slot="settings-form"] [data-slot="error-summary"]',
     );
     await expect(s).toBeFocused();
-    // 019 decision 1: the alert is the content; the root has none.
-    expect(await s.getAttribute("role")).toBeNull();
+    // 019 decision 1: the alert is the content; 019f criterion 5: the root
+    // is a group named by `label`.
+    await expectNamedGroup(s);
     await expect(
       s.locator('[data-slot="error-summary-content"]'),
     ).toHaveAttribute("role", "alert");
@@ -807,8 +854,9 @@ test.describe("a callback that rejects", () => {
     const section = page.locator('[data-slot="settings-delete"]');
     const s = section.locator('[data-slot="error-summary"]');
     await expect(s).toBeFocused();
-    // 019 decision 1: the alert is the content; the root has none.
-    expect(await s.getAttribute("role")).toBeNull();
+    // 019 decision 1: the alert is the content; 019f criterion 5: the root
+    // is a group named by `label`.
+    await expectNamedGroup(s);
     await expect(
       s.locator('[data-slot="error-summary-content"]'),
     ).toHaveAttribute("role", "alert");

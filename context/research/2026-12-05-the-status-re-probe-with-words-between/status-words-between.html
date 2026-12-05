@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>022be probe: a status told the same text again, with other words between</title>
+<!--
+  022be probe page status-words-between.html.
+  Question: a status told "3 results", then, after other words are spoken,
+  emptied and told "3 results" again: is the repeat spoken, and which
+  conforming workaround makes VoiceOver with Chrome speak it? 022ak's
+  status-repeat page asked this with nothing said between the two writes,
+  and under VoiceOver an identical repeat leaves no trace: guidepup logs
+  its last phrase again once its skip ends, and the caption panel does not
+  redraw unchanged words, so W0 could not calibrate. Here the probe moves
+  focus to a second button (Filter) and back to Save between the writes,
+  outside the judged windows, so VoiceOver's last phrase before the repeat
+  is a button's name: a repeat spoken is then a new phrase to the log and
+  to the panel, and silence is not "3 results".
+  Rows: 18 (search-field S2) and 20 (toast S4), VO chr; every pair, since
+  a workaround is Kuiper's only if every pair reads it (022af decision 3).
+  From: ../2026-12-05-the-022ak-probe-run.md, sections 2.3, 3.1 and 6
+  item 3; ../2026-12-04-chromiums-part-in-voiceover-with-chrome.md,
+  sections 2.7 and 5.1.
+  Each press of Save empties every region, then 750 ms later writes the
+  text, as the search field writes its count after typing pauses. The
+  first press writes "3 results"; the second writes, by mode:
+    (none)      W0, Kuiper's Status as it renders (one text node whose data
+                is set): "3 results" again. The calibration: it should
+                fail under VO chr as rows 18 and 20 do
+    ?w1         W1, the same region with aria-relevant="additions text removals"
+    ?w2         W2, "3 results" and a trailing no-break space (U+00A0,
+                written as an escape, so no editor can lose it)
+    ?w3         W3, two such regions, alternating: the second press writes
+                the other one
+    ?different  a control: "4 results"
+  Filter does nothing; it is only somewhere else for focus to be.
+  Bare HTML, no framework, no Kuiper code: the item's structure, not its source.
+-->
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 2rem; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border-width: 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Search projects</h1>
+  <button type="button" id="save">Save</button>
+  <button type="button" id="filter">Filter</button>
+  <!-- Kuiper's Status, as it renders: present from load, one text node. -->
+  <div id="s1" data-slot="status" role="status" aria-live="polite" aria-atomic="true" class="sr-only"> </div>
+  <div id="s2" data-slot="status" role="status" aria-live="polite" aria-atomic="true" class="sr-only"> </div>
+</main>
+<script>
+  const q = new URLSearchParams(location.search);
+  const mode = ["w1", "w2", "w3", "different"].find((m) => q.has(m)) ?? "w0";
+  const regions = [document.getElementById("s1"), document.getElementById("s2")];
+  for (const r of regions) r.firstChild.data = "";
+  // Only W3 uses the second region; elsewhere it stays empty and unused.
+  if (mode !== "w3") regions[1].remove();
+  if (mode === "w1")
+    regions[0].setAttribute("aria-relevant", "additions text removals");
+  const SECOND = {
+    w0: "3 results",
+    w1: "3 results",
+    w2: "3 results\u00a0",
+    w3: "3 results",
+    different: "4 results",
+  };
+  let presses = 0;
+  document.getElementById("save").addEventListener("click", () => {
+    presses += 1;
+    const text = presses === 1 ? "3 results" : SECOND[mode];
+    const target = mode === "w3" && presses % 2 === 0 ? regions[1] : regions[0];
+    for (const r of regions) if (r.isConnected) r.firstChild.data = "";
+    setTimeout(() => {
+      target.firstChild.data = text;
+      document.body.setAttribute("data-written", String(presses));
+    }, 750);
+  });
+  document.body.setAttribute("data-mode", mode);
+  document.body.setAttribute("data-view-ready", "");
+</script>
+</body>
+</html>

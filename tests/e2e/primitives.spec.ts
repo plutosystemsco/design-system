@@ -787,8 +787,9 @@ test.describe("status", () => {
 
 /** 003 decision 9: the error-summary item. */
 test.describe("error summary", () => {
-  // 019 decision 1: no role on the root or anywhere inside it.
-  test("E1. the raw prerendered HTML holds 3 specimens with no role anywhere in them", async ({
+  // 019 decision 1, 019f criterion 4: no live role; the root is a group
+  // named by `label`, and nothing inside it has a role.
+  test("E1. the raw prerendered HTML holds 3 specimens, each a group named Error summary with no other role in it", async ({
     browser,
     request,
   }) => {
@@ -800,22 +801,23 @@ test.describe("error summary", () => {
     const roles = await raw
       .locator('[data-testid="summary-specimens"] [data-slot="error-summary"]')
       .evaluateAll((all) =>
-        all.map(
-          (s) =>
-            // The icon's role="img" sits under aria-hidden, outside the
-            // accessibility tree, so it is not counted.
-            [s, ...s.querySelectorAll("*")].filter(
-              (e) =>
-                e.hasAttribute("role") && !e.closest('[aria-hidden="true"]'),
-            ).length,
-        ),
+        all.map((s) => ({
+          root: `${s.getAttribute("role")} ${s.getAttribute("aria-label")}`,
+          // The icon's role="img" sits under aria-hidden, outside the
+          // accessibility tree, so it is not counted.
+          inside: [...s.querySelectorAll("*")].filter(
+            (e) => e.hasAttribute("role") && !e.closest('[aria-hidden="true"]'),
+          ).length,
+        })),
       );
-    expect(roles).toEqual([0, 0, 0]);
+    const want = { root: "group Error summary", inside: 0 };
+    expect(roles).toEqual([want, want, want]);
     await close();
   });
 
-  // 019 decision 1: the alert is the summary's content; the root has none.
-  test("E2. the inserted summary's content has role alert; the root has tabindex -1 and no role; its heading, and 3 links at least 24 px tall", async ({
+  // 019 decision 1: the alert is the summary's content; 019f criterion 5:
+  // the root is a group named by `label`.
+  test("E2. the inserted summary's content has role alert; the root has tabindex -1 and is a group named Error summary; its heading, and 3 links at least 24 px tall", async ({
     page,
   }) => {
     await open(page, componentPath("error-summary"));
@@ -823,7 +825,8 @@ test.describe("error summary", () => {
     await fixture.getByRole("button", { name: "Create project" }).click();
     const summary = fixture.locator('[data-slot="error-summary"]');
     await expect(summary).toBeFocused();
-    expect(await summary.getAttribute("role")).toBeNull();
+    await expect(summary).toHaveAttribute("role", "group");
+    await expect(summary).toHaveAccessibleName("Error summary");
     await expect(
       summary.locator('[data-slot="error-summary-content"]'),
     ).toHaveAttribute("role", "alert");

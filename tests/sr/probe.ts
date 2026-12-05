@@ -37,6 +37,9 @@ export type Check022ak =
   | "second-submit"
   | "at-load";
 
+/** 022be: its checks, one per page. */
+export type Check022be = "status" | "two-regions" | "spinner";
+
 /** One case: a check, on a page, in a mode. */
 export type ProbeCase<C extends string = string, M extends string = string> = {
   check: C;
@@ -81,11 +84,16 @@ const NAMES = "alert-names";
 const I = "i-described-named-root";
 const AT_LOAD = "summary-at-load";
 
-const modes = (
-  check: Check022ak,
+const modes = <C extends string>(
+  check: C,
   page: string,
   ms: string[],
-): ProbeCase<Check022ak>[] => ms.map((mode) => ({ check, page, mode }));
+): ProbeCase<C>[] => ms.map((mode) => ({ check, page, mode }));
+
+/** 022be's pages, in its folder (its spec's table). */
+const STATUS_BETWEEN = "status-words-between";
+const REGIONS_REWRITE = "two-regions-rewrite";
+const SPINNER_INSERT = "spinner-insert";
 
 /**
  * Each set, by name. Typed by its own literal, so a set's file sees its
@@ -160,6 +168,34 @@ export const PROBES = {
     ],
     repeats: 3,
   } satisfies ProbeSet<Check022ak>,
+  /**
+   * [022be](../../context/specifications/022be-the-status-re-probe-with-words-between.md):
+   * 022ak's status page with other words spoken between the two writes, so
+   * W0 can calibrate under VoiceOver; the toaster's rewrite for two
+   * regions; the spinner inserted with its label. Nine cases, five
+   * repeats: 45 runs a pair, 9 a VoiceOver shard and 15 an NVDA shard
+   * (its spec's arithmetic).
+   */
+  "022be": {
+    folder:
+      "context/research/2026-12-05-the-status-re-probe-with-words-between",
+    pages: [STATUS_BETWEEN, REGIONS_REWRITE, SPINNER_INSERT],
+    cases: [
+      // Rows 18 and 20: W0 (calibration), W1, W2, W3, a different count.
+      ...modes("status", STATUS_BETWEEN, [
+        "",
+        "?w1",
+        "?w2",
+        "?w3",
+        "?different",
+      ]),
+      // Rows 23 and 24: 022ak's page (calibration), the toaster's rewrite.
+      ...modes("two-regions", REGIONS_REWRITE, ["", "?rewrite"]),
+      // Row 21 and the item's path: a changed label (calibration), inserted.
+      ...modes("spinner", SPINNER_INSERT, ["?different", "?insert"]),
+    ],
+    repeats: 5,
+  } satisfies ProbeSet<Check022be>,
 };
 
 /** Every set, read by a name the config or a request gives. */

@@ -14,8 +14,8 @@
       It has two states. Announced: inserted by a failed submit, its content
       carrying <code>role="alert"</code>, and focused, as the Keyboard example
       shows. From props: rendered with the page,
-      <code>announce={"{false}"}</code>, no role, as the variants show; the
-      consuming app moves focus to it.
+      <code>announce={"{false}"}</code>, no alert role, as the variants show;
+      the consuming app moves focus to it.
     </p>
     <p>
       <code>titleFor("Projects", true)</code> gives
@@ -45,8 +45,13 @@
           present at load.
         </li>
         <li>
-          The root has <code>tabindex="-1"</code>, no role and no name, and
-          stays out of the Tab order. The heading is read first.
+          The root is a group named "Error summary" (<code>label</code>), with
+          <code>tabindex="-1"</code>, out of the Tab order. The heading is read
+          first.
+        </li>
+        <li>
+          The alert is described by its title, and its message when there is
+          one, so a reader that reads the description hears the title first.
         </li>
         <li>
           A heading, "There is a problem", so a reader moving by heading finds
@@ -85,7 +90,23 @@
         </li>
         <li>
           Pass <code>announce={"{false}"}</code> for a summary in the page at
-          load. Do not pass <code>role</code> to the summary.
+          load. Do not pass <code>role</code>, <code>aria-label</code> or
+          <code>aria-labelledby</code> to the summary: name it with
+          <code>label</code>.
+        </li>
+        <li>
+          With <code>announce={"{false}"}</code>, a screen reader names the box
+          as focus lands on it; the title and the links follow as the person
+          reads on.
+        </li>
+        <li>
+          Pass <code>label</code> in the page's language. Never pass an empty one:
+          VoiceOver with Chrome may then say the title twice. A page with two summaries
+          may name each.
+        </li>
+        <li>
+          Give the summary its own row: beside a wide sibling, its words may
+          break letter by letter.
         </li>
         <li>
           A page with a sticky header declares it, with

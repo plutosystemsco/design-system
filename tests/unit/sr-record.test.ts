@@ -14,6 +14,7 @@ import {
   existsSync,
   mkdirSync,
   mkdtempSync,
+  readdirSync,
   readFileSync,
   rmSync,
   statSync,
@@ -28,6 +29,7 @@ import {
   CLIP,
   KEEP_MS,
   OVERHEAD_BUDGET_MS,
+  pidRecord,
   PS_MS,
   STRIKES,
   finishAttempt,
@@ -568,28 +570,56 @@ describe("022as: the fixture's body (startAttempt, finishAttempt)", () => {
     expect(await startAttempt(info, o)).toBeNull();
   });
 
+  // 022ba, from the change review of 022at to 022az, finding 4: the
+  // budget counts the keep (writing recording.json, attaching it), which
+  // was done after the shard's time was written.
+  test("022ba: the shard's recording time counts the keep", async () => {
+    const root = mkdtempSync(path.join(dir, "keep-time-"));
+    const info = attemptInfo(root, {
+      status: "failed",
+      attach: async () => {
+        await new Promise((r) => setTimeout(r, 600));
+      },
+    });
+    const o = opts(FRAMES, []);
+    const a = (await startAttempt(info, o))!;
+    await finishAttempt(a, info, o);
+    expect(shardBreaker(info.project.outputDir).spent()).toBeGreaterThanOrEqual(
+      600,
+    );
+  });
+
   test("022av R2: the default budget and strikes fit the shard's headroom", () => {
     expect(STRIKES).toBe(2);
     expect(OVERHEAD_BUDGET_MS).toBe(180_000);
     // The worst a shard can spend recording: the budget, then the attempt
     // that crosses it at its worst (no frame, then the whole stop). Run 10's
     // slowest shard took 28.3 of its 40 minutes (022as's review).
-    const attempt = FIRST_FRAME_MS + STOP_MS.quit + STOP_MS.term + STOP_MS.kill;
+    // 022ba, from the review's finding 4: with the start's `ps` reads (one
+    // leftover and its own) and the keep, which the budget now counts.
+    const attempt =
+      PS_MS * 2 +
+      FIRST_FRAME_MS +
+      STOP_MS.quit +
+      STOP_MS.term +
+      STOP_MS.kill +
+      KEEP_MS;
+    expect(attempt).toBe(60_000);
     expect(OVERHEAD_BUDGET_MS + attempt).toBeLessThan((40 - 28.3) * 60_000);
   });
 
   test("022av R3: the fixture's one time slot holds its set-up and its teardown together", () => {
     // Playwright gives a fixture's set-up and teardown one slot, not one
     // each (022as's re-check, R3): the leftover check, the first frame, the
-    // stop at its slowest, and the keep must fit in it together.
-    expect(
-      PS_MS +
-        FIRST_FRAME_MS +
-        STOP_MS.quit +
-        STOP_MS.term +
-        STOP_MS.kill +
-        KEEP_MS,
-    ).toBeLessThan(ATTEMPT_MS);
+    // stop at its slowest, and the keep must fit in it together. 022ba,
+    // from the review's finding 4: the start reads `ps` once for each
+    // leftover pid file and once for its own ffmpeg (R1), so one leftover
+    // costs two reads: 60 s. Each further leftover adds `PS_MS`; six fit.
+    const rest =
+      FIRST_FRAME_MS + STOP_MS.quit + STOP_MS.term + STOP_MS.kill + KEEP_MS;
+    expect(PS_MS * 2 + rest).toBe(60_000);
+    expect(PS_MS * (1 + 6) + rest).toBeLessThan(ATTEMPT_MS);
+    expect(PS_MS * (1 + 8) + rest).toBeGreaterThan(ATTEMPT_MS);
   });
 
   test("022av R5: a breaker held by the worker leaves no file, and a new worker records afresh", async () => {
@@ -732,6 +762,37 @@ describe("022as: the fixture's body (startAttempt, finishAttempt)", () => {
     expect(saved.command).toContain(a.out);
     await finishAttempt(a, info, opts(FRAMES, []));
     expect(existsSync(file)).toBe(false);
+  });
+
+  // 022ba, from the change review of 022at to 022az, finding 3: an ffmpeg
+  // that exits before its first frame still has its pid, and Node has
+  // reaped it, so `ps` may give a new process's line under that pid.
+  test("022ba: a pid file is written only while ffmpeg runs, and only for a command line that names its clip", () => {
+    const out = "/r/attempt-1/voiceover.mp4";
+    const line = `${FFMPEG} -hide_banner -y ${out}`;
+    const rec = (exited: boolean) => ({ pid: 4242, exited: () => exited });
+    expect(pidRecord(rec(false), out, line)).toEqual({
+      pid: 4242,
+      out,
+      command: line,
+    });
+    // Exited: the pid may be another process's by now.
+    expect(pidRecord(rec(true), out, line)).toBeNull();
+    // Running, but the line is not this attempt's ffmpeg.
+    expect(pidRecord(rec(false), out, "/bin/sleep 5")).toBeNull();
+    expect(pidRecord(rec(false), out, null)).toBeNull();
+    expect(pidRecord({ pid: null, exited: () => false }, out, line)).toBeNull();
+  });
+
+  test("022ba: an ffmpeg that exits at once leaves no pid file", async () => {
+    const root = mkdtempSync(path.join(dir, "r1-exits-"));
+    const info = attemptInfo(root, { status: "failed" });
+    const a = (await startAttempt(info, opts(EXITS, [])))!;
+    expect(a.recording.firstFrameAt).toBeNull();
+    expect(a.recording.exited()).toBe(true);
+    const pids = path.join(info.project.outputDir, ".sr-record", "pids");
+    expect(existsSync(pids) ? readdirSync(pids) : []).toEqual([]);
+    await finishAttempt(a, info, opts(EXITS, []));
   });
 
   test("the review's finding 4: a pid file naming another process kills nothing", async () => {

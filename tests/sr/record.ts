@@ -70,9 +70,11 @@ export const QUIT_UNFRAMED_MS = 1_000;
  * finding 4): a guidepup `stop()` that uses up the test's time cannot skip
  * the clip's stop. 022av R3: Playwright gives a fixture's set-up and its
  * teardown one slot between them, not one each, so this holds them
- * together: the leftover check (`PS_MS` a file), the first-frame wait
- * (10 s), the stop (30 s at most) and the keep (`KEEP_MS`). A unit test
- * holds their sum under it.
+ * together: the `ps` reads (`PS_MS` each: one a leftover pid file, and
+ * one for the start's own ffmpeg, 022ba), the first-frame wait (10 s), the
+ * stop (30 s at most) and the keep (`KEEP_MS`). With one leftover that is
+ * 60 s; each further leftover adds 5 s, so six fit. A unit test holds the
+ * sum under it.
  */
 export const ATTEMPT_MS = 90_000;
 /** 022av R3: each `ps` read of a leftover's command line is bounded. */
@@ -86,10 +88,11 @@ export const KEEP_MS = 10_000;
  */
 export const STRIKES = 2;
 /**
- * 022av R2: or once its recording has cost this much in all (the first
- * frames waited for, the stops, the keeps). The budget and the attempt
- * that crosses it fit the shard's headroom: run 10's slowest shard took
- * 28.3 of its 40 minutes (a unit test holds it).
+ * 022av R2: or once its recording has cost this much in all (the starts
+ * with their `ps` reads, the first frames waited for, the stops, and,
+ * since 022ba, the keeps). The budget and the attempt that crosses it fit
+ * the shard's headroom: run 10's slowest shard took 28.3 of its 40
+ * minutes (a unit test holds it).
  */
 export const OVERHEAD_BUDGET_MS = 180_000;
 /**
@@ -235,6 +238,8 @@ export type Recording = {
   /** The input's size, read from ffmpeg's stream line: the display. */
   display: Size | null;
   notes: string[];
+  /** 022ba: whether ffmpeg has exited (or never started). */
+  exited(): boolean;
   stop(ms?: typeof STOP_MS): Promise<Stopped>;
 };
 
@@ -282,6 +287,7 @@ export async function startRecording({
       firstFrameAt: null,
       display: null,
       notes,
+      exited: () => true,
       stop: async () => ({ by: "never started", code: null, signal: null }),
     };
   }
@@ -297,6 +303,7 @@ export async function startRecording({
     firstFrameAt: null,
     display: null,
     notes,
+    exited: () => exit !== null,
     stop: (ms) => stop(ms),
   };
   let head = "";
@@ -574,6 +581,8 @@ export function shardBreaker(outputDir: string, shared = true) {
   return {
     tripped: (): string | null => state.read().tripped,
     trip: (reason: string) => state.write({ ...state.read(), tripped: reason }),
+    /** 022ba: what the shard's recording has cost so far, in ms. */
+    spent: (): number => state.read().overheadMs,
   };
 }
 
@@ -617,6 +626,30 @@ function killLeftovers(outputDir: string): string[] {
     rmSync(file, { force: true });
   }
   return notes;
+}
+
+/** What a pid file holds. */
+export type PidRecord = { pid: number; out: string; command: string };
+
+/**
+ * The pid file for a recording, or null when none is written. 022ba (the
+ * change review of 022at to 022az, finding 3): only while ffmpeg runs, and
+ * only for a command line that names this attempt's clip. An ffmpeg that
+ * exited before its first frame keeps its pid, but Node has reaped it, so
+ * `ps` may give another process's line under that pid; the clip's path is
+ * unique to the attempt, so no other process's line names it. Not "after
+ * the first frame": an ffmpeg late to its first frame still runs, and a
+ * later start must be able to kill it.
+ */
+export function pidRecord(
+  recording: Pick<Recording, "pid" | "exited">,
+  out: string,
+  command: string | null,
+): PidRecord | null {
+  if (recording.pid === null || command === null || recording.exited())
+    return null;
+  if (!command.includes(out)) return null;
+  return { pid: recording.pid, out, command };
 }
 
 /** What the fixture reads from Playwright's `TestInfo`. */
@@ -688,14 +721,15 @@ export async function startAttempt(
     recording.notes.unshift(...left);
     // 022av R1: the command line as `ps` gives it now ffmpeg runs, so a
     // later start kills this pid only while it still runs this command.
-    const command = recording.pid === null ? null : commandOf(recording.pid);
-    if (recording.pid !== null && command !== null) {
+    const saved = pidRecord(
+      recording,
+      out,
+      recording.pid === null ? null : commandOf(recording.pid),
+    );
+    if (saved) {
       const dir = path.join(shardDir(info.project.outputDir), "pids");
       mkdirSync(dir, { recursive: true });
-      writeFileSync(
-        path.join(dir, `${recording.pid}.json`),
-        JSON.stringify({ pid: recording.pid, out, command }),
-      );
+      writeFileSync(path.join(dir, `${saved.pid}.json`), JSON.stringify(saved));
     }
     return {
       recording,
@@ -777,35 +811,46 @@ export async function finishAttempt(
       log(`[sr:record] ${n} (${who(info)})`);
     }
     state.write(shard);
-    const kept =
-      keepReason(o.mode, info.status, info.expectedStatus, info.retry) ??
-      (stops !== null ? "breaker" : why !== null ? "degraded" : null);
-    if (!kept) {
-      rmSync(out, { force: true });
-      return;
+    // 022ba: the keep's time joins the shard's once it is done, so the
+    // budget counts it; it weighs on the next attempt's decision.
+    const keepAt = Date.now();
+    try {
+      const kept =
+        keepReason(o.mode, info.status, info.expectedStatus, info.retry) ??
+        (stops !== null ? "breaker" : why !== null ? "degraded" : null);
+      if (!kept) {
+        rmSync(out, { force: true });
+        return;
+      }
+      const made = existsSync(out);
+      const body = JSON.stringify(
+        recordingJson({
+          clip: made ? CLIP : null,
+          kept,
+          recording,
+          stopped,
+          viewport: info.project.use.viewport ?? null,
+          captionPanel: a.captionPanel,
+          windows: a.times,
+        }),
+        null,
+        2,
+      );
+      const times = info.outputPath(TIMES);
+      writeFileSync(times, body);
+      await info.attach(TIMES, { body, contentType: "application/json" });
+      log(
+        made
+          ? `[sr:record] kept (${kept}): ${out}`
+          : `[sr:record] no clip; its ${TIMES} kept (${kept}): ${times}`,
+      );
+    } finally {
+      const now = state.read();
+      state.write({
+        ...now,
+        overheadMs: now.overheadMs + (Date.now() - keepAt),
+      });
     }
-    const made = existsSync(out);
-    const body = JSON.stringify(
-      recordingJson({
-        clip: made ? CLIP : null,
-        kept,
-        recording,
-        stopped,
-        viewport: info.project.use.viewport ?? null,
-        captionPanel: a.captionPanel,
-        windows: a.times,
-      }),
-      null,
-      2,
-    );
-    const times = info.outputPath(TIMES);
-    writeFileSync(times, body);
-    await info.attach(TIMES, { body, contentType: "application/json" });
-    log(
-      made
-        ? `[sr:record] kept (${kept}): ${out}`
-        : `[sr:record] no clip; its ${TIMES} kept (${kept}): ${times}`,
-    );
   } catch (e) {
     log(
       `[sr:record] ${e instanceof Error ? e.message : String(e)} (${who(info)})`,
