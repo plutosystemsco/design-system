@@ -46,7 +46,7 @@
     {sideOffset}
     {side}
     class={cn(
-      "z-50 inline-flex w-fit max-w-xs origin-(--bits-tooltip-content-transform-origin) items-center gap-2 rounded bg-foreground px-3 py-2 text-xs text-background data-open:animate-enter data-[state=delayed-open]:animate-enter data-[state=instant-open]:animate-enter data-closed:animate-exit",
+      "z-50 inline-flex w-fit max-w-xs origin-(--bits-tooltip-content-transform-origin) items-center gap-2 rounded bg-foreground px-3 py-2 text-xs text-background data-open:animate-enter data-[state=delayed-open]:animate-enter data-[state=instant-open]:animate-enter data-closed:animate-exit forced-colors:border-(length:--focus-width)",
       className,
     )}
     {...restProps}

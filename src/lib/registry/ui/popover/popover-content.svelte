@@ -90,7 +90,7 @@
     {sideOffset}
     {align}
     class={cn(
-      "z-50 grid w-3xs origin-(--bits-popover-content-transform-origin) gap-4 rounded bg-popover p-4 text-sm text-popover-foreground shadow-elevation data-open:animate-enter data-closed:animate-exit",
+      "z-50 grid w-3xs origin-(--bits-popover-content-transform-origin) gap-4 rounded bg-popover p-4 text-sm text-popover-foreground shadow-elevation data-open:animate-enter data-closed:animate-exit forced-colors:border-(length:--focus-width)",
       className,
     )}
     {...restProps}

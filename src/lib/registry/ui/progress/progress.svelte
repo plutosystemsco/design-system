@@ -58,8 +58,8 @@
   The native progress bar: a task's progress towards done, the partner of
   meter. An 8 px bar with square ends on the muted track, filled in primary,
   or destructive when the task failed. It always has a value, so no engine
-  draws its own indeterminate bar. It keeps its colours under forced colours,
-  so the fill stays drawn. It is not a live region: the app announces the
+  draws its own indeterminate bar. Under forced colours its fill is
+  CanvasText on a Canvas track with an edge, so it stays drawn. It is not a live region: the app announces the
   start and the end with a status. The app names it with a <label for> or
   aria-label, and writes its numbers beside it.
 -->
@@ -70,7 +70,9 @@
   {max}
   aria-valuetext={valuetext}
   class={cn(
-    "block h-2 w-full appearance-none rounded-none border-0 bg-muted forced-color-adjust-none [&::-webkit-progress-bar]:bg-muted",
+    // Under forced colours, a CanvasText fill on a
+    // Canvas track with a 1 px edge, in the user's palette.
+    "block h-2 w-full appearance-none rounded-none border-0 bg-muted [&::-webkit-progress-bar]:bg-muted forced-colors:border forced-colors:bg-[Canvas] forced-colors:[&::-webkit-progress-bar]:bg-[Canvas] forced-colors:[&::-webkit-progress-value]:bg-[CanvasText] forced-colors:[&::-moz-progress-bar]:bg-[CanvasText]",
     FILL[variant],
     className,
   )}

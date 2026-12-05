@@ -70,9 +70,9 @@
 <div
   data-slot="input-otp"
   class={cn(
-    "inline-flex w-fit rounded has-disabled:opacity-50 has-[:focus-visible]:focus-ring",
+    "inline-flex w-fit rounded has-disabled:opacity-50 has-[:focus-visible]:focus-ring forced-colors:has-disabled:opacity-100 forced-colors:has-disabled:**:data-[slot=input-otp-slot]:border-[GrayText] forced-colors:has-disabled:**:data-[slot=input-otp-slot]:text-[GrayText]",
     // Invalid: the hidden input carries aria-invalid; every cell's border turns red.
-    "has-[input[aria-invalid=true]]:**:data-[slot=input-otp-slot]:border-destructive",
+    "has-[input[aria-invalid=true]]:**:data-[slot=input-otp-slot]:border-destructive forced-colors:has-[input[aria-invalid=true]]:**:data-[slot=input-otp-slot]:border-(length:--focus-width)",
     className,
   )}
 >
