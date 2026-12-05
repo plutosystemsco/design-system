@@ -56,12 +56,24 @@
     <p class="mt-4">
       {roles.length} roles. Each reads one primitive in light and one in dark.
     </p>
-    <Table label="Theme roles" head={["Role", "Light", "Dark", "Its job"]}>
+    <!-- 031a's visual re-check, R1: the role column holds a one-hyphen
+         name whole (a longer one wraps at its hyphens), the job keeps room
+         to read, and the two swatches share a column, light above dark, so
+         the table fits the page's column at 1440. -->
+    <Table
+      label="Theme roles"
+      head={["Role", "Light, then dark", "Its job"]}
+      widths={["md:min-w-44", "", "md:min-w-56"]}
+    >
       {#each roles as r (r.id)}
         <tr id={r.id} data-token-row={r.id}>
           <td><CopyName name={r.copy} copy={r.copy} /></td>
-          <td><Swatch value={r.light} theme="light" /></td>
-          <td><Swatch value={r.dark} theme="dark" /></td>
+          <td>
+            <span class="grid gap-2">
+              <Swatch value={r.light} theme="light" />
+              <Swatch value={r.dark} theme="dark" />
+            </span>
+          </td>
           <td>{r.words}</td>
         </tr>
       {/each}

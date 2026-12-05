@@ -5,6 +5,7 @@
     label,
     caption,
     head,
+    widths = [],
     children,
   }: {
     /** The scrolling region's name. */
@@ -12,6 +13,8 @@
     caption?: string;
     /** The column headers. */
     head: string[];
+    /** Each column's least width from md, as a class, such as `md:min-w-44`; by index. */
+    widths?: string[];
     /** The body's rows. */
     children: Snippet;
   } = $props();
@@ -40,7 +43,8 @@
     {/if}
     <thead class="max-md:sr-only">
       <tr class="groove-b text-muted-foreground">
-        {#each head as h (h)}<th scope="col">{h}</th>{/each}
+        {#each head as h, i (h)}<th scope="col" class={widths[i]}>{h}</th
+          >{/each}
       </tr>
     </thead>
     <tbody>{@render children()}</tbody>
