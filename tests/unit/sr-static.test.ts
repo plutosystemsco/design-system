@@ -162,6 +162,53 @@ describe("022al: no key pressed straight after another", () => {
   });
 });
 
+/**
+ * 022ax: the keys a test's body presses before its first press of `key`,
+ * in order. The body runs from the test's title to the next top-level
+ * `test(`. A key pressed inside a helper the body calls is not counted.
+ */
+export function keysBefore(
+  source: string,
+  title: string,
+  key: string,
+): string[] {
+  const from = source.indexOf(JSON.stringify(title));
+  if (from < 0) throw new Error(`no test titled ${JSON.stringify(title)}`);
+  const next = source.indexOf("\ntest(", from);
+  const body = source.slice(from, next < 0 ? undefined : next);
+  const until = body.indexOf(`press(${JSON.stringify(key)})`);
+  const before = until < 0 ? body : body.slice(0, until);
+  return [
+    ...before.matchAll(/\.\s*keyboard\s*\.\s*press\(\s*"([^"]+)"\s*\)/g),
+  ].map((m) => m[1]!);
+}
+
+describe("022ax: the sub-menu test reaches its parent item without walking past a sibling", () => {
+  const f = "dropdown-menu.sr.ts";
+  const source = readFileSync(path.join(DIR, f), "utf8");
+  const title =
+    "Escape in the sub-menu speaks its parent item, which has focus";
+
+  // The probe run's memo, §6.3: after End, VoiceOver's cursor settled on
+  // "Sign out", and focus went back to it after ArrowUp, 6 of 6 attempts.
+  test("no key is pressed before ArrowRight; the parent item is focused directly", () => {
+    expect(keysBefore(source, title, "ArrowRight")).toEqual([]);
+    const body = source.slice(source.indexOf(JSON.stringify(title)));
+    expect(body).toMatch(/parent\(page\)\.focus\(\)/);
+    expect(source).toMatch(
+      /const parent = \(page: Page\) =>\s*menu\(page\)\.locator\('\[data-slot="dropdown-menu-sub-trigger"\]'/,
+    );
+  });
+
+  test("the check sees keys before the one named, and none in a helper (fixture)", () => {
+    const fixture = `test("a", x, async () => {\n  await open(page);\n  await page.keyboard.press("End");\n  await page.keyboard.press("ArrowUp");\n  await page.keyboard.press("ArrowRight");\n  await page.keyboard.press("Escape");\n});\ntest("b", x, async () => {\n  await page.keyboard.press("Tab");\n});\n`;
+    expect(keysBefore(fixture, "a", "ArrowRight")).toEqual(["End", "ArrowUp"]);
+    expect(keysBefore(fixture, "a", "End")).toEqual([]);
+    expect(keysBefore(fixture, "b", "ArrowRight")).toEqual(["Tab"]);
+    expect(() => keysBefore(fixture, "c", "End")).toThrow();
+  });
+});
+
 describe("022aa: no screen-reader wait without a bound", () => {
   test("every wait in tests/sr/ has a timeout", () => {
     const found = FILES.flatMap((f) =>

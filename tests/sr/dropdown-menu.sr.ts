@@ -12,12 +12,16 @@ const PATH = "/example/dropdown-menu/keyboard/";
 const TRIGGER = "Account";
 const FIRST = "Profile";
 const PARENT = "Invite users";
-const LAST = "Sign out";
 
 const trigger = (page: Page) =>
   page.getByTestId("keyboard-fixture").getByRole("button", { name: TRIGGER });
 const menu = (page: Page) =>
   page.locator('[data-slot="dropdown-menu-content"]');
+/** The sub-menu's trigger: the example has one, so its slot names it. */
+const parent = (page: Page) =>
+  menu(page).locator('[data-slot="dropdown-menu-sub-trigger"]', {
+    hasText: PARENT,
+  });
 
 /**
  * 022x (a): where focus is, by `data-slot` and text, and whether it is the
@@ -76,23 +80,22 @@ test(
     await sr.open(PATH);
     await sr.after(() => trigger(page).focus(), "focus");
     await sr.after(() => open(page), "open");
-    // The parent item, by keyboard: the last item, then one up. 022al: each
-    // key waits, bounded, for the focus it moves, so ArrowUp is never pressed
-    // before End has landed, and a lost key is named where it was lost (the
-    // ninth matrix run, rows 27 and 28: focus stayed on "Sign out").
+    // 022ax: the parent item, focused directly, as the trigger is above. The
+    // rule is Escape in the sub-menu (O3s), not how the parent is reached.
+    // By End, then ArrowUp (022al), VoiceOver's cursor settled on the last
+    // item, "Sign out", and focus went back to it after ArrowUp: run 12,
+    // 6 of 6 attempts under both VoiceOver pairs, with both of 022al's
+    // waits passing (the 019f probe run's memo, §6.3). Now focus moves once,
+    // from the first item, where the open window left VoiceOver, to the
+    // parent: no key takes the cursor to a sibling first. The wait is
+    // bounded, and the fact before ArrowRight reads `document.activeElement`,
+    // so a focus that does not arrive, or is taken back, is named where it
+    // went.
     await sr.after(async () => {
-      await page.keyboard.press("End");
-      const last = await appears(
-        menu(page).locator('[data-slot="dropdown-menu-item"]:focus', {
-          hasText: LAST,
-        }),
-        `the last item "${LAST}", focused after End,`,
-      );
-      if (!last) return;
-      await page.keyboard.press("ArrowUp");
+      await parent(page).focus();
       await appears(
         menu(page).locator('[data-slot="dropdown-menu-sub-trigger"]:focus'),
-        `the parent item "${PARENT}", focused after ArrowUp,`,
+        `the parent item "${PARENT}", focused,`,
       );
     }, "parent");
     // 022x (a): ArrowRight opens the sub-menu only from its trigger. Record
