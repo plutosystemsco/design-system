@@ -774,3 +774,5 @@ Merged `release/0.13.0` at `506cfc1` (`022` the test matrix, `023a`, `024` budge
 - The perf project, alone (`E2E_PORT=5273 bun --bun playwright test --project=perf --no-deps`): 25 passed, 6.7 min.
 - `scripts/site/release-check.ts --before-ci`: exit 0, naming four skips (the fault ledger, the matrix run, the runner's LCP figures, the cost run).
 - `scripts/site/release-check.ts` (the tag's mode): exit 1, as `022` and `024` intend before CI. The fault ledger holds 27 open faults (`022a` to `022f`); GitHub has no `matrix.yml` run yet; the 8 templates have no CI LCP figure. Its cost step passes: "one full, quiet run on the release machine, fresh and within budget".
+
+**Confirmed by the owner, 2026-12-04.** Every ruling the design lead made here under the overnight delegation of 2026-11-15 to 16 stands, as written above ("Confirm them all", asked at the morning status).

@@ -1222,3 +1222,5 @@ Of the 9.9 kB of JS, the breakdown gives `toast` 4.6 kB (`item:toast`), `phospho
 - **Counts:** `UI_COUNT` 64 (`027b`'s); named dependencies 58; `app-shell`'s `SR_ITEMS` kinds `live`, `focus` and `overlay`.
 - **The scorecard:** a run-log row at this merge: `kuiper.ts`, interface marks 14 → 15; no row moves.
 
+
+**Confirmed by the owner, 2026-12-04.** Every ruling the design lead made here under the overnight delegation of 2026-11-15 to 16 stands, as written above ("Confirm them all", asked at the morning status).

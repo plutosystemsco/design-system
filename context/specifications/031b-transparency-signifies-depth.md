@@ -716,3 +716,5 @@ The owner chose from options put by the design lead. Each option label is quoted
 - At 4.5:1, disabled text would match `muted-foreground` (5.14 on `sunken`), so a disabled control would no longer read as quieter than an enabled one.
 
 The owner is told of this in the morning status, and may raise the targets with a one-line answer. **What a raise would cost:** at 4.5:1 text and 3:1 edge, `ink-half`, `paper-half`, `line-input-half` and `paper-line-input-half` stop being 0.5 composites, test 2's figures change, decision 9's "a disabled ghost button looks as it does now" goes, and every disabled picture changes. So the build finishes lane T's disabled primitives, and regenerates no picture, until the morning status has been read (build order, step 3). A raise then costs four values and a test.
+
+**Confirmed by the owner, 2026-12-04.** Every ruling the design lead made here under the overnight delegation of 2026-11-15 to 16 stands, as written above ("Confirm them all", asked at the morning status).

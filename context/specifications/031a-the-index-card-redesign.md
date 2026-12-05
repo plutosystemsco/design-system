@@ -658,3 +658,5 @@ What the answers changed:
 6. **B:** the reviewer's items 1 to 10. The 9 px floor is set at B's 1440 shown width, 275 px, and the forecast was regenerated. The 1024 gap (about 6 px) predates `031a`, and is a finding carried to `034`.
 
 `031b`'s re-check added two more: cards in a well take `surface-plain` (R1), and the two disabled pairs are restricted (R3).
+
+**Confirmed by the owner, 2026-12-04.** Every ruling the design lead made here under the overnight delegation of 2026-11-15 to 16 stands, as written above ("Confirm them all", asked at the morning status).

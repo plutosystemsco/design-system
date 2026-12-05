@@ -649,3 +649,5 @@ The perf project once, Chromium (`E2E_PORT=5284 bun --bun playwright test --proj
 ### After `024e` (2026-11-16)
 
 [`024e`](./024e-empty-code-loads-no-grammar.md) made `useHighlightedCode` load nothing while its code is empty. `/components/highlighter/` measures **359.3 kB** with 0 `.wasm` (532.1 kB and 2 before), and `/components/use-highlighted-code/` **323.7 kB** with 0 (429.1 and 2), since both pages stream from empty code on Start. Both leave `LIVE_HIGHLIGHT` and `WASM_ALLOWED` and join `component` (the builder's ruling for `use-highlighted-code`, in `024e`'s landing notes). `component-live` holds `code-editor` and `code-languages`. Its LCP figure falls, with no ruling, to `code-editor`'s 912 ms from this spec's build sweep: budget 1,260 → **1,010 ms**. Transfer and CLS do not move. This is not the re-base.
+
+**Confirmed by the owner, 2026-12-04.** Every ruling the design lead made here under the overnight delegation of 2026-11-15 to 16 stands, as written above ("Confirm them all", asked at the morning status).

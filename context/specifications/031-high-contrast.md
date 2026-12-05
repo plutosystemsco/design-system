@@ -790,3 +790,5 @@ From `decisions.md` at `beeb67e` and `roadmap.md` §6 Q4, quoted in the header: 
 - **`031b`:** lands second; this specification covers its public roles, `sunken-line` included, and `031b` owes no pairs (decision 20). Its disabled check runs in the `-more` contexts too. When it lands, `palette.ts` re-runs from the token file.
 - **The 0.15.0 alias removal:** decision 18's two items.
 - **`028`'s manual Edge run before 1.0:** add one pass with Kuiper's high contrast set by hand, under the Aquatic theme.
+
+**Confirmed by the owner, 2026-12-04.** Every ruling the design lead made here under the overnight delegation of 2026-11-15 to 16 stands, as written above ("Confirm them all", asked at the morning status). The owner's yes also covers Q1's 25 high-contrast swatches as an identity change (palette), for constitution §5's visual gate.

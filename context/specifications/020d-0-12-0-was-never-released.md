@@ -478,3 +478,5 @@ _Still to come at landing:_
 
 - _Q1's answer;_
 - _whether a local `v0.12.0` tag was found and deleted, and that `v0.13.0` was pushed by name._
+
+**Q1, answered by the owner, 2026-12-04:** delete `release/0.12.0` now, with the other stale remote branches, not at the tag (the owner chose "push landings, prune branches"). It is an ancestor of `release/0.13.0`, so no commit is lost; its `raw…/release/0.12.0/static/r/…` registry URLs stop answering.

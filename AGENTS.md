@@ -18,7 +18,7 @@ Read `context/constitution.md` first. It governs this file. Then read `context/R
 - **Tokens are the one source** of every colour and size.
 - **bun** for JavaScript; every dependency pinned by `bun.lock`.
 - **Prior art is studied, never copied.**
-- **Commit or push only when asked.**
+- **Commit or push only when asked.** The standing ask (the owner, 2026-12-04): push the release branch after each reviewed landing, so the `matrix` run is its evidence. Never push a tag.
 - **All project knowledge lives in this repository**, under `context/`. Never save a memory outside it.
 - **Anything waiting on the owner is asked as a question** with concrete options, the recommended one first, and recorded, once answered, in the specification or roadmap entry it shapes.
 

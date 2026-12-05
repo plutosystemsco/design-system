@@ -693,3 +693,5 @@ The fixes are commit `1217f52`, "023: the review's fixes". After them: `bun run 
 - **The scorecard, re-run on the merged tree** (the run log's last row): `depth.ts`, with the marked default left out, reads Button 6 of 10 and Dialog 6 of 10; row 2 is 3. `kuiper.ts`: 100% of 1,127 rows described, 14 interface marks. `site.ts`: Button 365 kB, LCP 880 ms; rows 6, 7 and 8 hold. Rows 1 to 14 total **36**; with row 15, 38 of 60.
 
 **Faults found while writing, amended.** Three props have no effect: `FieldLegend.variant` (sets only `data-variant`), and `ToggleGroupItem`'s `size` and `variant` (the group always sets both). Each comment says so. All three go to `048` for deprecation.
+
+**Confirmed by the owner, 2026-12-04.** Every ruling the design lead made here under the overnight delegation of 2026-11-15 to 16 stands, as written above ("Confirm them all", asked at the morning status).

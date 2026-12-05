@@ -446,3 +446,5 @@ The questions were asked with options, the recommended one first. The owner chos
 - **Q4. Should a real Windows contrast theme be checked?** Option 1: not now. Chromium and Firefox emulation gate every run. Before 1.0, a person runs the check by hand in Edge on Windows with the Aquatic and Desert contrast themes, and the result is recorded in `030`'s report as evidence (decision 15). Not taken: a CI job on `022`'s Windows runner; never.
 
 Also recorded from `030`'s re-review (R1, R7), 2026-11-15: project-level skips go through `onlyProjects(projects, reason)` in `022`'s `tests/e2e/engines.ts`, and `ENGINE_ONLY`'s data lives in `tests/e2e/engine-only.ts` (decision 15).
+
+**Confirmed by the owner, 2026-12-04.** Every ruling the design lead made here under the overnight delegation of 2026-11-15 to 16 stands, as written above ("Confirm them all", asked at the morning status).

@@ -1471,3 +1471,5 @@ The questions as they were asked, recommended option first:
 **Q7. Where does focus go after a tag is removed?**
 1. **The next tag control, then the previous,** so the reading order continues. Counted among tag controls only, so mixed groups work (decision 6).
 2. The previous control, then the next, as Primer does.
+
+**Confirmed by the owner, 2026-12-04.** Every ruling the design lead made here under the overnight delegation of 2026-11-15 to 16 stands, as written above ("Confirm them all", asked at the morning status).
