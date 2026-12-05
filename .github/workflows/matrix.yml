@@ -222,13 +222,22 @@ jobs:
       # The darwin-arm64 binary of ffmpeg-static's pinned release (022i's
       # review, finding 7): a different file fails here, not in the reader.
       - run: echo "a90e3db6a3fd35f6074b013f948b1aa45b31c6375489d39e572bea3f18336584  node_modules/ffmpeg-static/ffmpeg" | shasum -a 256 -c
-      - run: bun run sr:setup --macos-record
+      # 022ai: `bun run sr:setup --macos-record`, run once more only if
+      # guidepup's first attempt printed "osascript is not allowed to send
+      # keystrokes" (run 10 lost a shard to it). The first attempt's output
+      # stays in the log above the retry's. A pass takes about 30 s and a
+      # refusal about 3.5 minutes, so 10 bounds both attempts.
+      - id: setup
+        run: bun scripts/ci/sr-setup.ts --macos-record
+        timeout-minutes: 10
       # 022l: a runner without the keystroke permission fails the set-up
       # ("osascript is not allowed to send keystrokes"). Name the cause:
       # every client's rows for the two services, and TCC's own log, which
-      # names the process refused. The recovery is a re-run on a fresh
-      # runner. The $HOME database holds below Darwin 27.
-      - if: ${{ failure() }}
+      # names the process refused. If the retry fails too, the recovery is a
+      # re-run on a fresh runner. The $HOME database holds below Darwin 27.
+      # 022ai: printed after a retried set-up too, so the first refusal's
+      # TCC state is kept when the retry passes.
+      - if: ${{ failure() || steps.setup.outputs.retried == 'true' }}
         run: |
           for db in "$HOME/Library/Application Support/com.apple.TCC/TCC.db" "/Library/Application Support/com.apple.TCC/TCC.db"; do
             echo "$db"

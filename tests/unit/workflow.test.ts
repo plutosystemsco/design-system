@@ -19,6 +19,8 @@ const boot = readWorkflow("scripts/ci/bootstrap-matrix.yml");
 const pkg = JSON.parse(readFileSync("package.json", "utf8"));
 const LABELS = ["ubuntu-24.04", "macos-26", "windows-2025"];
 const TEST_JOBS = ["browsers", "perf", "voiceover", "nvda"];
+/** 022ai: the VoiceOver job's set-up, retried once for the refused keystroke. */
+const SETUP = "bun scripts/ci/sr-setup.ts --macos-record";
 
 const steps = (j: Job) => j.steps ?? [];
 const runs = (j: Job) =>
@@ -201,7 +203,7 @@ describe("022 test 3: matrix.yml", () => {
         x,
       ),
     );
-    const setup = r.findIndex((x) => x.startsWith("bun run sr:setup"));
+    const setup = r.findIndex((x) => x === SETUP);
     expect(fetch).toBeGreaterThanOrEqual(0);
     expect(hash).toBe(fetch + 1);
     expect(setup).toBe(hash + 1);
@@ -275,12 +277,14 @@ describe("022 test 3: matrix.yml", () => {
 
   test("022l: a failed VoiceOver set-up prints the TCC rows and log; NVDA's set-up is unchanged", () => {
     const vo = steps(wf.jobs.voiceover!);
-    const setup = vo.findIndex(
-      (x) => x.run === "bun run sr:setup --macos-record",
-    );
+    const setup = vo.findIndex((x) => x.run === SETUP);
     expect(setup).toBeGreaterThanOrEqual(0);
     const tcc = vo[setup + 1]!;
-    expect(tcc.if).toBe("${{ failure() }}");
+    // 022ai: also after a retried set-up, so the first refusal's TCC state
+    // is printed even when the retry passes.
+    expect(tcc.if).toBe(
+      "${{ failure() || steps.setup.outputs.retried == 'true' }}",
+    );
     expect(tcc.run).toContain("TCC.db");
     expect(tcc.run).toContain("kTCCServicePostEvent");
     expect(tcc.run).toContain('subsystem == "com.apple.TCC"');
@@ -288,6 +292,24 @@ describe("022 test 3: matrix.yml", () => {
     expect(runs(wf.jobs.nvda!).filter((x) => x.includes("sr:setup"))).toEqual([
       "bun run sr:setup",
     ]);
+  });
+
+  test("022ai: voiceover's set-up runs the retrying wrapper, named and bounded; NVDA's does not", () => {
+    const vo = steps(wf.jobs.voiceover!);
+    const setups = vo.filter((x) => /sr:setup|sr-setup/.test(x.run ?? ""));
+    expect(setups).toHaveLength(1);
+    const s = setups[0]!;
+    expect(s.run).toBe(SETUP);
+    expect(s.id).toBe("setup");
+    // Two attempts: a pass takes 24 to 42 s, a refusal 205 s (runs 9, 10 and
+    // the landing run, READ); the step ends both within its bound.
+    expect(s["timeout-minutes"]).toBe(10);
+    expect(s.if).toBeUndefined();
+    expect(runs(wf.jobs.nvda!).some((x) => x.includes("sr-setup.ts"))).toBe(
+      false,
+    );
+    // The wrapper runs package.json's script, so the set-up is defined once.
+    expect(pkg.scripts["sr:setup"]).toBe("guidepup setup --ci");
   });
 
   test("022y: before the tests, voiceover prints the Dock's hot corners, turns all four off, and restarts the Dock", () => {
@@ -317,7 +339,7 @@ describe("022 test 3: matrix.yml", () => {
     expect(at).toBeLessThan(test);
     // Not between the set-up and its failure() step (022l), nor in the
     // fetch, hash, set-up run (022i).
-    const setup = vo.findIndex((x) => x.run?.startsWith("bun run sr:setup"));
+    const setup = vo.findIndex((x) => x.run === SETUP);
     expect(at).toBeGreaterThan(setup + 1);
     expect(runs(wf.jobs.nvda!).some((x) => x.includes("com.apple.dock"))).toBe(
       false,
