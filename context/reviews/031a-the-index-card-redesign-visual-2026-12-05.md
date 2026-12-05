@@ -250,3 +250,36 @@ Before, a word cut at the edge showed that the line ran on. Now the cut is invis
 ### Verdict
 
 **Does not land yet.** There is no blocker. S1 and S2 are both honesty faults in the index's pictures, and one more run of the script mends both: a cut line ends its block wherever the cut falls; a code line is its own block. S3 is a one-line fix. A re-check needs only the contact sheets, `crops.json`, and Tokens at 1440.
+
+## Re-check 3, 2026-12-05
+
+- **Reviewed:** the response at `b440ff6` through its evidence, and only what the coordinator asked. That is [`recheck3/`](031a-the-index-card-redesign-visual-2026-12-05/recheck3/) (Tokens at 1440 and 390, light and dark), `thumbnails/after4-light.webp` and `after4-dark.webp`, and the code and prose pictures in question at full size.
+- **Verdict: lands.** No blocker, no major. S1, S2 and S3 are closed. One new minor and two polish items go to the release's polish batch (gate G7).
+
+### The second re-check's findings
+
+| Finding | Now |
+|---|---|
+| **S1** (major) `link` and `stage` read on | **Closed.** `link` shows one line, "Every colour in an item comes from a token, in". `stage` shows "A stage" and "A full-bleed expressive section on the page's". No line in any picture now runs on into the next. I read every prose picture in both schemes. |
+| **S2** (major) code panels emptied | **Closed as a fault of honesty.** `stage-card` shows `shell` and `pip install`. `utils` shows rows 1 and 3, whole. `code-editor` and `code-languages` show lines 3 and 4 with their numbers, and nothing claims a line that is not there. See S6 on how helpful the last two are. |
+| **S3** (minor) `--destructive` broke after "--" | **Closed.** One line at 1440, light and dark. At 390 every name sits on one line above its values. |
+| S4, S5 (polish) | Unchanged: `hero` reads "Say what"; at 1440 the swatches rely on the header "Light, then dark". Still polish. |
+
+**Is every picture honest about its subject?** Yes. Each shows its item, and no text says what the example does not. Every heading or paragraph that loses words ends there. Every code line shown is a real line, under its own number.
+
+**`stage-card`'s second panel**, whose top edge shows at the picture's foot: **acceptable, not a finding.** It is a box, not a word or a control. It reads as more of the card below the crop, as the panels in `alert`, `code-block` and `sidebar` do at their edges.
+
+### New findings
+
+**0 blockers, 0 majors, 1 minor, 2 polish.**
+
+**S6 (minor). `code-editor` and `code-languages` are mostly empty editors.** The index, every width, both schemes. Lines 1 and 2 are hidden with their numbers. The top of the code body is a blank band about 70 px tall at the picture's scale, then line 3 is blank and line 4 is `@dataclass(order=True)`. The picture is honest, but it shows one line of code in a panel built to show many. Before this change it showed four.
+- *Fix:* a long line that runs past an editor's own panel edge is how the example looks live, since the editor clips it. So let a numbered line keep its head and be clipped at the panel's edge, as `stage-card`'s unnumbered line now is. Hide a line whole only when the picture's crop, not the editor, would cut it. Or photograph both on a wider page, where line 1 fits.
+
+**S7 (polish). `utils` leaves a gap where row 2 was.** Rows 1 and 3 stand apart with an empty band between, so the picture reads as a list missing an item. Crop to row 1 alone, or accept it.
+
+**S8 (polish). `link`'s single line ends "…from a token, in".** It invents nothing, but it reads as unfinished, like R7's `label`. A narrower page, so the sentence and its link fit, would show what the item is for: the link. The picture of Link currently has no link in it. This could be a minor; I rank it polish because the item's other states are on its page.
+
+### Verdict
+
+**Lands.** The owner's complaint is resolved in every scheme and width. No picture says what its example does not. Tokens fits at both widths. S6, S7 and S8, with p1 to p4 and S4 and S5, go to the polish batch. I would take S8 first: the picture of Link should show a link.
