@@ -17,8 +17,9 @@
 # commit with it off, the owner's to start (roadmap §6 Q9):
 #   gh workflow run matrix.yml --ref release/0.13.0 -f record=off
 # It shares the push run's concurrency group, so it waits for that run.
+# 022av R4: it is titled "matrix (record off)", apart from a push run.
 name: matrix
-run-name: ${{ inputs.mutate && format('matrix (mutation {0})', inputs.set) || inputs.probe && inputs.probe != 'none' && format('matrix (probe {0})', inputs.probe) || 'matrix' }}
+run-name: ${{ inputs.mutate && format('matrix (mutation {0})', inputs.set) || inputs.probe && inputs.probe != 'none' && format('matrix (probe {0})', inputs.probe) || inputs.record == 'off' && 'matrix (record off)' || 'matrix' }}
 
 on:
   push:

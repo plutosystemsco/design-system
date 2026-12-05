@@ -1,0 +1,19 @@
+chr	error-summary	the insertion: the title	r0	after	captioned	logged
+chr	error-summary	the insertion: the title	r1	after	captioned	-
+chr	error-summary	the insertion: the title	r2	after	captioned	-
+chr	error-summary	the second submit, uncha	r0	first	captioned	-
+chr	error-summary	the second submit, uncha	r0	second	captioned	logged
+chr	error-summary	the second submit, uncha	r1	first	captioned	-
+chr	error-summary	the second submit, uncha	r1	second	captioned	logged
+chr	error-summary	the second submit, uncha	r2	first	captioned	-
+chr	error-summary	the second submit, uncha	r2	second	captioned	-
+chr	settings	a save with an empty nam	r0	after	captioned	-
+chr	settings	a save with an empty nam	r1	after	captioned	-
+chr	settings	a save with an empty nam	r2	after	captioned	-
+chr	sign-in	an empty submit: the sum	r0	after	captioned	logged
+chr	sign-in	an empty submit: the sum	r1	after	captioned	-
+chr	sign-in	an empty submit: the sum	r2	after	captioned	-
+chr	sign-up	an empty submit: the sum	r0	after	captioned	-
+chr	sign-up	an empty submit: the sum	r1	after	captioned	-
+chr	sign-up	an empty submit: the sum	r2	after	captioned	logged
+# 18 windows: the group phrase captioned in 18, logged in 5

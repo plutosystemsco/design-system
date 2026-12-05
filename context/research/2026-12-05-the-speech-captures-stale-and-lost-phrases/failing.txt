@@ -1,0 +1,107 @@
+# Every failed or flaky test per job, from 'gh run view --log-failed' (summ.py).
+## push run 47485634546 (802bb14)
+== nvda (chromium, 2)
+2 failed
+  [chromium] › tests\sr\pagination.sr.ts:46:1 › P2 the end: Next onto the last page moves focus to Page 12, which is spoken
+  [chromium] › tests\sr\pagination.sr.ts:71:1 › P3 the end, narrow: Next onto the last page moves focus to Previous page, which is spoken
+== nvda (firefox, 1)
+2 failed
+  [firefox] › tests\sr\error-summary.sr.ts:45:1 › the insertion: the title and every message spoken whole, none twice in a row, none before
+  [firefox] › tests\sr\error-summary.sr.ts:57:1 › the second submit, unchanged: spoken whole again, none twice in a row
+== nvda (firefox, 2)
+1 failed
+  [firefox] › tests\sr\settings.sr.ts:42:1 › a save with an empty name: the summary's title and message spoken whole, none twice in a row
+== nvda (firefox, 3)
+3 failed
+  [firefox] › tests\sr\sign-in.sr.ts:21:1 › an empty submit: the summary's title and messages spoken whole, none twice in a row
+  [firefox] › tests\sr\sign-up.sr.ts:28:1 › an empty submit: the summary's title and messages spoken whole, none twice in a row
+  [firefox] › tests\sr\tooltip.sr.ts:27:1 › focusing the trigger speaks its name and the tooltip's text, each whole
+3 failed
+== voiceover (chromium, 1)
+2 failed
+  [chromium] › tests/sr/app-shell.sr.ts:36:1 › the skip link moves focus to main, and its heading is spoken
+  [chromium] › tests/sr/composer.sr.ts:32:1 › Stop from the button moves focus to the textarea, and its name is spoken
+== voiceover (chromium, 2)
+4 failed
+  [chromium] › tests/sr/error-summary.sr.ts:45:1 › the insertion: the title and every message spoken whole, none twice in a row, none before
+  [chromium] › tests/sr/error-summary.sr.ts:57:1 › the second submit, unchanged: spoken whole again, none twice in a row
+  [chromium] › tests/sr/marketing-bar.sr.ts:41:1 › the skip link moves focus to main, and its heading is spoken
+  [chromium] › tests/sr/page-states.sr.ts:12:1 › the loading state's status says Loading projects
+== voiceover (chromium, 3)
+3 failed
+  [chromium] › tests/sr/pagination.sr.ts:46:1 › P2 the end: Next onto the last page moves focus to Page 12, which is spoken
+  [chromium] › tests/sr/search-field.sr.ts:38:1 › S2 the count again: one more letter with the same count is spoken again
+  [chromium] › tests/sr/settings.sr.ts:42:1 › a save with an empty name: the summary's title and message spoken whole, none twice in a row
+== voiceover (chromium, 4)
+3 failed
+  [chromium] › tests/sr/sign-in.sr.ts:21:1 › an empty submit: the summary's title and messages spoken whole, none twice in a row
+  [chromium] › tests/sr/sign-up.sr.ts:28:1 › an empty submit: the summary's title and messages spoken whole, none twice in a row
+  [chromium] › tests/sr/spinner.sr.ts:31:1 › a labelled spinner's status region speaks its label when it changes, and not before
+== voiceover (chromium, 5)
+3 failed
+  [chromium] › tests/sr/toast.sr.ts:75:1 › S4 repeat: Save twice, 3 s apart, is spoken twice
+  [chromium] › tests/sr/toast.sr.ts:163:1 › S8 after the title: the next page's title comes before the toast
+  [chromium] › tests/sr/toast.sr.ts:197:1 › S10 both channels: the error and the success are each spoken whole
+1 flaky
+  [chromium] › tests/sr/tag.sr.ts:52:1 › T3 the list: removing every tag speaks the list's name
+== voiceover (webkit, 1)
+3 failed
+  [webkit] › tests/sr/app-shell.sr.ts:36:1 › the skip link moves focus to main, and its heading is spoken
+  [webkit] › tests/sr/chart.sr.ts:45:1 › from before the figure, its name, the table's caption and first header in order; no tooltip text
+  [webkit] › tests/sr/composer.sr.ts:32:1 › Stop from the button moves focus to the textarea, and its name is spoken
+1 flaky
+  [webkit] › tests/sr/alert-dialog.sr.ts:22:1 › opening speaks the alert dialog's title
+== voiceover (webkit, 2)
+2 failed
+  [webkit] › tests/sr/marketing-bar.sr.ts:41:1 › the skip link moves focus to main, and its heading is spoken
+  [webkit] › tests/sr/page-states.sr.ts:12:1 › the loading state's status says Loading projects
+== voiceover (webkit, 3)
+2 failed
+  [webkit] › tests/sr/pagination.sr.ts:46:1 › P2 the end: Next onto the last page moves focus to Page 12, which is spoken
+  [webkit] › tests/sr/search-field.sr.ts:50:1 › S3 Clear: focus returns to the input, whose name is spoken
+1 flaky
+  [webkit] › tests/sr/pagination.sr.ts:71:1 › P3 the end, narrow: Next onto the last page moves focus to Previous page, which is spoken
+== voiceover (webkit, 5)
+2 failed
+  [webkit] › tests/sr/toast.sr.ts:163:1 › S8 after the title: the next page's title comes before the toast
+  [webkit] › tests/sr/toast.sr.ts:197:1 › S10 both channels: the error and the success are each spoken whole
+## push run 47527873694 (ab13ff4, cancelled by the next push)
+== nvda (chromium, 2)
+2 failed
+  [chromium] › tests\sr\pagination.sr.ts:46:1 › P2 the end: Next onto the last page moves focus to Page 12, which is spoken
+  [chromium] › tests\sr\pagination.sr.ts:71:1 › P3 the end, narrow: Next onto the last page moves focus to Previous page, which is spoken
+== nvda (firefox, 1)
+2 failed
+  [firefox] › tests\sr\error-summary.sr.ts:45:1 › the insertion: the title and every message spoken whole, none twice in a row, none before
+  [firefox] › tests\sr\error-summary.sr.ts:57:1 › the second submit, unchanged: spoken whole again, none twice in a row
+== nvda (firefox, 2)
+1 failed
+  [firefox] › tests\sr\settings.sr.ts:42:1 › a save with an empty name: the summary's title and message spoken whole, none twice in a row
+1 flaky
+  [firefox] › tests\sr\page-states.sr.ts:12:1 › the loading state's status says Loading projects
+== nvda (firefox, 3)
+3 failed
+  [firefox] › tests\sr\sign-in.sr.ts:21:1 › an empty submit: the summary's title and messages spoken whole, none twice in a row
+  [firefox] › tests\sr\sign-up.sr.ts:28:1 › an empty submit: the summary's title and messages spoken whole, none twice in a row
+  [firefox] › tests\sr\tooltip.sr.ts:27:1 › focusing the trigger speaks its name and the tooltip's text, each whole
+3 failed
+== voiceover (chromium, 1)
+2 failed
+  [chromium] › tests/sr/app-shell.sr.ts:36:1 › the skip link moves focus to main, and its heading is spoken
+  [chromium] › tests/sr/composer.sr.ts:32:1 › Stop from the button moves focus to the textarea, and its name is spoken
+== voiceover (webkit, 1)
+3 failed
+  [webkit] › tests/sr/app-shell.sr.ts:36:1 › the skip link moves focus to main, and its heading is spoken
+  [webkit] › tests/sr/chart.sr.ts:45:1 › from before the figure, its name, the table's caption and first header in order; no tooltip text
+  [webkit] › tests/sr/composer.sr.ts:32:1 › Stop from the button moves focus to the textarea, and its name is spoken
+== voiceover (webkit, 3)
+3 failed
+  [webkit] › tests/sr/pagination.sr.ts:46:1 › P2 the end: Next onto the last page moves focus to Page 12, which is spoken
+  [webkit] › tests/sr/pagination.sr.ts:71:1 › P3 the end, narrow: Next onto the last page moves focus to Previous page, which is spoken
+  [webkit] › tests/sr/search-field.sr.ts:50:1 › S3 Clear: focus returns to the input, whose name is spoken
+1 flaky
+  [webkit] › tests/sr/search-field.sr.ts:38:1 › S2 the count again: one more letter with the same count is spoken again
+== voiceover (webkit, 5)
+2 failed
+  [webkit] › tests/sr/toast.sr.ts:163:1 › S8 after the title: the next page's title comes before the toast
+  [webkit] › tests/sr/toast.sr.ts:197:1 › S10 both channels: the error and the success are each spoken whole

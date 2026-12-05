@@ -1190,8 +1190,27 @@ export const EXCLUDED: Record<string, string> = {
 };
 
 /**
- * Test 6's second check runs on the items whose source names `forced-colors:`
- * (the items `028` changes), derived from their files.
+ * 022az, from 029's change re-check, R3: whether a source draws under
+ * forced colours by a Tailwind `forced-colors:` variant in a class string.
+ * Comments (`/* … *\/`, `//` to the line's end, `<!-- … -->`) are left out
+ * first, so prose about the media query does not count. The variant must
+ * stand where a class starts (after a space, a quote, a backtick, or
+ * another variant's colon) and be followed by its utility, so
+ * `(forced-colors: active)`, a media query, does not count either.
+ */
+export function namesForcedColours(source: string): boolean {
+  const code = source
+    .replace(/<!--[\s\S]*?-->/g, " ")
+    .replace(/\/\*[\s\S]*?\*\//g, " ")
+    // A `//` after a colon (a URL's) or inside quotes' first character is not a comment.
+    .replace(/(^|[^:"'`\\])\/\/.*$/gm, "$1");
+  return /(?:^|[\s"'`:])forced-colors:(?=[^\s:])/m.test(code);
+}
+
+/**
+ * Test 6's second check runs on the items whose source draws with a
+ * `forced-colors:` class (the items `028` changes), derived from their
+ * files (022az: classes, not comments).
  */
 export const CHANGED_ITEMS: string[] = (() => {
   const registry = JSON.parse(readFileSync("registry.json", "utf8")) as {
@@ -1200,7 +1219,7 @@ export const CHANGED_ITEMS: string[] = (() => {
   return registry.items
     .filter((i) =>
       (i.files ?? []).some((f) =>
-        readFileSync(f.path, "utf8").includes("forced-colors:"),
+        namesForcedColours(readFileSync(f.path, "utf8")),
       ),
     )
     .map((i) => i.name);

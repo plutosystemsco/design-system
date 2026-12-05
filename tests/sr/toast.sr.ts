@@ -10,7 +10,7 @@
  * A1, in `app-shell.sr.ts`, hears the shell's toaster (026 D1).
  */
 import type { Page } from "@playwright/test";
-import { appears, declared, test } from "./fixtures.ts";
+import { appears, declared, focusArrives, test } from "./fixtures.ts";
 import { B1, F1, L1, L2, L3, L4, U1 } from "./rules.ts";
 
 /** The toast's parts a test may hear (026 decision 20). */
@@ -139,9 +139,24 @@ test(
           () => false,
         ),
     );
+    // 022at: each key waits, bounded, for its focus: F8 for the list, Tab
+    // for Undo, the action toast's first button (026 decision 15). A key
+    // the page has not acted on, or the reader took, fails here as X0
+    // naming it and where focus was, not at the Escape. The window is not
+    // judged, so the test judges what it judged.
     await sr.after(async () => {
       await page.keyboard.press("F8");
+      await focusArrives(
+        page.locator('[data-slot="toaster-list"]'),
+        "the notifications list, after F8,",
+      );
       await page.keyboard.press("Tab");
+      await focusArrives(
+        page
+          .locator('[data-slot="toaster"]')
+          .getByRole("button", { name: "Undo", exact: true }),
+        '"Undo", after Tab,',
+      );
     }, "into");
     const after = await sr.after(() => page.keyboard.press("Escape"), "escape");
     await sr.focused(button(page, "Raise two"));

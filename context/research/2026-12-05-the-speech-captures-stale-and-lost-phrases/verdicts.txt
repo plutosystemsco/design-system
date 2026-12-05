@@ -1,0 +1,105 @@
+# One line per kept VoiceOver attempt: each fault's text, CAPTURE / UNSAID / BOTH, and stale log parts (judge.py --brief).
+r15 chr app-shell the skip link moves focu r0 [failed]: after:F1 "Projects" UNSAID
+r15 chr app-shell the skip link moves focu r1 [failed]: after:F1 "Projects" UNSAID
+r15 chr app-shell the skip link moves focu r2 [failed]: after:F1 "Projects" UNSAID
+r15 chr composer Stop from the button mov r0 [failed]: after:F1 "Message" CAPTURE
+r15 chr composer Stop from the button mov r1 [failed]: after:F1 "Message" CAPTURE
+r15 chr composer Stop from the button mov r2 [failed]: after:F1 "Message" CAPTURE
+r15 chr error-summary the insertion: the title r0 [failed]: after:L3 "There is a problem" BOTH; after:L3 "Enter a project name" BOTH; after:L3 "Enter the owner's email address" BOTH; after:L3 "Choose who can see the project" BOTH
+r15 chr error-summary the insertion: the title r1 [failed]: after:L3 "Enter a project name" BOTH; after:L3 "Enter the owner's email address" BOTH; after:L3 "Choose who can see the project" BOTH
+r15 chr error-summary the insertion: the title r2 [failed]: after:L3 "Enter a project name" BOTH; after:L3 "Enter the owner's email address" BOTH; after:L3 "Choose who can see the project" BOTH
+r15 chr error-summary the second submit, uncha r0 [failed]: first:L3 "There is a problem" BOTH; first:L3 "Enter a project name" BOTH; first:L3 "Enter the owner's email address" BOTH; first:L3 "Choose who can see the project" BOTH; second:L3 "There is a problem" BOTH; second:L3 "Enter a project name" BOTH; second:L3 "Enter the owner's email address" BOTH; second:L3 "Choose who can see the project" BOTH
+r15 chr error-summary the second submit, uncha r1 [failed]: first:L3 "There is a problem" BOTH; first:L3 "Enter a project name" BOTH; first:L3 "Enter the owner's email address" BOTH; first:L3 "Choose who can see the project" BOTH; second:L3 "There is a problem" BOTH; second:L3 "Enter a project name" BOTH; second:L3 "Enter the owner's email address" BOTH; second:L3 "Choose who can see the project" BOTH
+r15 chr error-summary the second submit, uncha r2 [failed]: first:L3 "Enter a project name" BOTH; first:L3 "Enter the owner's email address" BOTH; first:L3 "Choose who can see the project" BOTH; second:L3 "Enter a project name" BOTH; second:L3 "Enter the owner's email address" BOTH; second:L3 "Choose who can see the project" BOTH
+r15 chr marketing-bar the skip link moves focu r0 [failed]: after:F1 "Marketing bar" UNSAID
+r15 chr marketing-bar the skip link moves focu r1 [failed]: after:F1 "Marketing bar" UNSAID
+r15 chr marketing-bar the skip link moves focu r2 [failed]: after:F1 "Marketing bar" UNSAID
+r15 chr page-states the loading state's stat r0 [failed]: after:L1 "Loading projects" UNSAID
+r15 chr page-states the loading state's stat r1 [failed]: after:L1 "Loading projects" UNSAID
+r15 chr page-states the loading state's stat r2 [failed]: after:L1 "Loading projects" UNSAID
+r15 chr pagination P2 the end: Next onto th r0 [failed]: after:F1 "Page 12" CAPTURE
+r15 chr pagination P2 the end: Next onto th r1 [failed]: after:F1 "Page 12" CAPTURE
+r15 chr pagination P2 the end: Next onto th r2 [failed]: after:F1 "Page 12" CAPTURE
+r15 chr search-field S2 the count again: one  r0 [failed]: second:L1 "3 results" UNSAID
+r15 chr search-field S2 the count again: one  r1 [failed]: second:L1 "3 results" UNSAID
+r15 chr search-field S2 the count again: one  r2 [failed]: second:L1 "3 results" UNSAID
+r15 chr settings a save with an empty nam r0 [failed]: after:L1 "Enter your name" UNSAID
+r15 chr settings a save with an empty nam r1 [failed]: after:L3 "Enter your name" BOTH
+r15 chr settings a save with an empty nam r2 [failed]: after:L3 "Enter your name" BOTH
+r15 chr sign-in an empty submit: the sum r0 [failed]: after:L3 "There is a problem" BOTH; after:L3 "Enter your email address" BOTH; after:L3 "Enter your password" BOTH
+r15 chr sign-in an empty submit: the sum r1 [failed]: after:L3 "Enter your email address" BOTH; after:L3 "Enter your password" BOTH
+r15 chr sign-in an empty submit: the sum r2 [failed]: after:L3 "Enter your email address" BOTH; after:L3 "Enter your password" BOTH
+r15 chr sign-up an empty submit: the sum r0 [failed]: after:L1 "Enter your email address" UNSAID; after:L1 "Enter a password" UNSAID
+r15 chr sign-up an empty submit: the sum r1 [failed]: after:L3 "Enter your email address" BOTH; after:L3 "Enter a password" BOTH
+r15 chr sign-up an empty submit: the sum r2 [failed]: after:L3 "There is a problem" BOTH; after:L3 "Enter your email address" BOTH; after:L3 "Enter a password" BOTH
+r15 chr spinner a labelled spinner's sta r0 [failed]: after:L1 "Loading runs" UNSAID; after: stale "You are currently on a main, inside of web content."
+r15 chr spinner a labelled spinner's sta r1 [failed]: after:L1 "Loading runs" UNSAID; after: stale "You are currently on a main, inside of web content."
+r15 chr spinner a labelled spinner's sta r2 [failed]: after:L1 "Loading runs" UNSAID; after: stale "You are currently on a main, inside of web content."
+r15 chr tag T3 the list: removing ev r1 [passed]: no fault
+r15 chr toast S4 repeat: Save twice, 3 r0 [failed]: second:L4 "Success: Project saved" UNSAID; second: stale "You are currently on a button."; second: stale "To click this button, press Control-Option-Space."
+r15 chr toast S4 repeat: Save twice, 3 r1 [failed]: second:L4 "Success: Project saved" UNSAID; second: stale "You are currently on a button."; second: stale "To click this button, press Control-Option-Space."
+r15 chr toast S4 repeat: Save twice, 3 r2 [failed]: second:L4 "Success: Project saved" UNSAID; second: stale "You are currently on a button."; second: stale "To click this button, press Control-Option-Space."
+r15 chr toast S8 after the title: the  r0 [failed]: after:X0 "Success: Project created" UNSAID
+r15 chr toast S8 after the title: the  r1 [failed]: after:X0 "Success: Project created" UNSAID
+r15 chr toast S8 after the title: the  r2 [failed]: after:X0 "Success: Project created" UNSAID
+r15 chr toast S10 both channels: the e r0 [failed]: after:L1 "Error: Couldn't save Record B" CAPTURE
+r15 chr toast S10 both channels: the e r1 [failed]: after:L1 "Success: Record A saved" UNSAID
+r15 chr toast S10 both channels: the e r2 [failed]: after:L1 "Error: Couldn't save Record B" CAPTURE
+r15 web alert-dialog opening speaks the alert r1 [passed]: no fault
+r15 web app-shell the skip link moves focu r0 [failed]: after:F1 "Projects" UNSAID
+r15 web app-shell the skip link moves focu r1 [failed]: after:F1 "Projects" UNSAID
+r15 web app-shell the skip link moves focu r2 [failed]: after:F1 "Projects" UNSAID
+r15 web composer Stop from the button mov r0 [failed]: after:F1 "Message" CAPTURE
+r15 web composer Stop from the button mov r1 [failed]: after:F1 "Message" CAPTURE
+r15 web composer Stop from the button mov r2 [failed]: after:F1 "Message" CAPTURE
+r15 web marketing-bar the skip link moves focu r0 [failed]: after:F1 "Marketing bar" UNSAID
+r15 web marketing-bar the skip link moves focu r1 [failed]: after:F1 "Marketing bar" UNSAID
+r15 web marketing-bar the skip link moves focu r2 [failed]: after:F1 "Marketing bar" UNSAID
+r15 web page-states the loading state's stat r0 [failed]: after:L1 "Loading projects" UNSAID
+r15 web page-states the loading state's stat r1 [failed]: after:L1 "Loading projects" UNSAID
+r15 web page-states the loading state's stat r2 [failed]: after:L1 "Loading projects" UNSAID
+r15 web pagination P2 the end: Next onto th r0 [failed]: after:F1 "Page 12" CAPTURE
+r15 web pagination P2 the end: Next onto th r1 [failed]: after:F1 "Page 12" CAPTURE
+r15 web pagination P2 the end: Next onto th r2 [failed]: after:F1 "Page 12" CAPTURE
+r15 web pagination P3 the end, narrow: Next r0 [failed]: after:F1 "Previous page" CAPTURE
+r15 web pagination P3 the end, narrow: Next r1 [failed]: after:F1 "Previous page" CAPTURE
+r15 web pagination P3 the end, narrow: Next r2 [passed]: no fault
+r15 web search-field S3 Clear: focus returns  r0 [failed]: after:F1 "Search projects" UNSAID; after: stale "You are currently on a text field."; after: stale "To enter text in this field, type."
+r15 web search-field S3 Clear: focus returns  r1 [failed]: after:F1 "Search projects" UNSAID; after: stale "You are currently on a text field."; after: stale "To enter text in this field, type."
+r15 web search-field S3 Clear: focus returns  r2 [failed]: after:F1 "Search projects" UNSAID; after: stale "You are currently on a text field."; after: stale "To enter text in this field, type."
+r15 web toast S8 after the title: the  r0 [failed]: after:B1 "Route" CAPTURE
+r15 web toast S8 after the title: the  r1 [failed]: after:B1 "Route" CAPTURE
+r15 web toast S8 after the title: the  r2 [failed]: after:B1 "Route" CAPTURE
+r15 web toast S10 both channels: the e r0 [failed]: after:L1 "Success: Record A saved" UNSAID
+r15 web toast S10 both channels: the e r1 [failed]: after:L1 "Success: Record A saved" UNSAID
+r15 web toast S10 both channels: the e r2 [failed]: after:L1 "Error: Couldn't save Record B" CAPTURE
+r16 chr app-shell the skip link moves focu r0 [failed]: after:F1 "Projects" UNSAID
+r16 chr app-shell the skip link moves focu r1 [failed]: after:F1 "Projects" UNSAID
+r16 chr app-shell the skip link moves focu r2 [failed]: after:F1 "Projects" UNSAID
+r16 chr composer Stop from the button mov r0 [failed]: after:F1 "Message" CAPTURE
+r16 chr composer Stop from the button mov r1 [failed]: after:F1 "Message" CAPTURE
+r16 chr composer Stop from the button mov r2 [failed]: after:F1 "Message" CAPTURE
+r16 web app-shell the skip link moves focu r0 [failed]: after:F1 "Projects" UNSAID
+r16 web app-shell the skip link moves focu r1 [failed]: after:F1 "Projects" UNSAID
+r16 web app-shell the skip link moves focu r2 [failed]: after:F1 "Projects" UNSAID
+r16 web composer Stop from the button mov r0 [failed]: after:F1 "Message" CAPTURE
+r16 web composer Stop from the button mov r1 [failed]: after:F1 "Message" CAPTURE
+r16 web composer Stop from the button mov r2 [failed]: after:F1 "Message" CAPTURE
+r16 web pagination P2 the end: Next onto th r0 [failed]: after:F1 "Page 12" CAPTURE
+r16 web pagination P2 the end: Next onto th r1 [failed]: after:F1 "Page 12" CAPTURE
+r16 web pagination P2 the end: Next onto th r2 [failed]: after:F1 "Page 12" CAPTURE
+r16 web pagination P3 the end, narrow: Next r0 [failed]: after:F1 "Previous page" CAPTURE
+r16 web pagination P3 the end, narrow: Next r1 [failed]: after:F1 "Previous page" CAPTURE
+r16 web pagination P3 the end, narrow: Next r2 [failed]: after:F1 "Previous page" CAPTURE
+r16 web search-field S2 the count again: one  r0 [failed]: second:L1 "3 results" CAPTURE
+r16 web search-field S2 the count again: one  r1 [failed]: second:L1 "3 results" CAPTURE
+r16 web search-field S2 the count again: one  r2 [passed]: no fault
+r16 web search-field S3 Clear: focus returns  r0 [failed]: after:F1 "Search projects" UNSAID; after: stale "You are currently on a text field."; after: stale "To enter text in this field, type."
+r16 web search-field S3 Clear: focus returns  r1 [failed]: after:F1 "Search projects" UNSAID; after: stale "You are currently on a text field."; after: stale "To enter text in this field, type."
+r16 web search-field S3 Clear: focus returns  r2 [failed]: after:F1 "Search projects" UNSAID; after: stale "You are currently on a text field."; after: stale "To enter text in this field, type."
+r16 web toast S8 after the title: the  r0 [failed]: after:B1 "Route" CAPTURE
+r16 web toast S8 after the title: the  r1 [failed]: after:B1 "Route" CAPTURE
+r16 web toast S8 after the title: the  r2 [failed]: after:B1 "Route" CAPTURE
+r16 web toast S10 both channels: the e r0 [failed]: after:L1 "Error: Couldn't save Record B" CAPTURE
+r16 web toast S10 both channels: the e r1 [failed]: after:L1 "Success: Record A saved" UNSAID
+r16 web toast S10 both channels: the e r2 [failed]: after:L1 "Error: Couldn't save Record B" CAPTURE

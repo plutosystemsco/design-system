@@ -30,6 +30,29 @@ const runs = (j: Job) =>
     .filter(Boolean);
 const all = (w: Workflow) => Object.entries(w.jobs);
 
+/**
+ * 022av R4: the value of a `${{ … }}` expression made of the operators the
+ * workflow's titles and modes use: `inputs.<name>`, string literals,
+ * `format()`, `==`, `!=`, `!`, `&&`, `||` and parentheses. GitHub's `&&`
+ * and `||` return an operand, as JavaScript's do; a missing input is null.
+ * Comparisons here are between lower-case literals, so GitHub's
+ * case-insensitive `==` and JavaScript's `===` agree.
+ */
+function githubExpression(
+  text: string,
+  inputs: Record<string, unknown>,
+): unknown {
+  const body = /^\$\{\{([\s\S]*)\}\}$/.exec(text.trim())?.[1];
+  if (body === undefined) throw new Error(`not an expression: ${text}`);
+  if (/[^\w\s.'(){},!=&|-]/.test(body))
+    throw new Error(`an operator this evaluator does not know: ${body}`);
+  const js = body.replace(/([!=])=/g, "$1==");
+  const format = (f: string, ...a: unknown[]) =>
+    f.replace(/\{(\d+)\}/g, (_, i: string) => String(a[Number(i)]));
+  const proxy = new Proxy(inputs, { get: (t, k) => t[String(k)] ?? null });
+  return new Function("inputs", "format", `return (${js});`)(proxy, format);
+}
+
 describe("022 test 3: matrix.yml", () => {
   test("every uses: is a 40-hex SHA with a # v comment", () => {
     const text = readFileSync(".github/workflows/matrix.yml", "utf8");
@@ -110,10 +133,43 @@ describe("022 test 3: matrix.yml", () => {
     expect(wf.permissions).toEqual({ contents: "read", actions: "read" });
   });
 
-  test("the run name marks a mutation run and a probe run (022ag)", () => {
+  test("the run name marks a mutation run, a probe run (022ag) and a recording-off run (022av R4)", () => {
     expect(wf["run-name"]).toBe(
-      "${{ inputs.mutate && format('matrix (mutation {0})', inputs.set) || inputs.probe && inputs.probe != 'none' && format('matrix (probe {0})', inputs.probe) || 'matrix' }}",
+      "${{ inputs.mutate && format('matrix (mutation {0})', inputs.set) || inputs.probe && inputs.probe != 'none' && format('matrix (probe {0})', inputs.probe) || inputs.record == 'off' && 'matrix (record off)' || 'matrix' }}",
     );
+  });
+
+  // 022as's re-check, R4: the title's value, not only its text, for each
+  // way a run starts. Only a push run's title is plain `matrix`, the one
+  // `qualify.ts` accepts.
+  test("022av R4: the run name's value, by event and inputs", () => {
+    const title = (inputs: Record<string, unknown>) =>
+      githubExpression(wf["run-name"]!, inputs);
+    expect(title({})).toBe("matrix");
+    expect(title({ record: "auto", probe: "none" })).toBe("matrix");
+    expect(title({ record: "failed" })).toBe("matrix");
+    expect(title({ record: "all" })).toBe("matrix");
+    expect(title({ record: "off", probe: "none" })).toBe("matrix (record off)");
+    expect(title({ probe: "019f", record: "auto" })).toBe(
+      "matrix (probe 019f)",
+    );
+    expect(title({ probe: "019f", record: "off" })).toBe("matrix (probe 019f)");
+    expect(title({ mutate: true, set: "main", record: "off" })).toBe(
+      "matrix (mutation main)",
+    );
+  });
+
+  test("022av R4: SR_RECORD's value, by event and inputs (022as's re-check table)", () => {
+    const step = wf.jobs.voiceover!.steps!.find((s) => s.env?.SR_RECORD)!;
+    const mode = (inputs: Record<string, unknown>) =>
+      githubExpression(String(step.env!.SR_RECORD), inputs);
+    expect(mode({})).toBe("failed");
+    expect(mode({ probe: "none", record: "auto" })).toBe("failed");
+    expect(mode({ probe: "none", record: "off" })).toBe("off");
+    expect(mode({ probe: "none", record: "all" })).toBe("all");
+    expect(mode({ probe: "019f", record: "auto" })).toBe("all");
+    expect(mode({ probe: "019f", record: "off" })).toBe("off");
+    expect(mode({ probe: "019f", record: "failed" })).toBe("failed");
   });
 
   test("the concurrency group is decision 5's expression, a probe run in its own (022ag); only pull requests cancel", () => {
