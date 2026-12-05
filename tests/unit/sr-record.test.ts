@@ -12,7 +12,9 @@ import type { Page, TestInfo } from "@playwright/test";
 import {
   chmodSync,
   existsSync,
+  mkdirSync,
   mkdtempSync,
+  readFileSync,
   rmSync,
   statSync,
   writeFileSync,
@@ -22,6 +24,13 @@ import path from "node:path";
 import {
   captionPanel,
   CLIP,
+  finishAttempt,
+  QUIT_UNFRAMED_MS,
+  shardBreaker,
+  startAttempt,
+  TIMES,
+  type AttemptInfo,
+  type AttemptOptions,
   FFMPEG,
   ffmpegArgs,
   FIRST_FRAME_MS,
@@ -66,6 +75,11 @@ const EXITS = fake(
 const DEAF = fake(
   "deaf.sh",
   `${HEADER}\nprintf 'frame=    1 fps=0.0\\r' >&2\nwhile :; do sleep 0.05; done`,
+);
+/** Prints no frame, ignores `q` (never reads stdin), dies on SIGTERM. */
+const DEAF_NO_FRAME = fake(
+  "deaf-no-frame.sh",
+  `${HEADER}\nwhile :; do sleep 0.05; done`,
 );
 /** Prints a frame, ignores `q` and SIGTERM; only SIGKILL ends it. */
 const STUBBORN = fake(
@@ -169,20 +183,26 @@ describe("022as: ffmpeg's arguments", () => {
 describe("022as: the keep rule", () => {
   test("a failed, timed-out or interrupted attempt is kept", () => {
     for (const status of ["failed", "timedOut", "interrupted"] as const)
-      expect(keepReason("failed", status, 0)).toBe("failed");
+      expect(keepReason("failed", status, "passed", 0)).toBe("failed");
+  });
+  test("a ledgered test's expected failure is kept: its clip is its line's evidence", () => {
+    expect(keepReason("failed", "failed", "failed", 0)).toBe("failed");
+  });
+  test("the review's finding 3: a ledgered test that passes on its first try is kept", () => {
+    expect(keepReason("failed", "passed", "failed", 0)).toBe("unexpected");
   });
   test("a retry is kept, passing or not", () => {
-    expect(keepReason("failed", "passed", 1)).toBe("retry");
-    expect(keepReason("failed", "passed", 2)).toBe("retry");
-    expect(keepReason("failed", "failed", 2)).toBe("failed");
+    expect(keepReason("failed", "passed", "passed", 1)).toBe("retry");
+    expect(keepReason("failed", "passed", "passed", 2)).toBe("retry");
+    expect(keepReason("failed", "failed", "passed", 2)).toBe("failed");
   });
   test("a probe run (all) keeps every attempt", () => {
-    expect(keepReason("all", "passed", 0)).toBe("all");
-    expect(keepReason("all", "skipped", 0)).toBe("all");
+    expect(keepReason("all", "passed", "passed", 0)).toBe("all");
+    expect(keepReason("all", "skipped", "skipped", 0)).toBe("all");
   });
   test("a first-try pass on a push run, and a skip, are deleted", () => {
-    expect(keepReason("failed", "passed", 0)).toBeNull();
-    expect(keepReason("failed", "skipped", 0)).toBeNull();
+    expect(keepReason("failed", "passed", "passed", 0)).toBeNull();
+    expect(keepReason("failed", "skipped", "skipped", 0)).toBeNull();
   });
 });
 
@@ -292,7 +312,277 @@ describe("022as: start, the first frame, stop", () => {
   test("the stop's bounds total 30 s: q 20, SIGTERM 5, SIGKILL 5", () => {
     expect(STOP_MS).toEqual({ quit: 20_000, term: 5_000, kill: 5_000 });
   });
+
+  test("the review's finding 1: with no frame, q gets 1 s, not 20, before SIGTERM", async () => {
+    const r = await startRecording({
+      ffmpeg: DEAF_NO_FRAME,
+      args: [],
+      out: out("deaf-no-frame"),
+      firstFrameMs: 200,
+      log: quiet,
+    });
+    expect(r.firstFrameAt).toBeNull();
+    const t0 = Date.now();
+    const stopped = await r.stop();
+    expect(stopped.by).toBe("SIGTERM");
+    expect(Date.now() - t0).toBeLessThan(2500);
+    expect(QUIT_UNFRAMED_MS).toBe(1_000);
+    expect(r.notes).toContain("ffmpeg ignored q for 1 s; sent SIGTERM");
+  });
 });
+
+/** A fake `TestInfo`, as the fixture reads it, with its folders under `root`. */
+function attemptInfo(
+  root: string,
+  more: Partial<AttemptInfo> & { attached?: string[] } = {},
+): AttemptInfo & { attached: string[] } {
+  const attached: string[] = more.attached ?? [];
+  return {
+    outputPath: (...parts: string[]) => {
+      const folder = path.join(root, "attempt");
+      mkdirSync(folder, { recursive: true });
+      return path.join(folder, ...parts);
+    },
+    attach: async (name: string) => {
+      attached.push(name);
+    },
+    status: "passed",
+    expectedStatus: "passed",
+    retry: 0,
+    titlePath: ["", "status.sr.ts", "a test"],
+    project: {
+      outputDir: path.join(root, "test-results"),
+      use: { viewport: { width: 1440, height: 900 } },
+    },
+    ...more,
+    attached,
+  };
+}
+
+describe("022as: the fixture's body (startAttempt, finishAttempt)", () => {
+  const opts = (
+    ffmpeg: string,
+    lines: string[],
+    more: Partial<AttemptOptions> = {},
+  ): AttemptOptions => ({
+    mode: "failed",
+    source: "screen",
+    audio: false,
+    ffmpeg,
+    firstFrameMs: 300,
+    stopMs: { quit: 300, term: 500, kill: 500 },
+    log: (l) => lines.push(l),
+    ...more,
+  });
+
+  test("off records nothing, and never touches the attempt's folder", async () => {
+    const root = mkdtempSync(path.join(dir, "off-"));
+    const info = attemptInfo(root, {
+      outputPath: () => {
+        throw new Error("outputPath was called");
+      },
+    });
+    expect(
+      await startAttempt(info, opts(FRAMES, [], { mode: "off" })),
+    ).toBeNull();
+  });
+
+  test("the review's finding 5: an outputPath that throws prints one line, and the test goes on", async () => {
+    const root = mkdtempSync(path.join(dir, "throws-"));
+    const lines: string[] = [];
+    const info = attemptInfo(root, {
+      outputPath: () => {
+        throw new Error("EACCES: permission denied, mkdir 'test-results/x'");
+      },
+    });
+    const a = await startAttempt(info, opts(FRAMES, lines));
+    expect(a).toBeNull();
+    expect(lines).toEqual([
+      "[sr:record] EACCES: permission denied, mkdir 'test-results/x' (status.sr.ts › a test, attempt 1)",
+    ]);
+  });
+
+  test("an attach that throws at the keep prints one line, and does not throw", async () => {
+    const root = mkdtempSync(path.join(dir, "attach-"));
+    const lines: string[] = [];
+    const info = attemptInfo(root, {
+      status: "failed",
+      attach: async () => {
+        throw new Error("ENOSPC: no space left on device");
+      },
+    });
+    const a = (await startAttempt(info, opts(FRAMES, lines)))!;
+    expect(a).not.toBeNull();
+    await finishAttempt(a, info, opts(FRAMES, lines));
+    expect(lines.at(-1)).toBe(
+      "[sr:record] ENOSPC: no space left on device (status.sr.ts › a test, attempt 1)",
+    );
+  });
+
+  test("a first-try pass deletes its clip; a failure keeps it, with recording.json", async () => {
+    const root = mkdtempSync(path.join(dir, "keep-"));
+    const pass = attemptInfo(root);
+    const a = (await startAttempt(pass, opts(FRAMES, [])))!;
+    await finishAttempt(a, pass, opts(FRAMES, []));
+    expect(existsSync(a.out)).toBe(false);
+    expect(existsSync(path.join(path.dirname(a.out), TIMES))).toBe(false);
+
+    const failed = attemptInfo(root, { status: "failed" });
+    const lines: string[] = [];
+    const b = (await startAttempt(failed, opts(FRAMES, lines)))!;
+    await finishAttempt(b, failed, opts(FRAMES, lines));
+    const json = JSON.parse(
+      readFileSync(path.join(path.dirname(b.out), TIMES), "utf8"),
+    );
+    expect(json.kept).toBe("failed");
+    expect(json.viewport).toEqual({ width: 1440, height: 900 });
+    expect(failed.attached).toEqual([TIMES]);
+    // The fake writes no file, so the clip is named as missing.
+    expect(json.clip).toBeNull();
+  });
+
+  test("the review's finding 1: the breaker trips on an attempt with no first frame, and holds across a worker restart", async () => {
+    const root = mkdtempSync(path.join(dir, "breaker-"));
+    const ran = path.join(root, "ran");
+    const counting = fake(
+      `counting-${path.basename(root)}.sh`,
+      `echo run >> '${ran}'\n${HEADER}\ncat > /dev/null\nexit 0`,
+    );
+    const lines: string[] = [];
+    const info = attemptInfo(root, { status: "failed" });
+    const a = (await startAttempt(info, opts(counting, lines)))!;
+    expect(a).not.toBeNull();
+    await finishAttempt(a, info, opts(counting, lines));
+    expect(lines.filter((l) => l.includes("for this shard"))).toEqual([
+      "[sr:record] recording stops for this shard: attempt 1 of status.sr.ts › a test had no first frame within 0.3 s; no later attempt is recorded (status.sr.ts › a test, attempt 1)",
+    ]);
+    const json = JSON.parse(
+      readFileSync(path.join(path.dirname(a.out), TIMES), "utf8"),
+    );
+    expect(json.notes).toContain(
+      "recording stops for this shard: attempt 1 of status.sr.ts › a test had no first frame within 0.3 s; no later attempt is recorded",
+    );
+    expect(shardBreaker(info.project.outputDir).tripped()).toContain(
+      "no first frame",
+    );
+
+    // A new worker: a fresh process, as Playwright starts after a failure.
+    const child = Bun.spawnSync(
+      [
+        process.execPath,
+        "-e",
+        `import { startAttempt } from ${JSON.stringify(path.resolve("tests/sr/record.ts"))};
+         const root = ${JSON.stringify(root)};
+         const lines = [];
+         const a = await startAttempt({
+           outputPath: (n) => root + "/attempt2/" + n,
+           attach: async () => {},
+           status: "failed", expectedStatus: "passed", retry: 1,
+           titlePath: ["", "status.sr.ts", "a test"],
+           project: { outputDir: root + "/test-results", use: {} },
+         }, { mode: "failed", source: "screen", audio: false,
+              ffmpeg: ${JSON.stringify(counting)}, firstFrameMs: 300,
+              log: (l) => lines.push(l) });
+         console.log(JSON.stringify({ attempt: a, lines }));`,
+      ],
+      { stdout: "pipe", stderr: "pipe" },
+    );
+    expect(child.stderr.toString()).toBe("");
+    expect(JSON.parse(child.stdout.toString())).toEqual({
+      attempt: null,
+      lines: [],
+    });
+    // The fake ran once: the second attempt spawned nothing.
+    expect(readFileSync(ran, "utf8")).toBe("run\n");
+  });
+
+  test("the review's finding 1: a stop that needed a signal trips the breaker too", async () => {
+    const root = mkdtempSync(path.join(dir, "signal-"));
+    const lines: string[] = [];
+    const info = attemptInfo(root);
+    const a = (await startAttempt(info, opts(DEAF, lines)))!;
+    expect(a.recording.firstFrameAt).not.toBeNull();
+    await finishAttempt(a, info, opts(DEAF, lines));
+    expect(shardBreaker(info.project.outputDir).tripped()).toContain(
+      "needed SIGTERM",
+    );
+    // Its recording.json is kept, a first-try pass or not, to say why.
+    const json = JSON.parse(
+      readFileSync(path.join(path.dirname(a.out), TIMES), "utf8"),
+    );
+    expect(json.kept).toBe("breaker");
+    expect(await startAttempt(info, opts(DEAF, lines))).toBeNull();
+  });
+
+  test("the review's finding 4: an ffmpeg a dead worker left running is killed at the next start", async () => {
+    const root = mkdtempSync(path.join(dir, "orphan-"));
+    // A worker that starts a recording and is then killed outright.
+    const worker = Bun.spawn(
+      [
+        process.execPath,
+        "-e",
+        `import { startAttempt } from ${JSON.stringify(path.resolve("tests/sr/record.ts"))};
+         const root = ${JSON.stringify(root)};
+         const { mkdirSync } = await import("node:fs");
+         const a = await startAttempt({
+           outputPath: (n) => { mkdirSync(root + "/attempt1", { recursive: true }); return root + "/attempt1/" + n; },
+           attach: async () => {},
+           status: "passed", expectedStatus: "passed", retry: 0,
+           titlePath: ["", "status.sr.ts", "a test"],
+           project: { outputDir: root + "/test-results", use: {} },
+         }, { mode: "failed", source: "screen", audio: false,
+              ffmpeg: ${JSON.stringify(DEAF)}, log: () => {} });
+         console.log(a.recording.pid);
+         await new Promise(() => {});`,
+      ],
+      { stdout: "pipe", stderr: "inherit" },
+    );
+    const reader = worker.stdout.getReader();
+    const { value } = await reader.read();
+    const orphan = Number(new TextDecoder().decode(value).trim());
+    expect(orphan).toBeGreaterThan(0);
+    worker.kill("SIGKILL");
+    await worker.exited;
+    expect(alive(orphan)).toBe(true); // ffmpeg outlived its worker
+
+    const lines: string[] = [];
+    const info = attemptInfo(root, { status: "failed" });
+    const b = (await startAttempt(info, opts(FRAMES, lines)))!;
+    expect(b.recording.notes).toContain(
+      `killed an ffmpeg an earlier attempt left running (pid ${orphan})`,
+    );
+    await new Promise((r) => setTimeout(r, 200));
+    expect(alive(orphan)).toBe(false);
+    await finishAttempt(b, info, opts(FRAMES, lines));
+  });
+
+  test("the review's finding 4: a pid file naming another process kills nothing", async () => {
+    const root = mkdtempSync(path.join(dir, "reused-"));
+    const other = Bun.spawn(["sleep", "5"]);
+    const pids = path.join(root, "test-results", ".sr-record", "pids");
+    mkdirSync(pids, { recursive: true });
+    writeFileSync(
+      path.join(pids, `${other.pid}.json`),
+      JSON.stringify({ pid: other.pid, out: "/x/voiceover.mp4" }),
+    );
+    const info = attemptInfo(root, { status: "failed" });
+    const b = (await startAttempt(info, opts(FRAMES, [])))!;
+    expect(alive(other.pid)).toBe(true);
+    expect(existsSync(path.join(pids, `${other.pid}.json`))).toBe(false);
+    other.kill();
+    await finishAttempt(b, info, opts(FRAMES, []));
+  });
+});
+
+/** Whether a process is running. */
+function alive(pid: number): boolean {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 describe("022as: recording.json", () => {
   test("window times from the first frame; why kept; the sizes; the notes", () => {

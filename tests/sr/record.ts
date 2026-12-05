@@ -14,11 +14,26 @@
  * each prints one `[sr:record]` line and a note in `recording.json`, and
  * the test goes on as before.
  *
+ * The review's finding 1: a shard stops recording after its first attempt
+ * with no first frame, or whose stop needed a signal, so a recording that
+ * degrades on every attempt cannot add up past the shard's deadline. The
+ * breaker, and each running ffmpeg's process id, are files under the
+ * project's output folder, which Playwright empties at each run's start:
+ * Playwright replaces the worker after every failure, so module state
+ * would not last.
+ *
  * This module imports only Node's `child_process`, `fs` and `path`, so the
  * unit tests load it alone.
  */
-import { spawn, type ChildProcess } from "node:child_process";
-import { existsSync, mkdirSync, rmSync } from "node:fs";
+import { spawn, spawnSync, type ChildProcess } from "node:child_process";
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import path from "node:path";
 
 /** `SR_RECORD`: nothing, failed attempts and retries, or every attempt. */
@@ -46,6 +61,15 @@ export const FPS = 30;
 export const FIRST_FRAME_MS = 10_000;
 /** `q`, then SIGTERM, then SIGKILL: 30 s in all, as `@guidepup/record`'s stages. */
 export const STOP_MS = { quit: 20_000, term: 5_000, kill: 5_000 };
+/** How long `q` is given when no frame ever came (the review's finding 1). */
+export const QUIT_UNFRAMED_MS = 1_000;
+/**
+ * The recording fixture's own time slot, for its set-up and its teardown
+ * apart, outside the test's (the review's finding 4): a guidepup `stop()`
+ * that uses up the test's time cannot skip the clip's stop. It holds the
+ * first-frame wait (10 s), or the stop (30 s) and the keep.
+ */
+export const ATTEMPT_MS = 90_000;
 /**
  * A clip stops itself at 15 minutes, so an ffmpeg left by a dead worker
  * stops too. The longest test, the chart's walk, is bounded at 8.
@@ -149,17 +173,21 @@ export type Status =
 /**
  * Why a clip is kept, or null to delete it. Kept: an attempt that did not
  * pass (a ledgered test's expected failure too: the clip is its line's
- * evidence); a retry, so a flaky test's failing and passing attempts sit
+ * evidence); an attempt whose outcome was not the expected one (the
+ * review's finding 3: a ledgered test that passes, which says its line may
+ * be stale); a retry, so a flaky test's failing and passing attempts sit
  * side by side; every attempt under `all`, a probe run's setting.
  */
 export function keepReason(
   mode: RecordMode,
   status: Status | undefined,
+  expectedStatus: Status | undefined,
   retry: number,
-): "failed" | "retry" | "all" | null {
+): "failed" | "unexpected" | "retry" | "all" | null {
   if (mode === "off") return null;
   if (status === "failed" || status === "timedOut" || status === "interrupted")
     return "failed";
+  if (status !== expectedStatus && status !== "skipped") return "unexpected";
   if (retry > 0) return "retry";
   if (mode === "all") return "all";
   return null;
@@ -177,6 +205,8 @@ export type Stopped = {
 /** One attempt's recording, from its spawn. */
 export type Recording = {
   started: boolean;
+  /** ffmpeg's process id, while it runs. */
+  pid: number | null;
   spawnedAt: number;
   /** The wall time ffmpeg reported its first frame, or null if none came. */
   firstFrameAt: number | null;
@@ -225,6 +255,7 @@ export async function startRecording({
     note(`ffmpeg not found at ${ffmpeg}`);
     return {
       started: false,
+      pid: null,
       spawnedAt,
       firstFrameAt: null,
       display: null,
@@ -239,6 +270,7 @@ export async function startRecording({
   });
   const rec: Recording = {
     started: true,
+    pid: child.pid ?? null,
     spawnedAt,
     firstFrameAt: null,
     display: null,
@@ -326,9 +358,15 @@ export async function startRecording({
         return { by, code: e?.code ?? null, signal: e?.signal ?? null };
       };
       if (exit) return result("exited");
+      // The review's finding 1: an ffmpeg that never framed has nothing to
+      // finalise, and may never reach its key check, so `q` gets 1 s.
+      const quit =
+        rec.firstFrameAt === null
+          ? Math.min(ms.quit, QUIT_UNFRAMED_MS)
+          : ms.quit;
       child.stdin?.end("q");
-      if (await closesWithin(ms.quit)) return result("q");
-      note(`ffmpeg ignored q for ${secs(ms.quit)}; sent SIGTERM`);
+      if (await closesWithin(quit)) return result("q");
+      note(`ffmpeg ignored q for ${secs(quit)}; sent SIGTERM`);
       child.kill("SIGTERM");
       if (await closesWithin(ms.term)) return result("SIGTERM");
       note(`ffmpeg ignored SIGTERM for ${secs(ms.term)}; sent SIGKILL`);
@@ -447,5 +485,220 @@ export async function captionPanel(
     return { enabled, set: !enabled };
   } catch (e) {
     return { error: e instanceof Error ? e.message : String(e) };
+  }
+}
+
+/** The folder a shard's workers share: the breaker and the running ffmpegs. */
+const shardDir = (outputDir: string) => path.join(outputDir, ".sr-record");
+
+/**
+ * The review's finding 1: the shard's breaker, a file. Once tripped, no
+ * later attempt in the run records, whichever worker runs it.
+ */
+export function shardBreaker(outputDir: string) {
+  const file = path.join(shardDir(outputDir), "breaker");
+  return {
+    tripped: (): string | null =>
+      existsSync(file) ? readFileSync(file, "utf8") : null,
+    trip: (reason: string) => {
+      mkdirSync(path.dirname(file), { recursive: true });
+      writeFileSync(file, reason);
+    },
+  };
+}
+
+/** A process's command line, or null if it is not running. */
+function commandOf(pid: number): string | null {
+  const ps = spawnSync("ps", ["-p", String(pid), "-o", "command="], {
+    encoding: "utf8",
+  });
+  return ps.status === 0 ? ps.stdout.trim() : null;
+}
+
+/**
+ * The review's finding 4: kill any ffmpeg an earlier attempt left running
+ * (its worker killed, or its teardown skipped). Each running ffmpeg has a
+ * file naming its pid and its clip; a pid now running something else is
+ * left alone. Returns a note for each one killed.
+ */
+function killLeftovers(outputDir: string): string[] {
+  const dir = path.join(shardDir(outputDir), "pids");
+  if (!existsSync(dir)) return [];
+  const notes: string[] = [];
+  for (const name of readdirSync(dir)) {
+    const file = path.join(dir, name);
+    try {
+      const { pid, out } = JSON.parse(readFileSync(file, "utf8")) as {
+        pid: number;
+        out: string;
+      };
+      const command = commandOf(pid);
+      if (command !== null && command.includes(out)) {
+        process.kill(pid, "SIGKILL");
+        notes.push(
+          `killed an ffmpeg an earlier attempt left running (pid ${pid})`,
+        );
+      }
+    } catch {
+      // A file half written, or a process gone: nothing to kill.
+    }
+    rmSync(file, { force: true });
+  }
+  return notes;
+}
+
+/** What the fixture reads from Playwright's `TestInfo`. */
+export type AttemptInfo = {
+  outputPath(...parts: string[]): string;
+  attach(
+    name: string,
+    options: { body: string; contentType: string },
+  ): Promise<void>;
+  status?: Status;
+  expectedStatus: Status;
+  retry: number;
+  titlePath: string[];
+  project: { outputDir: string; use: { viewport?: Size | null } };
+};
+
+export type AttemptOptions = {
+  mode: RecordMode;
+  source: "screen" | "pattern";
+  audio: boolean;
+  ffmpeg?: string;
+  firstFrameMs?: number;
+  stopMs?: typeof STOP_MS;
+  log?: (line: string) => void;
+};
+
+/** One attempt's recording, and what `sr` adds to its `recording.json`. */
+export type Attempt = {
+  recording: Recording;
+  out: string;
+  times: WindowTime[];
+  captionPanel: CaptionPanel | null;
+};
+
+const who = (info: AttemptInfo) =>
+  `${info.titlePath.slice(1).join(" › ")}, attempt ${info.retry + 1}`;
+
+/**
+ * The fixture's set-up: start this attempt's recording, or null when the
+ * mode is off or the shard's breaker is tripped. Kills any ffmpeg left
+ * running first. Never throws: an error prints one line and gives null.
+ */
+export async function startAttempt(
+  info: AttemptInfo,
+  o: AttemptOptions,
+): Promise<Attempt | null> {
+  if (o.mode === "off") return null;
+  const log = o.log ?? ((line: string) => console.log(line));
+  try {
+    if (shardBreaker(info.project.outputDir).tripped() !== null) return null;
+    const left = killLeftovers(info.project.outputDir);
+    for (const n of left) log(`[sr:record] ${n} (${who(info)})`);
+    const out = info.outputPath(CLIP);
+    const recording = await startRecording({
+      ffmpeg: o.ffmpeg,
+      args: ffmpegArgs(out, { audio: o.audio, source: o.source }),
+      out,
+      firstFrameMs: o.firstFrameMs,
+      log: (line) => log(`${line} (${who(info)})`),
+    });
+    recording.notes.unshift(...left);
+    if (recording.pid !== null) {
+      const dir = path.join(shardDir(info.project.outputDir), "pids");
+      mkdirSync(dir, { recursive: true });
+      writeFileSync(
+        path.join(dir, `${recording.pid}.json`),
+        JSON.stringify({ pid: recording.pid, out }),
+      );
+    }
+    return { recording, out, times: [], captionPanel: null };
+  } catch (e) {
+    log(
+      `[sr:record] ${e instanceof Error ? e.message : String(e)} (${who(info)})`,
+    );
+    return null;
+  }
+}
+
+/**
+ * The fixture's teardown: stop the recording, trip the shard's breaker if
+ * this attempt had no first frame or needed a signal to stop, and keep or
+ * delete the clip. Never throws: an error prints one line.
+ */
+export async function finishAttempt(
+  a: Attempt,
+  info: AttemptInfo,
+  o: AttemptOptions,
+): Promise<void> {
+  const log = o.log ?? ((line: string) => console.log(line));
+  try {
+    const { recording, out } = a;
+    const stopped = await recording.stop(o.stopMs);
+    if (recording.pid !== null)
+      rmSync(
+        path.join(
+          shardDir(info.project.outputDir),
+          "pids",
+          `${recording.pid}.json`,
+        ),
+        { force: true },
+      );
+    const title = info.titlePath.slice(1).join(" › ");
+    const late = recording.notes.find((n) => n.startsWith("no frame within"));
+    const why =
+      recording.firstFrameAt === null
+        ? late
+          ? `had ${late.replace(/^no frame/, "no first frame")}`
+          : `had no first frame: ${recording.notes.at(-1) ?? "none came"}`
+        : stopped.by === "SIGTERM" ||
+            stopped.by === "SIGKILL" ||
+            stopped.by === "stuck"
+          ? `'s stop needed ${stopped.by === "stuck" ? "more than SIGKILL" : stopped.by}`
+          : null;
+    let breaker = false;
+    if (why !== null) {
+      const reason = `attempt ${info.retry + 1} of ${title}${why.startsWith("'") ? "" : " "}${why}`;
+      shardBreaker(info.project.outputDir).trip(reason);
+      const n = `recording stops for this shard: ${reason}; no later attempt is recorded`;
+      recording.notes.push(n);
+      log(`[sr:record] ${n} (${who(info)})`);
+      breaker = true;
+    }
+    const kept =
+      keepReason(o.mode, info.status, info.expectedStatus, info.retry) ??
+      (breaker ? "breaker" : null);
+    if (!kept) {
+      rmSync(out, { force: true });
+      return;
+    }
+    const made = existsSync(out);
+    const body = JSON.stringify(
+      recordingJson({
+        clip: made ? CLIP : null,
+        kept,
+        recording,
+        stopped,
+        viewport: info.project.use.viewport ?? null,
+        captionPanel: a.captionPanel,
+        windows: a.times,
+      }),
+      null,
+      2,
+    );
+    const times = info.outputPath(TIMES);
+    writeFileSync(times, body);
+    await info.attach(TIMES, { body, contentType: "application/json" });
+    log(
+      made
+        ? `[sr:record] kept (${kept}): ${out}`
+        : `[sr:record] no clip; its ${TIMES} kept (${kept}): ${times}`,
+    );
+  } catch (e) {
+    log(
+      `[sr:record] ${e instanceof Error ? e.message : String(e)} (${who(info)})`,
+    );
   }
 }

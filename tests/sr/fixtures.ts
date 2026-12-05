@@ -23,25 +23,20 @@ import {
 import { orcaKeyCodeCommands } from "@guidepup/guidepup";
 import type { TestDetails } from "@playwright/test";
 import { expect } from "@playwright/test";
-import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import { LEDGER } from "../fault-ledger.ts";
 import { ledgerFixture, type LedgerLine } from "../ledger.ts";
 import { mutationLines, PAIRS, type Expected } from "./mutations/derive.ts";
 import { reader } from "./reader.ts";
 import {
+  ATTEMPT_MS,
   captionPanel,
-  CLIP,
-  ffmpegArgs,
-  keepReason,
-  recordingJson,
+  finishAttempt,
   recordMode,
   recordSource,
-  startRecording,
-  TIMES,
-  type CaptionPanel,
-  type Recording,
-  type WindowTime,
+  startAttempt,
+  type Attempt,
 } from "./record.ts";
 import type { RuleId } from "./rules.ts";
 import { appears, READY, Sr } from "./sr.ts";
@@ -142,15 +137,8 @@ if (READER === "orca") {
 const RECORD = recordMode(process.env, READER);
 const SOURCE = RECORD === "off" ? "screen" : recordSource(process.env);
 
-/** One attempt's recording, and what `sr` adds to its `recording.json`. */
-type Clip = {
-  recording: Recording;
-  times: WindowTime[];
-  captionPanel: CaptionPanel | null;
-};
-
 export const test = screenReaderTest.extend<{
-  recording: Clip | null;
+  recording: Attempt | null;
   ledger: void;
   sr: Sr;
 }>({
@@ -159,60 +147,20 @@ export const test = screenReaderTest.extend<{
   // reader's start, the test and its teardown. It never changes a verdict:
   // whatever fails here prints a line, and the test goes on.
   recording: [
-    async ({}: object, use: (c: Clip | null) => Promise<void>, info) => {
-      if (RECORD === "off") return use(null);
-      const out = info.outputPath(CLIP);
-      const who = `${info.titlePath.slice(1).join(" › ")}, attempt ${info.retry + 1}`;
-      const said = (e: unknown) =>
-        console.log(
-          `[sr:record] ${e instanceof Error ? e.message : String(e)} (${who})`,
-        );
-      let recording: Recording;
-      try {
-        recording = await startRecording({
-          args: ffmpegArgs(out, { audio: !!process.env.CI, source: SOURCE }),
-          out,
-          log: (line) => console.log(`${line} (${who})`),
-        });
-      } catch (e) {
-        said(e);
-        return use(null);
-      }
-      const clip: Clip = { recording, times: [], captionPanel: null };
-      await use(clip);
-      try {
-        const stopped = await recording.stop();
-        const kept = keepReason(RECORD, info.status, info.retry);
-        if (!kept) {
-          rmSync(out, { force: true });
-          return;
-        }
-        const made = existsSync(out);
-        const body = JSON.stringify(
-          recordingJson({
-            clip: made ? CLIP : null,
-            kept,
-            recording,
-            stopped,
-            viewport: info.project.use.viewport ?? null,
-            captionPanel: clip.captionPanel,
-            windows: clip.times,
-          }),
-          null,
-          2,
-        );
-        writeFileSync(info.outputPath(TIMES), body);
-        await info.attach(TIMES, { body, contentType: "application/json" });
-        console.log(
-          made
-            ? `[sr:record] kept (${kept}): ${out}`
-            : `[sr:record] no clip; its ${TIMES} kept (${kept}): ${info.outputPath(TIMES)}`,
-        );
-      } catch (e) {
-        said(e);
-      }
+    async ({}: object, use: (a: Attempt | null) => Promise<void>, info) => {
+      const options = {
+        mode: RECORD,
+        source: SOURCE,
+        audio: !!process.env.CI,
+      } as const;
+      const attempt = await startAttempt(info, options);
+      await use(attempt);
+      if (attempt) await finishAttempt(attempt, info, options);
     },
-    { auto: true },
+    // The review's finding 4: its own time slot, so a teardown before it
+    // that uses up the test's time (guidepup's `stop()`, say) cannot skip
+    // the clip's stop.
+    { auto: true, timeout: ATTEMPT_MS },
   ],
   // 022q decision 2, amended after the change review (finding 1): NVDA
   // reports a mode change by a sound while `passThroughAudioIndication` is

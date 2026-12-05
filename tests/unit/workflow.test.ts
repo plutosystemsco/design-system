@@ -13,6 +13,7 @@ import {
   type Workflow,
 } from "../../scripts/ci/workflow.ts";
 import { PROBES } from "../sr/probe.ts";
+import { RECORD_MODES } from "../sr/record.ts";
 
 const wf = readWorkflow(".github/workflows/matrix.yml");
 const boot = readWorkflow("scripts/ci/bootstrap-matrix.yml");
@@ -88,11 +89,11 @@ describe("022 test 3: matrix.yml", () => {
     for (const v of versions) expect(String(v)).toBe(want);
   });
 
-  test("the triggers: push and pull_request on main and release/**; workflow_dispatch with mutate, set and probe", () => {
+  test("the triggers: push and pull_request on main and release/**; workflow_dispatch with mutate, set, probe and record", () => {
     expect(wf.on.push.branches).toEqual(["main", "release/**"]);
     expect(wf.on.pull_request.branches).toEqual(["main", "release/**"]);
     const inputs = wf.on.workflow_dispatch.inputs;
-    expect(Object.keys(inputs)).toEqual(["mutate", "set", "probe"]);
+    expect(Object.keys(inputs)).toEqual(["mutate", "set", "probe", "record"]);
     expect(inputs.mutate.type).toBe("boolean");
     expect(inputs.mutate.default).toBe(false);
     expect(inputs.set.type).toBe("choice");
@@ -460,10 +461,19 @@ describe("022as: VoiceOver's tests recorded", () => {
       .filter(Boolean);
   const VIDEO = "video-voiceover-${{ matrix.browser }}-${{ matrix.shard }}";
 
-  test("the VoiceOver test step records failed attempts on a push, every attempt on a probe run; NVDA's records nothing", () => {
+  test("the review's finding 2: a record input, auto by default, or off, failed or all", () => {
+    const record = wf.on.workflow_dispatch.inputs.record;
+    expect(record.type).toBe("choice");
+    expect(record.options).toEqual(["auto", "off", "failed", "all"]);
+    expect(record.default).toBe("auto");
+    // Each option is a mode record.ts knows, but auto, which the step resolves.
+    expect(record.options.slice(1)).toEqual([...RECORD_MODES]);
+  });
+
+  test("the VoiceOver test step records failed attempts on a push, every attempt on a probe run, or what record says; NVDA's records nothing", () => {
     const s = vo()[testAt(wf.jobs.voiceover!)]!;
     expect(s.env?.SR_RECORD).toBe(
-      "${{ inputs.probe && inputs.probe != 'none' && 'all' || 'failed' }}",
+      "${{ (!inputs.record || inputs.record == 'auto') && (inputs.probe && inputs.probe != 'none' && 'all' || 'failed') || inputs.record }}",
     );
     const n = steps(wf.jobs.nvda!)[testAt(wf.jobs.nvda!)]!;
     expect(n.env?.SR_RECORD).toBeUndefined();
