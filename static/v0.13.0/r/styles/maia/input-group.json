@@ -41,7 +41,7 @@
 			"target": "input-group/input-group-button.svelte"
 		},
 		{
-			"content": "<script lang=\"ts\">\n  import { Input } from \"$UI$/input\";\n  import { cn } from \"$UTILS$\";\n  import type { ComponentProps } from \"svelte\";\n\n  let {\n    ref = $bindable(null),\n    value = $bindable(),\n    class: className,\n    ...props\n  }: ComponentProps<typeof Input> & {\n    /** The text in the input. Bind it to read or set it. */\n    value?: ComponentProps<typeof Input>[\"value\"];\n  } = $props();\n</script>\n\n<!-- The group draws the focus indicator and the border; the control drops both. -->\n<Input\n  bind:ref\n  data-slot=\"input-group-control\"\n  class={cn(\n    \"h-auto flex-1 self-stretch rounded-none border-0 bg-transparent focus-visible:focus-ring-none\",\n    className,\n  )}\n  bind:value\n  {...props}\n/>\n",
+			"content": "<script lang=\"ts\">\n  import { Input } from \"$UI$/input\";\n  import { cn } from \"$UTILS$\";\n  import type { ComponentProps } from \"svelte\";\n\n  let {\n    ref = $bindable(null),\n    value = $bindable(),\n    class: className,\n    ...props\n  }: ComponentProps<typeof Input> & {\n    /** The text in the input. Bind it to read or set it. */\n    value?: ComponentProps<typeof Input>[\"value\"];\n  } = $props();\n</script>\n\n<!-- The group draws the focus indicator and the border; the control drops both. -->\n<Input\n  bind:ref\n  data-slot=\"input-group-control\"\n  class={cn(\n    \"h-auto flex-1 self-stretch rounded-none border-0 bg-transparent focus-visible:focus-ring-none forced-colors:aria-invalid:border-0\",\n    className,\n  )}\n  bind:value\n  {...props}\n/>\n",
 			"type": "registry:ui",
 			"target": "input-group/input-group-input.svelte"
 		},
@@ -56,7 +56,7 @@
 			"target": "input-group/input-group-text.svelte"
 		},
 		{
-			"content": "<script lang=\"ts\">\n  import { Textarea } from \"$UI$/textarea\";\n  import { cn } from \"$UTILS$\";\n  import type { ComponentProps } from \"svelte\";\n\n  let {\n    ref = $bindable(null),\n    value = $bindable(),\n    class: className,\n    ...props\n  }: ComponentProps<typeof Textarea> & {\n    /** The text in the box. Bind it to read or set it. */\n    value?: ComponentProps<typeof Textarea>[\"value\"];\n  } = $props();\n</script>\n\n<!-- The group draws the focus indicator and the border; the control drops both. -->\n<Textarea\n  bind:ref\n  data-slot=\"input-group-control\"\n  class={cn(\n    \"flex-1 resize-none rounded-none border-0 bg-transparent py-2 focus-visible:focus-ring-none\",\n    className,\n  )}\n  bind:value\n  {...props}\n/>\n",
+			"content": "<script lang=\"ts\">\n  import { Textarea } from \"$UI$/textarea\";\n  import { cn } from \"$UTILS$\";\n  import type { ComponentProps } from \"svelte\";\n\n  let {\n    ref = $bindable(null),\n    value = $bindable(),\n    class: className,\n    ...props\n  }: ComponentProps<typeof Textarea> & {\n    /** The text in the box. Bind it to read or set it. */\n    value?: ComponentProps<typeof Textarea>[\"value\"];\n  } = $props();\n</script>\n\n<!-- The group draws the focus indicator and the border; the control drops both. -->\n<Textarea\n  bind:ref\n  data-slot=\"input-group-control\"\n  class={cn(\n    \"flex-1 resize-none rounded-none border-0 bg-transparent py-2 focus-visible:focus-ring-none forced-colors:aria-invalid:border-0\",\n    className,\n  )}\n  bind:value\n  {...props}\n/>\n",
 			"type": "registry:ui",
 			"target": "input-group/input-group-textarea.svelte"
 		},
