@@ -1,0 +1,30 @@
+chromium 156.0.8078.4
+
+== native tree: at load
+AXTitle='022ap probe: the labelled spinner, its label emptied and set again'
+      AXTitle='Spinner' AXValue=1
+      AXValue='Spinner'
+    AXARIALive='polite'
+      AXDOMIdentifier='l'
+        AXValue='Loading runs'
+
+== events during: label emptied (the test, before its window)
+AXFocusedUIElementChanged on 
+AXExpandedChanged on 
+AXTitleChanged on 
+
+== events during: label set to the same words (the window)
+AXExpandedChanged on 
+AXLiveRegionChanged on AXGroup AXSubrole=AXApplicationStatus
+
+== events during: label set to other words
+AXExpandedChanged on 
+AXLiveRegionChanged on AXGroup AXSubrole=AXApplicationStatus
+
+== native tree: after the steps
+AXTitle='022ap probe: the labelled spinner, its label emptied and set again'
+      AXTitle='Spinner' AXValue=1
+      AXValue='Spinner'
+    AXARIALive='polite'
+      AXDOMIdentifier='l'
+        AXValue='Loading builds'

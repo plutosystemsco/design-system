@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>022ap probe: a status region told the same text twice</title>
+<style>.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border-width:0}</style>
+</head>
+<body>
+<main>
+<h1>Status, the same text twice</h1>
+<button type="button">Save</button>
+<!-- Kuiper's Status, as it renders: one text node whose data is set. -->
+<div id="s" data-slot="status" role="status" aria-live="polite" aria-atomic="true" class="sr-only"> </div>
+<!-- The same, with removals relevant: a conforming candidate. -->
+<div id="r" role="status" aria-live="polite" aria-atomic="true" aria-relevant="additions text removals" class="sr-only"> </div>
+</main>
+<script>
+  const s = document.getElementById("s"), r = document.getElementById("r");
+  s.firstChild.data = ""; r.firstChild.data = "";
+</script>
+</body>
+</html>

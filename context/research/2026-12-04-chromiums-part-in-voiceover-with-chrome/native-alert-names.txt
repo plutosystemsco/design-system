@@ -1,0 +1,49 @@
+chromium 156.0.8078.4
+
+== native tree: at load
+AXChildren=[:2] AXRoleDescription='HTML content' AXTitle='022ap probe: five ways to name a message inside an alert'
+  AXSubrole=AXLandmarkMain AXChildren=[:3, :5, :6, :7] AXRoleDescription='main'
+    AXChildren=[:4] AXRoleDescription='heading' AXTitle='Alert names' AXValue=1
+      AXChildren=[] AXRoleDescription='text' AXValue='Alert names'
+    AXChildren=[] AXRoleDescription='button' AXTitle='Show'
+    AXSubrole=AXEmptyGroup AXChildren=[] AXRoleDescription='group'
+    AXChildren=[:8] AXRoleDescription='group'
+      AXChildren=[] AXRoleDescription='text' AXValue='Field one'
+
+== events during: show
+AXFocusedUIElementChanged on 
+AXExpandedChanged on 
+AXTitleChanged on AXEvent focus on node id=16 from user action_request_id=-1AXEvent clicked on node id=16 from user action_request_id=-1
+AXLiveRegionCreated on AXGroup AXSubrole=
+AXApplicationAlert
+AXLiveRegionChanged on AXGroup AXSubrole=AXApplicationAlert
+
+== native tree: after the steps
+AXChildren=[:2] AXRoleDescription='HTML content' AXTitle='022ap probe: five ways to name a message inside an alert'
+  AXSubrole=AXLandmarkMain AXChildren=[:3, :5, :6, :27] AXRoleDescription='main'
+    AXChildren=[:4] AXRoleDescription='heading' AXTitle='Alert names' AXValue=1
+      AXChildren=[] AXRoleDescription='text' AXValue='Alert names'
+    AXChildren=[] AXRoleDescription='button' AXTitle='Show'
+    AXChildren=[:7] AXRoleDescription='group'
+      AXSubrole=AXApplicationAlert AXARIALive='assertive' AXChildren=[:8, :10] AXRoleDescription='alert'
+        AXChildren=[:9] AXRoleDescription='heading' AXTitle='There is a problem' AXValue=2
+          AXChildren=[] AXRoleDescription='text' AXValue='There is a problem'
+        AXSubrole=AXContentList AXChildren=[:11, :15, :18, :21, :24] AXRoleDescription='content list'
+          AXChildren=[:12, :13] AXRoleDescription='group'
+            AXChildren=[] AXRoleDescription='AXListMarker' AXValue='• '
+            AXChildren=[:14] AXDescription='Alpha message one' AXRoleDescription='link' AXTitle='Alpha message one'
+              AXChildren=[] AXRoleDescription='text' AXValue='Alpha message one'
+          AXChildren=[:16, :17] AXRoleDescription='group'
+            AXChildren=[] AXRoleDescription='AXListMarker' AXValue='• '
+            AXChildren=[] AXDescription='Bravo message two' AXRoleDescription='link' AXTitle='Bravo message two'
+          AXChildren=[:19, :20] AXRoleDescription='group'
+            AXChildren=[] AXRoleDescription='AXListMarker' AXValue='• '
+            AXChildren=[] AXRoleDescription='button' AXTitle='Charlie message three'
+          AXChildren=[:22, :23] AXRoleDescription='group'
+            AXChildren=[] AXRoleDescription='AXListMarker' AXValue='• '
+            AXChildren=[] AXDescription='Delta message four' AXRoleDescription='button' AXTitle='Delta message four'
+          AXChildren=[:25, :26] AXRoleDescription='group'
+            AXChildren=[] AXRoleDescription='AXListMarker' AXValue='• '
+            AXChildren=[] AXRoleDescription='text' AXValue='Echo message five'
+    AXChildren=[:28] AXRoleDescription='group'
+      AXChildren=[] AXRoleDescription='text' AXValue='Field one'

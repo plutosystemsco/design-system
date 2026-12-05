@@ -1,0 +1,46 @@
+chromium 156.0.8078.4
+
+S kuiper's Status, as Svelte 5 updates it (one text node, its data set)
+  at load:
+    status #7 name="" live="polite" atomic=true relevant="additions text"
+  after data = '':
+    status #7 name="" live="polite" atomic=true relevant="additions text"
+  after data = '3 results':
+    status #7 name="" live="polite" atomic=true relevant="additions text"
+      StaticText #9 name="3 results"
+        InlineTextBox #-1000000004 name="3 results"
+  after data = '' (the keystroke):
+    status #7 name="" live="polite" atomic=true relevant="additions text"
+  after data = '3 results' (the same count):
+    status #7 name="" live="polite" atomic=true relevant="additions text"
+      StaticText #9 name="3 results"
+        InlineTextBox #-1000000006 name="3 results"
+
+P the spinner test (textContent emptied, then set)
+  at load:
+    status #16 name="" live="polite" atomic=true relevant="additions text"
+      generic #18 name=""
+        StaticText #20 name="Loading runs"
+          InlineTextBox #-1000000010 name="Loading runs"
+  after textContent = '':
+    status #16 name="" live="polite" atomic=true relevant="additions text"
+      generic #18 name=""
+  after textContent = 'Loading runs':
+    status #16 name="" live="polite" atomic=true relevant="additions text"
+      generic #18 name=""
+        StaticText #21 name="Loading runs"
+          InlineTextBox #-1000000012 name="Loading runs"
+
+R Status with aria-relevant='additions text removals' (a candidate)
+  at load:
+    status #28 name="" live="polite" atomic=true relevant="additions text removals"
+  after data = '3 results':
+    status #28 name="" live="polite" atomic=true relevant="additions text removals"
+      StaticText #30 name="3 results"
+        InlineTextBox #-1000000016 name="3 results"
+  after data = '':
+    status #28 name="" live="polite" atomic=true relevant="additions text removals"
+  after data = '3 results':
+    status #28 name="" live="polite" atomic=true relevant="additions text removals"
+      StaticText #30 name="3 results"
+        InlineTextBox #-1000000018 name="3 results"
