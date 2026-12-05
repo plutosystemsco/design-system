@@ -1,6 +1,6 @@
 # 031a — The index card redesign
 
-- **Status:** Ready to build, first in lane T in wave 3, after `029`. Its reviewer found it ready on the third look, with a cross-check that `031a`, `031b` and `031` agree ([`../reviews/031a-the-index-card-redesign-spec-2026-11-15.md`](../reviews/031a-the-index-card-redesign-spec-2026-11-15.md), "Third look"). The owner answered Q1 to Q5 on 2026-11-15, Q1 changed to B the same evening (Landing notes). Not built. History:
+- **Status:** Ready to build, first in lane T in wave 3, after `029`. Its reviewer found it ready on the third look, with a cross-check that `031a`, `031b` and `031` agree ([`../reviews/031a-the-index-card-redesign-spec-2026-11-15.md`](../reviews/031a-the-index-card-redesign-spec-2026-11-15.md), "Third look"). The owner answered Q1 to Q5 on 2026-11-15, Q1 changed to B the same evening (Landing notes). **Built** on the worktree branch `worktree-agent-ab515d010429a9f7b`, from `release/0.13.0` at `ab13ff4` (2026-12-05); it waits for its change review, its visual review and the design lead's checkpoint look (Landing notes, "The build"). History:
   - The spec review, [`../reviews/031a-the-index-card-redesign-spec-2026-11-15.md`](../reviews/031a-the-index-card-redesign-spec-2026-11-15.md), said **revise**. Its first re-check said **ready**, with R1 to R4. Its second re-check, after the owner's answers, said **revise**, with S1 to S6 and ten items for card B. All are answered under "Review response".
   - The owner answered Q1 to Q5 (Landing notes). Q1 changed the same day from A to **B, the matted well**. Q2 chose a **public role**, which this spec had not recommended. Q5 chose to **restrict the pairs**.
   - The design lead ruled on the second re-check's findings under the owner's overnight delegation (Landing notes, "The design lead's rulings"). No question is open.
@@ -660,3 +660,106 @@ What the answers changed:
 `031b`'s re-check added two more: cards in a well take `surface-plain` (R1), and the two disabled pairs are restricted (R3).
 
 **Confirmed by the owner, 2026-12-04.** Every ruling the design lead made here under the overnight delegation of 2026-11-15 to 16 stands, as written above ("Confirm them all", asked at the morning status).
+
+### The build, 2026-12-05
+
+Not landed. Built on the worktree branch `worktree-agent-ab515d010429a9f7b`, from `release/0.13.0` at `ab13ff4` (`029` landed). It waits for its change review, its visual review and the design lead's checkpoint look. The build held lane T (the token files, `scripts/tokens.ts`, `scripts/build-tokens.ts`, `src/app.css`, the theme item) and lane S (the index, the thumbnail script, every picture, the Foundations pages and the theme page's contrast example); its lane-I part is the literal lint's rule and its test. No item's source changed.
+
+**The owner's written yes for this identity-adjacent change** (a public colour role, and a new card), from "Owner answers, 2026-11-15" above, confirmed on 2026-12-04:
+
+- Q1, card B: "I like this structure" (the owner, sending `png/b-1440-light.png`).
+- Q2: "**Public role**". Q3: "#0B0A07". Q5: "**restrict the pairs**".
+- And on 2026-12-04, of every ruling made under the overnight delegation, `031a`'s among them: "Confirm them all".
+
+No other identity change: faces, weights, grid, art style and the signature device are untouched. The palette gains two primitives, `paper-sunken` `#DCD7CA` and `ink-sunken` `#0B0A07`, as the owner answered.
+
+**Commits**, in order:
+
+1. `0d9fc2c` tests 1 to 4 and 12, seen failing.
+2. `91dfce7` the sunken role, `surface-sunken`, the restricted block and L28 (lane T, and the lint).
+3. `1c5bbaa` tests 5 to 8 and 13, seen failing or proven by mutation.
+4. `4cdbaf6` the index as card B, and every picture on sunken (lane S).
+5. `c767979` the site's contrast tables, the tokens page's well, the changelog.
+6. `66a561c` the cost report's sizes, regenerated.
+7. `ec25127` the visual review's evidence.
+8. `21d47d8` two browser tests count the new role.
+9. This record and the scorecard.
+
+**What was built:** decisions 1, 1a, 1b (`031a`'s lines), 2, 3, 4, 5, 7, 8, 9 and 11, as written; decision 10 by leaving the component pages' frames alone.
+
+- **Tokens.** `paper-sunken` and `ink-sunken` close the base file's primitives, each described, from 0.13.0. `role.sunken` follows `raised` in both scheme files, with decision 1's words, equal in both. `kuiper-theme` writes `--sunken: light-dark(#dcd7ca, #0b0a07)` on `:root` and `.dark`, `#0b0a07` and `#dcd7ca` in the fallback's two sets, and `color-sunken` in `cssVars.theme`. `kuiper.removed.json` is unchanged.
+- **`surface-sunken`**, generated from `SURFACE_ROLES` less `WELL_ROLES` (empty until `031b`), then `background-color: var(--sunken)` and `color: var(--foreground)`. `kuiper.css`'s header gives the list, in order, to copy.
+- **The contrast file**: the four allowed rows, and a `restricted` block of twelve rows, each `{ pair, kind, floor, why, readings: { light, dark } }`. `scripts/tokens.ts` types and validates it: a role pair, a kind of `text` or `nonText`, a floor above 0, a reason, one reading per scheme, each a number or `"by rule"`, and no pair both allowed and restricted. `scripts/contrast.ts` gains `restrictedRows` and `deltaE2000` (with `lab`).
+- **L28**, in `scripts/lint-literals.ts`: any paint form of `sunken` outside `surface-sunken` fails in an item file, but in the theme's own; inside an element carrying `surface-sunken`, a class that paints a restricted role, or the component of a restricted item, fails.
+- **The index**: decision 8's classes, with `data-slot="tile-stage"`. **The thumbnail script**: decision 7's four changes; the shown width is one constant, `TILE_STAGE_WIDTH = 275`.
+- **The site**: Foundations › Colour and the theme page's contrast example list each scheme's restricted pairs after its pairs, marked "Restricted", and say why; `sunken` joins Colour's Surfaces group. Foundations › Tokens gains "A well", `surface-sunken`'s declarations read from the theme item, with a copy button; the role's row and its search entry come from the token file.
+- **The changelog**: decision 11's bullet, a tokens bullet and the site's line.
+
+**Rulings at the build** (the builder, under the owner's delegation of choices among a specification's options, `roadmap.md` §2; the design lead may reverse any):
+
+1. **The readings are the contrast file's own arithmetic, truncated** (`001` decision 12): `destructive` 4.17, `success` 4.09, `caution-text` 3.98, `input` 2.80, `caution` 1.39 and `chart-3` 1.39 in light. Decision 1a's table rounds: 4.18, 3.99, 1.40. Test 4 holds each reading equal to `contrastRatio`, so the file cannot drift from the code.
+2. **The block's shape.** Readings are keyed by scheme, `light` and `dark`. `031` adds its contexts' readings and widens the validator's list of contexts; `031b` adds its two rows. The validator rejects a reading for an unknown context, which is how a typo is caught.
+3. **Test 12 lives in `tests/unit/literals.test.ts`**, the lint's existing test; the specification named `lint-literals.test.ts`, which does not exist. The rule is **L28**, with two messages: "sunken outside surface-sunken" and "restricted in a well". Its fixtures are `tests/unit/fixtures/031a-sunken/`: five forms and five well cases.
+4. **The restricted items**, derived from the registry through `registryDependencies`, transitively, the theme's own files never counting: 47 today, among them every item the specification names and every form control (`theme`, `button`, `toggle`, `toggle-group`, `button-group`, `tag`, `tabs`, `alert`, `alert-dialog`, `badge`, `error-summary`, `progress`, `toast`, `field`, `input`, `textarea`, `input-group`, `native-select`, `checkbox`, `radio-group`, `switch`, `input-otp`, `search-field`, `code-block`, `code-editor`, `code-languages`, `chart`, `dropdown-menu`, `sheet`, `dialog`, `sidebar`, `pagination`, `message-log`, `composer`, `stage-card`, `marketing-bar`, `stage-hero`, `live-console`, `cta-band`, and the eight blocks). A component counts when the file imports it from a restricted item's folder or file.
+5. **Test 13 reads colours, so a hex an allowed role shares is allowed.** In light, `chart-1` is `primary`'s blue and `chart-5` is `muted-foreground`'s grey; their pixels cannot be told apart. The browser check allows those hexes; L28 tells the roles apart by name. Its messages name every role a hex writes ("destructive, destructive-fill, chart-2" in dark).
+6. **Test 13's pages** are the sitemap's 110 and the blocks' 31 views, at 1280 and 390, in each project. A component page renders its examples inline, so "every item example page" is read through it. The three mutations are a test view, `/view/sunken-fixtures/?fixture=`, one component file each; `blocks.test.ts` lists it. Its words cite no internal document (`015` criterion 29).
+7. **`surface-sunken` prints before `rounded-action`**, not after `surface-plain`. `generated.test.ts` holds every utility after `rounded-action` to L22's expressive list; the well binds every mode.
+8. **The pictures are made now, not at the wave's last landing.** Test 9's hash check and tests 6, 6a and 7 need this landing's pictures to pass at this landing, and the gate requires all thumbnails regenerated. `031b` and `031` stale them again; each regenerates.
+9. **The changelog bullet** ends with "See also the code-map `kuiper-theme` bullet under "Also since 0.11.0", below.", which `020d`'s test 16 asks of every first-part `kuiper-theme` bullet; its count is 3 → 4. **No upgrade guide section:** decision 11 says "Migration: none", and the change is additive.
+10. **Two files outside the lanes, one entry each:** `scripts/bench/kuiper.ts` counts the allowed pairs only, `restricted` excluded (decision 1, "the bench gains no key"); `tests/e2e/engine-only.ts` lists test 8's forced half as not in WebKit, with `028`'s reason, as `toast` and `tag` do. Neither is the shared harness the brief named.
+11. **Test 7's mutation** paints both the stage and the canvas `card`. With the stage alone `card`, the trim removes it and the canvas stays sunken, so the frame is not "Card on card".
+12. **The theme page's contrast caption** reads "N pairs, then 12 restricted", so a restricted row is not counted as a pair.
+
+**Tests first.** Evidence in the session scratchpad, `031a/unit-before.txt` and `031a/e2e-before-index-cards.txt`.
+
+- **Seen failing on `ab13ff4`:** tests 1 to 4 and 12, 132 of 658 in their four files, each for the specification's reason (no role, no function, no block, no rule). The count pins moved with them (primitives 52 → 54, roles 63 → 64, colours 232 → 236, `contrastTable` 56 → 60 per scheme, 112 → 120 in all, the pluto allowlist's vendor key 1,180 → 1,194).
+- **Seen failing on the token step's build, before the index's markup**, in Chromium light and dark: test 5 (no stage, no inset), test 6 (84 frames on the page), test 8 (no stage; with it, the 10% hairline). Tests 6a and 7 passed, as the specification says.
+- **Proven by mutation:**
+  - 6a: the draft's `html, body` rule, applied to the views, fails the share on **16 of 34** pictures and the run on **14**, exactly the specification's forecast.
+  - 7: Card on card fails, frame ΔE 0.74 (light) and 0.00 (dark) from `card`.
+  - 13: every page passes, and each fixture fails, naming the element and the pair: `<span badge> "Failed": text … (destructive) on sunken`; `<input input>: border … (input) on sunken`; `<p> "Words on the well…": text #ffffff on sunken #dcd7ca reads 1.43, below 4.5`. In all six projects.
+  - 9: test 9 now also reads the script's 275 px constant; it passes on this tree.
+- Test 10 is a guard (below).
+
+**Figures.**
+
+- **Tokens:** 54 primitives, 64 roles per scheme, 236 colours in the DTCG files. `contrastTable` 60 rows per scheme, 120 in all, 118 pass, the 2 `chart-3` exceptions. Restricted: 12 rows per scheme, 24 in all. `kuiper.ts`, `ab13ff4` → `ec25127`: primitives 52 → 54, roles 63 → 64, contrast pairs 125 → 129 (the four allowed rows; restricted rows uncounted), `lightDarkFn` 169 → 171, e2e specs 45 → 47.
+- **Sunken against the neutral grounds** (test 3, `deltaE2000`): light 3.41 (`muted`) to 10.46 (`card`), dark 2.74 (`background`) to 9.20 (`muted`); darker than the page in both.
+- **The literal lint:** 0 literals, 2 allowances (L24, L27).
+- **Cost** (`bun run cost --sizes-only`): the theme floor's CSS 9,088 → 9,127 bytes gzipped (+39); every item within budget.
+- **The pictures:** 164 regenerated, 711,600 → 718,792 bytes, **+1.01%** (forecast +1.04%); light +0.98%, dark +1.04%; per picture −26.5% (`name-strip`, dark) to +33.7% (`tabs`, dark), as forecast. **46 of 164 text sizes re-fitted** at 275 px (forecast 42; `tag`, `button-group` and the other items since the forecast add the rest), the least 9.00.
+- **Weight on every page:** the root stylesheet gains `--sunken`, its two fallback lines, `color-sunken` and `surface-sunken`: under 0.1 kB gzipped, as decision 9 says.
+
+**Checkpoint (criterion 10).** The design lead's look is owed. Its evidence is the visual review's folder: the index at 1440, 1024, 768 and 390, in both schemes and under forced colours (1440 and 390), and Firefox's and WebKit's index at 1440. For the look:
+
+- **Pictures that changed other than by their ground:** the 17 views, each now a window of its own page on sunken with the one radius (`name-strip` the least share of its page); the 46 re-fitted at 275 px, larger and so tighter in their crops (Card's "Rerun" and `chat`'s "No m…" among those decision 7 names). The contact sheets in `thumbnails/` show every picture before and after.
+- The non-concentric corners, from `md`; the phone rows in dark, ΔE 2.74 to the page, for the dim-LCD look; the fallback `#080705` is the design lead's.
+- The three-column floor at 1024 (about 6.5 px) is unchanged and carried to `034`.
+
+**The visual review's evidence:** [`../reviews/031a-the-index-card-redesign-visual-2026-12-05/`](../reviews/031a-the-index-card-redesign-visual-2026-12-05/). `before/` is `ab13ff4`; `after/` is this branch. Full height in 8,000 px tiles, no cap, the bar and every sticky layer hidden, every lazy picture loaded, lossless WebP (`capture.ts.txt`, `package.py.txt`):
+
+- Chromium, 1440 and 390, light and dark: the Components index, Button, the home page, Foundations › Colour and › Tokens, and the theme page.
+- The index at 1024 and 768, light and dark, and under forced colours at 1440 and 390.
+- `firefox/` and `webkit/`: the index at 1440, light and dark, for the design lead's look.
+- `thumbnails/`: every picture, before and after, as contact sheets per scheme.
+- `results.json` counts each pair's differing pixels. Button and the home page differ by the footer's build hash alone (329 to 331 pixels). The index is 217 px shorter at 1440 (the words' padding); Colour and the theme page grow by the restricted rows; Tokens by "A well".
+
+**The gate,** on `21d47d8`'s tree, rebuilt, macOS, with other worktrees' builds running:
+
+- `bun run check`: 2,478 files, **0 errors, 0 warnings**. `bun run lint`: clean. `bun scripts/lint-literals.ts`: 0 literals, 2 allowances (L24, L27).
+- `bun test ./tests/unit`: **2,391 pass, 5 fail of 2,396**, the 5 timeouts at 5 s under the machine's load, in `queries.test.ts` (1) and `thumbnails.test.ts` (4). Re-run with `--timeout 30000`: those two files **18 pass, 0 fail**.
+- `bun scripts/site/release-check.ts --before-ci`: **exit 0**, skipping the ledger, the matrix run, the runner's LCP figures and the cost run, as before CI.
+- **`031a`'s tests with `029`'s and `028`'s suites, in all six projects** (`index-cards`, `sunken-pairs`, `scoped-schemes`, `theme`, `frames`, `expressive`, `upgrade`, `build-output`, `forced-colors`, `forced/`): **3,199 passed, 2 failed, 347 skipped.** The 2 are `upgrade.spec.ts`'s "a paragraph that holds code keeps its line height" in `webkit-light` and `webkit-dark`, WebKit's inline code chip on macOS, failing on the base as `029`'s review response (Low 3) records.
+- **The full Chromium suite** (`chromium-light`, `chromium-dark`; 4,502 tests in 22.8 min): **4,367 passed, 9 failed, 126 skipped.** The 9: `code.spec.ts` E6 at full height and E7, in each project, as on the base; two role-count pins, 63 in `expressive.spec.ts` (029's read of every role) and `tokens-files.spec.ts` (021 T16), in each project, fixed in `21d47d8` (the two files then **195 passed** in both projects); and `expressive.spec.ts` criterion 3's `/components/card/` in `chromium-dark`, a 30 s wait under load, which passed in that re-run.
+- **The perf probes, the `index` template** (budget 385 kB, 2,720 ms local, 0.02): transfer **344.8 kB** (base 344.1); CLS 0. LCP, base and head back to back, medians of three throttled loads: base 2,668, 2,680 and 2,732 ms; head 2,696, 2,724, 2,680 and 2,700 ms. The head's probe passed in three rounds of four, and the base's own missed once (2,732), so `/components/` sits at its local budget's edge on this machine either way; the change costs 0.7 kB and about 0 to 30 ms. No budget changed; the design lead may rule if CI's figure says otherwise.
+- **Test figures** (Chromium, both schemes): 82 frames, at most **ΔE 1.11** (light) and **0.69** (dark) from `sunken`, at least **6.13** and **2.94** from the page; the views keep at least **6.8%** of their page (`name-strip`, light) and the longest stage run across a view's middle is **13 px** (`marketing-bar` and `product-home`, dark). Each as the revision probe forecast.
+- Not run: the full smoke suite, and the full Firefox and WebKit suites beyond the files named; the `matrix` push run is their evidence.
+
+**The scorecard** (roadmap §4, steps 1 to 3; [`../research/benchmark-scorecard.md`](../research/benchmark-scorecard.md), its run log of 2026-12-05 for `031a`). **No row moves**, as this specification predicted: rows 1–14 hold at **38** (40 of 60 with row 15). Row 4, theming, holds at 3: one role added, no criterion turns on it. Row 5 holds at 4. Rows 6, 7 and 8 hold (`site.ts --only kuiper`: Button 370 kB, LCP 1,040 ms, CLS 0, the part at 572 and 661). Row 15 holds at 2. `kuiper.ts`: primitives 52 → 54, roles 63 → 64, contrast pairs 125 → 129. Step 4, the re-rank, is the design lead's.
+
+**What is left:**
+
+- The change review and the visual review, by agents who wrote neither.
+- The design lead's checkpoint look (criterion 10), and its rulings.
+- The roadmap's re-rank (§4, step 4).
+- `031b` next in lane T: `sunken-line`, its four lines in `surface-sunken` and the capture rule, `surface-plain`'s extension, and its two restricted rows; then `031`.
