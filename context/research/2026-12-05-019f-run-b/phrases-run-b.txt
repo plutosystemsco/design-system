@@ -1,0 +1,288 @@
+# run B, 47540849215, on 0e4acb0: the six summary tests, the three link tests and sign-in's valid submit, every pair: each attempt, its faults.json and every window (pairs.py)
+==================== nvda-chromium
+## error-summary.sr.ts | the insertion | retry 0 | passed | nvda-chromium-1
+   [before] 
+   [after] Error summary, grouping. alert, There is a problem. Enter a project name, link, same page. Enter the owner's email address, link, same page. Choose who can see the project, link, same page
+## error-summary.sr.ts | the second submit | retry 0 | passed | nvda-chromium-1
+   [first] Error summary, grouping. alert, There is a problem. Enter a project name, link, same page. Enter the owner's email address, link, same page. Choose who can see the project, link, same page
+   [second] Error summary, grouping. alert, There is a problem. Enter a project name, link, same page. Enter the owner's email address, link, same page. Choose who can see the project, link, same page
+## settings.sr.ts | a save with an empty name | retry 0 | passed | nvda-chromium-2
+   [focus] Save changes, button
+   [after] Error summary, grouping. alert, There is a problem. Enter your name, link, same page
+## sign-in.sr.ts | an empty submit | retry 0 | passed | nvda-chromium-3
+   [focus] Sign in, button
+   [after] Error summary, grouping. alert, There is a problem. Enter your email address, link, same page. Enter your password, link, same page
+## sign-up.sr.ts | an empty submit | retry 0 | passed | nvda-chromium-3
+   [focus] Create account, button
+   [after] Error summary, grouping. alert, There is a problem. Enter your email address, link, same page. Enter a password, link, same page
+## sign-in.sr.ts | a refused sign-in | retry 0 | passed | nvda-chromium-3
+   [focus] Sign in, button
+   [after] Signing in.... busy. Error summary, grouping. alert, There is a problem That email address and password do not match an account. Check them and try again.
+## error-summary.sr.ts | each link | retry 0 | passed | nvda-chromium-1
+   [insertion] Error summary, grouping. alert, There is a problem. Enter a project name, link, same page. Enter the owner's email address, link, same page. Choose who can see the project, link, same page
+   [link: Enter a project name] Project name, edit, invalid entry, Enter a project name, blank
+   [link: Enter the owner's email address] Owner email, edit, invalid entry, Enter the owner's email address, blank
+   [link: Choose who can see the project] Who can see it, grouping, Choose who can see the project. Who can see it, grouping, invalid entry, Choose who can see the project. Only me, radio button, not checked, 1 of 3
+## settings.sr.ts | the summary's link | retry 0 | passed | nvda-chromium-2
+   [focus] Save changes, button
+   [insertion] Error summary, grouping. alert, There is a problem. Enter your name, link, same page
+   [link] alert, There is a problem. list. Enter your name, link, same page
+   [after] Profile, grouping, How you appear to people you work with.. Name, edit, invalid entry, Enter your name, blank
+## sign-in.sr.ts | a summary link | retry 0 | passed | nvda-chromium-3
+   [focus] Sign in, button
+   [insertion] Error summary, grouping. alert, There is a problem. Enter your email address, link, same page. Enter your password, link, same page
+   [link] alert, There is a problem. list. Enter your email address, link, same page
+   [after] Email address, edit, invalid entry, Enter your email address, blank
+## sign-in.sr.ts | a valid submit | retry 0 | passed | nvda-chromium-3
+   [focus] Sign in, button
+   [after] Signing in.... busy. Error summary, grouping. alert, There is a problem That email address and password do not match an account. Check them and try again.
+==================== nvda-firefox
+## error-summary.sr.ts | the insertion | retry 0 | passed | nvda-firefox-1
+   [before] 
+   [after] Error summary, grouping. alert, There is a problem. Enter a project name, link, same page. Enter the owner's email address, link, same page. Choose who can see the project, link, same page
+## error-summary.sr.ts | the second submit | retry 0 | passed | nvda-firefox-1
+   [first] Error summary, grouping. alert, There is a problem. Enter a project name, link, same page. Enter the owner's email address, link, same page. Choose who can see the project, link, same page
+   [second] Error summary, grouping. alert, There is a problem. Enter a project name, link, same page. Enter the owner's email address, link, same page. Choose who can see the project, link, same page
+## settings.sr.ts | a save with an empty name | retry 0 | passed | nvda-firefox-2
+   [focus] Save changes, button
+   [after] Error summary, grouping. alert, There is a problem. Enter your name, link, same page
+## sign-in.sr.ts | an empty submit | retry 0 | passed | nvda-firefox-3
+   [focus] Sign in, button
+   [after] Error summary, grouping. alert, There is a problem. Enter your email address, link, same page. Enter your password, link, same page
+## sign-up.sr.ts | an empty submit | retry 0 | passed | nvda-firefox-3
+   [focus] Create account, button
+   [after] Error summary, grouping. alert, There is a problem. Enter your email address, link, same page. Enter a password, link, same page
+## sign-in.sr.ts | a refused sign-in | retry 0 | passed | nvda-firefox-3
+   [focus] Sign in, button
+   [after] Signing in.... busy. Error summary, grouping. alert, There is a problem That email address and password do not match an account. Check them and try again.
+## error-summary.sr.ts | each link | retry 0 | passed | nvda-firefox-1
+   [insertion] Error summary, grouping. alert, There is a problem. Enter a project name, link, same page. Enter the owner's email address, link, same page. Choose who can see the project, link, same page
+   [link: Enter a project name] Project name, edit, invalid entry, Enter a project name, blank
+   [link: Enter the owner's email address] Owner email, edit, invalid entry, has auto complete, Enter the owner's email address, blank
+   [link: Choose who can see the project] Who can see it, grouping, Choose who can see the project. Who can see it, grouping, invalid entry, Choose who can see the project. Only me, radio button, not checked, 1 of 1
+## settings.sr.ts | the summary's link | retry 0 | passed | nvda-firefox-2
+   [focus] Save changes, button
+   [insertion] Error summary, grouping. alert, There is a problem. Enter your name, link, same page
+   [link] alert, There is a problem. list. Enter your name, link, same page
+   [after] Profile, grouping, How you appear to people you work with.. Name, edit, invalid entry, has auto complete, Enter your name, blank
+## sign-in.sr.ts | a summary link | retry 0 | passed | nvda-firefox-3
+   [focus] Sign in, button
+   [insertion] Error summary, grouping. alert, There is a problem. Enter your email address, link, same page. Enter your password, link, same page
+   [link] alert, There is a problem. list. Enter your email address, link, same page
+   [after] Email address, edit, invalid entry, has auto complete, Enter your email address, blank
+## sign-in.sr.ts | a valid submit | retry 0 | passed | nvda-firefox-3
+   [focus] Sign in, button
+   [after] Signing in.... busy. Error summary, grouping. alert, There is a problem That email address and password do not match an account. Check them and try again.
+==================== voiceover-chromium
+## error-summary.sr.ts | the insertion | retry 0 | failed | voiceover-chromium-2
+   FAULT L3 | "Enter a project name" was read twice within phrase 1
+   FAULT L3 | "Enter the owner's email address" was read twice within phrase 1
+   FAULT L3 | "Choose who can see the project" was read twice within phrase 1
+   [before] Create project button main. You are currently on a button. To click this button, press Control-Option-Space.
+   [before: item text] Create project button
+   [after] There is a problem Enter a project name Enter a project name Enter the owner's email address Enter the owner's email address Choose who can see the project Choose who can see the project || You are currently on a group.
+   [after: item text] Error summary group || Error summary group
+## error-summary.sr.ts | the insertion | retry 1 | failed | voiceover-chromium-2
+   FAULT L3 | "Enter a project name" was read twice within phrase 1
+   FAULT L3 | "Enter the owner's email address" was read twice within phrase 1
+   FAULT L3 | "Choose who can see the project" was read twice within phrase 1
+   [before] Create project button main. You are currently on a button. To click this button, press Control-Option-Space.
+   [before: item text] Create project button
+   [after] There is a problem Enter a project name Enter a project name Enter the owner's email address Enter the owner's email address Choose who can see the project Choose who can see the project || You are currently on a group.
+   [after: item text] Error summary group || Error summary group
+## error-summary.sr.ts | the insertion | retry 2 | failed | voiceover-chromium-2
+   FAULT L3 | "Enter a project name" was read twice within phrase 1
+   FAULT L3 | "Enter the owner's email address" was read twice within phrase 1
+   FAULT L3 | "Choose who can see the project" was read twice within phrase 1
+   [before] Create project button main. You are currently on a button. To click this button, press Control-Option-Space.
+   [before: item text] Create project button
+   [after] There is a problem Enter a project name Enter a project name Enter the owner's email address Enter the owner's email address Choose who can see the project Choose who can see the project || You are currently on a group.
+   [after: item text] Error summary group || Error summary group
+## error-summary.sr.ts | the second submit | retry 0 | failed | voiceover-chromium-2
+   FAULT L3 | "Enter a project name" was read twice within phrase 1
+   FAULT L3 | "Enter the owner's email address" was read twice within phrase 1
+   FAULT L3 | "Choose who can see the project" was read twice within phrase 1
+   [first] Create project button main. There is a problem Enter a project name Enter a project name Enter the owner's email address Enter the owner's email address Choose who can see the project Choose who can see the project || You are currently on a group.
+   [first: item text] Error summary group || Error summary group
+   [second] Error summary group. There is a problem Enter a project name Enter a project name Enter the owner's email address Enter the owner's email address Choose who can see the project Choose who can see the project || You are currently on a group.
+   [second: item text] Error summary group || Error summary group
+## error-summary.sr.ts | the second submit | retry 1 | failed | voiceover-chromium-2
+   FAULT L3 | "Enter a project name" was read twice within phrase 1
+   FAULT L3 | "Enter the owner's email address" was read twice within phrase 1
+   FAULT L3 | "Choose who can see the project" was read twice within phrase 1
+   [first] Create project button main. There is a problem Enter a project name Enter a project name Enter the owner's email address Enter the owner's email address Choose who can see the project Choose who can see the project || You are currently on a group.
+   [first: item text] Error summary group || Error summary group
+   [second] Error summary group. There is a problem Enter a project name Enter a project name Enter the owner's email address Enter the owner's email address Choose who can see the project Choose who can see the project || You are currently on a group.
+   [second: item text] Error summary group || Error summary group
+## error-summary.sr.ts | the second submit | retry 2 | failed | voiceover-chromium-2
+   FAULT L3 | "Enter a project name" was read twice within phrase 1
+   FAULT L3 | "Enter the owner's email address" was read twice within phrase 1
+   FAULT L3 | "Choose who can see the project" was read twice within phrase 1
+   [first] There is a problem Enter a project name Enter a project name Enter the owner's email address Enter the owner's email address Choose who can see the project Choose who can see the project || You are currently on a group.
+   [first: item text] Error summary group || Error summary group
+   [second] Error summary group. There is a problem Enter a project name Enter a project name Enter the owner's email address Enter the owner's email address Choose who can see the project Choose who can see the project || You are currently on a group.
+   [second: item text] Error summary group || Error summary group
+## settings.sr.ts | a save with an empty name | retry 0 | failed | voiceover-chromium-3
+   FAULT L3 | "Enter your name" was read twice within phrase 1
+   [focus] Save changes button main. You are currently on a button. To click this button, press Control-Option-Space.
+   [focus: item text] Save changes button || Save changes button
+   [after] There is a problem Enter your name Enter your name. You are currently on a group.
+   [after: item text] Error summary group || Error summary group
+## settings.sr.ts | a save with an empty name | retry 1 | failed | voiceover-chromium-3
+   FAULT L3 | "Enter your name" was read twice within phrase 1
+   [focus] You are currently in a main.. Save changes button main. You are currently on a button. To click this button, press Control-Option-Space.
+   [focus: item text] Save changes button || Save changes button
+   [after] There is a problem Enter your name Enter your name || You are currently on a group.
+   [after: item text] Error summary group || Error summary group
+## settings.sr.ts | a save with an empty name | retry 2 | failed | voiceover-chromium-3
+   FAULT L3 | "Enter your name" was read twice within phrase 1
+   [focus] Name edit text Profile group. Save changes button main. You are currently on a button. To click this button, press Control-Option-Space.
+   [focus: item text] Save changes button || Save changes button
+   [after] Error summary group. There is a problem Enter your name Enter your name. You are currently on a group.
+   [after: item text] Error summary group || Error summary group
+## sign-in.sr.ts | an empty submit | retry 0 | failed | voiceover-chromium-4
+   FAULT L3 | "Enter your email address" was read twice within phrase 1
+   FAULT L3 | "Enter your password" was read twice within phrase 1
+   [focus] Sign in button main. You are currently on a button. To click this button, press Control-Option-Space.
+   [focus: item text] Sign in button || Sign in button
+   [after] There is a problem Enter your email address Enter your email address Enter your password Enter your password || You are currently on a group.
+   [after: item text] Error summary group || Error summary group
+## sign-in.sr.ts | an empty submit | retry 1 | failed | voiceover-chromium-4
+   FAULT L3 | "Enter your email address" was read twice within phrase 1
+   FAULT L3 | "Enter your password" was read twice within phrase 1
+   [focus] Sign in button main. You are currently on a button. To click this button, press Control-Option-Space.
+   [focus: item text] Sign in button || Sign in button
+   [after] Error summary group. There is a problem Enter your email address Enter your email address Enter your password Enter your password || You are currently on a group.
+   [after: item text] Error summary group || Error summary group
+## sign-in.sr.ts | an empty submit | retry 2 | failed | voiceover-chromium-4
+   FAULT L3 | "Enter your email address" was read twice within phrase 1
+   FAULT L1 | "Enter your password" was not spoken whole
+   FAULT X0 | L3: L1 does not hold
+   [focus] Sign in button main. You are currently on a button. To click this button, press Control-Option-Space.
+   [focus: item text] Sign in button || Sign in button
+   [after] There is a problem Enter your email address Enter your email address || You are currently on a group.
+   [after: item text] Error summary group || Error summary group
+## sign-up.sr.ts | an empty submit | retry 0 | failed | voiceover-chromium-4
+   FAULT L3 | "Enter your email address" was read twice within phrase 1
+   FAULT L3 | "Enter a password" was read twice within phrase 1
+   [focus] Create account button main. You are currently on a button. To click this button, press Control-Option-Space.
+   [focus: item text] Create account button || Create account button
+   [after] There is a problem Enter your email address Enter your email address Enter a password Enter a password || You are currently on a group.
+   [after: item text] Error summary group || Error summary group
+## sign-up.sr.ts | an empty submit | retry 1 | failed | voiceover-chromium-4
+   FAULT L3 | "Enter your email address" was read twice within phrase 1
+   FAULT L3 | "Enter a password" was read twice within phrase 1
+   [focus] Create account button main. You are currently on a button. To click this button, press Control-Option-Space.
+   [focus: item text] Create account button || Create account button
+   [after] There is a problem Enter your email address Enter your email address Enter a password Enter a password || You are currently on a group.
+   [after: item text] Error summary group || Error summary group
+## sign-up.sr.ts | an empty submit | retry 2 | failed | voiceover-chromium-4
+   FAULT L3 | "Enter your email address" was read twice within phrase 1
+   FAULT L3 | "Enter a password" was read twice within phrase 1
+   [focus] Create account button main. You are currently on a button. To click this button, press Control-Option-Space.
+   [focus: item text] Create account button || Create account button
+   [after] There is a problem Enter your email address Enter your email address Enter a password Enter a password || You are currently on a group.
+   [after: item text] Error summary group || Error summary group
+## sign-in.sr.ts | a refused sign-in | retry 0 | passed | voiceover-chromium-4
+   [focus] Sign in button. You are currently on a button. To click this button, press Control-Option-Space.
+   [focus: item text] Sign in button || Sign in button
+   [after] Signing in…. There is a problem That email address and password do not match an account. Check them and try again. || You are currently on a group.
+   [after: item text] Sign in website button busy button || Error summary group
+## error-summary.sr.ts | each link | retry 0 | passed | voiceover-chromium-2
+   [insertion] main Error summary group. There is a problem Enter a project name Enter a project name Enter the owner's email address Enter the owner's email address Choose who can see the project Choose who can see the project || You are currently on a group.
+   [insertion: item text] Error summary group || Error summary group
+   [link: Enter a project name] There is a problem and 1 more item alert link Enter a project name list 3 items. Project name Enter a project name invalid data edit text main. You are currently on a text field. To enter text in this field, type. Press Control-Option-Command-Slash to bring up the more content menu.
+   [link: Enter a project name: item text]  || 
+   [link: Enter the owner's email address] Owner email Enter the owner's email address invalid data email main. You are currently on a text field. To enter text in this field, type. Press Control-Option-Command-Slash to bring up the more content menu.
+   [link: Enter the owner's email address: item text]  || 
+   [link: Choose who can see the project] There is a problem and 1 more item alert link Choose who can see the project list 3 items. Only me radio button, 1 of 3 Who can see it Choose who can see the project invalid data radio group || You are currently on a radio button, 1 of 3. To select this option, press Control-Option-Space.
+   [link: Choose who can see the project: item text]  || 
+## settings.sr.ts | the summary's link | retry 0 | passed | voiceover-chromium-3
+   [focus] Name edit text Profile group. Save changes button main. You are currently on a button. To click this button, press Control-Option-Space.
+   [focus: item text] Save changes button || Save changes button
+   [insertion] Error summary group. There is a problem Enter your name Enter your name. You are currently on a group.
+   [insertion: item text] Save changes button || Error summary group
+   [link] There is a problem and 1 more item alert link Enter your name list 1 item || You are currently on a link. To click this link, press Control-Option-Space.
+   [link: item text] Enter your name link || Enter your name link
+   [after] Name Enter your name invalid data edit text Profile group. You are currently on a text field. To enter text in this field, type. Press Control-Option-Command-Slash to bring up the more content menu.
+   [after: item text]  || 
+## sign-in.sr.ts | a summary link | retry 0 | passed | voiceover-chromium-4
+   [focus] Sign in button main. You are currently on a button. To click this button, press Control-Option-Space.
+   [focus: item text] Sign in button || Sign in button
+   [insertion] There is a problem Enter your email address Enter your email address Enter your password Enter your password || You are currently on a group.
+   [insertion: item text] Error summary group || Error summary group
+   [link] There is a problem and 1 more item alert link Enter your email address list 2 items || You are currently on a link. To click this link, press Control-Option-Space.
+   [link: item text] Enter your email address link || Enter your email address link
+   [after] Email address Enter your email address invalid data email main. You are currently on a text field. To enter text in this field, type. Press Control-Option-Command-Slash to bring up the more content menu.
+   [after: item text]  || 
+## sign-in.sr.ts | a valid submit | retry 0 | passed | voiceover-chromium-4
+   [focus] Sign in button. You are currently on a button. To click this button, press Control-Option-Space.
+   [focus: item text] Sign in button || Sign in button
+   [after] Signing in…. There is a problem That email address and password do not match an account. Check them and try again. || You are currently on a group.
+   [after: item text] Sign in website button busy button || Error summary group
+==================== voiceover-webkit
+## error-summary.sr.ts | the insertion | retry 0 | passed | voiceover-webkit-2
+   [before] Create project button main. You are currently on a button. To click this button, press Control-Option-Space.
+   [before: item text] Create project button
+   [after] There is a problem Enter a project name Enter the owner's email address Choose who can see the project || You are currently on a group.
+   [after: item text] Error summary group || Error summary group
+## error-summary.sr.ts | the second submit | retry 0 | passed | voiceover-webkit-2
+   [first] There is a problem Enter a project name Enter the owner's email address Choose who can see the project || You are currently on a group.
+   [first: item text] Error summary group || Error summary group
+   [second] There is a problem Enter a project name Enter the owner's email address Choose who can see the project || You are currently on a group.
+   [second: item text] Error summary group || Error summary group
+## settings.sr.ts | a save with an empty name | retry 0 | passed | voiceover-webkit-3
+   [focus] Save changes button main. You are currently on a button. To click this button, press Control-Option-Space.
+   [focus: item text] Save changes button || Save changes button
+   [after] There is a problem Enter your name. You are currently on a group.
+   [after: item text] Error summary group || Error summary group
+## sign-in.sr.ts | an empty submit | retry 0 | passed | voiceover-webkit-4
+   [focus] Sign in button main. You are currently on a button. To click this button, press Control-Option-Space.
+   [focus: item text] Sign in button || Sign in button
+   [after] There is a problem Enter your email address Enter your password || You are currently on a group.
+   [after: item text] Error summary group || Error summary group
+## sign-up.sr.ts | an empty submit | retry 0 | passed | voiceover-webkit-4
+   [focus] Create account button main. You are currently on a button. To click this button, press Control-Option-Space.
+   [focus: item text] Create account button || Create account button
+   [after] There is a problem Enter your email address Enter a password. You are currently on a group.
+   [after: item text] Error summary group || Error summary group
+## sign-in.sr.ts | a refused sign-in | retry 0 | passed | voiceover-webkit-4
+   [open: stalled] Keep holding Shift for VoiceOver Recovery mode
+   [open: stalled: item text] 
+   [open: restart] open: navigateToWebContent() did not end within 60 s; VoiceOver was restarted, and the helper ended; VoiceOver last said "Keep holding Shift for VoiceOver Recovery mode" in the stall (stall 60.0 s, restart 5.4 s, helper again 13.2 s)
+   [focus] Sign in button. You are currently on a button. To click this button, press Control-Option-Space.
+   [focus: item text] Sign in button || Sign in button
+   [after] Signing in…. There is a problem That email address and password do not match an account. Check them and try again. || You are currently on a group.
+   [after: item text] Sign in website button busy button || Error summary group
+## error-summary.sr.ts | each link | retry 0 | passed | voiceover-webkit-2
+   [insertion] There is a problem Enter a project name Enter the owner's email address Choose who can see the project || You are currently on a group.
+   [insertion: item text] Error summary group || Error summary group
+   [link: Enter a project name] Project name invalid data edit text. You are currently on a text field. To enter text in this field, type. Press Control-Option-Command-Slash to bring up the more content menu.
+   [link: Enter a project name: item text] Project name invalid data edit text || Project name invalid data edit text
+   [link: Enter the owner's email address] Owner email invalid data email field. You are currently on a text field. To enter text in this field, type. Press Control-Option-Command-Slash to bring up the more content menu.
+   [link: Enter the owner's email address: item text] Owner email invalid data email field || Owner email invalid data email field
+   [link: Choose who can see the project] Only me radio button, 1 of 3 Who can see it Choose who can see the project invalid data radio group || Choose who can see the project You are currently on a radio button, 1 of 3. To select this option, press Control-Option-Space.
+   [link: Choose who can see the project: item text] Only me radio button, 1 of 3 || Only me radio button, 1 of 3
+## settings.sr.ts | the summary's link | retry 0 | passed | voiceover-webkit-3
+   [focus] Save changes button main. You are currently on a button. To click this button, press Control-Option-Space.
+   [focus: item text] Save changes button || Save changes button
+   [insertion] There is a problem Enter your name. You are currently on a group.
+   [insertion: item text] Error summary group || Error summary group
+   [link] There is a problem and 1 more item alert link Enter your name Error summary group. You are currently on a link. To click this link, press Control-Option-Space.
+   [link: item text] Enter your name link || Enter your name link
+   [after] Name Enter your name invalid data edit text Profile How you appear to people you work with. group || How you appear to people you work with. You are currently on a text field. To enter text in this field, type. Press Control-Option-Command-Slash to bring up the more content menu.
+   [after: item text] Name invalid data edit text || Name invalid data edit text
+## sign-in.sr.ts | a summary link | retry 0 | passed | voiceover-webkit-4
+   [focus] Sign in button main. You are currently on a button. To click this button, press Control-Option-Space.
+   [focus: item text] Sign in button || Sign in button
+   [insertion] There is a problem Enter your email address Enter your password || You are currently on a group.
+   [insertion: item text] Error summary group || Error summary group
+   [link] There is a problem and 1 more item alert link Enter your email address Error summary group || You are currently on a link. To click this link, press Control-Option-Space.
+   [link: item text] Enter your email address link || Enter your email address link
+   [after] Email address invalid data email field. You are currently on a text field. To enter text in this field, type. Press Control-Option-Command-Slash to bring up the more content menu.
+   [after: item text] Email address invalid data email field || Email address invalid data email field
+## sign-in.sr.ts | a valid submit | retry 0 | passed | voiceover-webkit-4
+   [focus] Sign in button. You are currently on a button. To click this button, press Control-Option-Space.
+   [focus: item text] Sign in button || Sign in button
+   [after] Signing in…. There is a problem That email address and password do not match an account. Check them and try again. || You are currently on a group.
+   [after: item text] Sign in website button busy button || Error summary group
