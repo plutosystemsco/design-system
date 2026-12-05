@@ -1107,3 +1107,5 @@ The two questions the specification put to the owner, answered on 2026-11-15, af
 
 - **Roadmap row `040`, installs by npm and pnpm:** its npm and pnpm smoke apps carry this guide's step 2 (`npm i -D` and `pnpm add -D lightningcss@<Vite's version>`, and the Vite line) and T17's build assertion: the built `:root` keeps `light-dark(`, no token declaration holds `--lightningcss-light`, and `Features.LightDark` is `1048576`.
 - **`029a`, the chart's surfaces from roles:** queued in lane I for 0.13.0, before the tag (decision 8).
+
+**The design lead's ruling on the three LCP probes (2026-12-05):** option 1. code-editor and code-languages rise 1,010 → 1,050 ms and `/changelog/` 1,110 → 1,150 ms, recorded with the back-to-back medians above (base 1,004/1,000, 988/984, 1,064/1,064; head 1,040/1,028, 1,012/1,020, 1,120/1,120). Transfer is within budget everywhere; the cost is the scoped-schemes fallback the owner chose (Q1). The builder applies the raise in `tests/e2e/budgets.ts` before landing; the change review checks it.
