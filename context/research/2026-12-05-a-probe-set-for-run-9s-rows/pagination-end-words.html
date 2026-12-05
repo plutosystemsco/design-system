@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>022ak probe: pagination's end words</title>
+<!--
+  022ak probe page pagination-end-words.html.
+  Question: which markup for the "Previous page" button does NVDA with
+  Chrome read whole ("Previous page, button") when focus lands on it?
+  Today it says "Previouspage, button" (every attempt since run 7).
+  Rows: 5 (N-chr, pagination P3), and every pair as a control, since
+  022am builds variant J only if it reads whole in every pair.
+  From: ../2026-12-04-the-ninth-matrix-run.md, section 4.4 and its
+  name-probe.mjs (variants A, B and J, there F, G and J).
+  Modes, one button each, in Kuiper's inline-flex button with its caret:
+    ?a  Kuiper's today: Previous<span class="sr-only"> page</span>
+    ?b  the space outside the span: Previous <span class="sr-only">page</span>
+    ?j  the visible word hidden from the tree, the whole name in the span:
+        <span aria-hidden="true">Previous</span><span class="sr-only">Previous page</span>
+  No query is ?a. The probe moves focus away, then to the button by script,
+  as the item moves focus to it after the last page is reached.
+  Bare HTML, no framework, no Kuiper code: the item's structure, not its source.
+-->
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 2rem; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border-width: 0; }
+  /* Kuiper's button base: inline-flex, centred, with a gap. */
+  #target { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Pagination</h1>
+  <nav aria-label="Pagination">
+    <p id="slot"></p>
+  </nav>
+</main>
+<script>
+  const q = new URLSearchParams(location.search);
+  const variant = q.has("j") ? "j" : q.has("b") ? "b" : "a";
+  const CARET = '<svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12"><path d="M8 2 4 6l4 4" fill="none" stroke="currentColor"/></svg>';
+  const WORDS = {
+    a: 'Previous<span class="sr-only"> page</span>',
+    b: 'Previous <span class="sr-only">page</span>',
+    j: '<span aria-hidden="true">Previous</span><span class="sr-only">Previous page</span>',
+  };
+  document.getElementById("slot").innerHTML =
+    `<button type="button" id="target" data-variant="${variant}">${CARET}${WORDS[variant]}</button>`;
+  document.body.setAttribute("data-view-ready", "");
+</script>
+</body>
+</html>

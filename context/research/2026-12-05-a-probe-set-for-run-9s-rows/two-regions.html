@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>022ak probe: two live regions set in one task</title>
+<!--
+  022ak probe page two-regions.html.
+  Question: when an assertive alert and a polite status are both set in
+  one task, does each pair speak both? Under VoiceOver one of toast S10's
+  two messages is lost, which one varies; this page has no toast, no
+  queue and no route, only the toaster's two announcers.
+  Rows: 23 and 24 (toast S8 and S10, both VoiceOver pairs); the NVDA pairs,
+  which pass S10, as a control. With 022as's clip of each attempt, a
+  message the clip shows and the log lacks is the capture's loss.
+  From: ../2026-12-04-the-ninth-matrix-run.md, section 4.10.
+  Save two records sets, in one task, the alert's text to "Error: Couldn't
+  save Record B", then the status's to "Success: Record A saved". No modes.
+  Bare HTML, no framework, no Kuiper code: the item's structure, not its source.
+-->
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 2rem; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border-width: 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Records</h1>
+  <button type="button" id="save">Save two records</button>
+</main>
+<!-- The toaster's two announcers, as it renders them: present from load, empty. -->
+<div id="polite" data-slot="toaster-status" role="status" aria-live="polite" aria-atomic="true" class="sr-only"> </div>
+<div id="assertive" data-slot="toaster-alert" role="alert" aria-live="assertive" aria-atomic="true" class="sr-only"> </div>
+<script>
+  const polite = document.getElementById("polite");
+  const assertive = document.getElementById("assertive");
+  polite.firstChild.data = "";
+  assertive.firstChild.data = "";
+  document.getElementById("save").addEventListener("click", () => {
+    assertive.firstChild.data = "Error: Couldn't save Record B";
+    polite.firstChild.data = "Success: Record A saved";
+  });
+  document.body.setAttribute("data-view-ready", "");
+</script>
+</body>
+</html>

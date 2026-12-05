@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>022ak probe: five ways to name a message inside an alert</title>
+<!--
+  022ak probe page alert-names.html.
+  Question: VoiceOver with Chrome reads each error-summary link twice. Is
+  that because Chromium puts the name in both AXTitle and AXDescription
+  (H4), because of the text child (H1), or because it is a link (H5)?
+  And does a button named by its text, which has no AXDescription, read
+  once (the third test for row 2: a conforming way around)?
+  Rows: 2 (the five error-summary tests, VO chr); VO wk must read every
+  form once; the NVDA pairs as a control.
+  From: ../2026-12-04-chromiums-part-in-voiceover-with-chrome.md, sections
+  3.5 and 5.3, whose alert-names.html this page widens (that file is not
+  changed); ../2026-12-05-the-019f-probe-run.md, section 8 item 4 (the
+  error summary's shape).
+  Show inserts one alert holding a heading and five messages:
+    1. a link named by its text: AXTitle, AXDescription and a text child
+    2. a link named by aria-label, its text aria-hidden: AXTitle and AXDescription
+    3. a button named by its text: AXTitle and a text child
+    4. a button named by aria-label, its text aria-hidden: AXTitle and AXDescription
+    5. plain text: one text node
+  Modes:
+    ?only=N   message N alone (1 to 5), focus left on Show
+    (none)    all five, focus left on Show
+    ?summary  all five, the alert inside a root (tabindex -1, no role)
+              inserted with it in one task, then the root focused: the
+              error summary's shape (019 decision 1). It may be combined
+              with ?only=N.
+  Bare HTML, no framework, no Kuiper code: the item's structure, not its source.
+-->
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 2rem; }
+  #root:focus-visible { outline: 3px solid #000; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Alert names</h1>
+  <button type="button" id="show">Show</button>
+  <div id="slot"></div>
+  <p id="f1" tabindex="-1">Field one</p>
+</main>
+<script>
+  const q = new URLSearchParams(location.search);
+  const only = Number(q.get("only")) || 0;
+  const SUMMARY = q.has("summary");
+  const items = [
+    '<a href="#f1">Alpha message one</a>',
+    '<a href="#f1" aria-label="Bravo message two"><span aria-hidden="true">Bravo message two</span></a>',
+    '<button type="button">Charlie message three</button>',
+    '<button type="button" aria-label="Delta message four"><span aria-hidden="true">Delta message four</span></button>',
+    '<span>Echo message five</span>',
+  ];
+  document.getElementById("show").addEventListener("click", () => {
+    const list = items
+      .filter((_, i) => !only || i + 1 === only)
+      .map((h) => `<li>${h}</li>`)
+      .join("");
+    const alert = `<div role="alert"><h2>There is a problem</h2><ul>${list}</ul></div>`;
+    const slot = document.getElementById("slot");
+    slot.innerHTML = SUMMARY ? `<div id="root" tabindex="-1">${alert}</div>` : alert;
+    if (SUMMARY) document.getElementById("root").focus();
+  });
+  document.body.setAttribute("data-view-ready", "");
+</script>
+</body>
+</html>
