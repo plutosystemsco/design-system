@@ -385,8 +385,8 @@
     "overlay": true,
     "leading": false,
     "cut": [],
-    "hidden": [],
-    "trimmed": [0, 0],
+    "hidden": ["Save", "<button>"],
+    "trimmed": [0, 0.064],
     "runOn": []
   },
   "dialog-light": {
@@ -395,8 +395,8 @@
     "overlay": true,
     "leading": false,
     "cut": [],
-    "hidden": [],
-    "trimmed": [0, 0],
+    "hidden": ["Save", "<button>"],
+    "trimmed": [0, 0.064],
     "runOn": []
   },
   "dropdown-menu-dark": {

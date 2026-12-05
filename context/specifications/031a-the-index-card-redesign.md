@@ -846,7 +846,7 @@ The visual review's re-check (`fb3e365`: does not land yet; 1 blocker, 2 majors,
 3. **R3, major: three pictures lost what they show.**
    - `marketing-footer`: photographed on a 360 × 640 page, where its title wraps whole and its paragraph fits whole too, so nothing is hidden and nothing reads on. The ruling said to drop the paragraph; at this size it is whole, so it stays.
    - `empty`: cropped to its own content (`THUMB_STATE`'s new `crop`, `[data-slot="empty"]`): the icon, "No projects", the first line of its description, and "New project", the heading and the description each ending at their cut line.
-   - `dialog`: photographed on a 420 px page, where it is 388 px wide, inside the picture's width at the 9 px floor, so no edge cuts it and no button is a sliver: "Name", the field, "Save" and "Cancel", whole. **Not met in full:** the ruling asks for the title, the close button and both actions together. At 420 px the dialog is 341 px tall against the 237 px the floor allows (at 640 px and wider, 448 × 285 against 392 × 237), so no page size holds all four at the floor. Question for the design lead below.
+   - `dialog`: photographed on a 420 px page, where it is 388 px wide, inside the picture's width at the 9 px floor, so no edge cuts it and no button is a sliver. At 420 px it is 341 px tall against the 237 px the floor allows (at 640 px and wider, 448 × 285 against 392 × 237), so no page size holds the title, the close button and both actions together. The design lead ruled to keep its top (ruling 17): the title, the close button, the description and the field, whole.
 4. **R4, minor: four-dot lost its largest mark.** Closed: photographed on a 420 px page, where its sizes wrap, so `text-xs` to `text-5xl` all show, the largest whole.
 5. **R5, minor: utils showed a cut expression.** Closed by rule 2: the cut code line goes whole and ends its list, so the picture is the first row, `cn("p-2", "p-4") returns "p-4"`, whole.
 6. **R6 and R7, polish:** left as notes. R6 (`progress` without its value): agree; a narrower page would show it, for the polish batch. R7 (`label` "Accept the", `error-summary` "…password do"): under rule 2 each ends at a whole word with nothing after it; a narrower page would settle each.
@@ -857,10 +857,11 @@ The visual review's re-check (`fb3e365`: does not land yet; 1 blocker, 2 majors,
 
 **Rulings at this round** (the builder, under the delegation; the design lead may reverse any):
 
-17. **Tokens' swatches share a column.** The ruled least widths cannot fit four columns in the page's column at 1440; one swatch column, light above dark, is the smallest change that keeps both least widths and every value.
-18. **`THUMB_STATE` gains `crop`, and `page` serves examples too:** `empty` is cropped to its content; `four-dot` and `marketing-footer` are photographed on narrower pages; `dialog` on a 420 px page.
+17. **The dialog's picture keeps its top** (the design lead's ruling, 2026-12-05, option 2 of the question below). On an index card the title bar and the close button say "dialog" at a glance, and the 9 px floor stays. Under the R2 rule nothing after the cut stays visible, so no half action shows: the picture holds "Rename project", the close button, "The new name shows everywhere the project is listed.", "Name" and the field, "Dart throws"; "Save" and "Cancel" lie below it (`THUMB_STATE`: `width: 420, top: true`; `crops.json` records "Save" hidden whole at the bottom edge). The picture and the manifest were regenerated; the other pictures stand, so the manifest was rewritten with `--hash-only`.
+18. **Tokens' swatches share a column.** The ruled least widths cannot fit four columns in the page's column at 1440; one swatch column, light above dark, is the smallest change that keeps both least widths and every value.
+19. **`THUMB_STATE` gains `crop`, and `page` serves examples too:** `empty` is cropped to its content; `four-dot` and `marketing-footer` are photographed on narrower pages; `dialog` on a 420 px page.
 
-**For the design lead** (a choice among ways to meet R3's dialog ruling; recommended first):
+**For the design lead** (a choice among ways to meet R3's dialog ruling; recommended first). *Answered on 2026-12-05: option 2, ruling 17 above.*
 
 1. **Keep the dialog's foot, as now:** the field and both actions whole, the title and close button above the picture. The picture shows what the dialog asks of the reader.
 2. **Keep its top:** the title, the close button, the description and the field; the actions below the picture.

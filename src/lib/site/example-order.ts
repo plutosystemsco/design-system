@@ -183,11 +183,17 @@ export const THUMB_STATE: Record<string, ThumbState> = {
   // width it, the header and the composer share the first screen.
   chat: { page: { width: 360, height: 640 } },
   // On a 420 px page the dialog narrows to 388 px, inside the picture's
-  // width at the 9 px floor, so no edge cuts it (031a's visual re-check,
-  // R3). It is 341 px tall against 237, so the picture keeps its foot, the
-  // field and both actions; its title and close button lie above it.
+  // width at the 9 px floor, so no edge cuts it. It is 341 px tall against
+  // 237, so the picture keeps its top: the title, the close button, the
+  // description and the field; the actions lie below it (the design lead's
+  // ruling on 031a's visual re-check, R3).
   dialog: {
-    open: { trigger: "button", capture: '[role="dialog"]', width: 420 },
+    open: {
+      trigger: "button",
+      capture: '[role="dialog"]',
+      width: 420,
+      top: true,
+    },
   },
   // The empty state's own content, not its mostly empty frame.
   empty: { crop: '[data-slot="empty"]' },
