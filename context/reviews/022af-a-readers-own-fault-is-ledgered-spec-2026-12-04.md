@@ -1,7 +1,7 @@
 # Review of 022af — A reader's own fault is ledgered
 
 - **Date:** 2026-12-04
-- **Status:** in review; revise
+- **Status:** dispositioned; re-checked at `5dd4715`: revise (one new High, R1; see "Re-check")
 - **Reviewer:** a reviewer; not the author
 - **Reviewed:** the specification as drafted, at `28ae0ee` (branch `worktree-agent-addc1b3f3af66fa71`, on `db36482`). Read against `roadmap.md` §2 (row `022af`, "Lanes", "Rulings among a specification's options") and §6 Q7 and Q8; constitution §4.4 and §6 as amended 2026-12-04; `022` decisions 15, 16, 18, 19 and Q2, Q3; `019b` decision 9; `030` decisions 5, 6, 8, 11, 12, 15; run 8's memo §2.2 to §2.5; and the code at `db36482`: `tests/ledger.ts`, `tests/fault-ledger.ts`, `tests/sr/sr.ts`, `tests/sr/fixtures.ts`, `tests/sr/rules.ts`, `tests/sr/mutations/derive.ts`, every `tests/sr/*.sr.ts`, `playwright.sr.config.ts`, `scripts/ci/gate.ts`, `scripts/ci/report.ts`, `scripts/site/release-check.ts`, `.github/workflows/matrix.yml`, and their unit tests. Playwright 1.64.1's worker, `node_modules/playwright/lib/worker/workerProcessEntry.js`.
 - **Re-ran:**
@@ -138,4 +138,58 @@ Revise. The specification is not fit to build yet: findings 1 to 3 (High) and 4 
 
 ## Disposition
 
-_Pending the author's answer._
+The author answered every finding at `5dd4715`, under the specification's "Review response". All 15 were accepted; finding 13 was accepted with no change of design, and its reason is sound. The owner answered the missing questions (`roadmap.md` §6 Q9 and Q10, at `b8c518a`). The design lead ruled Q2, Q3 and Q4 as advised. How each finding stands after the re-check is below.
+
+## Re-check
+
+- **Date:** 2026-12-04
+- **Reviewed:** the revised specification at `5dd4715`, read whole, with decisions 6, 7, 8 and 11 read most closely. Also read: the owner's answers at `b8c518a` (§6 Q9, Q10), and `022ag`'s specification and landing notes at `716d4a7`, in its own worktree, which this review did not write to. Code re-read at `db36482` where the revision leans on it: `rules.ts` (every `x0(` site, `:157–264`, `:593–660`), `derive.ts` (`derive`, `verdict`), `tests/sr/mutations/table.ts`, `fixtures.ts:82–143`, `sr.ts:395–432`, `matrix.yml` (artifact retention), `qualify.ts`.
+- **Re-ran:** nothing new. The revision is a specification; no code changed.
+
+### Each finding, as it stands
+
+1. **First `faults.json`: closed.** Decision 6 reads the last attachment, for every line kind, in both readers. Each attachment is the cumulative list, and the `listen()` catch path (`sr.ts:415–422`) also attaches the cumulative list, so the last is always the fullest. Criterion 3 has the two-attachment case. R3 notes one gap in how the matcher re-checks an X0.
+2. **Follow-on X0: closed.** Checked against every `x0(` in `rules.ts`. L2's and L3's "L1 does not hold" (`:170`, `:242`) also fire when the window is empty. In that case L1 returns its own X0, "the after window is empty", which has no `after`. So no L1 *fault* is held, and `heldBy` holds neither follow-on: all three are thrown. The silence case of the first review is a mismatch, as it should be. C2's "C1 does not hold" (`:622`) also fires on empty steps; C1 then returns its own X0 with no `after`, so the same holds. An O2 X0 has no `after`, and is never held.
+3. **Mutation runs: closed for the unit tests, reopened in the run.** `derive()`, `witnessFaults()` and `verdict()` now skip held cells, and criterion 5 counts it. But the ledger fixture still judges a held cell on a mutation run, against a line the patch must break. See R1.
+4. **A generic `says`: closed.** The quoted match, plus "a string literal in the test file", leaves no generic text. The error summary's title and messages are literals (`error-summary.sr.ts:17–23`).
+5. **Linkage: closed.** `agreedIn` must name the file, title and pair, and be dated on or after `checked`. A tracker issue is strong only when `confirmed`.
+6. **The probe: route closed, inference closed in principle, and the fit with `022ag` open.** The route is the owner's answer: agents dispatch `022ag` on the release branch. The `channel` requirement is right. But nothing `022ag` records can be a channel. See R2.
+7. **Passed on an attempt: closed.** The line falls due. `ledgered.json` records passed attempts, and the release check reads it from the qualifying run. `intermittent` is set in an agreed renewal. A test that passes on all three attempts is still unexpected and red, so `intermittent` cannot hide a fix.
+8. **The real-run proof: closed.** Criterion 11 is `022` criterion 19's form, re-run on every Playwright bump.
+9. **The narrowings: closed.** Both are named in decisions 3 and 8, and the owner chose both (§6 Q10, matching `b8c518a`).
+10. **`030`'s amendments: closed.** Decision 11 keeps only the interface. "Amendments for `030`" is a list for `030`'s own text, and the landing does not edit `030`.
+11. **The 90-day reason: closed.** 90 days stays, with an honest reason. A line also falls due when its culprit's pin moves, read from the new `versions` annotation. R5 notes how those versions are got.
+12. **A published page: closed.** The *Why* is reworded.
+13. **Holding's reach: closed.** It is stated, and keeping the general mechanism is a fair choice.
+14. **Two criteria: closed.** Criterion 9 has the search, and criterion 1 defines a sentence.
+15. **Precedence: closed.** Fault over reader fault over pass, in the `030` amendments.
+
+### New findings
+
+R1. **High. A mutation run still goes red on every held cell a patch reaches, now through the ledger fixture** (decision 8, the mutation bullets, spec lines 171–175; code: `tests/sr/fixtures.ts:140–143`, `tests/ledger.ts:58–74`).
+   `derive()` lists a held cell only when a patch reaches it, so it is a cell the patch is *meant* to break. On a `mutate` dispatch, `fixtures.ts` gives the ledger fixture `[...LEDGER, ...MUTATION_LINES]`. The held cell has no mutation line, so `lineFor` finds its reader line. The patched test then fails with the patch's fault, which the reader line does not name. `heldBy` holds nothing new, `judge()` throws "rule faults", and the matcher reports `ledger-mismatch`. The test is unexpected, so the reader job fails and the mutation `gate` fails. Decision 8 says this outright ("a mismatch there turns the job, and so the mutation gate, red"), as though it guarded something. Here it is the patch working as designed.
+   Failure: a reader line on the error summary's insertion test under NVDA with Firefox names L1 for "There is a problem" and L3 for each message. Patch 4 (`main`) removes the inner alert and must cause L1 (`table.ts:49–59`). Under it, each message's L1 fault is unheld, and so is any X0 from an empty window. So the reader job is red, and every `main` dispatch is red while the line stands. The same holds for patch 7b on a `double-read` dispatch. `verdict()` skipping the cell does not help, because the job is already red.
+   Fix: on a mutation run, a held cell that the set reaches proves nothing, and should not run. `fixtures.ts`, under `MUTATE=true`, marks each cell in `expected.held` `test.skip()`, with the reason "held by a reader line; unprovable here (022af)". `verdict()` already ignores it, and its "did not run" check covers only expected cells, which a held cell is not. Alternatively, the ledger fixture accepts any failure on those cells, but a skip says more plainly that nothing is proven. A held cell no patch reaches keeps its reader line, and is judged as on any run. Criterion 5 gains a case: `fixtures.ts`'s mutation lines skip the held cells of `expected.held`. Criterion 11 gains a fourth outcome, with `MUTATE=true` and a fixture set whose patch reaches the scratch cell: the test is skipped, and the run is green.
+
+R2. **Medium. The probe rules do not fit what `022ag` records** (decision 3, `probe`, spec line 83; decision 5, review step 2; `022ag` "The fix", items 1, 3, 5 and 6, at `716d4a7`).
+   - **No channel is recorded.** `022ag` keeps guidepup's capture and nothing else: `probe.json` and `phrases.json` attachments, a `[probe 019f]` log line per run, advisory faults and DOM facts. It collects no NVDA log and no speech viewer. VoiceOver has no such record to collect. So a probe run through `022ag` can be strong only when its `channel` is "the culprit's source". But then the line has a `source` entry, which is strong alone, and the probe adds nothing strong. As written, decision 3 implies a route that does not exist.
+   - **The consequence for VoiceOver is unstated.** VoiceOver publishes no source. Apple's Feedback tracker is private, so a "confirmed" public issue for VoiceOver itself is rarely open. With no channel from probes, a line blaming VoiceOver can almost never be made strong. A line blaming WebKit can, through WebKit's public Bugzilla, or its source. Run 8's VoiceOver-with-Chrome doubling (§2.3) is a likely candidate, so the owner and the triage should know this before run 9.
+   - **A probe needs a set first.** `022ag`'s `probe` input is a closed choice, `none` or `019f`. Each set is code: its pages and cases in `tests/sr/probe.ts`, and a choice in `matrix.yml` and its bootstrap. A reader line's probe, other than the error summary's (which `019f`'s seven pages already cover), needs a lane-E small change that adds its set before any agent can dispatch it. Decision 3 says only that an agent may dispatch the run.
+   - **What fits.** `022ag` keeps the probe's HTML in the memo's folder and serves it from there. That matches decision 3's "the probe's HTML … go[es] in the memo". Its runs repeat each case three times with no retries, which suits "shows the same failure". `022af`'s new `versions` annotation, added by the `sr` fixture, would also stamp each probe run with its versions, if the probe file uses `fixtures.ts`'s `test`.
+   Fix: decision 3 names a real channel, or says there is none yet. The recommended option: `022ag` (or a small change after it) uploads NVDA's own log for a probe run, at the level that records speech, as an artifact beside `probe.json`. That is NVDA's channel. For VoiceOver, say plainly that no channel exists, so a VoiceOver-blamed line needs a confirmed public tracker issue, and a WebKit-blamed line is the usual route. Decision 3 also says that a new probe set lands as a lane-E small change, reviewed, before it is dispatched.
+
+R3. **Low. The matcher's re-check of an X0 needs "the same call", which `faults.json` does not record; and "the same text" is not defined** (decision 6, spec lines 128–137; Design, line 311).
+   `heldBy(line, fault, sameCall)` is called by `Sr` with the real call. The matcher calls it afterwards, on one flat list. As it stands, the `held` mark that `Sr` sets is the real authority, and the matcher's `heldBy` is a weaker re-check over the whole list. Separately, "a held fault … for the same `text`" compares a follow-on X0's `text` with a held L1 fault, but only follow-on X0s gain `text`. And `text?: string` cannot hold a `Spoken` of several forms (`rules.ts:80`), which `toast.sr.ts:69` and `sign-up.sr.ts:76` pass.
+   Fix: `Sr` records a `call` index on each fault in `faults.json`, and the matcher passes that call's faults as `sameCall`. Every rule fault about one text carries `text`, typed `Spoken`. Two faults have "the same text" when their `text`s have a form in common.
+
+R4. **Low. Two gaps in the release check's use of `ledgered.json`** (decision 10, spec lines 192–198; decision 9, line 187).
+   - A reader line whose cell has no entry in the qualifying run's `ledgered.json` is not said to refuse. That happens if a shard was cancelled, for example, or if the line's title no longer matches its test after a rename made in the same commit. `due()` should treat a missing entry as due: "no record of the line's test in run {id}".
+   - The artifact lives 14 days (`matrix.yml:343`). A tag on a HEAD whose green run is older than that refuses for missing evidence, which is right. But the remedy is the owner's: §6 Q9 lets agents re-run only *failed* jobs, and a green run has none. Say so in the refusal ("re-run all jobs of run {id}, or push; the owner's"). `030` decision 15's condition 7 has the same 14-day limit, and the same remedy.
+
+R5. **Low. How the run gets each version is left to a "build step 1" the specification does not have** (decision 9, line 186; criteria 8 and 12).
+   The specification has no build steps. Criterion 8's dry run has no reader, so it cannot show NVDA's or VoiceOver's version. A version that cannot be read would leave the pin check comparing an empty string.
+   Fix: criterion 12 (the first CI run) shows a non-empty `versions` annotation on every speech test in all four pairs, and the landing notes record where each value came from. A version that cannot be read is written as `"unknown"`, and `due()` treats `"unknown"` as a moved pin. That fails safe.
+
+### Verdict after the re-check
+
+Revise. The first review's three Highs are closed in the unit tests and in the matcher. R1 (High) stands: in a real mutation dispatch, a held cell that a patch reaches still turns the reader job red, through the ledger fixture. The fix is small: skip those cells on a mutation run, and add one case to criteria 5 and 11. R2 (Medium) asks decision 3 to name a channel `022ag` can actually record, or to say that none exists yet, and to state what that means for VoiceOver. R3 to R5 are write-ins. With R1 and R2 answered, the specification is fit to build; no further re-review is needed beyond the change review reading those two fixes.
