@@ -14,13 +14,15 @@
  * each prints one `[sr:record]` line and a note in `recording.json`, and
  * the test goes on as before.
  *
- * The review's finding 1: a shard stops recording after its first attempt
- * with no first frame, or whose stop needed a signal, so a recording that
- * degrades on every attempt cannot add up past the shard's deadline. The
- * breaker, and each running ffmpeg's process id, are files under the
- * project's output folder, which Playwright empties at each run's start:
- * Playwright replaces the worker after every failure, so module state
- * would not last.
+ * The review's finding 1, as 022av R2 changed it: a shard stops recording
+ * at its second attempt with no first frame, or whose stop needed a
+ * signal, or once its recording has cost `OVERHEAD_BUDGET_MS`, so a
+ * recording that degrades on every attempt cannot add up past the shard's
+ * deadline, and one slow start does not end it. In CI the breaker, and
+ * always each running ffmpeg's process id, are files under the project's
+ * output folder, which Playwright empties at each run's start: Playwright
+ * replaces the worker after every failure, so module state would not last.
+ * Locally the breaker is the worker's own (022av R5, `breakerShared`).
  *
  * This module imports only Node's `child_process`, `fs` and `path`, so the
  * unit tests load it alone.
@@ -64,12 +66,32 @@ export const STOP_MS = { quit: 20_000, term: 5_000, kill: 5_000 };
 /** How long `q` is given when no frame ever came (the review's finding 1). */
 export const QUIT_UNFRAMED_MS = 1_000;
 /**
- * The recording fixture's own time slot, for its set-up and its teardown
- * apart, outside the test's (the review's finding 4): a guidepup `stop()`
- * that uses up the test's time cannot skip the clip's stop. It holds the
- * first-frame wait (10 s), or the stop (30 s) and the keep.
+ * The recording fixture's own time slot, outside the test's (the review's
+ * finding 4): a guidepup `stop()` that uses up the test's time cannot skip
+ * the clip's stop. 022av R3: Playwright gives a fixture's set-up and its
+ * teardown one slot between them, not one each, so this holds them
+ * together: the leftover check (`PS_MS` a file), the first-frame wait
+ * (10 s), the stop (30 s at most) and the keep (`KEEP_MS`). A unit test
+ * holds their sum under it.
  */
 export const ATTEMPT_MS = 90_000;
+/** 022av R3: each `ps` read of a leftover's command line is bounded. */
+export const PS_MS = 5_000;
+/** 022av R3: what the slot keeps for the keep: `recording.json` and its attachment. */
+export const KEEP_MS = 10_000;
+/**
+ * 022av R2: the shard stops recording at its second degraded attempt (no
+ * first frame, or a stop that needed a signal), not its first, so one slow
+ * start on a loaded runner does not cost the shard its clips.
+ */
+export const STRIKES = 2;
+/**
+ * 022av R2: or once its recording has cost this much in all (the first
+ * frames waited for, the stops, the keeps). The budget and the attempt
+ * that crosses it fit the shard's headroom: run 10's slowest shard took
+ * 28.3 of its 40 minutes (a unit test holds it).
+ */
+export const OVERHEAD_BUDGET_MS = 180_000;
 /**
  * A clip stops itself at 15 minutes, so an ffmpeg left by a dead worker
  * stops too. The longest test, the chart's walk, is bounded at 8.
@@ -492,25 +514,74 @@ export async function captionPanel(
 const shardDir = (outputDir: string) => path.join(outputDir, ".sr-record");
 
 /**
- * The review's finding 1: the shard's breaker, a file. Once tripped, no
- * later attempt in the run records, whichever worker runs it.
+ * What the shard's recording has cost so far: its degraded attempts (022av
+ * R2), its time, and, once tripped, why it stopped.
  */
-export function shardBreaker(outputDir: string) {
-  const file = path.join(shardDir(outputDir), "breaker");
+type ShardState = {
+  strikes: string[];
+  overheadMs: number;
+  tripped: string | null;
+};
+const fresh = (): ShardState => ({ strikes: [], overheadMs: 0, tripped: null });
+
+/** 022av R5: a local run's shard state, held by its worker alone. */
+const LOCAL = new Map<string, ShardState>();
+
+/**
+ * 022av R5: whether the breaker is shared by the shard's workers through a
+ * file. In CI it is: Playwright replaces the worker after every failure,
+ * and empties the output folder at each run's start, so a file lasts one
+ * run. Locally it is not: Playwright's UI and watch modes keep the output
+ * folder between runs (`preserveOutputDir`), so a file would outlive its
+ * run. A local breaker lasts as long as its worker, and every run starts
+ * its own workers (each run's dispatcher stops them at its end).
+ */
+export function breakerShared(env: Record<string, string | undefined>) {
+  return !!env.CI;
+}
+
+/** The shard's state: a file under the output folder, or the worker's own. */
+function shardState(outputDir: string, shared: boolean) {
+  const file = path.join(shardDir(outputDir), "shard.json");
   return {
-    tripped: (): string | null =>
-      existsSync(file) ? readFileSync(file, "utf8") : null,
-    trip: (reason: string) => {
+    read(): ShardState {
+      if (!shared) return LOCAL.get(outputDir) ?? fresh();
+      if (!existsSync(file)) return fresh();
+      try {
+        return { ...fresh(), ...JSON.parse(readFileSync(file, "utf8")) };
+      } catch {
+        return fresh();
+      }
+    },
+    write(s: ShardState) {
+      if (!shared) {
+        LOCAL.set(outputDir, s);
+        return;
+      }
       mkdirSync(path.dirname(file), { recursive: true });
-      writeFileSync(file, reason);
+      writeFileSync(file, JSON.stringify(s));
     },
   };
 }
 
-/** A process's command line, or null if it is not running. */
+/**
+ * The review's finding 1: the shard's breaker. Once tripped, no later
+ * attempt in the run records, whichever worker runs it (shared), or in
+ * this worker (local, 022av R5).
+ */
+export function shardBreaker(outputDir: string, shared = true) {
+  const state = shardState(outputDir, shared);
+  return {
+    tripped: (): string | null => state.read().tripped,
+    trip: (reason: string) => state.write({ ...state.read(), tripped: reason }),
+  };
+}
+
+/** A process's whole command line, or null if it is not running. */
 function commandOf(pid: number): string | null {
-  const ps = spawnSync("ps", ["-p", String(pid), "-o", "command="], {
+  const ps = spawnSync("ps", ["-ww", "-p", String(pid), "-o", "command="], {
     encoding: "utf8",
+    timeout: PS_MS,
   });
   return ps.status === 0 ? ps.stdout.trim() : null;
 }
@@ -518,8 +589,10 @@ function commandOf(pid: number): string | null {
 /**
  * The review's finding 4: kill any ffmpeg an earlier attempt left running
  * (its worker killed, or its teardown skipped). Each running ffmpeg has a
- * file naming its pid and its clip; a pid now running something else is
- * left alone. Returns a note for each one killed.
+ * file naming its pid and, 022av R1, its whole command line as `ps` gave
+ * it once it was running. A pid whose command line is not that one exactly
+ * (reused by another process, even one that names the clip) is left alone.
+ * Returns a note for each one killed.
  */
 function killLeftovers(outputDir: string): string[] {
   const dir = path.join(shardDir(outputDir), "pids");
@@ -528,12 +601,11 @@ function killLeftovers(outputDir: string): string[] {
   for (const name of readdirSync(dir)) {
     const file = path.join(dir, name);
     try {
-      const { pid, out } = JSON.parse(readFileSync(file, "utf8")) as {
+      const { pid, command } = JSON.parse(readFileSync(file, "utf8")) as {
         pid: number;
-        out: string;
+        command?: string;
       };
-      const command = commandOf(pid);
-      if (command !== null && command.includes(out)) {
+      if (command && commandOf(pid) === command) {
         process.kill(pid, "SIGKILL");
         notes.push(
           `killed an ffmpeg an earlier attempt left running (pid ${pid})`,
@@ -568,6 +640,10 @@ export type AttemptOptions = {
   ffmpeg?: string;
   firstFrameMs?: number;
   stopMs?: typeof STOP_MS;
+  /** 022av R5: the breaker shared through a file (CI, the default), or held by this worker. */
+  shared?: boolean;
+  /** 022av R2: the shard's recording budget, `OVERHEAD_BUDGET_MS` by default. */
+  budgetMs?: number;
   log?: (line: string) => void;
 };
 
@@ -577,6 +653,8 @@ export type Attempt = {
   out: string;
   times: WindowTime[];
   captionPanel: CaptionPanel | null;
+  /** 022av R2: the time its set-up took, the recording's share of the attempt. */
+  startMs: number;
 };
 
 const who = (info: AttemptInfo) =>
@@ -593,8 +671,10 @@ export async function startAttempt(
 ): Promise<Attempt | null> {
   if (o.mode === "off") return null;
   const log = o.log ?? ((line: string) => console.log(line));
+  const began = Date.now();
   try {
-    if (shardBreaker(info.project.outputDir).tripped() !== null) return null;
+    if (shardBreaker(info.project.outputDir, o.shared ?? true).tripped())
+      return null;
     const left = killLeftovers(info.project.outputDir);
     for (const n of left) log(`[sr:record] ${n} (${who(info)})`);
     const out = info.outputPath(CLIP);
@@ -606,15 +686,24 @@ export async function startAttempt(
       log: (line) => log(`${line} (${who(info)})`),
     });
     recording.notes.unshift(...left);
-    if (recording.pid !== null) {
+    // 022av R1: the command line as `ps` gives it now ffmpeg runs, so a
+    // later start kills this pid only while it still runs this command.
+    const command = recording.pid === null ? null : commandOf(recording.pid);
+    if (recording.pid !== null && command !== null) {
       const dir = path.join(shardDir(info.project.outputDir), "pids");
       mkdirSync(dir, { recursive: true });
       writeFileSync(
         path.join(dir, `${recording.pid}.json`),
-        JSON.stringify({ pid: recording.pid, out }),
+        JSON.stringify({ pid: recording.pid, out, command }),
       );
     }
-    return { recording, out, times: [], captionPanel: null };
+    return {
+      recording,
+      out,
+      times: [],
+      captionPanel: null,
+      startMs: Date.now() - began,
+    };
   } catch (e) {
     log(
       `[sr:record] ${e instanceof Error ? e.message : String(e)} (${who(info)})`,
@@ -624,9 +713,11 @@ export async function startAttempt(
 }
 
 /**
- * The fixture's teardown: stop the recording, trip the shard's breaker if
- * this attempt had no first frame or needed a signal to stop, and keep or
- * delete the clip. Never throws: an error prints one line.
+ * The fixture's teardown: stop the recording; count a strike if this
+ * attempt had no first frame or needed a signal to stop, and add its time
+ * to the shard's; trip the breaker at the second strike or past the
+ * budget (022av R2); keep or delete the clip. Never throws: an error
+ * prints one line.
  */
 export async function finishAttempt(
   a: Attempt,
@@ -634,6 +725,7 @@ export async function finishAttempt(
   o: AttemptOptions,
 ): Promise<void> {
   const log = o.log ?? ((line: string) => console.log(line));
+  const began = Date.now();
   try {
     const { recording, out } = a;
     const stopped = await recording.stop(o.stopMs);
@@ -658,18 +750,36 @@ export async function finishAttempt(
             stopped.by === "stuck"
           ? `'s stop needed ${stopped.by === "stuck" ? "more than SIGKILL" : stopped.by}`
           : null;
-    let breaker = false;
+    // 022av R2: a degraded attempt is a strike; the breaker trips at the
+    // second, or once the shard's recording has cost its budget.
+    const budget = o.budgetMs ?? OVERHEAD_BUDGET_MS;
+    const state = shardState(info.project.outputDir, o.shared ?? true);
+    const shard = state.read();
+    shard.overheadMs += a.startMs + (Date.now() - began);
+    let stops: string | null = null;
     if (why !== null) {
       const reason = `attempt ${info.retry + 1} of ${title}${why.startsWith("'") ? "" : " "}${why}`;
-      shardBreaker(info.project.outputDir).trip(reason);
-      const n = `recording stops for this shard: ${reason}; no later attempt is recorded`;
+      shard.strikes.push(reason);
+      if (shard.strikes.length >= STRIKES)
+        stops = `${shard.strikes.length} degraded attempts (${shard.strikes.join("; ")})`;
+      else {
+        const n = `recording degraded: ${reason} (${shard.strikes.length} of ${STRIKES}; the shard stops recording at ${STRIKES}, or past ${budget / 1000} s of recording)`;
+        recording.notes.push(n);
+        log(`[sr:record] ${n} (${who(info)})`);
+      }
+    }
+    if (stops === null && shard.overheadMs >= budget)
+      stops = `its recording has cost ${(shard.overheadMs / 1000).toFixed(1)} s, past its ${budget / 1000} s budget`;
+    if (stops !== null) {
+      shard.tripped = stops;
+      const n = `recording stops for this shard: ${stops}; no later attempt is recorded`;
       recording.notes.push(n);
       log(`[sr:record] ${n} (${who(info)})`);
-      breaker = true;
     }
+    state.write(shard);
     const kept =
       keepReason(o.mode, info.status, info.expectedStatus, info.retry) ??
-      (breaker ? "breaker" : null);
+      (stops !== null ? "breaker" : why !== null ? "degraded" : null);
     if (!kept) {
       rmSync(out, { force: true });
       return;

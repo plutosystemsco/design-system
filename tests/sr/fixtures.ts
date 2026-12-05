@@ -36,6 +36,7 @@ import { mutationLines, PAIRS, type Expected } from "./mutations/derive.ts";
 import { reader } from "./reader.ts";
 import {
   ATTEMPT_MS,
+  breakerShared,
   captionPanel,
   finishAttempt,
   recordMode,
@@ -196,6 +197,8 @@ export const test = screenReaderTest.extend<{
         mode: RECORD,
         source: SOURCE,
         audio: !!process.env.CI,
+        // 022av R5: shared through a file in CI; a local worker's own.
+        shared: breakerShared(process.env),
       } as const;
       const attempt = await startAttempt(info, options);
       await use(attempt);
