@@ -1,7 +1,7 @@
 # Visual review of 028 — Forced colours
 
 - **Date:** 2026-12-04
-- **Status:** in review; does not land yet (one blocker, three majors)
+- **Status:** dispositioned; re-checked 2026-12-04 on the re-shot set: lands (no blocker, no major; minors queued). The first reading's verdict, below, stands as history.
 - **Reviewer:** a visual reviewer; wrote neither the specification nor the change
 - **Reviewed:** the screenshots in [`2026-12-04-028-forced-colours-visual/`](2026-12-04-028-forced-colours-visual/), `before/` (the items at `47435f0`) against `after/` (at `9f0ba2f`), 240 each, on the branch at `3eb958b`. Chromium, emulated forced colours.
 - **Read against:** no written visual bar exists yet (`context/visual-bar.md`, gate G1). So the shots are read against (1) the specification's own design: decision 2's six system colours, option A (text on a state fill uses the inverted pair, with `forced-color-adjust: none` on that state), the focus ring, and every interactive item drawing a visible edge, state and focus; (2) WCAG 2.2 under forced colours; (3) the synthesis's look rows 16 to 23 where they apply (mostly row 16, fit and finish).
@@ -125,4 +125,68 @@ Does not land yet: finding 1 (a blocker: `input-otp`'s digits overprint its firs
 
 ## Disposition
 
-_For the builder and the design lead._
+The builder answered each finding in `028`'s Landing notes, "Review response" (2026-12-04), and re-shot the folder. The re-check follows.
+
+## Re-check (2026-12-04)
+
+- **Reviewed:** the re-shot folder, `before/` (the items at `9eaf00d`) against `after/` (the branch at `6e416cb`), 368 each, and the Landing notes' "Review response". The item diff since the first reading: `input-group-input`, `input-group-textarea`, `input-otp`, `input-otp-slot`, `native-select`.
+- **Method:** as before. Every pair diffed by script; every changed or new forced shot read by eye, light and dark; doubtful places enlarged and sampled. The `focus-*` shots are at twice the device pixels.
+
+### The first reading's findings
+
+| # | Rank | Now | Evidence |
+|---|---|---|---|
+| 1 | Blocker | **Closed** | `input-otp--forced--*` and `input-otp-invalid-active--forced--*`: no digit outside the cells, light and dark, 1440 and 390. Each cell shows its own digit. |
+| 2 | Major | **Closed** | `input-group` "Invalid", `sign-in-empty-submit` and `sign-up-empty-submit` (password), light and dark, both widths: one 2 px group edge; ".example.com" and "Show" sit clear of any inner line. |
+| 3 | Major | **Closed** | `page-home`, `page-components`, `page-type`, `page-colour`, before and after, forced and normal, both schemes, both widths. Type and Colour are pixel-identical in both modes. Home and Components move only by the code block's line marker (a 2 px strip), as decision `024d`'s note intends. Firefox: `firefox-switch`, `-radio-group`, `-tabs`, `-meter`, `-dialog-open`: the thumb, the selected dot, the inverted active tab, the meter's fill and the dialog's 2 px edge are all drawn. Firefox emulates one forced palette, so its "dark" shots differ from its "light" only by the page's own theme switch; that is the engine, as decision 15 records. |
+| 4 | Major | **Closed** | `focus-*`, forced, light and dark: on the pressed toggle, the pressed toggle-group item, both active tabs and the pressed tag, the `CanvasText` ring sits off the inverted fill with a `Canvas` gap, and reads as a second, outer edge. On the switch, checkbox and radio the `Highlight` ring stands clear of the `Highlight` fill or dot. The keyboard-highlighted menu item is ringed inside the menu's 2 px edge. Focus is visible on every one. |
+| 5 | Minor | **Closed** | `native-select` "Disabled": caret in `GrayText` (dark red light, green dark), matching its text and edge. |
+| 6 | Minor | **Fixed in source, not seen** | See new finding R3. |
+| 7 | Minor | Open, agreed to leave | The builder's view (outside the mode they draw no edge either; the selected one is clear) is sound. A design-lead call for a later small change. |
+| 8 | Minor | Open, **queue first** | Unchanged in `button`; I agree with the builder that it is the soonest: a changed item, one class, decision 6's own rule. |
+| 9, 10 | Minor | Open, queued (`028a`) | Unchanged; older than `028`. Agreed. |
+| 11 | Minor | **Mostly closed** | Shot: `pagination-links`, `sidebar-outline-current-simulated`, `input-otp-invalid-active`, `app-shell-account-menu`, `dropdown-sub-menu`, `dropdown-disabled-item-simulated`, `toast-raised`, `sign-up-empty-submit`, `search-field-disabled`. Each overlay and menu draws its 2 px edge; the disabled menu item and its icon are `GrayText`; the outline sidebar's current row takes a `Highlight` start edge and bold. Two of these show new faults (R1, R2). The native option list cannot be shot; accepted, with the ruling's reasoning in the Landing notes. |
+| 12 | Polish | Open, follow-up | Unchanged; agreed. |
+| 13 | Polish | Open | Agreed that option A supersedes decision 6's line edge. Decision 6's tabs bullet should say so in the landing commit, as the builder proposes. |
+| 14 | Polish | Open, later | Unchanged; agreed. |
+| 15 | Polish | **Closed** | See "Outside forced colours". |
+| 16 | Polish | Open, G7 | Site chrome; agreed. |
+| 17 | Polish | **Mostly closed** | No stage is capped; `sheet-open` at 390 now opens the item's sheet. One artefact remains (R4). |
+
+### Outside forced colours
+
+Every `normal` pair is pixel-identical but two:
+
+- **`input-otp-invalid-active`**: the shot narrows from 992 to 752 px, because the OTP root's `max-w-fit` ends the focus ring 4 px past the last cell instead of about 125 px past it. The ring keeps its offset, width, radius and colour; it now follows the control's shape (row 16 (i)). Unfocused, the stage shots are identical. **Acceptable**, and better: it closes polish 15 in both modes. An app that put the OTP in a wider field sees the same ring, shorter; nothing it relied on moves.
+- **`tag` at 390**: the after shot has the site's sticky bar painted over the code panel (R4). A capture artefact, not a change.
+
+The ruled `native-select` option list is still not visible (it cannot be shot).
+
+### New findings
+
+R1. **Minor. `search-field`, disabled: its edge and its glass stay `CanvasText`** (`search-field-disabled--forced--*`, "Search the archive"; light and dark).
+   Only the value turns `GrayText`. The group's edge and the search icon read as enabled, so the field looks like an enabled field with a dimmed value, the same mixed signal minor 5 fixed in `native-select`. Sampled: edge `0,0,0` (light) and `255,255,255` (dark), icon the same, in both before and after. `input-group`'s addon has a `group-data-[disabled=true]` twin, but the disabled search field does not set that flag on its group.
+   Fix: in `input-group`, take the edge and the addon to `GrayText` from the control's own state, e.g. `forced-colors:has-[[data-slot=input-group-control]:disabled]:border-[GrayText]` on the root and the matching `has-` twin for the addon's text; or have `search-field` set `data-disabled` on its group. Extend E to read the group's edge and icon when its control is disabled.
+
+R2. **Minor. `pagination`: under the mode the current page is told by a 2 px underline alone** (`pagination-links--forced--*`; light and dark).
+   Every page link's reserved transparent border is painted, in `LinkText`, so all pages look boxed. In normal mode the box is the current page's sign; under the mode it marks every page, and only the underline (`027b`'s twin) marks "5". The state is still told apart by a non-colour cue, so this is not a WCAG failure. But decision 6's pagination bullet ("if its other pages reserve a transparent border, they take `Canvas` the same way") was not applied. Pixel-identical before and after: `027b`'s look, left as it was.
+   Fix: `forced-colors:border-[Canvas]` on the non-current page links, stacked on their border class, so the current page keeps the only edge (in `Highlight`, per decision 6) beside its underline.
+
+R3. **Minor (coverage). No shot shows the OTP's new active cell.** Minor 6's fix, a 2 px `Highlight` edge, is not in any shot. The re-shot `input-otp` stage no longer focuses its first example, and `input-otp-invalid-active` holds a complete code, where no cell is active (no `Highlight` pixel in it, light or dark). So criterion 17's "an invalid OTP with its active slot" is still unshown. The source and C's `shape` pairs cover it; the eye has not.
+   Fix: shoot an invalid, partly filled code with focus (forced, light and dark), and the focused empty example.
+
+R4. **Polish. The sticky-bar artefact persists in the `tag` shots at 390** (`tag--forced--light--390` before, `tag--forced--dark--390` and `tag--normal--*--390` after, y ≈ 395–437). The site's bar with its search and theme buttons is painted across the code panel. Fix in the capture: hide the bar for every stage shot, at both widths.
+
+Nothing else new is visible, in forced or normal mode, light or dark, 1440 or 390. Nothing `028` changed overflows at 390.
+
+### Queue
+
+In order: minor 8 (button's link variant, one class); R1 (disabled search field's edge and icon); R2 (pagination's painted page edges); minors 9 and 10 (`028a`, already queued); R3 with the next capture; polish 12 and 14 and R4 to G7's polish batch; minor 7 at the design lead's call. Decision 6's tabs bullet (polish 13) goes in the landing commit.
+
+### Verdict after the re-check
+
+Lands: the blocker and all three majors are closed by the fixes and the re-shot set, the one change outside forced colours (the OTP's ring) is acceptable, and the open findings are minors and polish to queue.
+
+### Counts after the re-check
+
+Open from the first reading: 0 blocker, 0 major, 4 minor (7, 8, 9, 10), 4 polish (12, 13, 14, 16). New: 3 minor (R1, R2, R3), 1 polish (R4).
