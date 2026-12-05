@@ -1,0 +1,139 @@
+/**
+ * 022au research probe (not suite code; removed after the run). Watches
+ * page-states' loading status on a client-side navigation and on a full
+ * load: when the status enters the DOM, when its text arrives, and how
+ * many frames were rendered between, beside SvelteKit's announcer.
+ */
+import { test } from "@playwright/test";
+
+const FROM = "/view/page-states/";
+const TO = "/view/page-states/loading/";
+const READY = "main[data-view-ready], body[data-view-ready]";
+
+type Row = {
+  cb: number;
+  raf: number;
+  rendered: number;
+  status: string | null;
+  announcer: string | null;
+};
+
+/** Laid in the page: a frame counter, a rendered-frame counter and an observer. */
+function lay() {
+  type R = {
+    cb: number;
+    raf: number;
+    rendered: number;
+    status: string | null;
+    announcer: string | null;
+  };
+  const w = window as unknown as {
+    __p?: { raf: number; rendered: number; log: R[] };
+  };
+  if (w.__p) return;
+  const p = { raf: 0, rendered: 0, log: [] as R[] };
+  w.__p = p;
+  // raf counts rendering opportunities as they start; rendered counts them
+  // once their rendering steps are over (a task posted from the frame runs
+  // after the frame's style, layout and paint).
+  const tick = () => {
+    p.raf += 1;
+    const ch = new MessageChannel();
+    ch.port1.onmessage = () => {
+      p.rendered += 1;
+    };
+    ch.port2.postMessage(0);
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+  const STATUS = '[data-slot="page-states-loading"] + [data-slot="status"]';
+  let cb = 0;
+  let last = "";
+  new MutationObserver(() => {
+    cb += 1;
+    const st = document.querySelector(STATUS);
+    const an = document.getElementById("svelte-announcer");
+    const row = {
+      cb,
+      raf: p.raf,
+      rendered: p.rendered,
+      status: st ? (st.textContent ?? "").trim() : null,
+      announcer: an ? (an.textContent ?? "").trim() : null,
+    };
+    const key = `${row.status}|${row.announcer}`;
+    if (key !== last) p.log.push(row);
+    last = key;
+  }).observe(document, { subtree: true, childList: true, characterData: true });
+}
+
+function verdict(log: Row[]) {
+  const inserted = log.find((r) => r.status !== null);
+  const filled = log.find((r) => r.status === "Loading projects");
+  const announced = log.find((r) => r.announcer === "Projects");
+  return {
+    insertedEmpty: inserted?.status === "",
+    framesRenderedBetween:
+      inserted && filled ? filled.rendered - inserted.rendered : null,
+    sameCallback: inserted && filled ? inserted.cb === filled.cb : null,
+    announcerBeforeStatusText:
+      announced && filled ? announced.cb < filled.cb : null,
+    announcerSameFrameAsStatusText:
+      announced && filled ? announced.rendered === filled.rendered : null,
+  };
+}
+
+const readLog = (page: import("@playwright/test").Page) =>
+  page.evaluate(
+    () => (window as unknown as { __p: { log: Row[] } }).__p.log,
+  );
+
+test("client-side navigation", async ({ page }, info) => {
+  await page.goto(FROM);
+  await page.locator(READY).first().waitFor();
+  await page.evaluate(lay);
+  await page.evaluate((href) => {
+    (window as unknown as { __same?: boolean }).__same = true;
+    const a = document.createElement("a");
+    a.href = href;
+    a.hidden = true;
+    a.setAttribute("data-probe-link", "");
+    document.body.append(a);
+  }, TO);
+  await page.evaluate(() =>
+    document.querySelector<HTMLAnchorElement>("a[data-probe-link]")!.click(),
+  );
+  await page.locator('[data-slot="page-states-loading"]').waitFor();
+  await page.waitForTimeout(500);
+  const log = await readLog(page);
+  const same = await page.evaluate(
+    () => (window as unknown as { __same?: boolean }).__same === true,
+  );
+  console.log(
+    "PROBE " +
+      JSON.stringify({
+        browser: info.project.name,
+        path: "client",
+        noPageLoad: same,
+        url: new URL(page.url()).pathname,
+        verdict: verdict(log),
+        log,
+      }),
+  );
+});
+
+test("full page load", async ({ page }, info) => {
+  await page.addInitScript(lay);
+  await page.goto(TO);
+  await page.locator(READY).first().waitFor();
+  await page.waitForTimeout(500);
+  const log = await readLog(page);
+  console.log(
+    "PROBE " +
+      JSON.stringify({
+        browser: info.project.name,
+        path: "full",
+        verdict: verdict(log),
+        log,
+      }),
+  );
+});
