@@ -8,12 +8,16 @@
 //   ocr <png> [...]   For each frame, one line: "<path>\t<revision>\t<text>",
 //                     its recognised lines top to bottom, separated by U+001F
 //                     (the reader, captions.ts, joins them by decision 5).
+//                     A frame that cannot be read is "<path>\t-\t"; the
+//                     helper exits 2 only if every frame is.
 //   ocr --check       The request's supported, default and current revisions.
 //
 // Revision 3, or nothing: the request asks for
 // VNRecognizeTextRequestRevision3 by name. If it is not supported, the helper
 // exits 3 naming it, and never falls back to another model. Each line says
-// the revision its request ran with. SR_OCR_WITHOUT_REVISION=3, a test
+// the revision its request ran with: the one set, since a request for an
+// unsupported revision fails rather than run another (the change review's
+// Low 9). SR_OCR_WITHOUT_REVISION=3, a test
 // switch, makes revision 3 unavailable, so the refusal can be seen.
 #import <CoreGraphics/CoreGraphics.h>
 #import <Foundation/Foundation.h>
@@ -54,6 +58,10 @@ int main(int argc, const char *argv[]) {
               [joined(revisions) UTF8String]);
       return 3;
     }
+    // The change review's Low 8: a frame that cannot be read prints
+    // "<path>\t-\t" and goes on, so it alone reads as not read; only when
+    // every frame fails does the helper exit 2.
+    int failed = 0;
     for (int i = 1; i < argc; i++) {
       NSURL *url = [NSURL fileURLWithPath:[NSString stringWithUTF8String:argv[i]]];
       CGImageSourceRef src = CGImageSourceCreateWithURL((__bridge CFURLRef)url, NULL);
@@ -61,7 +69,9 @@ int main(int argc, const char *argv[]) {
       if (src) CFRelease(src);
       if (!image) {
         fprintf(stderr, "%s: unreadable\n", argv[i]);
-        return 2;
+        printf("%s\t-\t\n", argv[i]);
+        failed++;
+        continue;
       }
       VNRecognizeTextRequest *request = [[VNRecognizeTextRequest alloc] init];
       request.revision = VNRecognizeTextRequestRevision3;
@@ -75,7 +85,9 @@ int main(int argc, const char *argv[]) {
       CGImageRelease(image);
       if (!ok) {
         fprintf(stderr, "%s: %s\n", argv[i], [[error localizedDescription] UTF8String]);
-        return 2;
+        printf("%s\t-\t\n", argv[i]);
+        failed++;
+        continue;
       }
       NSArray *results = [request.results
           sortedArrayUsingComparator:^NSComparisonResult(VNRecognizedTextObservation *a,
@@ -93,6 +105,7 @@ int main(int argc, const char *argv[]) {
       text = [text stringByReplacingOccurrencesOfString:@"\n" withString:@" "];
       printf("%s\t%lu\t%s\n", argv[i], (unsigned long)request.revision, [text UTF8String]);
     }
+    if (argc > 1 && failed == argc - 1) return 2;
   }
   return 0;
 }

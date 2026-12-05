@@ -335,14 +335,19 @@ export const REVISION_3 = "VNRecognizeTextRequestRevision3";
  * Decision 3: every frame of an attempt read by one helper process,
  * bounded. Each frame's text is its lines joined by decision 5 (`joinLines`),
  * with the revision its request ran with. A helper that exits naming
- * revision 3 is "Vision revision 3 missing"; it never falls back.
+ * revision 3 is "Vision revision 3 missing"; it never falls back. The
+ * change review's Low 8: a frame the helper could not read ("-") is text
+ * null, not read, and the others keep theirs; the helper fails the read
+ * only when every frame is unreadable.
  */
 export async function readOcr(
   helper: Helper,
   pngs: string[],
   timeoutMs: number,
 ): Promise<
-  | { texts: Map<string, { revision: number; text: string }> }
+  | {
+      texts: Map<string, { revision: number | null; text: string | null }>;
+    }
   | { error: string; late?: true }
 > {
   let r: Awaited<ReturnType<typeof run>>;
@@ -358,14 +363,22 @@ export async function readOcr(
       : {
           error: `the helper exited ${r.code}: ${r.err.trim().split("\n")[0] ?? ""}`,
         };
-  const texts = new Map<string, { revision: number; text: string }>();
+  const texts = new Map<
+    string,
+    { revision: number | null; text: string | null }
+  >();
   for (const line of r.out.toString("utf8").split("\n")) {
     const [file, revision, text] = line.split("\t");
     if (file === undefined || revision === undefined) continue;
-    texts.set(file, {
-      revision: Number(revision),
-      text: joinLines((text ?? "").split(LINE)),
-    });
+    texts.set(
+      file,
+      revision === "-"
+        ? { revision: null, text: null }
+        : {
+            revision: Number(revision),
+            text: joinLines((text ?? "").split(LINE)),
+          },
+    );
   }
   return { texts };
 }
@@ -533,7 +546,7 @@ export async function readCaptions({
           const got = read.texts.get(t.file);
           if (!got) continue;
           t.record.text = got.text;
-          revisions.push(got.revision);
+          if (got.revision !== null) revisions.push(got.revision);
         }
     }
   }

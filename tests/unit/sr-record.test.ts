@@ -631,12 +631,19 @@ describe("022as: the fixture's body (startAttempt, finishAttempt)", () => {
     // stop at its slowest, and the keep must fit in it together. 022ba,
     // from the review's finding 4: the start reads `ps` once for each
     // leftover pid file and once for its own ffmpeg (R1), so one leftover
-    // costs two reads: 60 s. Each further leftover adds `PS_MS`; six fit.
+    // costs two reads: 60 s. 022bf, the change review's Low 4: a kept
+    // attempt's captions add `CAPTIONS_MS`, so one leftover costs 80 s;
+    // one further leftover fits (85 s), and a second reaches the slot's end.
     const rest =
-      FIRST_FRAME_MS + STOP_MS.quit + STOP_MS.term + STOP_MS.kill + KEEP_MS;
-    expect(PS_MS * 2 + rest).toBe(60_000);
-    expect(PS_MS * (1 + 6) + rest).toBeLessThan(ATTEMPT_MS);
-    expect(PS_MS * (1 + 8) + rest).toBeGreaterThan(ATTEMPT_MS);
+      FIRST_FRAME_MS +
+      STOP_MS.quit +
+      STOP_MS.term +
+      STOP_MS.kill +
+      KEEP_MS +
+      CAPTIONS_MS;
+    expect(PS_MS * 2 + rest).toBe(80_000);
+    expect(PS_MS * (2 + 1) + rest).toBeLessThan(ATTEMPT_MS);
+    expect(PS_MS * (2 + 2) + rest).toBeGreaterThanOrEqual(ATTEMPT_MS);
   });
 
   test("022av R5: a breaker held by the worker leaves no file, and a new worker records afresh", async () => {

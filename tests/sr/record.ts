@@ -91,8 +91,10 @@ export const QUIT_UNFRAMED_MS = 1_000;
  * together: the `ps` reads (`PS_MS` each: one a leftover pid file, and
  * one for the start's own ffmpeg, 022ba), the first-frame wait (10 s), the
  * stop (30 s at most) and the keep (`KEEP_MS`). With one leftover that is
- * 60 s; each further leftover adds 5 s, so six fit. A unit test holds the
- * sum under it.
+ * 60 s. 022bf adds a kept attempt's captions (`CAPTIONS_MS`, 20 s): 80 s.
+ * Each further leftover adds 5 s, so one more fits (85 s), and a second
+ * reaches the slot's end, only if every bound runs out at once. A unit
+ * test holds the sum under it.
  */
 export const ATTEMPT_MS = 90_000;
 /** 022av R3: each `ps` read of a leftover's command line is bounded. */
