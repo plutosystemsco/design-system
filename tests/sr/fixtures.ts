@@ -36,6 +36,7 @@ import { mutationLines, PAIRS, type Expected } from "./mutations/derive.ts";
 import { reader } from "./reader.ts";
 import {
   ATTEMPT_MS,
+  breakerShared,
   captionPanel,
   finishAttempt,
   recordMode,
@@ -44,9 +45,16 @@ import {
   type Attempt,
 } from "./record.ts";
 import type { RuleId } from "./rules.ts";
-import { appears, onceWrapped, READY, Sr, startWithRetry } from "./sr.ts";
+import {
+  appears,
+  focusArrives,
+  onceWrapped,
+  READY,
+  Sr,
+  startWithRetry,
+} from "./sr.ts";
 
-export { appears, expect, READY, Sr };
+export { appears, expect, focusArrives, READY, Sr };
 
 /** Local only: drive the steps with no reader. Nothing is judged. */
 export const DRY = !process.env.CI && !!process.env.SR_DRY;
@@ -95,7 +103,8 @@ const READER = reader();
  * The review's finding 1: on a `mutate` dispatch (`MUTATE=true`), the set's
  * expected failures join the ledger, so a perfect mutation run's reader
  * jobs succeed and `gate` can pass. `report` still compares every test's
- * faults with `expected.json`.
+ * faults with `expected.json`. 022ay: `import.meta.dirname`, which Node
+ * and Bun both give, so the suite lists under `bunx playwright` (Node).
  */
 const MUTATION_LINES: LedgerLine[] =
   process.env.MUTATE === "true"
@@ -104,7 +113,7 @@ const MUTATION_LINES: LedgerLine[] =
           JSON.parse(
             readFileSync(
               path.join(
-                import.meta.dir,
+                import.meta.dirname,
                 "mutations",
                 process.env.MUTATION_SET || "main",
                 "expected.json",
@@ -189,6 +198,8 @@ export const test = screenReaderTest.extend<{
         mode: RECORD,
         source: SOURCE,
         audio: !!process.env.CI,
+        // 022av R5: shared through a file in CI; a local worker's own.
+        shared: breakerShared(process.env),
       } as const;
       const attempt = await startAttempt(info, options);
       await use(attempt);
