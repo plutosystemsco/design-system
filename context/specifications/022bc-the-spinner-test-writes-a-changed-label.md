@@ -1,6 +1,6 @@
 # 022bc — The spinner test writes a changed label
 
-- **Status:** built 2026-12-05; waits for its change review. Lane E.
+- **Status:** landed 2026-12-05, after its change review (lands). Lane E.
 - **Date:** 2026-12-05
 - **Author:** a lane-E builder
 - **Kind:** small change (`context/README.md`: a fix with no interface change, no new token or dependency). It changes one speech test, `tests/sr/spinner.sr.ts`, and adds a unit check. No item, example or site page changes. No research memo of its own and no spec review. Its check is seen failing first, and the built change is reviewed by someone who did not write it (constitution §5).
@@ -43,3 +43,5 @@ Built in a lane-E worktree on `b16e3a0` (`release/0.13.0`), macOS, Bun 1.4.4, Pl
 **What the next push run must show.** The spinner test passes under VO chr, where it failed in run 9 (row 21). NVDA in both browsers and VO wk still pass. If VO chr fails it now, the cause is not the repeat, and the clip says what VoiceOver showed.
 
 **The scorecard:** no row moves (a test change).
+
+**The change review** ([`../reviews/022ba-022bc-022be-pr-2026-12-05.md`](../reviews/022ba-022bc-022be-pr-2026-12-05.md)): lands. Landed by cherry-pick, without `022be`, which its review held.

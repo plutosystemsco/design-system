@@ -1,6 +1,6 @@
 # 022ba — The batch's six loose ends
 
-- **Status:** built 2026-12-05; waits for its change review. Lane E.
+- **Status:** landed 2026-12-05, after its change review (lands). Lane E.
 - **Date:** 2026-12-05
 - **Author:** a lane-E builder
 - **Kind:** small change (`context/README.md`: a fix with no interface change, no new token or dependency). It changes the speech harness (`tests/sr/sr.ts`, `tests/sr/record.ts`, one fixture in `tests/sr/fixtures.ts`), the static key scanner (`tests/unit/sr-static.test.ts`), their unit tests, and one sentence of `022az`'s landing notes. No item, speech test's judgement or workflow changes. No research memo of its own and no spec review. Its check is seen failing first, and the built change is reviewed by someone who did not write it (constitution §5).
@@ -73,3 +73,5 @@ Built in a lane-E worktree on `022bc` (`release/0.13.0` at `b16e3a0`, then `022b
 **What the next push run must show.** Nothing new on a run where nothing hangs and VoiceOver starts. A start retried after a slow first try now goes on past 120 s, up to 190 s or the test's deadline less 15 s, whichever is first. A breaker line's cost now includes the keeps.
 
 **The scorecard:** no row moves (a harness and test change). `bun scripts/bench/kuiper.ts` on this tree reads 96 specifications and 110 reviews.
+
+**The change review** ([`../reviews/022ba-022bc-022be-pr-2026-12-05.md`](../reviews/022ba-022bc-022be-pr-2026-12-05.md)): lands. Its three Lows go to `022bh`. Landed by cherry-pick, without `022be`, which its review held.
