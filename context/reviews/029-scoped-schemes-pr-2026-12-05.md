@@ -3,7 +3,7 @@
 Reviews [`specifications/029-scoped-schemes.md`](../specifications/029-scoped-schemes.md) whole: its decisions, its 21 criteria, the Landing notes of both steps (the lane-T step of 2026-12-04, the lane-I and lane-S step of 2026-12-05) and the design lead's LCP ruling at their end. Also read: the specification review and its re-review ([`029-scoped-schemes-spec-2026-11-15.md`](./029-scoped-schemes-spec-2026-11-15.md)), the memo [`research/2026-11-15-scoped-schemes-and-contrast.md`](../research/2026-11-15-scoped-schemes-and-contrast.md), `028`'s specification for its forced-colours rules, `roadmap.md` §2 and §6, and the scorecard. This reviewer wrote neither the specification nor the code (constitution §5). The visual review is another agent's; its screenshot folders were only read.
 
 - **Date:** 2026-12-05
-- **Status:** in review; lands with fixes: does not land until its 3 Medium findings are closed. 7 findings: 0 High, 3 Medium, 4 Low.
+- **Status:** dispositioned; lands. The first round's 7 findings (0 High, 3 Medium, 4 Low) are closed. The re-check's 3 new findings are all Low (R1 to R3; "Re-check", below).
 - **Reviewer:** a reviewer; not the author
 - **Reviewed:** branch `worktree-agent-a9d6dbe96b0c31aa9`, `db36482..4fe0b2c`: the lane-T step (`62379d4` tests first, `61228f7`, `4693f4c`, `3a00980`, `5736ecf`, `bd58959`, `3d5361b`, `80ab6fc`), the merge of `release/0.13.0` at `bd96698` (`b89c00a`, carrying `022ar` and `028`), and the second step (`b6a9841` tests first, `24223ff`, `81c56ff`, `bb0fe51`, `1bb5d9d`, `2de62eb`, `98d9428`, `06d8280`, `4fe0b2c`).
 - **Re-ran:** Bun 1.4.4, Playwright 1.64.1, macOS arm64, 2026-12-05, with another agent's visual review running on the same machine. The site was rebuilt in the worktree (`bun run build`, exit 0; `git status` clean after, so `build:tokens` and `build:registry` regenerate byte-equal). Browser runs on the production preview (`E2E_PREBUILT=1`, port 4391), never 4173. Nothing in the repository was written but this file.
@@ -95,3 +95,53 @@ Reviews [`specifications/029-scoped-schemes.md`](../specifications/029-scoped-sc
 ## Verdict
 
 Does not land yet: findings 1 (the LCP ruling applied in `budgets.ts`), 2 (a ruling and a test for `readToken` under forced colours) and 3 (the design lead's checkpoint look) stand; with those fixed it lands, and the Lows are write-ins.
+
+## Disposition
+
+The builder answered every finding in the specification's Landing notes, "Review response, 2026-12-05" (`14f2e73` to `565f749`), and the design lead recorded the checkpoint look and the leaf's budget (`24e0f34`). Each answer is judged in "Re-check", below.
+
+## Re-check, 2026-12-05
+
+- **Reviewed:** `021cff6..24e0f34`: `14f2e73` (M1), `a5a7eec` (M2), `9723546` (the axe scans and the ring inside a scope), `a481d89` (the visual review's two fit faults), `406b3db` (the merge of `release/0.13.0` at `f59d03f`), `73a2648` (the ledgers), `578bf16` (the recapture), `ac8ab60` (the doc comment's wording), `565f749` (the review response) and `24e0f34` (the design lead's checkpoint look).
+- **Re-ran,** on `24e0f34`, the site rebuilt (`bun run build`, exit 0, `git status` clean after, so `registry.json` and `static/r/` regenerate byte-equal):
+  - `bun run check` → 2,460 files, **0 errors, 0 warnings**. `bun run lint` → clean. `bun scripts/lint-literals.ts` → **0 literals, 2 allowances** (L24, L27).
+  - `bun test ./tests/unit` → **2,276 pass, 0 fail**, 78 files. No file timed out at 5 s.
+  - `bun scripts/site/release-check.ts --before-ci` → **exit 0**, with its four before-CI skips.
+  - `029`'s browser tests and `028`'s forced suites, the same eight files in all six projects (2,636 tests, 5.6 min) → **2,289 passed, 2 failed, 345 skipped**. The 2 are Low 3's WebKit line height, as on the base. The new T19 forced case, the ring check, the three-page axe scans and the theme page's scans at 1440 and 390 pass in every project they run in.
+  - The perf project's paint probes (`--project=perf --no-deps`, medians of three): `/components/code-editor/` **1,032** and `/components/code-languages/` **1,016** against 1,050; `/changelog/` **1,128** against 1,160; `/components/` **2,692** against 2,720. **4 of 4 pass.**
+  - **The trial merge** of `release/0.13.0` at `10ecb71` (`022aw`, `022ax` and context) in a scratch clone: no conflict, and only context, `tests/sr/` and three `sr` unit files move; `bun install --frozen-lockfile` exit 0; `bun run check` → 2,460 files, 0 errors; `bun test ./tests/unit` → **2,294 pass, 0 fail**, 78 files; `bun run cost --sizes-only` → "every figure is fresh", no file changed.
+  - A probe of my own, standalone, in three engines under `forcedColors: "active"`, light and dark systems, of a probe span with `forced-color-adjust: none` in a light part and a dark part nested in it: Chromium reads `rgb(45, 72, 212)` and `rgb(243, 240, 232)` (each part's arm); Firefox `rgb(45, 72, 212)` in both (its computed `color-scheme` is `normal`); WebKit each part's arm. The builder's finding is right.
+
+### Each finding
+
+1. **Medium 1 — closed.** `component-live`'s margin is 0.15 (912 → 1,050 ms) and `leaf`'s 0.15 (1,008 → 1,160 ms). Each `ruling` string cites the Landing notes, and `budgets.test.ts` pins both; the probes pass above. My fix text was wrong to offer a margin of 0.14: `budgets.test.ts` already holds Q2's rule, "its local LCP margin is 10%, or wider in steps of 5%", so 1,150 cannot be reached from a measured median, and 1,160 is the nearest step. The design lead ruled that 1,160 stands (`24e0f34`), and no median was invented. Agreed.
+2. **Medium 2 — closed.** The probe is written once, `` probe.style.cssText = `color: var(--${name}); forced-color-adjust: none`; ``, and `readToken` returns the token under forced colours in all three engines (EXECUTED, above). Decision 11, the doc comment and the `read-token` changelog bullet say so; T19 gains a forced case, seen failing in the four Chromium and Firefox projects and passing after, as the notes say. Two new Lows follow from it, R1 and R2.
+   - **L27's new form opens nothing.** `PROBE_WRITE` is anchored and exact, `.style.cssText = ` and that one template, semicolon included (`scripts/lint-literals.ts:140-141`). It applies only in `read-token`'s one file, and only where `STYLE_PROPERTY` matched. `literals.test.ts` now also fails the old `setProperty` write, a `cssText` with another property, and a `cssText` with a literal colour beside the opt-out. The opt-out is not `028`'s L26 class `forced-color-adjust-none`, and needs no exception from it: the probe is `hidden`, never painted, and removed in the same call, so no pixel leaves the user's palette.
+3. **Medium 3 — closed.** The design lead's look is recorded in the Landing notes (`24e0f34`), read from `recapture/firefox/` and `recapture/webkit/` beside Chromium's `after/`: the five levels, the tints and the `read-token` canvas in each engine. The Firefox and WebKit captures are at 1440 only; I asked for that much, and Chromium's set covers 390.
+4. **Low 1 — closed.** The run log reads "38; 40 of 60", and names the one tree with `1bb5d9d`'s run explained.
+5. **Low 2 — closed.** T10's scan runs on `PAGES`, all three; the theme page is scanned at 1440 and 390 in each scheme. Both passed at once, which is expected for a widened scan of a page that already passed.
+6. **Low 3 — closed** by its record in the Landing notes, as asked.
+7. **Low 4 — closed** by its write-in beside ruling 1.
+
+**The new ring check** (`scoped-schemes.spec.ts`, after T10) reads a focused button's `outline-style` and `outline-color` at the page level and every nested level, on a light system, a dark system and a dark page. It requires that level's scheme's ring, at 3:1 against the nearest painted ancestor's ground. It is a fair check of decision 2's `--ring` restoration. It passed at once and is proven by mutation, as the notes say: a scope restoring `--ring` from its ground reads 1.00:1. Nothing in it weakens another test.
+
+**The doc comment and `028`'s changelog test.** `028`'s test counts an item as changed by `028` when its source holds the text `forced-colors:`. `readToken`'s new comment held it in a `matchMedia("(forced-colors: active)")` example, so `read-token` was miscounted. `ac8ab60` names the media query in words, and the cost hashes and thumbnails follow (`read-token`, and `liquid-glass`, whose hash includes it). The comment says the same thing; the workaround is sound for `029`. The test's reach into comments is R3.
+
+**The merge** `406b3db` moved no ledger file. `73a2648` regenerated `report.json`, the thumbnails' manifest and the `read-token` thumbnails after the fixes. The rebuild and `cost --sizes-only` above find both fresh.
+
+### New findings
+
+1. **R1, Low. T19's forced case accepts either arm in every engine, though each engine gives one** (`tests/e2e/expressive.spec.ts`, the forced-colours test). Each canvas's label may be the brand marks or paper, and so may the dark part's. Chromium deterministically reads the brand marks on the page and paper in the dark part; Firefox reads the brand marks in both, under Playwright's light emulated palette (EXECUTED, the probe above). So a regression that made Chromium read the wrong arm inside a scope under forced colours would pass.
+   Fix: expect per engine. In Chromium, `dots-page` is the brand marks and `dots-dark` paper. In Firefox both are the brand marks, with a comment naming the forced `color-scheme`. Keep "never the reader's colour" as the reason.
+2. **R2, Low. The Firefox difference is in decision 11 only** (`src/lib/registry/lib/read-token.ts`, its doc comment; `CHANGELOG.md`, the `read-token` bullet). The bullet says "Inside a `data-scheme="dark"` part it gives the dark value, whatever the page's scheme", then "Under forced colours it still gives the token's colour". Under forced colours in Firefox, a dark part reads the light value.
+   Fix text, at the end of the doc comment's forced-colours paragraph and the bullet's forced-colours sentence: "Under forced colours Firefox resolves every part by its palette's scheme, so a part in the other scheme reads the palette's arm; Chromium keeps each part's."
+3. **R3, Low, outside `029`. `028`'s changelog test reads comments as source.** It counts any item whose files hold `forced-colors:`, so prose about the media query miscounts an item, as it did here. Not `029`'s to fix.
+   Fix: a lane-E small change after landing: strip comments before matching, or match only the Tailwind variant inside a class string.
+
+### Constitution, again
+
+§4.3 and §4.4 hold with the opt-out: the probe names no colour but a token, and the forced-colours behaviour is now decided, documented and tested. §6 holds: the changelog bullet names the forced-colours answer.
+
+### Verdict after the re-check
+
+Lands. The first round's three Medium and four Low findings are closed. The re-check's three findings are Low write-ins. R1 and R2 can follow in this landing or as a small change; R3 is `028`'s test, for lane E.
