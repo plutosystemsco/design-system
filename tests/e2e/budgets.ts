@@ -295,13 +295,16 @@ export const TEMPLATES: Record<TemplateId, Template> = {
     // The re-base sweep after `024b` to `024e` re-measures.
     figures: {
       transfer: { page: "/components/code-editor/", median: 655.8 },
-      lcp: { page: "/components/code-editor/", median: 912, margin: 0.1 },
+      // 029: the margin rises 0.10 → 0.15, so 1,010 → 1,050 ms. Base and
+      // head back to back, twice: code-editor 1,004 and 1,000 → 1,040 and
+      // 1,028; code-languages 988 and 984 → 1,012 and 1,020.
+      lcp: { page: "/components/code-editor/", median: 912, margin: 0.15 },
       cls: { page: "/components/code-editor/", median: 0.003 },
     },
     ci: null,
     probes: LIVE_HIGHLIGHT.map(componentPath),
     layouts: COMPONENT_LAYOUTS,
-    ruling: `${SWEEP}; kuiper-theme's fall at 024d (024d landing notes); highlighter's and use-highlighted-code's at 024e (024e landing notes)`,
+    ruling: `${SWEEP}; kuiper-theme's fall at 024d (024d landing notes); highlighter's and use-highlighted-code's at 024e (024e landing notes); LCP's margin 0.15, 029 landing notes, the design lead's ruling of 2026-12-05, with its back-to-back medians`,
   },
   "component-heavy": {
     figures: {
@@ -332,13 +335,17 @@ export const TEMPLATES: Record<TemplateId, Template> = {
   leaf: {
     figures: {
       transfer: { page: "/changelog/", median: 332.3 },
-      lcp: { page: "/changelog/", median: 1008, margin: 0.1 },
+      // 029: the margin rises 0.10 → 0.15, so 1,110 → 1,160 ms. The ruled
+      // 1,150 is not reachable: Q2 allows a margin in steps of 5%, and 1,160
+      // is the nearest. Base and head back to back, twice: 1,064 and 1,064 →
+      // 1,120 and 1,120; the page's own +4.9 kB is 028's and 029's bullets.
+      lcp: { page: "/changelog/", median: 1008, margin: 0.15 },
       cls: { page: "/changelog/", median: 0.001 },
     },
     ci: null,
     probes: ["/changelog/"],
     layouts: ["site/page/leaf.svelte"],
-    ruling: SWEEP,
+    ruling: `${SWEEP}; LCP's margin 0.15, 029 landing notes, the design lead's ruling of 2026-12-05, with its back-to-back medians`,
   },
   brand: {
     figures: {
