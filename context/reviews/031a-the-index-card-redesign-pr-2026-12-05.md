@@ -3,7 +3,7 @@
 Reviews [`specifications/031a-the-index-card-redesign.md`](../specifications/031a-the-index-card-redesign.md) whole: its decisions, its 14 criteria, the "Review response", the owner's answers and written yes, the design lead's rulings and the builder's twelve rulings in "The build, 2026-12-05". Also read: its specification review and the review's three re-checks ([`031a-the-index-card-redesign-spec-2026-11-15.md`](./031a-the-index-card-redesign-spec-2026-11-15.md)), the memo [`research/2026-11-15-index-cards.md`](../research/2026-11-15-index-cards.md), `031b` and `031` where they build on `031a` (`031b` decision 11 and its Knock-ons; `031` decisions 6 and 20, T3), `029`'s specification for the pair, fallback and `data-scheme` pattern, `001` decision 12 for the ratio arithmetic, and the scorecard. This reviewer wrote neither the specification nor the code (constitution §5). The visual review is another agent's; its screenshot folder was only read.
 
 - **Date:** 2026-12-05
-- **Status:** in review; does not land yet (land with fixes): three Medium findings stand, none High.
+- **Status:** dispositioned; lands, from this review's side. The first round's 7 findings (0 High, 3 Medium, 4 Low) are closed. The re-check's one new finding is Low (R1; "Re-check", below). The visual review's re-check (`fb3e365`) holds a blocker of its own, which stops the landing until it is closed.
 - **Reviewer:** a reviewer; not the author
 - **Reviewed:** branch `worktree-agent-ab515d010429a9f7b`, `ab13ff4..3cf78de`: `0d9fc2c` (tests 1 to 4 and 12, first), `91dfce7` (lane T and L28), `1c5bbaa` (tests 5 to 8 and 13), `4cdbaf6` (the index and every picture), `c767979`, `66a561c`, `ec25127`, `21d47d8`, `36df4df`, `3cf78de`.
 - **Re-ran:** Bun 1.4.4, Playwright 1.64.1, macOS arm64, 2026-12-05, with other agents' browser runs on the same machine (one held port 4391, so mine moved to 4517 and 4518; never 4173). The site rebuilt in the worktree (`bun run build`, exit 0, 12 s); `git status` clean after it, so `build:tokens`, `build:registry` and the markdown twins regenerate byte-equal. Nothing in the repository was written but this file.
@@ -102,4 +102,79 @@ Does not land yet (land with fixes): Medium 1 (the notes' base LCP figures are t
 
 ## Disposition
 
-Waits on the builder's answers.
+The builder answered every finding in the specification's "Review response, 2026-12-05" (`d7b7c04..162a2ae`), and the design lead made the checkpoint. Each is re-checked below.
+
+## Re-check, 2026-12-05
+
+- **Reviewed:** `7002b09..162a2ae`: the merge of `release/0.13.0` at `a8a3d52` (`d7b7c04`), `72d64e6` (the contrast file's form), `5ce1552` (L28), `02038bd` and `924375c` (crops, the site's fixes, test 8), `1e76c04` (the patches' ground), `2f7eaff`, `bfd25fa`, and `162a2ae` (the Review response, the checkpoint, the gate). `fb3e365`, the visual review's re-check, came after; it touches only its own file.
+- **Re-ran,** on `162a2ae`, with other agents' runs on the machine (ports 4517 and up):
+  - `bun run build` → exit 0; `git status` clean after it.
+  - `bun run check` → 2,482 files, **0 errors, 0 warnings**. `bun run lint` → clean. `bun scripts/lint-literals.ts` → **0 literals, 2 allowances** (L24, L27). Every item file passes the new L28.
+  - `bun test ./tests/unit` → **2,431 pass, 0 fail**, 79 files. No file timed out.
+  - `bun scripts/site/release-check.ts --before-ci` → **exit 0**, the four CI-only checks skipped.
+  - `031a`'s tests in all six projects (`index-cards`, `sunken-pairs`; 912 tests, 4.0 min) → **910 passed, 0 failed, 2 skipped** (test 8's forced half in WebKit).
+  - `bun run test:smoke` after the build → **148 pass, 10 fail of 158**. Nine are the base's known failures: `022bi`'s seven (`code-add` 9 in both apps, `compositions-add` 6 in both apps, `site-add`'s three) and `registry-add` 4 in both apps, which `022bg` fixes on release. The tenth, `dev-loop`'s "a token change rewrites src/app.css and kuiper-theme.json within 10 s", read `kuiper-theme.json` in its temporary copy while the copy was being rewritten (ENOENT). Run alone it gives **2 pass, 0 fail**, and it passed in the trial merge's full run. So it is a race under load, not `031a`'s.
+  - **The trial merge** of `release/0.13.0` at `1a061c6` (`022bg`, `019f` landing B) in a scratch clone. Three files conflict, all ledgers or logs:
+    - `context/research/benchmark-scorecard.md`: two run-log rows on one line; both rows kept, `019f`'s first.
+    - `scripts/cost/report.json` and `src/lib/site/thumbnails/manifest.json`: the branch's copies taken, then regenerated. `019f`'s `error-summary` change stales four items' pictures (`error-summary`, `settings`, `sign-in`, `sign-up`). `bun scripts/site/thumbnails.ts` with those four → 8 images whose bytes did not change; only their manifest hashes moved. `bun run cost --sizes-only` → 4 items' sizes refreshed.
+    - Then `bun run build` exit 0, `git status` clean.
+    - `bun run check` → 2,484 files, **0 errors, 0 warnings**.
+    - `bun test ./tests/unit` → **2,469 pass, 1 fail**. The one: `thumbnails.test.ts` "font-geist's data.server.ts stales font-geist alone", timed out at 5 s. That file alone with `--timeout 30000` → **13 pass, 0 fail**.
+    - `bun run test:smoke` → **151 pass, 7 fail**: exactly `022bi`'s seven. No L28 violation appears in `compositions-add`'s lint output.
+    - The landing's own merge will meet the same three conflicts. Regenerate the two ledgers this way, never hand-merge them.
+  - **L28, probed** (`lintText` on a block file, 17 cases; EXECUTED). Each of these passes:
+    - the role's pattern: a badge on a `surface-plain bg-card` element inside a well;
+    - a badge in a `Card` inside a well.
+
+    Each of these fails, as it should:
+    - a badge directly in a well beside a card;
+    - text after a card, still in the well;
+    - a well nested inside a card inside a well;
+    - a badge inside `{#if a > b}`;
+    - a well element that carries `surface-plain` too;
+    - `class:surface-plain={true}`, which the rule does not read as a card. That is strict, and it errs safe;
+    - an arrow or a quoted `>` before the class;
+    - `var(--destructive)` in a well;
+    - `var(--sunken)` in a style block, a `.svelte` script or a comment. The comment hit is a false positive, but none exists today.
+
+    R1 is the one gap.
+
+### The first round's findings
+
+1. **Medium 1, the base LCP figures** — **closed.** "The gate" now carries this review's back-to-back figures, with the cause named. The design lead ruled that no new measurement is needed. I agree: nothing in this round changes the index's markup weight, except `md:content-start` and the 390 box's `border-border`.
+2. **Medium 2, L28 against the role's own words** — **closed.** A well's region now ends at a nested element carrying `surface-plain`, and at a `Card` (`scripts/lint-literals.ts:587-626`). `well-card.svelte` must pass, and it does. A restricted item placed directly in a well still fails. Ruling 13 records the change to decision 1a's words. R1 is a gap this opens.
+3. **Medium 3, the checkpoint** — **closed.** The design lead's checkpoint is recorded:
+   - `ink-sunken` stays `#0B0A07`;
+   - the 390 row box keeps `border-border`;
+   - rulings 1 to 12 stand, ruling 8 among them.
+
+   Test 8 now allows exactly one translucent border, the 390 box's hairline, and reads it as `--border` resolved. `031b`'s solid line retires that allowance. That is honest, and it is bounded.
+4. **Low 4, L28's missing forms** — **closed.** Each form I listed now fails, with a fixture. The tags are read by a scanner that skips `{…}` and quotes, and that blanks `<script>` and `<style>` first.
+5. **Low 5, the contrast file's form** — **closed.** Against `ab13ff4`, the diff is now additions only: 128 lines added, 2 changed for a trailing comma.
+6. **Low 6, the two records** — **closed**, in the words given.
+7. **Low 7, test 8's 12 tiles** — **closed.** Test 8 now reads all 82 tiles, at rest and with each tile hovered, at both widths. Its forced-colours half also reads every tile and every row box.
+
+### The crop rules and the patches
+
+These are read from the code. The pictures themselves are the visual review's.
+
+- **What the code does.** `fitClip` (`scripts/site/thumbnails.ts`):
+  - It starts every crop at the content's left edge.
+  - It steps the right and bottom edges back past a word or a small control, by at most a quarter of the crop. `crops.json` records trims of at most 0.249 and 0.229.
+  - It hides any word still cut, under a patch. A patch is the word's ground, composited from its translucent layers, laid over the page in page coordinates. `1e76c04` fixes the patch's colour on glass.
+  - It records each crop in `crops.json`: 164 entries, 0 with a cut word, 34 with hidden words.
+- **What the tests prove.** `thumbnails.test.ts` reads `crops.json`. So "no picture cuts a word" is the script's own measurement, not an independent read of the pixels.
+- **What I see from the code.** In a wrapped paragraph, patches can end each line at a different word. The visual re-check reads that as made-up sentences (its new major). No test reads it.
+- **What else stays clean.** No colour literal reaches an item file. The patch's white fallback applies only when `body` has no ground, which never happens on the site. The two new `THUMB_STATE` shapes, `open.width` and `page`, are typed.
+
+### New findings
+
+R1. **Low. L28 ends a well's region at any `surface-plain`, but `surface-plain` paints no ground** (`scripts/lint-literals.ts:587-589`, `:609-611`; `src/app.css:1046-1054`). `surface-plain` only restores the role variables. A `<div class="surface-plain">` with no fill, or with `bg-transparent`, inside a well therefore leaves its contents on `sunken`, and L28 passes them.
+   - Failure (EXECUTED): `<div class="surface-sunken"><div class="surface-plain"><Badge>x</Badge><p class="text-destructive">e</p></div></div>` → no L28 violation; the same with `surface-plain bg-transparent` around an `<Input />` → none.
+   - A second gap: `carries` matches `surface-plain` in any attribute's value. So `title="surface-plain"` also ends the region.
+   - Test 13 still catches any such state an example renders. The gap traces to the fix text of this review's Medium 2, which named the element alone.
+   - Fix: count a `surface-plain` element as a card only when it also carries an opaque ground on which the restricted pairs pass: `bg-card`, `bg-background` or `bg-popover`, with no `/alpha`. Read the token from the `class` attribute only, or from `class:` directives. Add two fixtures that must fail: `surface-plain` alone, and `surface-plain bg-transparent`.
+
+### Verdict, as it stands
+
+From this review's side, it lands. The first round's seven findings are closed. The gates pass: check, lint, the literal lint, unit, the release check and `031a`'s tests in six projects. The smoke suite shows only the base's known failures, and the trial merge at `1a061c6` shows exactly `022bi`'s seven. R1 is a Low, given with its fix text. The landing still waits on the visual review's re-check (`fb3e365`), whose blocker stops it on its own. The blocker is the Tokens role table collapsing under `CopyName`'s `nowrap`.
