@@ -1,0 +1,54 @@
+# 022bf's fixture crops and caption texts, made 2026-12-05 by the design lead, EXECUTED on an M1 Pro, macOS 26.5.2.
+# Source: push run 47485634546 (r15, on 802bb14) and push run 47527873694 (r16, on ab13ff4), their video-voiceover-* artifacts,
+# fetched with `gh run download` into a scratch folder outside the repository. The artifacts expire on 2026-12-19.
+# Band: x 110-690, y 600-690 of the 1024x768 clip, grey (the memo's timeline.py and 022ak's panel.py).
+# Reader: the memo's ocr.m (Vision, accurate, en-US, language correction off), compiled here with the system's clang.
+# Toolchain here: VNRecognizeTextRequest supported revisions 1,2,3; default 3; current 3 (rev.m). So the memo's readings were revision 3.
+#   Apple clang version 17.0.0 (clang-1700.6.4.2); SDK 26.2.
+
+## crops/: 17 band crops, by cut.py. One frame each, in the 'after' window of the named attempt (r15 r0, the first attempt).
+# name	seconds from the window's start	seconds in the clip	OCR text (lines joined by " / ")
+composer-wk-r0-clip-start	-	0.200	(no text; the panel is empty before VoiceOver speaks)
+composer-wk-r0-opening	-0.20	20.644	X Estimate pi
+composer-wk-r0-message	0.45	21.294	X Message Enter to send. Shift Enter for a new line., text / centry area
+composer-wk-r0-stopped	5.60	26.444	X Stopped
+composer-wk-r0-hint-cut	7.20	28.044	Xactions available, You are currently on a text area. To / Show Writing Tools, press Control-Option-Command- / Space first to bring up the action menu. Press Control-
+p2-chr-r0-opening	-0.20	26.601	* You are currently on a main, inside of web content.
+p2-chr-r0-page-12-name	0.85	27.651	X Page 12, current page, button, list 6 items
+p2-chr-r0-status	4.15	30.951	X Page 12 of 12
+p3-wk-r0-opening	-0.20	20.517	* You are currently on a main, inside of web content.
+p3-wk-r0-next-page	0.20	20.917	x Next page, button, Run pages, navigation
+p3-wk-r0-previous-page	0.50	21.217	X Previous page, button
+s8-wk-r0-route	0.62	23.619	X Route
+s8-wk-r0-toast	1.05	24.049	X Success: Project created.
+es-chr-r0-opening	-0.20	28.145	X You are currently on a button. To click this button, press / Control-Option-Space.
+es-chr-r0-problem-a	0.62	28.965	X There is a problern, and 1 more item, group
+es-chr-r0-problem-b	0.90	29.245	X There is a problem, and 1 more item, group
+es-chr-r0-long	3.30	31.645	X There is a problem Enter a project name Enter a project / name Enter the owner's email address Enter the owner's / email address Choose who can see the project Choose
+
+# Clip folders (in video-voiceover-<browser>-<shard>/):
+#   composer: video-voiceover-webkit-1/composer.sr.ts-Stop-from-t-35904-area-and-its-name-is-spoken-webkit
+#   p2: video-voiceover-chromium-3/pagination.sr.ts-P2-the-en-38eb7--to-Page-12-which-is-spoken-chromium
+#   p3: video-voiceover-webkit-3/pagination.sr.ts-P3-the-en-6a3a6-evious-page-which-is-spoken-webkit
+#   s8: video-voiceover-webkit-5/toast.sr.ts-S8-after-the-t-5e34b-itle-comes-before-the-toast-webkit
+#   es: video-voiceover-chromium-2/error-summary.sr.ts-the-in-8da53--twice-in-a-row-none-before-chromium
+
+## Pixels, by diff.py: pixels differing by more than 40 grey levels between two crops; each crop's ink (pixels more than 40 levels from its median).
+differ	es-chr-r0-problem-a	es-chr-r0-problem-b	1127
+differ	composer-wk-r0-opening	composer-wk-r0-message	5315
+differ	composer-wk-r0-clip-start	s8-wk-r0-route	1068
+ink	es-chr-r0-problem-a	3434
+ink	es-chr-r0-problem-b	3188
+ink	composer-wk-r0-opening	1008
+ink	composer-wk-r0-message	5282
+ink	composer-wk-r0-clip-start	0
+ink	s8-wk-r0-route	576
+# So: the misread "problern" and the well-read "problem" are two different frames (1127 pixels), not one frame read twice.
+# The empty panel has no ink; the shortest caption here ("Route") has 576, well above the 150 threshold.
+
+## captions.tsv: every caption of both runs' kept clips (chart.sr.ts excluded, as the memo's all.sh does), by allcaps.py then ocr.m.
+# Columns: run, clip folder, window, seconds from the window's start ("prev": before it, the lead-in), OCR text.
+# 810 captions in 113 attempts: r15 546, r16 264. (The memo counted 748 in 104 attempts, matching attempts to the blob report;
+# this reads every clip folder whole.)
+# Cost here: band decoding 62 s wall for both runs (about 0.5 s an attempt); OCR 46.5 s wall for 810 captions (0.057 s a caption).
+# Misreads: 12 captions read "problern" where 54 read "problem". "entry" read "centry" in the composer crop above (the memo saw "tentry").
