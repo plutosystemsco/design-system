@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>022be probe: the labelled spinner, inserted with its label</title>
+<!--
+  022be probe page spinner-insert.html.
+  Question: is a labelled spinner's label spoken when the spinner appears
+  with it, as the item renders it? Kuiper's Spinner renders role="status"
+  and its label together, inside {#if label}, so a spinner that appears
+  with its label inserts a new region with its text already in it.
+  Chromium then posts a live region's creation, not its change, and
+  whether readers speak a region's first content is a known weak point.
+  022ak's spinner-label page asked only for a label written into a region
+  already in the page; this is the item's own path.
+  Rows: 21 (spinner, VO chr), and every pair, since an app shows its
+  spinner this way.
+  From: ../2026-12-05-the-022ak-probe-run.md, sections 3.2 and 6 item 3;
+  ../2026-12-04-chromiums-part-in-voiceover-with-chrome.md, section 2.8.
+  Modes:
+    ?different  022ak's ?different, the calibration (read in all four
+                pairs, 3 of 3): the spinner is in the page at load,
+                labelled "Loading runs"; the probe empties the label
+                outside any window and writes "Loading builds" as the
+                window's action
+    ?insert     no spinner at load; the window's action calls
+                window.probeInsert(), which builds the labelled spinner,
+                its label "Loading builds" already in it, and inserts it
+                in one append
+  A MutationObserver logs, on window.probeInserted, each region's text as
+  it is inserted, and any later change inside the spinner's host, for the
+  probe's DOM facts.
+  Bare HTML, no framework, no Kuiper code: the item's structure, not its source.
+-->
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 2rem; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border-width: 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Spinner</h1>
+  <p id="host"></p>
+</main>
+<script>
+  const insert = new URLSearchParams(location.search).has("insert");
+  const host = document.getElementById("host");
+  /** Kuiper's labelled spinner, as it renders: the region and its label together. */
+  const spinner = (label) => {
+    const root = document.createElement("span");
+    root.setAttribute("data-slot", "spinner");
+    root.setAttribute("role", "status");
+    root.style.cssText = "display:inline-flex;align-items:center";
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("width", "16");
+    svg.setAttribute("height", "16");
+    const text = document.createElement("span");
+    text.id = "l";
+    text.className = "sr-only";
+    text.textContent = label;
+    root.append(svg, text);
+    return root;
+  };
+  if (!insert) host.append(spinner("Loading runs"));
+  // Observed from here on, so only the window's insertion is logged: each
+  // region inserted, by its text, and any later change inside the host, so
+  // a region inserted empty and then labelled does not pass as one append.
+  window.probeInserted = [];
+  new MutationObserver((records) => {
+    for (const r of records) {
+      const added = [...r.addedNodes].filter(
+        (n) => n instanceof Element && n.getAttribute("role") === "status",
+      );
+      if (added.length)
+        for (const n of added) window.probeInserted.push(n.textContent);
+      else window.probeInserted.push("changed after insertion");
+    }
+  }).observe(host, { childList: true, subtree: true, characterData: true });
+  window.probeInsert = () => host.append(spinner("Loading builds"));
+  document.body.setAttribute("data-mode", insert ? "insert" : "different");
+  document.body.setAttribute("data-view-ready", "");
+</script>
+</body>
+</html>
