@@ -1,0 +1,184 @@
+#### Run 11, 47469706983, on 164dc72: each reader shard's closing counts, failed and flaky tests (summary.py)
+## nvda (chromium, 1) {'passed': 32}
+## nvda (chromium, 2) {'failed': 1, 'passed': 25}
+    failed | [chromium] › tests\sr\pagination.sr.ts:71:1 › P3 the end, narrow: Next onto the last page moves focus to Previous page, which is spoken
+## nvda (chromium, 3) {'flaky': 1, 'passed': 28}
+    flaky | [chromium] › tests\sr\spinner.sr.ts:31:1 › a labelled spinner's status region speaks its label when it changes, and not before
+## nvda (firefox, 1) {'failed': 2, 'passed': 30}
+    failed | [firefox] › tests\sr\error-summary.sr.ts:45:1 › the insertion: the title and every message spoken whole, none twice in a row, none before
+    failed | [firefox] › tests\sr\error-summary.sr.ts:57:1 › the second submit, unchanged: spoken whole again, none twice in a row
+## nvda (firefox, 2) {'failed': 1, 'passed': 25}
+    failed | [firefox] › tests\sr\settings.sr.ts:42:1 › a save with an empty name: the summary's title and message spoken whole, none twice in a row
+## nvda (firefox, 3) {'failed': 3, 'passed': 26}
+    failed | [firefox] › tests\sr\sign-in.sr.ts:21:1 › an empty submit: the summary's title and messages spoken whole, none twice in a row
+    failed | [firefox] › tests\sr\sign-up.sr.ts:28:1 › an empty submit: the summary's title and messages spoken whole, none twice in a row
+    failed | [firefox] › tests\sr\tooltip.sr.ts:27:1 › focusing the trigger speaks its name and the tooltip's text, each whole
+## voiceover (chromium, 1) {'failed': 2, 'passed': 17}
+    failed | [chromium] › tests/sr/app-shell.sr.ts:36:1 › the skip link moves focus to main, and its heading is spoken
+    failed | [chromium] › tests/sr/composer.sr.ts:32:1 › Stop from the button moves focus to the textarea, and its name is spoken
+## voiceover (chromium, 2) {'failed': 4, 'passed': 13}
+    failed | [chromium] › tests/sr/error-summary.sr.ts:45:1 › the insertion: the title and every message spoken whole, none twice in a row, none before
+    failed | [chromium] › tests/sr/error-summary.sr.ts:57:1 › the second submit, unchanged: spoken whole again, none twice in a row
+    failed | [chromium] › tests/sr/marketing-bar.sr.ts:41:1 › the skip link moves focus to main, and its heading is spoken
+    failed | [chromium] › tests/sr/page-states.sr.ts:12:1 › the loading state's status says Loading projects
+## voiceover (chromium, 3) {'failed': 2, 'flaky': 1, 'passed': 16}
+    failed | [chromium] › tests/sr/search-field.sr.ts:38:1 › S2 the count again: one more letter with the same count is spoken again
+    failed | [chromium] › tests/sr/settings.sr.ts:42:1 › a save with an empty name: the summary's title and message spoken whole, none twice in a row
+    flaky | [chromium] › tests/sr/pagination.sr.ts:46:1 › P2 the end: Next onto the last page moves focus to Page 12, which is spoken
+## voiceover (chromium, 4) {'failed': 3, 'passed': 13}
+    failed | [chromium] › tests/sr/sign-in.sr.ts:21:1 › an empty submit: the summary's title and messages spoken whole, none twice in a row
+    failed | [chromium] › tests/sr/sign-up.sr.ts:28:1 › an empty submit: the summary's title and messages spoken whole, none twice in a row
+    failed | [chromium] › tests/sr/spinner.sr.ts:31:1 › a labelled spinner's status region speaks its label when it changes, and not before
+## voiceover (chromium, 5) {'failed': 3, 'passed': 13}
+    failed | [chromium] › tests/sr/toast.sr.ts:75:1 › S4 repeat: Save twice, 3 s apart, is spoken twice ─────
+    failed | [chromium] › tests/sr/toast.sr.ts:163:1 › S8 after the title: the next page's title comes before the toast
+    failed | [chromium] › tests/sr/toast.sr.ts:197:1 › S10 both channels: the error and the success are each spoken whole
+## voiceover (webkit, 1) {'failed': 3, 'flaky': 1, 'passed': 15}
+    failed | [webkit] › tests/sr/app-shell.sr.ts:36:1 › the skip link moves focus to main, and its heading is spoken
+    failed | [webkit] › tests/sr/chart.sr.ts:45:1 › from before the figure, its name, the table's caption and first header in order; no tooltip text
+    failed | [webkit] › tests/sr/composer.sr.ts:32:1 › Stop from the button moves focus to the textarea, and its name is spoken
+    flaky | [webkit] › tests/sr/dialog.sr.ts:27:1 › opening speaks the dialog's title ──────────────────────
+## voiceover (webkit, 2) {'failed': 2, 'passed': 15}
+    failed | [webkit] › tests/sr/marketing-bar.sr.ts:41:1 › the skip link moves focus to main, and its heading is spoken
+    failed | [webkit] › tests/sr/page-states.sr.ts:12:1 › the loading state's status says Loading projects ──
+## voiceover (webkit, 3) {'failed': 1, 'flaky': 1, 'passed': 17}
+    failed | [webkit] › tests/sr/pagination.sr.ts:46:1 › P2 the end: Next onto the last page moves focus to Page 12, which is spoken
+    flaky | [webkit] › tests/sr/search-field.sr.ts:50:1 › S3 Clear: focus returns to the input, whose name is spoken
+## voiceover (webkit, 4) {'passed': 16}
+## voiceover (webkit, 5) {'failed': 2, 'passed': 14}
+    failed | [webkit] › tests/sr/toast.sr.ts:163:1 › S8 after the title: the next page's title comes before the toast
+    failed | [webkit] › tests/sr/toast.sr.ts:197:1 › S10 both channels: the error and the success are each spoken whole
+
+#### Run 12, 47474209246, on f52ac09: each reader shard's closing counts, failed and flaky tests (summary.py)
+## nvda (chromium, 1) {'passed': 32}
+## nvda (chromium, 2) {'failed': 1, 'passed': 25}
+    failed | [chromium] › tests\sr\pagination.sr.ts:71:1 › P3 the end, narrow: Next onto the last page moves focus to Previous page, which is spoken
+## nvda (chromium, 3) {'passed': 29}
+## nvda (firefox, 1) {'failed': 2, 'passed': 30}
+    failed | [firefox] › tests\sr\error-summary.sr.ts:45:1 › the insertion: the title and every message spoken whole, none twice in a row, none before
+    failed | [firefox] › tests\sr\error-summary.sr.ts:57:1 › the second submit, unchanged: spoken whole again, none twice in a row
+## nvda (firefox, 2) {'failed': 1, 'passed': 25}
+    failed | [firefox] › tests\sr\settings.sr.ts:42:1 › a save with an empty name: the summary's title and message spoken whole, none twice in a row
+## nvda (firefox, 3) {'failed': 3, 'passed': 26}
+    failed | [firefox] › tests\sr\sign-in.sr.ts:21:1 › an empty submit: the summary's title and messages spoken whole, none twice in a row
+    failed | [firefox] › tests\sr\sign-up.sr.ts:28:1 › an empty submit: the summary's title and messages spoken whole, none twice in a row
+    failed | [firefox] › tests\sr\tooltip.sr.ts:27:1 › focusing the trigger speaks its name and the tooltip's text, each whole
+## voiceover (chromium, 1) {'failed': 2, 'passed': 17}
+    failed | [chromium] › tests/sr/app-shell.sr.ts:36:1 › the skip link moves focus to main, and its heading is spoken
+    failed | [chromium] › tests/sr/composer.sr.ts:32:1 › Stop from the button moves focus to the textarea, and its name is spoken
+## voiceover (chromium, 2) {'failed': 5, 'passed': 12}
+    failed | [chromium] › tests/sr/dropdown-menu.sr.ts:72:1 › Escape in the sub-menu speaks its parent item, which has focus
+    failed | [chromium] › tests/sr/error-summary.sr.ts:45:1 › the insertion: the title and every message spoken whole, none twice in a row, none before
+    failed | [chromium] › tests/sr/error-summary.sr.ts:57:1 › the second submit, unchanged: spoken whole again, none twice in a row
+    failed | [chromium] › tests/sr/marketing-bar.sr.ts:41:1 › the skip link moves focus to main, and its heading is spoken
+    failed | [chromium] › tests/sr/page-states.sr.ts:12:1 › the loading state's status says Loading projects
+## voiceover (chromium, 3) {'failed': 2, 'flaky': 1, 'passed': 16}
+    failed | [chromium] › tests/sr/search-field.sr.ts:38:1 › S2 the count again: one more letter with the same count is spoken again
+    failed | [chromium] › tests/sr/settings.sr.ts:42:1 › a save with an empty name: the summary's title and message spoken whole, none twice in a row
+    flaky | [chromium] › tests/sr/pagination.sr.ts:71:1 › P3 the end, narrow: Next onto the last page moves focus to Previous page, which is spoken
+## voiceover (chromium, 4) {'failed': 3, 'flaky': 1, 'passed': 12}
+    failed | [chromium] › tests/sr/sign-in.sr.ts:21:1 › an empty submit: the summary's title and messages spoken whole, none twice in a row
+    failed | [chromium] › tests/sr/sign-up.sr.ts:28:1 › an empty submit: the summary's title and messages spoken whole, none twice in a row
+    failed | [chromium] › tests/sr/spinner.sr.ts:31:1 › a labelled spinner's status region speaks its label when it changes, and not before
+    flaky | [chromium] › tests/sr/sidebar.sr.ts:38:1 › at 360 px, opening the sheet speaks its title ───────
+## voiceover (chromium, 5) {'failed': 3, 'passed': 13}
+    failed | [chromium] › tests/sr/toast.sr.ts:75:1 › S4 repeat: Save twice, 3 s apart, is spoken twice ─────
+    failed | [chromium] › tests/sr/toast.sr.ts:163:1 › S8 after the title: the next page's title comes before the toast
+    failed | [chromium] › tests/sr/toast.sr.ts:197:1 › S10 both channels: the error and the success are each spoken whole
+## voiceover (webkit, 1) {'failed': 3, 'passed': 16}
+    failed | [webkit] › tests/sr/app-shell.sr.ts:36:1 › the skip link moves focus to main, and its heading is spoken
+    failed | [webkit] › tests/sr/chart.sr.ts:45:1 › from before the figure, its name, the table's caption and first header in order; no tooltip text
+    failed | [webkit] › tests/sr/composer.sr.ts:32:1 › Stop from the button moves focus to the textarea, and its name is spoken
+## voiceover (webkit, 2) {'failed': 3, 'passed': 14}
+    failed | [webkit] › tests/sr/dropdown-menu.sr.ts:72:1 › Escape in the sub-menu speaks its parent item, which has focus
+    failed | [webkit] › tests/sr/marketing-bar.sr.ts:41:1 › the skip link moves focus to main, and its heading is spoken
+    failed | [webkit] › tests/sr/page-states.sr.ts:12:1 › the loading state's status says Loading projects ──
+## voiceover (webkit, 3) {'failed': 2, 'passed': 17}
+    failed | [webkit] › tests/sr/pagination.sr.ts:46:1 › P2 the end: Next onto the last page moves focus to Page 12, which is spoken
+    failed | [webkit] › tests/sr/search-field.sr.ts:50:1 › S3 Clear: focus returns to the input, whose name is spoken
+## voiceover (webkit, 4) {'passed': 16}
+## voiceover (webkit, 5) {'failed': 2, 'passed': 14}
+    failed | [webkit] › tests/sr/toast.sr.ts:163:1 › S8 after the title: the next page's title comes before the toast
+    failed | [webkit] › tests/sr/toast.sr.ts:197:1 › S10 both channels: the error and the success are each spoken whole
+
+#### Probe run, 47479479248, on f52ac09: each reader shard's closing counts, failed and flaky tests (summary.py)
+## nvda (chromium, 1) {'passed': 27}
+## nvda (chromium, 2) {'passed': 27}
+## nvda (chromium, 3) {'passed': 27}
+## nvda (firefox, 1) {'passed': 27}
+## nvda (firefox, 2) {'passed': 27}
+## nvda (firefox, 3) {'passed': 27}
+## voiceover (chromium, 1) {'passed': 17}
+## voiceover (chromium, 2) {'passed': 16}
+## voiceover (chromium, 3) {'passed': 16}
+## voiceover (chromium, 4) {'passed': 16}
+## voiceover (chromium, 5) {'passed': 16}
+## voiceover (webkit, 1) {'failed': 1, 'passed': 16}
+    failed | [webkit] › tests/sr/probe-019f.probe.ts:169:3 › K1 b-box: the insertion, then the walk ─────────
+## voiceover (webkit, 2) {'passed': 16}
+## voiceover (webkit, 3) {'passed': 16}
+## voiceover (webkit, 4) {'passed': 16}
+## voiceover (webkit, 5) {'passed': 16}
+
+#### "Escape in the sub-menu" (dropdown-menu.sr.ts:72): the parent window and VoiceOver's item text
+# From each shard's blob report (blob.py). Run 11 is before 022al; run 12 carries it.
+## run 11, VO chr 2
+  attempt 0
+    parent               Invite users expanded submenu (7 of 9) | You are currently on a submenu. To choose this menu item, press Control-Option-Space. To close this menu, press Escape.
+    parent: item text    Invite users expanded submenu | Invite users expanded submenu
+    sub-menu             You are currently on a submenu. To choose this menu item, press Control-Option-Space. To close this menu, press Escape.
+    sub-menu: item text  Invite users expanded submenu | Invite users expanded submenu
+    escape               Invite users collapsed submenu (7 of 9)
+  attempt 0 ended passed
+## run 11, VO wk 2
+  attempt 0
+    parent               Invite users expanded submenu (7 of 9). You are currently on a submenu. To choose this menu item, press Control-Option-Space. To close this menu, press Escape.
+    parent: item text    Invite users expanded submenu | Invite users expanded submenu
+    sub-menu             You are currently on a submenu. To choose this menu item, press Control-Option-Space. To close this menu, press Escape.
+    sub-menu: item text  Invite users expanded submenu | Invite users expanded submenu
+    escape               Invite users collapsed submenu (7 of 9)
+  attempt 0 ended passed
+## run 12, VO chr 2
+  attempt 0
+    parent               Sign out menu item (9 of 9) menu. You are currently on a menu item. To choose this menu item, press Control-Option-Space. To close this menu, press Escape.
+    parent: item text    Sign out menu item | Sign out menu item
+    sub-menu             You are currently on a menu item. To choose this menu item, press Control-Option-Space. To close this menu, press Escape.
+    sub-menu: item text  Sign out menu item | Sign out menu item
+  attempt 1
+    parent               Sign out menu item (9 of 9) menu | You are currently on a menu item. To choose this menu item, press Control-Option-Space. To close this menu, press Escape.
+    parent: item text    Sign out menu item | Sign out menu item
+    sub-menu             You are currently on a menu item. To choose this menu item, press Control-Option-Space. To close this menu, press Escape.
+    sub-menu: item text  Sign out menu item | Sign out menu item
+  attempt 2
+    parent               Sign out menu item (9 of 9) menu. You are currently on a menu item. To choose this menu item, press Control-Option-Space. To close this menu, press Escape.
+    parent: item text    Sign out menu item | Sign out menu item
+    sub-menu             You are currently on a menu item. To choose this menu item, press Control-Option-Space. To close this menu, press Escape.
+    sub-menu: item text  Sign out menu item | Sign out menu item
+  attempt 0 fault X0: the sub-menu did not open within 10 s of ArrowRight; focus before it was on div[data-slot="dropdown-menu-item"] "Sign out", and after the wait on div[data-slot="dropdown-menu-item"] "Sign out"
+  attempt 1 fault X0: the sub-menu did not open within 10 s of ArrowRight; focus before it was on div[data-slot="dropdown-menu-item"] "Sign out", and after the wait on div[data-slot="dropdown-menu-item"] "Sign out"
+  attempt 2 fault X0: the sub-menu did not open within 10 s of ArrowRight; focus before it was on div[data-slot="dropdown-menu-item"] "Sign out", and after the wait on div[data-slot="dropdown-menu-item"] "Sign out"
+  attempt 0 ended failed
+  attempt 1 ended failed
+  attempt 2 ended failed
+## run 12, VO wk 2
+  attempt 0
+    parent               Invite users collapsed submenu (7 of 9)
+    parent: item text    Sign out menu item | Sign out menu item
+    sub-menu             You are currently on a horizontal splitter. To start interacting with the splitter, press Control-Option-Shift-Down Arrow.
+    sub-menu: item text  horizontal splitter | horizontal splitter
+  attempt 1
+    parent               Invite users collapsed submenu (7 of 9)
+    parent: item text    Sign out menu item | Sign out menu item
+    sub-menu             You are currently on a horizontal splitter. To start interacting with the splitter, press Control-Option-Shift-Down Arrow.
+    sub-menu: item text  horizontal splitter | horizontal splitter
+  attempt 2
+    parent               Invite users collapsed submenu (7 of 9)
+    parent: item text    Sign out menu item | Sign out menu item
+    sub-menu             You are currently on a horizontal splitter. To start interacting with the splitter, press Control-Option-Shift-Down Arrow.
+    sub-menu: item text  horizontal splitter | horizontal splitter
+  attempt 0 fault X0: the sub-menu did not open within 10 s of ArrowRight; focus before it was on div[data-slot="dropdown-menu-item"] "Sign out", and after the wait on body[data-slot=""] "Dropdown menu Example Keyboard Account My account Profile Shift Cmd P Billing Cmd B Settings C
+  attempt 1 fault X0: the sub-menu did not open within 10 s of ArrowRight; focus before it was on div[data-slot="dropdown-menu-item"] "Sign out", and after the wait on body[data-slot=""] "Dropdown menu Example Keyboard Account My account Profile Shift Cmd P Billing Cmd B Settings C
+  attempt 2 fault X0: the sub-menu did not open within 10 s of ArrowRight; focus before it was on div[data-slot="dropdown-menu-item"] "Sign out", and after the wait on body[data-slot=""] "Dropdown menu Example Keyboard Account My account Profile Shift Cmd P Billing Cmd B Settings C
+  attempt 0 ended failed
+  attempt 1 ended failed
+  attempt 2 ended failed

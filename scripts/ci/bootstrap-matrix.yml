@@ -24,6 +24,11 @@ on:
         type: choice
         options: [none, "019f"]
         default: none
+      record:
+        description: "Record VoiceOver's attempts: auto (all on a probe run, failed otherwise), off, failed or all"
+        type: choice
+        options: [auto, "off", failed, all]
+        default: auto
 
 permissions:
   contents: read
