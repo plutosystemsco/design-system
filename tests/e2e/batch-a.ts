@@ -6,7 +6,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import type { Locator, Page, TestInfo } from "@playwright/test";
-import { cssVar, hexToRgb } from "./pages.ts";
+import { cssColour, hexToRgb } from "./pages.ts";
 import { scheme } from "./scheme.ts";
 
 /** 027a's items, with their page examples and pair files, in page order. */
@@ -56,7 +56,7 @@ export function rgbToHex(rgb: string): string {
 
 /** A custom property of the page's root, as `#rrggbb`. */
 export async function token(page: Page, name: string): Promise<string> {
-  return rgbToHex(hexToRgb(await cssVar(page, name)));
+  return rgbToHex(hexToRgb(await cssColour(page, name)));
 }
 
 /** `#rrggbb` as its three channels. */

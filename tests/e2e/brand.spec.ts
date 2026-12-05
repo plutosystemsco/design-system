@@ -6,7 +6,7 @@
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "../test.ts";
 import { onlyIn } from "./engines.ts";
-import { hexToRgb, open, componentPath } from "./pages.ts";
+import { cssColour, hexToRgb, open, componentPath } from "./pages.ts";
 
 const THEME = componentPath("kuiper-theme");
 const GLASS = componentPath("liquid-glass");
@@ -17,18 +17,13 @@ const style = (locator: Locator, property: string, pseudo?: string) =>
     [property, pseudo] as const,
   );
 
-/** A custom property as the element computes it, as Chromium's rgb(). */
+/** A colour token as the element resolves it, as Chromium's rgb() (022ar). */
 const varRgb = async (locator: Locator, name: string) =>
-  hexToRgb(await style(locator, name));
+  hexToRgb(await cssColour(locator, name));
 
 /** A root role's value, as rgb(): the theme's own value of the role. */
-const rootRgb = (page: Page, name: string) =>
-  page
-    .evaluate(
-      (n) => getComputedStyle(document.documentElement).getPropertyValue(n),
-      name,
-    )
-    .then(hexToRgb);
+const rootRgb = async (page: Page, name: string) =>
+  hexToRgb(await cssColour(page, name));
 
 test.describe("criterion 8: the poster step", () => {
   for (const [width, size] of [

@@ -3,6 +3,7 @@ import { expect, test } from "../test.ts";
 import { adaptsIn, onlyProjects } from "./engines.ts";
 import { scheme } from "./scheme.ts";
 import {
+  cssColour,
   GROUND,
   open,
   openView,
@@ -152,28 +153,20 @@ test.describe("tokens in the browser", () => {
   }
 
   test("shadow-elevation holds --elevation-line's colour", async ({ page }) => {
-    const [shadow, line] = await page
+    const shadow = await page
       .locator(token("shadow-elevation"))
-      .evaluate((el) => [
-        getComputedStyle(el).boxShadow,
-        getComputedStyle(document.documentElement)
-          .getPropertyValue("--elevation-line")
-          .trim(),
-      ]);
+      .evaluate((el) => getComputedStyle(el).boxShadow);
+    const line = await cssColour(page, "--elevation-line");
     expect(holdsColour(shadow, line), `${shadow} holds ${line}`).toBe(true);
   });
 
   test("bg-scrim computes --scrim's colour with its alpha", async ({
     page,
   }) => {
-    const [background, scrim] = await page
+    const background = await page
       .locator(token("bg-scrim"))
-      .evaluate((el) => [
-        getComputedStyle(el).backgroundColor,
-        getComputedStyle(document.documentElement)
-          .getPropertyValue("--scrim")
-          .trim(),
-      ]);
+      .evaluate((el) => getComputedStyle(el).backgroundColor);
+    const scrim = await cssColour(page, "--scrim");
     expect(holdsColour(background, scrim), `${background} is ${scrim}`).toBe(
       true,
     );
@@ -184,14 +177,10 @@ test.describe("tokens in the browser", () => {
   test("text-code-keyword computes --syntax-violet's colour", async ({
     page,
   }) => {
-    const [colour, primary] = await page
+    const colour = await page
       .locator(token("text-code-keyword"))
-      .evaluate((el) => [
-        getComputedStyle(el).color,
-        getComputedStyle(document.documentElement)
-          .getPropertyValue("--syntax-violet")
-          .trim(),
-      ]);
+      .evaluate((el) => getComputedStyle(el).color);
+    const primary = await cssColour(page, "--syntax-violet");
     expect(holdsColour(colour, primary), `${colour} is ${primary}`).toBe(true);
   });
 
@@ -199,31 +188,23 @@ test.describe("tokens in the browser", () => {
   test("bg-code-active-line computes --syntax-active-line's colour", async ({
     page,
   }) => {
-    const [colour, card] = await page
+    const colour = await page
       .locator(token("bg-code-active-line"))
-      .evaluate((el) => [
-        getComputedStyle(el).backgroundColor,
-        getComputedStyle(document.documentElement)
-          .getPropertyValue("--syntax-active-line")
-          .trim(),
-      ]);
+      .evaluate((el) => getComputedStyle(el).backgroundColor);
+    const card = await cssColour(page, "--syntax-active-line");
     expect(holdsColour(colour, card), `${colour} is ${card}`).toBe(true);
   });
 
   test("scrollbar computes scrollbar-color holding --input and --muted, thin", async ({
     page,
   }) => {
-    const [colour, input, muted] = await page
+    const colour = await page
       .locator(token("scrollbar"))
-      .evaluate((el) => {
-        const root = getComputedStyle(document.documentElement);
-        const s = getComputedStyle(el);
-        return [
-          s.getPropertyValue("scrollbar-color"),
-          root.getPropertyValue("--input").trim(),
-          root.getPropertyValue("--muted").trim(),
-        ];
-      });
+      .evaluate((el) =>
+        getComputedStyle(el).getPropertyValue("scrollbar-color"),
+      );
+    const input = await cssColour(page, "--input");
+    const muted = await cssColour(page, "--muted");
     // 022: Playwright's Firefox computes every scrollbar-width as none.
     adaptsIn(
       "firefox",
@@ -253,17 +234,12 @@ test.describe("the vertical groove", () => {
     const inset = page
       .getByTestId("shell-main")
       .locator('[data-slot="sidebar-inset"]');
-    const [width, colour, shadow, line, light] = await inset.evaluate((el) => {
+    const [width, colour, shadow] = await inset.evaluate((el) => {
       const s = getComputedStyle(el);
-      const root = getComputedStyle(document.documentElement);
-      return [
-        s.borderInlineStartWidth,
-        s.borderInlineStartColor,
-        s.boxShadow,
-        root.getPropertyValue("--groove-line").trim(),
-        root.getPropertyValue("--groove-light").trim(),
-      ];
+      return [s.borderInlineStartWidth, s.borderInlineStartColor, s.boxShadow];
     });
+    const line = await cssColour(page, "--groove-line");
+    const light = await cssColour(page, "--groove-light");
     expect(width).toBe("1px");
     expect(holdsColour(colour, line), `${colour} is ${line}`).toBe(true);
     expect(shadow).toMatch(/\binset\b/);

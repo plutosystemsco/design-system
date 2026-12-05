@@ -6,6 +6,7 @@ import {
   BAR_STOPS,
   BLOCKS,
   COMPONENTS_STOPS,
+  cssColour,
   HOME_STOPS,
   hexToRgb,
   open,
@@ -50,12 +51,12 @@ async function expectRingOutline(
   colour: string,
   drawnBy?: string,
 ): Promise<void> {
-  const outline = await page.evaluate(async (selector) => {
+  const read = await page.evaluateHandle(async (selector) => {
     const focused = document.activeElement as HTMLElement;
     const el = (
       selector ? focused.closest(selector) : focused
     ) as HTMLElement | null;
-    if (!el) return ["no element drawing the ring"];
+    if (!el) return { outline: ["no element drawing the ring"], ground: null };
     // Only 001's theme toggle fades its outline in; every item's focus is instant.
     if (el.matches("button[aria-pressed]"))
       await Promise.all(el.getAnimations().map((a) => a.finished));
@@ -86,28 +87,28 @@ async function expectRingOutline(
       !opaque(getComputedStyle(ground).backgroundColor)
     )
       ground = ground.parentElement?.closest(GROUND) ?? null;
-    return [
-      style.outlineStyle,
-      style.outlineWidth,
-      style.outlineColor,
-      ground
-        ? getComputedStyle(ground).getPropertyValue("--ring").trim()
-        : null,
-    ];
+    return {
+      outline: [style.outlineStyle, style.outlineWidth, style.outlineColor],
+      ground,
+    };
   }, drawnBy);
-  const [style, width, outlineColour, ownRing] = outline;
+  const outline = (await (
+    await read.getProperty("outline")
+  ).jsonValue()) as string[];
+  // 022ar: the ground's ring, resolved on the ground, in its own scheme.
+  const ground = (await read.getProperty("ground")).asElement();
+  const ownRing = ground ? hexToRgb(await cssColour(ground, "--ring")) : null;
+  await read.dispose();
+  const [style, width, outlineColour] = outline;
   expect([style, width, outlineColour]).toEqual([
     "solid",
     "2px",
-    ownRing ? hexToRgb(ownRing) : colour,
+    ownRing ?? colour,
   ]);
 }
 
 async function ring(page: Page): Promise<string> {
-  const hex = await page.evaluate(() =>
-    getComputedStyle(document.documentElement).getPropertyValue("--ring"),
-  );
-  return hexToRgb(hex);
+  return hexToRgb(await cssColour(page, "--ring"));
 }
 
 // The 012 change review's finding 2: the helper reads the expected ring
