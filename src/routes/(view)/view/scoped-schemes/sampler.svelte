@@ -64,9 +64,7 @@
   </div>
   <div data-s="ink" class="{ink} grid gap-1 p-2">
     <p data-s="ink-text">On ink</p>
-    <div data-s="ink-dark" {...scope("dark", way, "p-1")}>
-      Dark inside ink
-    </div>
+    <div data-s="ink-dark" {...scope("dark", way, "p-1")}>Dark inside ink</div>
     <div data-s="ink-light" {...scope("light", way, "p-1")}>
       Light inside ink
     </div>

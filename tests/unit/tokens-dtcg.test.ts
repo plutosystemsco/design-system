@@ -569,9 +569,7 @@ describe("029 T8: the tints are tokens", () => {
     const dark = read(SCHEME_FILE("dark")).role as Record<string, Json>;
     expect(light["destructive-tint"].$value).toBe("{primitive.red-tint}");
     expect(light["success-tint"].$value).toBe("{primitive.green-tint}");
-    expect(dark["destructive-tint"].$value).toBe(
-      "{primitive.red-tint-lifted}",
-    );
+    expect(dark["destructive-tint"].$value).toBe("{primitive.red-tint-lifted}");
     expect(dark["success-tint"].$value).toBe("{primitive.green-tint-lifted}");
     for (const role of ["destructive-tint", "success-tint"]) {
       expect(light[role].$description).toBeTruthy();

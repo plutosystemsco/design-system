@@ -31,7 +31,12 @@ describe("021 T7: the lowering returns today's object", () => {
       themes: Record<string, Record<string, string>>;
       contrast: { text: string[][] };
     };
-    for (const p of ["red-tint", "green-tint", "red-tint-lifted", "green-tint-lifted"])
+    for (const p of [
+      "red-tint",
+      "green-tint",
+      "red-tint-lifted",
+      "green-tint-lifted",
+    ])
       delete t.primitives[p];
     for (const scheme of Object.values(t.themes))
       for (const r of ["destructive-tint", "success-tint"]) delete scheme[r];
@@ -66,8 +71,11 @@ describe("021 T7: the lowering returns today's object", () => {
       roles: Record<string, string>;
       code: Record<string, string>;
     };
-    const { "destructive-tint": d, "success-tint": s, ...roles } =
-      described.roles;
+    const {
+      "destructive-tint": d,
+      "success-tint": s,
+      ...roles
+    } = described.roles;
     expect(d).toBeTruthy();
     expect(s).toBeTruthy();
     expect({ roles, code: described.code }).toEqual(words);

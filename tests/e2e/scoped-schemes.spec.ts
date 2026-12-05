@@ -164,9 +164,9 @@ test.describe("029 T10: nested schemes", () => {
     );
     const refs = await references(page);
     await openFixture(page, "light");
-    expect(
-      levelMismatches(await allLevels(page), refs, () => false),
-    ).toEqual([]);
+    expect(levelMismatches(await allLevels(page), refs, () => false)).toEqual(
+      [],
+    );
   });
 });
 
@@ -204,13 +204,15 @@ test.describe("029 T11: the alias reads the same", () => {
     expect(paper).toBe("rgb(243, 240, 232)");
     expect(lifted).toBe("rgb(147, 176, 255)");
     await openFixture(page, "light");
-    expect([await dot("stage-scope-mark"), await dot("stage-ink-mark")]).toEqual(
-      [lifted, lifted],
-    );
+    expect([
+      await dot("stage-scope-mark"),
+      await dot("stage-ink-mark"),
+    ]).toEqual([lifted, lifted]);
     await openFixture(page, "light", { alias: true });
-    expect([await dot("stage-scope-mark"), await dot("stage-ink-mark")]).toEqual(
-      [paper, paper],
-    );
+    expect([
+      await dot("stage-scope-mark"),
+      await dot("stage-ink-mark"),
+    ]).toEqual([paper, paper]);
   });
 });
 
@@ -258,9 +260,10 @@ test.describe("029 T12: the fallback, emulated", () => {
     await withoutLightDark(page);
     await page.goto(VIEW);
     await expect(page.locator("html")).toHaveCSS("color-scheme", "light");
-    await expect(
-      page.locator('[data-level="page"] [data-s="ink"]'),
-    ).toHaveCSS("background-color", rgb("dark", "background"));
+    await expect(page.locator('[data-level="page"] [data-s="ink"]')).toHaveCSS(
+      "background-color",
+      rgb("dark", "background"),
+    );
     await context.close();
   });
 });
@@ -356,4 +359,3 @@ test.describe("029 T14: the ink ground", () => {
       await context.close();
     });
 });
-

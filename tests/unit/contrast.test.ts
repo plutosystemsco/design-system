@@ -1563,4 +1563,3 @@ describe("029 T8: the solid tints", () => {
     expect(row?.result).toBe("pass");
   });
 });
-

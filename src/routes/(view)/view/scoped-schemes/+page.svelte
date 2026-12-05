@@ -62,7 +62,11 @@
   {/each}
 
   <!-- 029 T11 and the re-review's R1: inside an expressive stage. -->
-  <section aria-label="Inside a stage" data-mode="expressive" class="grid gap-2">
+  <section
+    aria-label="Inside a stage"
+    data-mode="expressive"
+    class="grid gap-2"
+  >
     <div data-s="stage-scope" {...scope("dark", way, "p-2")}>
       <FourDot data-s="stage-scope-mark" />
     </div>
@@ -94,7 +98,9 @@
     <div id="portal-config" data-scheme="dark" class="p-2">
       <BitsConfig defaultPortalTo="#portal-config">
         <DropdownMenu.Root>
-          <DropdownMenu.Trigger data-s="config-trigger">Menu</DropdownMenu.Trigger>
+          <DropdownMenu.Trigger data-s="config-trigger"
+            >Menu</DropdownMenu.Trigger
+          >
           <DropdownMenu.Content
             data-s="config-content"
             portalProps={{ disabled: false }}

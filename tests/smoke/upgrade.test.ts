@@ -434,7 +434,10 @@ describe("029 T17: an upgraded app, built for production", () => {
       for (const [name, value] of declarations(block.body)) {
         if (!declared.has(name) || name === "--ink-ground") continue;
         const v = value.trim().toLowerCase();
-        if (/^#[0-9a-f]{3,8}$/.test(v) && v !== root.get(name)!.trim().toLowerCase())
+        if (
+          /^#[0-9a-f]{3,8}$/.test(v) &&
+          v !== root.get(name)!.trim().toLowerCase()
+        )
           wrong.push(`${block.prelude} ${name}: ${value}`);
       }
     }

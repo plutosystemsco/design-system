@@ -727,13 +727,17 @@ test.describe("029 T23: the site's build keeps the pairs", () => {
     expect(root).toMatch(/--foreground:light-dark\(/);
     expect(css).not.toContain("--lightningcss-light");
     expect(css).not.toContain("--lightningcss-dark");
-    expect(css).toContain("@supports not (color:light-dark(#000,#fff))");
+    expect(css).toMatch(
+      /@supports not \(color:\s*light-dark\(#000,\s*#fff\)\)/,
+    );
   });
 
   test("vite.config.ts excludes Features.LightDark, and lightningcss is a pinned devDependency", () => {
     const config = readFileSync("vite.config.ts", "utf8");
     expect(config).toMatch(/import \{ Features \} from "lightningcss"/);
-    expect(config).toMatch(/lightningcss: \{ exclude: Features\.LightDark \}/);
+    expect(config).toMatch(
+      /^\s*css: \{ lightningcss: \{ exclude: Features\.LightDark \} \},$/m,
+    );
     const pkg = JSON.parse(readFileSync("package.json", "utf8"));
     expect(pkg.devDependencies.lightningcss).toBe("1.33.0");
     expect(readFileSync("bun.lock", "utf8")).toContain(

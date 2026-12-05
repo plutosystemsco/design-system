@@ -48,7 +48,8 @@ function blocks(css: string): Block[] {
     const c = text[i];
     if (c === "{") {
       if (depth === 0) {
-        prelude = text.slice(start, i).trim();
+        // A selector list prettier breaks over lines reads as one line.
+        prelude = text.slice(start, i).trim().replace(/\s+/g, " ");
         start = i + 1;
       }
       depth++;
@@ -114,10 +115,23 @@ describe("021 T9: kuiper.css is the tokens", () => {
     expect(kuiper).toBe(out.published!["kuiper.css"]);
   });
 
-  test("its top level is exactly :root, .dark and one reduced-motion query", () => {
+  // 029 decision 14 amends 021 decision 11: the scheme switch joins the
+  // values, so a scope is right in a stack without the theme item.
+  const FALLBACK = "@supports not (color: light-dark(#000, #fff))";
+  const SCOPE = "@layer kuiper.scope";
+  const SCHEME_RULES = ["light", "dark"].map(
+    (s) => `html[data-scheme="${s}"], html [data-scheme="${s}"]`,
+  );
+
+  test("decision 14's seven blocks: the layer statement, :root, .dark, the two scheme rules, the scope rule in its layer, the fallback, reduced motion", () => {
+    const body = kuiper.replace(/^\/\*[\s\S]*?\*\//, "").trim();
+    expect(body.startsWith(`${SCOPE};`)).toBe(true);
     expect(blocks(kuiper).map((b) => b.prelude)).toEqual([
       ":root",
       ".dark",
+      ...SCHEME_RULES,
+      SCOPE,
+      FALLBACK,
       "@media (prefers-reduced-motion: reduce)",
     ]);
     const media = block(kuiper, "@media (prefers-reduced-motion: reduce)")!;
@@ -130,10 +144,54 @@ describe("021 T9: kuiper.css is the tokens", () => {
     );
   });
 
-  test("every declaration is a custom property or color-scheme", () => {
+  test("the scope rule, in kuiper.scope, is the theme's without the ink surface; the scheme rules are the theme's", () => {
+    const scope = blocks(block(kuiper, SCOPE)!.body);
+    expect(scope.map((b) => b.prelude)).toEqual([
+      ':where([data-scheme="light"], [data-scheme="dark"], .dark)',
+    ]);
+    const base = blocks(block(app, "@layer base")!.body);
+    const theirs = base.find((b) =>
+      b.prelude.startsWith(":where([data-scheme"),
+    )!;
+    expect(theirs.prelude).toBe(
+      ':where([data-scheme="light"], [data-scheme="dark"], .dark, .surface-ink)',
+    );
+    expect(declarations(scope[0].body)).toEqual(declarations(theirs.body));
+    for (const prelude of SCHEME_RULES)
+      expect(decls(kuiper, prelude)).toEqual(decls(app, prelude));
+  });
+
+  test("the fallback is the theme's dark set, light set and scripts-off root, without the ink surface and the mode", () => {
+    const ours = blocks(block(kuiper, FALLBACK)!.body);
+    const theirs = blocks(block(app, FALLBACK)!.body);
+    expect(ours.map((b) => b.prelude)).toEqual([
+      'html:root:is(.dark, [data-scheme="dark"]), html :is(.dark, [data-scheme="dark"])',
+      'html:root, html [data-scheme="light"]',
+      "html:root:not([data-scheme], .dark)",
+    ]);
+    ours.forEach((set, i) => {
+      const own = new Map(declarations(set.body));
+      const app = new Map(declarations(theirs[i].body));
+      for (const [p, v] of own)
+        expect(app.get(p), `${set.prelude} ${p}`).toBe(v);
+      // The theme's set adds only the mode's copies and the ink ground.
+      for (const p of app.keys())
+        if (!own.has(p))
+          expect(p, set.prelude).toMatch(/^--(_mark-|ink-ground$)/);
+    });
+    expect(kuiper).not.toContain("--_mark-");
+    expect(kuiper).not.toContain("--ink-ground");
+    expect(kuiper).not.toContain("surface-ink");
+  });
+
+  test("every declaration is a custom property or color-scheme, but the scope rule's color and background-color", () => {
     const all = [
       ...decls(kuiper, ":root"),
       ...decls(kuiper, ".dark"),
+      ...SCHEME_RULES.flatMap((p) => [...decls(kuiper, p)]),
+      ...blocks(block(kuiper, FALLBACK)!.body).flatMap((b) => [
+        ...declarations(b.body),
+      ]),
       ...declarations(
         blocks(
           block(kuiper, "@media (prefers-reduced-motion: reduce)")!.body,
@@ -146,7 +204,17 @@ describe("021 T9: kuiper.css is the tokens", () => {
         property.startsWith("--") || property === "color-scheme",
         property,
       ).toBe(true);
-    expect(decls(kuiper, ":root").at(-1)).toEqual(["color-scheme", "light"]);
+    const scope = new Map(
+      declarations(blocks(block(kuiper, SCOPE)!.body)[0].body),
+    );
+    expect([...scope.keys()].filter((p) => !p.startsWith("--"))).toEqual([
+      "color",
+      "background-color",
+    ]);
+    expect(decls(kuiper, ":root").at(-1)).toEqual([
+      "color-scheme",
+      "light dark",
+    ]);
     expect(decls(kuiper, ".dark").at(-1)).toEqual(["color-scheme", "dark"]);
   });
 
@@ -156,14 +224,17 @@ describe("021 T9: kuiper.css is the tokens", () => {
     const appTheme = new Map(decls(app, "@theme inline"));
     const root = decls(kuiper, ":root");
     const dark = decls(kuiper, ".dark");
-    // The theme's own :root, less its closing color-scheme, comes first.
-    expect(root.slice(0, appRoot.length - 1)).toEqual(appRoot.slice(0, -1));
-    expect(dark.slice(0, appDark.length - 1)).toEqual(appDark.slice(0, -1));
+    // The theme's own :root, less its ink ground and its closing
+    // color-scheme, comes first; the ink surface is the theme's.
+    expect(appRoot.at(-2)?.[0]).toBe("--ink-ground");
+    expect(root.slice(0, appRoot.length - 2)).toEqual(appRoot.slice(0, -2));
+    // 029 decision 14: the alias restates the pairs, and nothing else; the
+    // elevation's var() holds the pair already.
+    expect(dark).toEqual(appDark);
     // 021 decision 11: 24 @theme-made values join :root; --radius is
-    // already there. .dark repeats --shadow-elevation.
-    expect(root).toHaveLength(appRoot.length + 24);
-    expect(dark).toHaveLength(appDark.length + 1);
-    const added = root.slice(appRoot.length - 1, -1);
+    // already there.
+    expect(root).toHaveLength(appRoot.length - 2 + 24 + 1);
+    const added = root.slice(appRoot.length - 2, -1);
     expect(added.map(([p]) => p)).toEqual([
       "--spacing",
       "--text-xs",
@@ -191,10 +262,6 @@ describe("021 T9: kuiper.css is the tokens", () => {
       "--font-mono",
     ]);
     for (const [p, v] of added) expect(v, p).toBe(appTheme.get(p)!);
-    expect(dark.at(-2)).toEqual([
-      "--shadow-elevation",
-      appTheme.get("--shadow-elevation")!,
-    ]);
   });
 
   test("every property it shares with src/app.css's :root, .dark or @theme inline has the same value", () => {
@@ -214,13 +281,18 @@ describe("021 T9: kuiper.css is the tokens", () => {
     expect(shared).toBeGreaterThan(200);
   });
 
-  test("it holds no Tailwind, no rule but its three blocks, and no Tailwind variable", () => {
+  test("it holds no Tailwind, no layer but kuiper.scope, and no Tailwind variable", () => {
     expect(kuiper.length).toBeGreaterThan(0);
+    // 029 decision 14: the layer statement and the layer's block.
+    const body = kuiper.replace(/^\/\*[\s\S]*?\*\//, "");
+    expect(body.match(/@layer [\w.]+/g)).toEqual([
+      "@layer kuiper.scope",
+      "@layer kuiper.scope",
+    ]);
     for (const word of [
       "@import",
       "@theme",
       "@utility",
-      "@layer",
       "@apply",
       "@keyframes",
       "--color-",
@@ -239,6 +311,13 @@ describe("021 T9: kuiper.css is the tokens", () => {
     expect(header).toContain("@fontsource-variable/geist");
     expect(header).toContain("@fontsource-variable/ibm-plex-sans");
     expect(header).toContain("@fontsource-variable/jetbrains-mono");
+    // 029 decisions 8 and 14: the import order, and the lowering.
+    expect(header).toContain(
+      "Import this file before any stylesheet that declares layers",
+    );
+    expect(header).toContain("@layer kuiper.scope;");
+    expect(header).toContain("Features.LightDark");
+    expect(header).toContain("data-scheme");
   });
 });
 
@@ -343,6 +422,8 @@ describe("021 T11: CSS names are recorded", () => {
     "--surface-ring",
     "--surface-primary-foreground",
     "--surface-border",
+    // 029 decision 2: the scope rule's eighth copy.
+    "--surface-background",
     "--shadow-elevation",
   ];
 

@@ -202,7 +202,9 @@ describe("029 T2: the alias restates", () => {
       ...Object.keys(old.cssVars.dark).map((k) => `--${k}`),
       ...Object.keys(old.css[".dark"] as CssTree),
     ].filter((n) => n !== "color-scheme" && !removed.has(n));
-    expect(names.length).toBeGreaterThan(90);
+    // v0.11.0: 74 in cssVars.dark and 21 in css[".dark"], less color-scheme
+    // and the 11 names removed since.
+    expect(names).toHaveLength(83);
     const dark: Vars = {
       ...Object.fromEntries(
         Object.entries(item.cssVars.dark).map(([k, v]) => [`--${k}`, v]),
@@ -389,10 +391,7 @@ describe("029 T5: the fallback is the hex sets", () => {
       )!;
       expect(f[key]).toEqual(
         Object.fromEntries(
-          [1, 2, 3, 4].map((n) => [
-            `--mark-${n}`,
-            `var(--_mark-${mode}-${n})`,
-          ]),
+          [1, 2, 3, 4].map((n) => [`--mark-${n}`, `var(--_mark-${mode}-${n})`]),
         ),
       );
     }

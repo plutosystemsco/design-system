@@ -173,7 +173,7 @@
     {
       "files": "**",
       "pattern": "co\\.plutosystems\\.kuiper",
-      "count": 1152,
+      "count": 1180,
       "class": "brand",
       "reason": "021 decision 4: the DTCG vendor key, the company's domain reversed with the system's name. Permanent once 0.13.0 ships."
     },
@@ -328,7 +328,7 @@
     {
       "files": "{tests/unit/theme-stored.test.ts,tests/smoke/upgrade.test.ts}",
       "pattern": "pluto",
-      "count": 27,
+      "count": 28,
       "class": "alias",
       "reason": "The tests of the aliases: the storage carry-over, and the upgrade from v0.11.0 (tests 10 to 13); they change in 0.14.0."
     },
