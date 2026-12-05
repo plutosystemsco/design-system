@@ -86,3 +86,13 @@ gh workflow run matrix.yml --ref release/0.13.0 -f probe=019f
 **The scorecard:** no row moves. This is a harness change; the scorecard is re-run when `019f` lands (the memo, §10).
 
 **Roadmap:** `022ag` has no row in `roadmap.md` §2 yet. The design lead adds it with the landing. Ledger files are left to one build at a time.
+
+**The change review** ([`../reviews/022ag-the-screen-reader-probe-job-pr-2026-12-04.md`](../reviews/022ag-the-screen-reader-probe-job-pr-2026-12-04.md), land with fixes, 0 High, 1 Medium, 6 Low), and what the landing did with it:
+
+- **Medium, fixed at landing:** `probe.ts` used Bun's `import.meta.dir`, so the speech config threw under Node. It is now `import.meta.dirname`, which both runtimes have.
+- **A probe run takes the five macOS runners** a push run needs. Dispatch it when no push run is waiting, as for a mutate dispatch.
+- **A probe run leaves a green `gate` check on its commit,** as the mutation run does. That matters only once a ruleset on `main` requires `gate` (`022` Q4); none exists today.
+- **Rule R4 (page G, the title fault) may need a second dispatch.** G gets 6 windows per pair, and the fault was seen in 4 of 15 attempts, so one clean run clears G falsely about 16% of the time. `019f`'s spec asks for a second run before it rules on G.
+- **The full record of a probe** is the job log's `[probe 019f]` line, or `probe.json` inside `report.json`. The `sr-logs` file drops the repeat index and the advisory faults.
+- **Corrections to the text above:** NVDA's normal shards hold 32, 26 and 29 tests. K2 skips rule L2, as the suite's own second-submit test does.
+- **The memo's own check,** a dispatch that prints page B's phrases, runs after the push. Its run id is recorded here when it is read.

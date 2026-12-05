@@ -107,7 +107,7 @@ export const probeUrl = (set: string, c: ProbeCase): string =>
   `${prefix(set)}${c.page}.html${c.mode}`;
 
 /** The repository's root, which a set's folder is relative to. */
-const ROOT = path.resolve(import.meta.dir, "..", "..");
+const ROOT = path.resolve(import.meta.dirname, "..", "..");
 
 /**
  * The answer to one request under `/probe/<set>/`: a page of the set, whole,
