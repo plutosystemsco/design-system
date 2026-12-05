@@ -113,6 +113,153 @@ async function bounded(
   }
 }
 
+/**
+ * 022aw: guidepup's `ERR_VOICE_OVER_CANNOT_BE_STARTED` (`macOS/errors.js`),
+ * and the message of the timeout it wrapped in the probe run (VO wk shard
+ * 1) and run 12 (VO chr shard 4): `requestStart()` runs `osascript` by
+ * `execFileSync` with a 5 s timeout (`macOS/VoiceOver/start.js`), and the
+ * timeout ended it. Each is matched whole.
+ */
+export const CANNOT_START = "VoiceOver cannot be started";
+export const OSASCRIPT_TIMEDOUT = /^spawnSync \/usr\/bin\/osascript ETIMEDOUT$/;
+/**
+ * 022aw: the pause before the one retry, and the retry's bound. guidepup's
+ * own `start()` already tried twice, back to back, and both timed out
+ * (READ: 12.1 s); each test's next attempt, a fresh worker seconds later,
+ * started. So the retry waits a little first (INFERRED: it may not need
+ * to).
+ */
+export const START_PAUSE_MS = 5_000;
+export const START_RETRY_MS = 60_000;
+
+/** An error's message, if it has one. */
+const messageOf = (e: unknown): string | null =>
+  e instanceof Error ? e.message : null;
+
+/** An error and its causes, outermost first (at most 8). */
+function causes(e: unknown): unknown[] {
+  const out: unknown[] = [];
+  for (let at = e; at !== undefined && out.length < 8;) {
+    out.push(at);
+    at = at instanceof Error ? at.cause : undefined;
+  }
+  return out;
+}
+
+/** An error's chain, as `name: message` (no name for a plain Error), joined by ←. */
+function chainText(e: unknown): string {
+  return causes(e)
+    .map((l) =>
+      l instanceof Error
+        ? `${l.name && l.name !== "Error" ? `${l.name}: ` : ""}${l.message}`
+        : String(l),
+    )
+    .join(" ← ");
+}
+
+/**
+ * 022aw: whether `e` is the start failure seen: `CANNOT_START`, wrapped as
+ * guidepup wraps it (once or more, each link exactly `CANNOT_START`), around
+ * `OSASCRIPT_TIMEDOUT` alone. Any other link, wording or cause is not.
+ */
+export function startTimedOut(e: unknown): boolean {
+  const chain = causes(e);
+  const last = chain.at(-1);
+  return (
+    chain.length >= 2 &&
+    chain.slice(0, -1).every((l) => messageOf(l) === CANNOT_START) &&
+    last instanceof Error &&
+    last.cause === undefined &&
+    OSASCRIPT_TIMEDOUT.test(last.message)
+  );
+}
+
+/**
+ * 022aw: start the reader. Under VoiceOver, a start that fails with
+ * `startTimedOut` is tried once more, after `START_PAUSE_MS`, bounded by
+ * `START_RETRY_MS`. guidepup's failed `start()` has already quit VoiceOver
+ * and unmounted its preferences (its teardown handler, in `start()`'s
+ * `finally`), and a new `start()` quits any VoiceOver first, so nothing is
+ * stopped in between.
+ *
+ * Resolves null if the first start ended, or the note naming the first
+ * error and the times, once the retry has started VoiceOver; the note is
+ * also printed as an `[sr]` line. A second failure of any kind, or a retry
+ * that does not end, rejects with an error naming both, whose cause is the
+ * second error. Any other first error, and any error under another reader,
+ * is thrown on, unchanged.
+ */
+export async function startWithRetry(
+  start: () => Promise<void>,
+  options: {
+    reader: string;
+    title: string;
+    pauseMs?: number;
+    retryMs?: number;
+  },
+): Promise<string | null> {
+  const secs = (ms: number) => `${(ms / 1000).toFixed(1)} s`;
+  const t0 = Date.now();
+  try {
+    await start();
+    return null;
+  } catch (e) {
+    if (options.reader !== "voiceover" || !startTimedOut(e)) throw e;
+    const took = secs(Date.now() - t0);
+    const first = `start: guidepup's start() threw ${JSON.stringify(chainText(e))} after ${took}`;
+    const pause = options.pauseMs ?? START_PAUSE_MS;
+    await new Promise((r) => setTimeout(r, pause));
+    const t1 = Date.now();
+    let second: unknown;
+    const again = await bounded(
+      start(),
+      options.retryMs ?? START_RETRY_MS,
+      (e2, s) => {
+        second = e2;
+        return `threw ${JSON.stringify(chainText(e2))} after ${s}`;
+      },
+    );
+    const times = `(first ${took}, pause ${pause / 1000} s, retry ${secs(Date.now() - t1)})`;
+    if (again.ok) {
+      const note = `${first}; retried once, and VoiceOver started ${times}`;
+      console.log(`[sr] ${options.title}: ${note}`);
+      return note;
+    }
+    const failed = new Error(
+      `${first}, and again on its one retry: ${again.why} ${times}`,
+      second === undefined ? undefined : { cause: second },
+    );
+    console.log(`[sr] ${options.title}: ${failed.message}`);
+    throw failed;
+  }
+}
+
+/**
+ * 022aw: set `wrap(original)` as `target[key]` for one call. The first call
+ * restores `target` before it runs the wrapper, so every later call (022ad's
+ * restart of VoiceOver, say) reaches the original. The returned function
+ * restores it if the wrapper was never called. `target[key]` must not be
+ * an own property already, as a method on a prototype is not.
+ */
+export function onceWrapped<T extends object, K extends keyof T>(
+  target: T,
+  key: K,
+  wrap: (original: T[K]) => T[K],
+): () => void {
+  if (Object.hasOwn(target, key))
+    throw new Error(`onceWrapped: ${String(key)} is already set on the object`);
+  const original = target[key];
+  const restore = () => {
+    if (Object.hasOwn(target, key)) delete target[key];
+  };
+  const wrapped = wrap(original) as unknown as (...a: unknown[]) => unknown;
+  target[key] = function (this: unknown, ...args: unknown[]) {
+    restore();
+    return wrapped.apply(this, args);
+  } as T[K];
+  return restore;
+}
+
 type WaitState = "attached" | "detached" | "visible" | "hidden";
 
 /** Each page's `Sr`, so `appears()` can record on the test that owns the page. */

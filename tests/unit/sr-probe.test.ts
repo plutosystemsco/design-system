@@ -11,9 +11,12 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import {
   PROBES,
+  probeLine,
+  probeRecord,
   probeResponse,
   probeSet,
   probeUrl,
+  reportedChain,
   serveProbe,
   type ProbeCase,
 } from "../sr/probe.ts";
@@ -140,6 +143,95 @@ describe("022ag: the routes serve each file", () => {
     expect(fulfilled?.body).toBe(
       readFileSync(path.join(FOLDER, "b-box.html"), "utf8"),
     );
+  });
+});
+
+describe("022aw: a probe whose reader never started still prints its record", () => {
+  const c: ProbeCase = { check: "K1", page: "b-box", mode: "" };
+  /** As Playwright reports the probe run's lost case (READ, the job log). */
+  const NEVER_STARTED = {
+    message: "Error: VoiceOver cannot be started",
+    cause: {
+      message: "Error: VoiceOver cannot be started",
+      cause: { message: "SystemError: spawnSync /usr/bin/osascript ETIMEDOUT" },
+    },
+  };
+  const info = (status: string, error?: object) => ({
+    project: { name: "webkit" },
+    repeatEachIndex: 0,
+    retry: 0,
+    status,
+    error,
+  });
+
+  test("with no run (the test body never ran), the case, the status and the cause, and empty windows", () => {
+    const record = probeRecord(
+      SET,
+      "voiceover",
+      c,
+      info("failed", NEVER_STARTED),
+    );
+    expect(record).toEqual({
+      set: SET,
+      reader: "voiceover",
+      browser: "webkit",
+      check: "K1",
+      page: "b-box",
+      mode: "",
+      repeat: 0,
+      retry: 0,
+      status: "failed",
+      windows: {},
+      advisory: {},
+      dom: [],
+      faults: [],
+      error:
+        "Error: VoiceOver cannot be started ← Error: VoiceOver cannot be started ← SystemError: spawnSync /usr/bin/osascript ETIMEDOUT",
+    });
+    expect(probeLine(SET, record)).toStartWith('[probe 019f] {"set":"019f"');
+  });
+
+  test("with a run, its windows, advisory faults, DOM facts and faults, as before; no error on a pass", () => {
+    const record = probeRecord(SET, "nvda", c, info("passed"), {
+      advisory: { after: [] },
+      windows: { after: ["There is a problem"] },
+      dom: [{ fact: "focus on #summary", holds: true }],
+      faults: [],
+    });
+    expect(record).toEqual({
+      set: SET,
+      reader: "nvda",
+      browser: "webkit",
+      check: "K1",
+      page: "b-box",
+      mode: "",
+      repeat: 0,
+      retry: 0,
+      status: "passed",
+      windows: { after: ["There is a problem"] },
+      advisory: { after: [] },
+      dom: [{ fact: "focus on #summary", holds: true }],
+      faults: [],
+      error: null,
+    });
+  });
+
+  test("a reported error's chain: messages, or a thrown value, outermost first", () => {
+    expect(reportedChain(undefined)).toBeNull();
+    expect(reportedChain({ message: "Error: a" })).toBe("Error: a");
+    expect(reportedChain({ value: "'thrown'" })).toBe("'thrown'");
+    expect(
+      reportedChain({ message: "Error: a", cause: { value: "'b'" } }),
+    ).toBe("Error: a ← 'b'");
+  });
+
+  test("the probe file's afterEach asks for no fixture, so a fixture that fails to start cannot stop its record", () => {
+    const source = readFileSync("tests/sr/probe-019f.probe.ts", "utf8");
+    const hooks = [
+      ...source.matchAll(/test\.afterEach\(\s*async\s*\(([^)]*)\)/g),
+    ];
+    expect(hooks).toHaveLength(1);
+    expect(hooks[0]![1]!.replace(/\s+/g, "")).toBe("{},info");
   });
 });
 
