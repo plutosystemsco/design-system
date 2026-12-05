@@ -584,8 +584,26 @@ function elementSpan(tags: MarkupTag[], at: number): [number, number] {
 }
 
 /** True when a tag's attributes carry the class token `name`. */
+/** A tag's `class` attribute, quoted or braced; the empty string if it has none. */
+const classOf = (attrs: string) =>
+  /(?:^|\s)class\s*=\s*(?:"([^"]*)"|'([^']*)'|\{([^}]*)\})/
+    .exec(attrs)
+    ?.slice(1)
+    .find((v) => v !== undefined) ?? "";
+/** True when a tag's `class` carries the class token `name` (no variant). */
 const carries = (attrs: string, name: string) =>
-  new RegExp(`(?:^|[\\s"'{\`])${escape(name)}(?=[\\s"'}\`]|$)`).test(attrs);
+  new RegExp(`(?:^|[\\s"'\`])${escape(name)}(?=[\\s"'\`]|$)`).test(
+    classOf(attrs),
+  );
+/**
+ * The change review's re-check, R1: `surface-plain` restores the theme's
+ * roles but paints no ground, so it makes a card only with an opaque
+ * ground of its own beside it in the same `class`.
+ */
+const CARD_GROUNDS = ["bg-card", "bg-background", "bg-popover"];
+const isCard = (attrs: string) =>
+  carries(attrs, "surface-plain") &&
+  CARD_GROUNDS.some((g) => carries(attrs, g));
 
 /**
  * 031a decision 1a, L28 (the change review, Medium 2): the items whose
@@ -597,8 +615,9 @@ const WELL_STOPS = new Set(["card"]);
 
 /**
  * 031a, L28: each well, an element carrying `surface-sunken`, as its span
- * less the spans of the cards inside it: an element carrying
- * `surface-plain`, or a `WELL_STOPS` item's component. What sits on such a
+ * less the spans of the cards inside it: an element whose `class` carries
+ * `surface-plain` and an opaque card ground, or a `WELL_STOPS` item's
+ * component. What sits on such a
  * card sits on the card, not on the well.
  */
 function wells(
@@ -607,7 +626,7 @@ function wells(
 ): { start: number; end: number; holes: [number, number][] }[] {
   const out: { start: number; end: number; holes: [number, number][] }[] = [];
   const isStop = (t: MarkupTag) =>
-    carries(t.attrs, "surface-plain") ||
+    isCard(t.attrs) ||
     (imported.get(t.name.split(".")[0]!) ?? []).some((i) => WELL_STOPS.has(i));
   tags.forEach((t, k) => {
     if (t.close || !carries(t.attrs, "surface-sunken")) return;

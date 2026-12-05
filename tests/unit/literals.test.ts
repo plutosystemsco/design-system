@@ -896,6 +896,17 @@ describe("031a test 12, L28: sunken only through surface-sunken, and nothing res
     expect(found("well-card.svelte")).toEqual([]);
   });
 
+  // The change review's re-check, R1: surface-plain paints no ground, so
+  // it is a card only with an opaque ground of its own, read from class.
+  test("a surface-plain with no ground of its own, or named outside class, is not a card", () => {
+    expect(found("well-plain-bare.svelte")).toEqual([
+      [INSIDE, "text-destructive"],
+    ]);
+    expect(found("well-plain-title.svelte")).toEqual([
+      [INSIDE, "text-destructive"],
+    ]);
+  });
+
   test("a restricted item directly in a well still fails, beside a card", () => {
     const text =
       '<script>import { Badge } from "#lib/registry/ui/badge";</script>\n' +
