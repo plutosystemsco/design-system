@@ -93,8 +93,6 @@
         >{darkMarks[0] ?? ""}</code
       >
     </div>
-    <span class="text-xs text-muted-foreground"
-      >Inside a data-scheme="dark" part</span
-    >
+    <span class="text-xs text-muted-foreground">Inside a dark part</span>
   </div>
 </div>

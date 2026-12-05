@@ -454,3 +454,53 @@ test.describe("029 T14: the ink ground", () => {
       await context.close();
     });
 });
+
+/**
+ * The visual review's minors 3 and 4: two fit faults the change made.
+ */
+test.describe("029: the visual review's fit findings", () => {
+  test('at 390, the example\'s readToken("mark-1") stays on one line', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 900 });
+    await page.goto("/components/kuiper-theme/");
+    await page.locator("button[aria-pressed][data-ready]").first().waitFor();
+    const lines = await page
+      .locator('[data-example="scopes"] [data-slot="frame-stage"] code', {
+        hasText: 'readToken("mark-1")',
+      })
+      .evaluateAll((codes) =>
+        codes.map((c) => {
+          const r = document.createRange();
+          r.selectNodeContents(c);
+          return new Set([...r.getClientRects()].map((x) => Math.round(x.top)))
+            .size;
+        }),
+      );
+    expect(lines.length).toBe(5);
+    expect(lines).toEqual([1, 1, 1, 1, 1]);
+  });
+
+  test("the read-token thumbnail's crop holds the dark part's label whole", async ({
+    page,
+  }) => {
+    // scripts/site/thumbnails.ts crops a stage to its painted content, and
+    // with this stage's 12 px text at the 9 px floor shows at most 360 CSS
+    // px of it across (480 less two 24 px pads, at 1.2×). So the content,
+    // from the first canvas to the dark part's label, must fit in 360.
+    await page.setViewportSize({ width: 1000, height: 900 });
+    await page.goto("/components/read-token/");
+    await page.locator("button[aria-pressed][data-ready]").first().waitFor();
+    const left = (await page.getByTestId("dots-page").boundingBox())!.x;
+    const right = await page
+      .getByTestId("dots-dark")
+      .locator("xpath=../..")
+      .getByText(/^Inside a/)
+      .evaluate((el) => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        return Math.max(...[...range.getClientRects()].map((x) => x.right));
+      });
+    expect(right - left).toBeLessThanOrEqual(360);
+  });
+});

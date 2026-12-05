@@ -27,7 +27,9 @@
       <Field.Label for="{uid}-{id}">Project name</Field.Label>
       <Input id="{uid}-{id}" value="Orbit" />
     </Field.Field>
-    <p class="text-sm">Read it with <code>readToken("mark-1")</code>.</p>
+    <p class="text-sm">
+      Read it with <code class="whitespace-nowrap">readToken("mark-1")</code>.
+    </p>
     <Alert.Root variant="success">
       <Alert.Title>Saved</Alert.Title>
     </Alert.Root>
