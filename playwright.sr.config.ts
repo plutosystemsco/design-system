@@ -22,7 +22,8 @@ import { BASE_URL, server } from "./tests/server.ts";
  *
  * 022ag: `SR_PROBE=<set>` (a `matrix` dispatch's `probe` input) loads only
  * that set's `probe-<set>.probe.ts`, each test its set's `repeats` times
- * (022ak; three for both sets) with no retries, so timing noise shows as
+ * (022ak; three for 019f's and 022ak's, five for 022be's) with no retries,
+ * so timing noise shows as
  * a split; and no web server, since the probe
  * pages are routed (`tests/sr/probe.ts`). Unset, empty or `none`, nothing
  * changes: the suite's `.sr.ts` files alone, so a normal run loads no probe.
