@@ -1,10 +1,10 @@
 # 022af — A reader's own fault is ledgered
 
-- **Status:** revised, for re-review. The specification review ([`../reviews/022af-a-readers-own-fault-is-ledgered-spec-2026-12-04.md`](../reviews/022af-a-readers-own-fault-is-ledgered-spec-2026-12-04.md), revise) raised 3 High, 7 Medium and 5 Low findings. Each is answered under "Review response". The owner answered this specification's questions on 2026-12-04 (`roadmap.md` §6 Q9 and Q10; see Landing notes). Decisions 6 to 8 and 11 are the ones to re-review.
+- **Status:** ready to build after `022ag` lands; R1 and R2 checked at the change review. The specification review ([`../reviews/022af-a-readers-own-fault-is-ledgered-spec-2026-12-04.md`](../reviews/022af-a-readers-own-fault-is-ledgered-spec-2026-12-04.md), revise) raised 3 High, 7 Medium and 5 Low findings, each answered under "Review response". Its re-check closed all fifteen and raised R1 to R5 (1 High, 1 Medium, 3 Low), each answered under "Re-check response". The re-check found it fit to build once R1 and R2 are fixed, with no further re-review: the change review reads those two fixes. The owner answered this specification's questions on 2026-12-04 (`roadmap.md` §6 Q9 and Q10; see Landing notes).
 - **Date:** 2026-12-04
 - **Author:** the design lead
-- **Kind:** specification, lane E. It changes the fault ledger's type, its fixture and matcher, the speech suite's judging and its follow-on X0s, the mutation set's derivation, the `report` job's summary and its machine-read record, the release check, and their unit tests. It lists amendments for `030` (not yet built), which go into `030`'s own text. No item, token, dependency, workflow or browser suite changes. A specification, not a small change: it changes rules `022` decided (decisions 15, 16 and 19's first check, Q3), and the ledger's interface.
-- **Depends on:** [`022`](./022-the-test-matrix.md) (the ledger, `gate`, the release check, the mutation sets); [`022q`](./022q-the-speech-suites-own-faults.md) (the rules and `faults.json`); [`022z`](./022z-l3-learns-voiceovers-doubled-phrase.md) (L3 as it stands); [`022aa`](./022aa-no-screen-reader-wait-without-a-bound.md) and [`022ad`](./022ad-voiceover-not-running-fails-fast.md) (every wait bounded, so a stall is a named X0, never a silent hang); `022ag`, the probe run, being built in lane E, which this builds after (one build per lane). It lands before `030` is built. The first reader lines come from run 9's triage, not from this specification.
+- **Kind:** specification, lane E. It changes the fault ledger's type, its fixture and matcher, the speech suite's judging and its follow-on X0s, the mutation set's derivation, the `report` job's summary and its machine-read record, the release check, and their unit tests. It lists amendments for `030` (not yet built), which go into `030`'s own text. One workflow change: on a probe run, the `nvda` job uploads NVDA's own log (decision 3). No item, token, dependency or browser suite changes. A specification, not a small change: it changes rules `022` decided (decisions 15, 16 and 19's first check, Q3), and the ledger's interface.
+- **Depends on:** [`022`](./022-the-test-matrix.md) (the ledger, `gate`, the release check, the mutation sets); [`022q`](./022q-the-speech-suites-own-faults.md) (the rules and `faults.json`); [`022z`](./022z-l3-learns-voiceovers-doubled-phrase.md) (L3 as it stands); [`022aa`](./022aa-no-screen-reader-wait-without-a-bound.md) and [`022ad`](./022ad-voiceover-not-running-fails-fast.md) (every wait bounded, so a stall is a named X0, never a silent hang); [`022ag`](./022ag-the-screen-reader-probe-job.md), the probe job, built at `716d4a7` and in its change review, not yet landed; this builds after it lands (one build per lane in lane E), and the link resolves once it does. It lands before `030` is built. The first reader lines come from run 9's triage, not from this specification.
 - **Research it stands on:** the owner's ruling of 2026-12-04 ([`roadmap.md`](../roadmap.md) §6 Q7; [constitution](../constitution.md) §4.4 as amended), and the owner's answers to this specification (§6 Q9, Q10). [The eighth matrix run](../research/2026-11-17-the-eighth-matrix-run.md), cited as *run 8's memo*, §2.1 to §2.3, §8.2 and §10. [The seventh](../research/2026-11-17-the-seventh-matrix-run.md) and [fifth](../research/2026-11-17-the-fifth-matrix-run.md) runs, and [the first speech verdicts](../research/2026-11-16-the-first-speech-verdicts.md), for the faults no change has explained. The code is cited by file and line at `db36482` (READ), and Playwright 1.64.1's worker as the review read it. No new memo: the ruling sets the direction, the run memos show the faults it is for, and the rest is reading this repository.
 
 ## Intent
@@ -80,7 +80,11 @@ A reader line needs three things.
 
 - **`source`, strong:** the culprit's own source, read at the version the matrix runs, with the lines that produce the behaviour. READ, linked, dated. NVDA, Chromium, Firefox and WebKit publish theirs. VoiceOver does not, so for VoiceOver this kind is rarely open.
 - **`tracker`, strong only when confirmed:** an issue in the culprit's own tracker that describes the same behaviour, which the culprit's maintainers have confirmed: a triage label, or a maintainer's comment that it reproduces. `confirmed` links that label or comment. An issue Pluto Systems filed counts as strong only once confirmed; until then it is supporting. An issue closed as "by design" or "won't fix" is not evidence at all. If the culprit says the behaviour is intended, it is not the culprit's fault, and Kuiper must meet it.
-- **`probe`, strong only with a second channel:** a probe that shows the same failure under the same pair. EXECUTED through `022ag`'s probe run, which an agent may dispatch on the release branch (the owner, §6 Q9). No probe branch is pushed. The run id, the probe's HTML and its phrases go in the memo. A probe goes through the same guidepup capture as the Kuiper test, so alone it shows "not Kuiper's markup", not "the reader's". It is strong only with a `channel`: a record of the same moment that does not pass through guidepup's capture, such as the reader's own log or speech viewer, or the culprit's source. Without one it is supporting.
+- **`probe`, strong only with NVDA's own log:** a probe that shows the same failure under the same pair. EXECUTED through `022ag`'s probe run, which an agent may dispatch on the release branch (the owner, §6 Q9). No probe branch is pushed. The run id, the probe's HTML and its phrases go in the memo; `022ag` serves the HTML from the memo's folder. A probe goes through the same guidepup capture as the Kuiper test, and `022ag` records nothing else (`probe.json`, `phrases.json`, a log line per run). So alone a probe shows "not Kuiper's markup", not "the reader's". It is strong only with a `channel`: a record of the same moment that does not pass through guidepup's capture. **The one channel is NVDA's own log.** On a probe run, NVDA starts at the log level that records its speech, and the `nvda` job uploads its log as an artifact beside `probe.json` (`nvda-log-<browser>-<shard>`, kept 14 days). This specification builds that, in lane E, after `022ag`. The memo quotes the log's lines for the probe's window, and `channel` points to them. Without the log, a probe is supporting.
+
+**VoiceOver has no second channel.** It publishes no source, writes no speech log a job can collect, and Apple's Feedback tracker is private. So a probe under VoiceOver is always supporting, and a line blaming VoiceOver is strong only from a confirmed public tracker issue, which is rarely open. Where the paired browser's accessibility tree is the cause, the line names the browser as culprit: Chromium's and WebKit's public source and public trackers can show it. That is the usual route for a VoiceOver pair, and it bears on run 8's VoiceOver-with-Chrome doubling (*run 8's memo* §2.3) when run 9 is triaged.
+
+**A probe needs its set first.** `022ag`'s `probe` input is a closed choice (`none`, `019f`), and each set is code: its pages and cases in `tests/sr/probe.ts`, and a choice in `matrix.yml` and its bootstrap. A new probe set lands as a reviewed lane-E small change before anyone dispatches it. The error summary's case is covered by `019f`'s set.
 - **`pairing`, supporting only:** a second pair reading the same markup correctly. Readers differ in what they say, and both can be right. One pair reading the markup well shows that the markup can be read, not that the other pair is wrong. The design lead's ruling on Q2 (Landing notes).
 
 **The harness is never the culprit.** A fault in guidepup, in the capture, or in the suite's own joining of phrases is a harness fault. It is Kuiper's to fix in lane E (`022` decision 16), with a Kuiper line meanwhile.
@@ -102,13 +106,13 @@ A reader line lands only in a change whose change review, by an agent who wrote 
 A reader line falls due at the first of these:
 
 - **its `reviewBy` passes.** `reviewBy` is at most **90 days** after `checked`. *Why 90 days:* it is the design lead's choice, and it brings a line back at least once between minor releases. It tracks what users run: new reader and browser releases reach users whether or not the matrix has caught up (INFERRED; not researched).
-- **a pin of its culprit moves.** The run records each test's reader, browser and OS versions (decision 9). When the run's version of the culprit differs from the line's `versions`, the line is due. For a browser culprit that is `browser`; for NVDA, `reader`; for VoiceOver, `reader` and `os`, since VoiceOver ships with macOS. *Why:* the matrix pins its readers and browsers (`022` decision 17). A new release reaches the run only when a pin moves, or a runner image's macOS moves. That moment is when the evidence may have changed.
+- **a pin of its culprit moves.** The run records each test's reader, browser and OS versions (decision 9). When the run's version of the culprit differs from the line's `versions`, the line is due. For a browser culprit that is `browser`; for NVDA, `reader`; for VoiceOver, `reader` and `os`, since VoiceOver ships with macOS. A version the run could not read (`"unknown"`) counts as moved. *Why:* the matrix pins its readers and browsers (`022` decision 17). A new release reaches the run only when a pin moves, or a runner image's macOS moves. That moment is when the evidence may have changed.
 - **its test passed on an attempt, and it is not `intermittent`** (decision 8).
 
 **When a line is due**, the design lead checks three things:
 
 1. The test still fails as the line says. Every push run shows this (decision 8).
-2. The evidence still holds at the versions the matrix now runs. A tracker issue is still open, or its fix is not in the pinned version. The source has not changed at the new version. A probe is re-run through `022ag`.
+2. The evidence still holds at the versions the matrix now runs. A tracker issue is still open, or its fix is not in the pinned version. The source has not changed at the new version. A probe whose set exists is re-run through `022ag`, with NVDA's log where the pair is NVDA's.
 3. No conforming way around it has been found since (decision 3).
 
 The outcome is written in a new memo, since a memo is never edited (`context/README.md`). Then one of three things follows:
@@ -128,13 +132,17 @@ A Kuiper line's `{ fault: "L3" }` accepts any L3 fault in its test (`tests/ledge
 **One predicate.** `tests/ledger.ts` exports `heldBy(line, fault, sameCall)`. `Sr` uses it to hold a fault (decision 7). `mismatch` uses it to check the run. So the two cannot drift. A fault is held by a reader line when:
 
 - it is not an X0, its `rule` equals an entry's `rule`, and its message contains that entry's `says` **quoted**: `"${says}"`, as the rules quote each spoken form (`rules.ts:84–87`, `shown()`). So a `says` must be a whole text the test judges. "was read twice" can never match;
-- or it is a follow-on X0 whose `after` rule has a fault in `sameCall` that this line holds, for the same `text`.
+- or it is a follow-on X0 whose `after` rule has a fault in `sameCall` that this line holds, with the same text.
 
-**Follow-on X0s say what they follow.** Today a follow-on X0 is a message and nothing more, so it cannot be told from a silence afterwards. The rules that return one gain two fields on the fault: `after`, the rule it follows, and `text`, the spoken text when the rule is about one. They are L2's and L3's "L1 does not hold" (`rules.ts:170`, `:242`), L4's "L1 did not hold on the first trigger" (`:264`), and C2's "C1 does not hold" (`:622`). Every other X0 has no `after`, and is never held.
+**Follow-on X0s say what they follow.** Today a follow-on X0 is a message and nothing more, so it cannot be told from a silence afterwards. The rules that return one gain `after`, the rule it follows. They are L2's and L3's "L1 does not hold" (`rules.ts:170`, `:242`), L4's "L1 did not hold on the first trigger" (`:264`), and C2's "C1 does not hold" (`:622`). Every other X0 has no `after`, and is never held.
+
+**Every fault about one text says it.** Each rule fault about one spoken text, whether a fault or a follow-on X0, carries `text`, typed `Spoken`: a string, or the list of spoken forms the test passed (`rules.ts:80`; `toast.sr.ts:69` and `sign-up.sr.ts:76` pass lists). **The same text** has one definition, `sameText(a, b)`, exported from `tests/sr/rules.ts`: two `text`s are the same when they have a form in common, compared after `normalise()`, as the rules compare speech. `heldBy` uses it, and nothing else defines it.
+
+**Every fault says its call.** `Sr` numbers its `judge()` calls from 1 and writes the number as `call` on each fault in `faults.json`. `Sr` passes a call's own faults to `heldBy` as `sameCall`. The matcher, reading afterwards, passes the faults of the last `faults.json` that share the fault's `call`. So both apply the same test to the same set.
 
 **The matcher** (`mismatch`'s `faults` branch) reads the **last** `faults.json`, since each `judge()` call attaches the cumulative list anew (`sr.ts:668`). It then requires:
 
-1. every fault in it is marked `held: true` by `Sr`, and `heldBy` holds for it;
+1. every fault in it is marked `held: true` by `Sr`, and `heldBy` holds for it, over its own call's faults;
 2. at least one held fault is not an X0;
 3. every error of the test is decision 7's held-at-end failure. A judge's "rule faults" error, a crash, a timeout or any other error is a mismatch.
 
@@ -169,9 +177,10 @@ A reader line keeps all of `022` decision 16's guards, and gains these.
 - **It passes on some attempt: due.** With `retries: 2` (`playwright.sr.config.ts:41`) and no `failOnFlakyTests` for speech, a test that passes once and fails as its line says on a retry ends "flaky", and its job is green. A fault that comes and goes is weaker evidence than the line claims, and a half-working Kuiper fix looks the same. So the summary marks the test "**passed on an attempt; its line must be reviewed**", and the release check refuses while the qualifying run shows it (decision 10). Review either shows the fault comes and goes and is still the culprit's, and sets `intermittent: true` in an agreed renewal, or removes the line. An `intermittent` line accepts a flaky outcome.
 - **No test has a reader line in every pair that runs it.** `fault-ledger.test.ts` refuses it. If no pair reads the markup correctly, nothing shows that it can be read. A fault every reader shares is one every user meets, and Kuiper must meet it. **This is stricter than the owner's ruling, which would allow a line in every pair if each were shown. The owner chose it** (§6 Q10).
 - **The mutation sets are taught about reader lines** (`022` decision 15):
-  - `derive()` takes the cells reader lines hold, and skips each. `expected.json` gains a `held` list of those cells, so the file shows them. A reader line's landing regenerates `expected.json`, since `mutations.test.ts` requires the file to equal its derivation.
+  - `derive()` takes the cells reader lines hold. Where a patch of the set reaches a held cell, it gives that cell no expected entry, and lists it in `expected.json`'s new `held`, so the file shows it. A held cell no patch reaches is not listed. A reader line's landing regenerates `expected.json`, since `mutations.test.ts` requires the file to equal its derivation.
+  - **A held cell in `expected.held` does not run on a mutation run.** Under `MUTATE=true`, `fixtures.ts` marks each such cell `test.skip()`, with the reason "held by a reader line; unprovable here (022af)". The patch is meant to break that test, so its reader line would see an unnamed fault and turn the reader job, and the mutation `gate`, red. A skip says plainly that nothing is proven there. A held cell no patch reaches keeps its reader line and is judged as on any run.
   - `witnessFaults()` does not fault a witness whose cell is held. A new `heldWitnesses()` names each such witness and its line, "unprovable here while the reader line stands", as `019b` decision 9 recorded by hand. `report` prints them on a mutation run.
-  - `verdict()` skips a held cell's result. The reader job's ledger fixture has already judged it against its line, and a mismatch there turns the job, and so the mutation `gate`, red.
+  - `verdict()` skips a result in `expected.held`. Its "did not run" check covers only expected cells, which a held cell is not, so the skip raises nothing.
   - So a held cell never takes a mutation line, and a mutation run's lines and a reader line never name one cell.
 - **Its dates and files are checked on every run** (decision 2), but not against today's date (decision 5).
 
@@ -183,7 +192,12 @@ A reader line keeps all of `022` decision 16's guards, and gains these.
 
 The run records what the tag needs:
 
-- **Annotations.** The ledger fixture adds, for a reader line, `ledger-reader`, holding the culprit and `reviewBy`. `ledger` stays on both kinds, so today's counting holds. The `sr` fixture adds `versions` to every speech test: `{ reader, browser, os }`. The browser's comes from Playwright. NVDA's comes from the copy guidepup installs; VoiceOver's and the OS's from the runner's macOS or Windows version. Build step 1 confirms each source and records it.
+- **Annotations.** The ledger fixture adds, for a reader line, `ledger-reader`, holding the culprit and `reviewBy`. `ledger` stays on both kinds, so today's counting holds. The `sr` fixture adds `versions` to every speech test: `{ reader, browser, os }`. Each value has one source:
+  - `browser`: Playwright's `browser.version()`.
+  - `os`: on the VoiceOver runner, `sw_vers -productVersion`; on the NVDA runner, Node's `os.release()` (the Windows build, such as `10.0.26100`).
+  - `reader`, NVDA: the "Starting NVDA version" line of NVDA's own log, read after NVDA starts (INFERRED that NVDA's default log level writes it).
+  - `reader`, VoiceOver: `VoiceOver (macOS {os})`. VoiceOver ships with macOS and has no version of its own.
+  - A value that cannot be read is written `"unknown"`. A dry run, with no reader, writes `reader` as `"unknown"`. `due()` treats `"unknown"` as a moved pin (decision 10), so a missing version fails safe. The landing notes record where each value came from in the first CI run (criterion 12).
 - **`matrix-report/ledgered.json`,** written by `report.ts`: one entry per ledgered test, with its kind, file, title, pair, outcome (expected, flaky or unexpected), how many attempts passed, and its `versions`. It is machine-read by the release check. It lives as long as the `matrix-report` artifact, 14 days (`022` decision 14).
 - **The summary** splits the per-configuration "Ledgered" column into "Ledgered, Kuiper's" and "The reader's own". It splits the "Ledgered" list into "Kuiper's faults: these block the tag" and "The readers' own faults: these do not block the tag". Each reader line shows its culprit, `reviewBy`, its `versions` beside the run's, and any of three marks: "**past its review date**", "**a pin moved**", "**passed on an attempt; its line must be reviewed**".
 
@@ -192,10 +206,11 @@ The run records what the tag needs:
 `ledgerCheck(ledger, today, ledgered)` in `scripts/site/release-check.ts` replaces `ledgerCheck(ledger)` (`:56`). It is pure. The shell passes today's date in UTC, and `ledgered.json` from the qualifying run.
 
 - **Any Kuiper line refuses**, as today. The message changes from "022 Q3: no tag until it is empty" to "Kuiper's own faults block the tag (022 Q3, as 022af amends it)".
-- **A due reader line refuses** (decision 5), with its reason: past its review date; a pin of its culprit moved, naming both versions; or it passed on an attempt and is not `intermittent`. A line is good through its `reviewBy` day.
+- **A due reader line refuses** (decision 5), with its reason: past its review date; a pin of its culprit moved, naming both versions (a version of `"unknown"`, on either side, counts as moved); or it passed on an attempt and is not `intermittent`. A line is good through its `reviewBy` day.
+- **A reader line with no entry in `ledgered.json` refuses:** "no record of the line's test in run {id}". A cancelled shard, or a title renamed in the same commit, leaves no entry, and the check never passes on missing evidence.
 - **Every other reader line is allowed and printed:** "N screen-reader faults are the readers' own, ledgered, and do not block the tag (constitution §4.4; 022af):", then one line each: the pair, the file and title, the culprit, `reviewBy`, and `memo`. The owner reads them before the tag.
 - **An empty ledger** prints "the fault ledger is empty", as today, and needs no `ledgered.json`.
-- **A reader line with no `ledgered.json` refuses.** The shell fetches it with `gh run download <id> -n matrix-report` for the run the matrix check qualified. If it cannot, the check refuses and says so. It never passes on missing evidence, as `022` decision 19 says.
+- **A reader line with no `ledgered.json` refuses.** The shell fetches it with `gh run download <id> -n matrix-report` for the run the matrix check qualified. If it cannot, the check refuses and says so. It never passes on missing evidence, as `022` decision 19 says. The artifact lives 14 days (`matrix.yml:343`), so a green run older than that refuses too. The remedy is the owner's: a fresh green push run of `HEAD`, by re-running all of run {id}'s jobs or by pushing. Agents may re-run only failed jobs (§6 Q9), and a green run has none. The refusal says so: "re-run all jobs of run {id}, or push; the owner's". `030` decision 15's condition 7 has the same limit and the same remedy.
 
 `--before-ci` still skips the ledger. Its skip line becomes "the fault ledger's Kuiper lines and due reader lines, which the tag checks (022 Q3, as 022af amends it)". It prints a warning for each reader line past its review date, and still exits 0. A landing gate must not refuse because a day passed.
 
@@ -255,7 +270,7 @@ export type Evidence = {
   on: string;
   /** tracker: the maintainers' label or comment that confirms it. */
   confirmed?: string;
-  /** probe: the record that does not pass through guidepup's capture. */
+  /** probe: NVDA's own log for the probe's window (decision 3). */
   channel?: string;
 };
 
@@ -300,7 +315,7 @@ export type ReaderLine = {
 export type LedgerLine = KuiperLine | ReaderLine;
 ```
 
-**Strong evidence**, as a function `fault-ledger.test.ts` and the review both read: `source`; `tracker` with `confirmed`; `probe` with `channel`.
+**Strong evidence**, as a function `fault-ledger.test.ts` and the review both read: `source`; `tracker` with `confirmed`; `probe` with `channel`, under an NVDA pair only. A VoiceOver probe is never strong (decision 3).
 
 `030`'s `scope: "site"` joins `KuiperLine` when `030` is built. A reader line has no scope.
 
@@ -308,25 +323,32 @@ export type LedgerLine = KuiperLine | ReaderLine;
 
 ### The fault, the rules and the matcher
 
-- `tests/sr/rules.ts`: `Fault` gains `after?: RuleId`, `text?: string` and `held?: true`. The four follow-on X0s of decision 6 set `after`, and `text` where the rule is about one.
+- `tests/sr/rules.ts`: `Fault` gains `after?: RuleId`, `text?: Spoken`, `call?: number` and `held?: true`. Every rule fault about one text sets `text`; the four follow-on X0s of decision 6 also set `after`. `sameText(a, b)` is exported here, decision 6's one definition.
 - `tests/ledger.ts`:
-  - `heldBy(line, fault, sameCall)`, decision 6's predicate.
+  - `heldBy(line, fault, sameCall)`, decision 6's predicate, using `sameText`.
   - `faultsOf` returns the last `faults.json`, whole.
-  - `mismatch`'s `faults` branch: decision 6's three conditions, in that order, each with its own reason text.
+  - `mismatch`'s `faults` branch: decision 6's three conditions, in that order, each with its own reason text. It passes each fault's own call (the faults sharing its `call`) as `sameCall`.
   - `ledgerFixture` adds `ledger-reader` ("{culprit}; review by {reviewBy}") beside `ledger` for a reader line. `ledger`'s description for a reader line is "{culprit}'s own (022af): {finding}".
 
 ### Holding back the reader's fault (`tests/sr/sr.ts`, `tests/sr/fixtures.ts`)
 
 - `Sr`'s options gain `line?: ReaderLine`.
-- `judge()` splits each call's faults with `heldBy`, marks the held ones, adds all to `faults`, attaches them, and asserts only that the unheld ones are empty.
-- The `sr` fixture finds the test's line with `lineFor`, over the same lines the ledger fixture reads. For a reader line it passes the line to `Sr`. After `use()`, if any fault is held, it fails the test with decision 7's message. It also adds the `versions` annotation.
+- `judge()` numbers its calls from 1, writes `call` on each fault, splits the call's faults with `heldBy`, marks the held ones, adds all to `faults`, attaches them, and asserts only that the unheld ones are empty.
+- The `sr` fixture finds the test's line with `lineFor`, over the same lines the ledger fixture reads. For a reader line it passes the line to `Sr`. After `use()`, if any fault is held, it fails the test with decision 7's message. It also adds the `versions` annotation, from decision 9's sources.
+- Under `MUTATE=true`, `fixtures.ts` skips each cell in `expected.held`, with decision 8's reason, before the test body runs.
+- On a probe run (`SR_PROBE` set and not `none`), NVDA's start settings add the log level that records speech, through the same `screenReaderStartOptions.settings` that `022q` decision 2 merges into the session's `nvda.ini`. The build confirms the level's name in NVDA's configuration at the pinned version, and records it. If `022ag`'s probe file does not use `fixtures.ts`'s `test`, the build sets the level there too.
+
+### NVDA's log on a probe run (`.github/workflows/matrix.yml`)
+
+- The `nvda` job gains one step, on a probe run only, `if: always()`: it uploads NVDA's log (`%TEMP%\nvda.log`, and `nvda-old.log` if present) as `nvda-log-<browser>-<shard>`, kept 14 days. A normal run uploads nothing new.
+- `workflow.test.ts` and the bootstrap follow, as `022ag`'s inputs did (`022` test 3).
 
 ### The mutation sets (`tests/sr/mutations/derive.ts`)
 
-- `derive(set, patches, tests, notProvable, held)`, where `held` is the reader lines' cells. `Expected` gains `held: { file, title, reader, browser }[]`.
+- `derive(set, patches, tests, notProvable, held)`, where `held` is the reader lines' cells. `Expected` gains `held: { file, title, reader, browser }[]`: the held cells a patch of the set reaches.
 - `witnessFaults(…, held)` skips a held witness. `heldWitnesses(…, held)` names each.
 - `verdict()` skips a result in `expected.held`.
-- `mutations.test.ts` and `fixtures.ts` pass the reader cells from `LEDGER`.
+- `mutations.test.ts` and `fixtures.ts` pass the reader cells from `LEDGER`; `fixtures.ts` reads `expected.held` to skip.
 
 ### The summary and the record (`scripts/ci/report.ts`)
 
@@ -337,8 +359,8 @@ export type LedgerLine = KuiperLine | ReaderLine;
 ### The release check (`scripts/site/release-check.ts`)
 
 - `ledgerCheck(ledger, today, ledgered)` and `readerWarnings(ledger, today)`, both pure.
-- `due(line, today, entries)` returns each reason a reader line is due, or none.
-- The shell passes `new Date().toISOString().slice(0, 10)`, and fetches `ledgered.json` from the run `matrixCheck` qualified, only when the ledger holds a reader line.
+- `due(line, today, entries)` returns each reason a reader line is due, or none: past its date; a moved pin, `"unknown"` included; a passed attempt without `intermittent`; no entry in the run.
+- The shell passes `new Date().toISOString().slice(0, 10)`, and fetches `ledgered.json` from the run `matrixCheck` qualified, only when the ledger holds a reader line. A failed fetch refuses with decision 10's words, naming the owner's remedy.
 
 ## Scope
 
@@ -346,19 +368,20 @@ export type LedgerLine = KuiperLine | ReaderLine;
 
 - `tests/ledger.ts`: the types, `heldBy`, the last-attachment read, the `faults` matcher, the annotation.
 - `tests/fault-ledger.ts`: its header comment only. No line is added.
-- `tests/sr/rules.ts`: the follow-on X0s' `after` and `text`; `Fault`'s fields.
-- `tests/sr/sr.ts` and `tests/sr/fixtures.ts`: holding; the `versions` annotation.
+- `tests/sr/rules.ts`: `Fault`'s fields; `text` on every fault about one text; the follow-on X0s' `after`; `sameText`.
+- `tests/sr/sr.ts` and `tests/sr/fixtures.ts`: holding and the call index; the `versions` annotation; the mutation skip of held cells; NVDA's log level on a probe run.
+- `.github/workflows/matrix.yml` and its bootstrap: the `nvda` job's log upload on a probe run.
 - `tests/sr/mutations/derive.ts`, and each set's `expected.json` regenerated (with an empty `held` today).
 - `scripts/ci/report.ts`: the last attachment, the split summary, `ledgered.json`.
 - `scripts/site/release-check.ts`: `ledgerCheck`, `due`, `readerWarnings`, the fetch, the skip line.
-- Unit tests: `fault-ledger.test.ts`, `release-check.test.ts`, `headers.test.ts`, `sr-harness.test.ts`, `sr-rules.test.ts`, `mutations.test.ts`, and a new `report.test.ts`.
+- Unit tests: `fault-ledger.test.ts`, `release-check.test.ts`, `headers.test.ts`, `sr-harness.test.ts`, `sr-rules.test.ts`, `mutations.test.ts`, `workflow.test.ts`, and a new `report.test.ts`.
 - The record: decision 13's table, but `030`.
 
 **Out:**
 
 - **Any reader line.** Each comes with its memo and its agreeing review, from run 9's triage on. This specification ledgers nothing.
 - **`030`'s text and build.** "Amendments for `030`" goes into `030` as its own dated amendment, re-reviewed (decision 11).
-- **The probe run itself.** `022ag` builds it. This specification only says how a probe counts.
+- **The probe run itself, and any new probe set.** `022ag` builds the run. A new set is its own reviewed lane-E small change (decision 3). This specification adds only NVDA's log, and says how a probe counts.
 - **Filing upstream reports.** The owner's (decision 4).
 - **A list of reader faults in the changelog** or a site-wide page. A release-wide list is for `032`'s page standard to weigh.
 - **JAWS and Orca.** Still `022` Q6's answer.
@@ -382,18 +405,18 @@ For the design lead to write into `030`'s text, dated, with `030`'s own re-revie
 
 Each check is written first and seen failing. The landing notes say how each failed.
 
-1. **The line's shape.** `fault-ledger.test.ts` holds fixture lines. One valid reader line passes; its `memo` and `agreedIn` are fixture files under `tests/fixtures/ledger/`, which the test reads in place of `context/` for fixtures. One line for each fault of decision 2's table is refused with its own reason. Among them: a culprit outside the pair; a `reviewBy` 91 days after `checked`; a `reviewBy` before `checked`; evidence of kind `pairing` only; a `tracker` with no `confirmed` as the only evidence; a `probe` with no `channel` as the only evidence; a `memo` that does not exist, and one that does not name the line's file; an `agreedIn` that does not exist, one that does not name the pair, and one dated before `checked`; an X0 in `expect.faults`; an empty `says`, and one that is not a literal in the test file; a reader line with a browser project as `where`; an `upstream` that is not `https://`; a reader line with a `change`; a `shown` of two sentences. *Fails today:* the valid line is refused as "not a small change's number". (unit)
+1. **The line's shape.** `fault-ledger.test.ts` holds fixture lines. One valid reader line passes; its `memo` and `agreedIn` are fixture files under `tests/fixtures/ledger/`, which the test reads in place of `context/` for fixtures. One line for each fault of decision 2's table is refused with its own reason. Among them: a culprit outside the pair; a `reviewBy` 91 days after `checked`; a `reviewBy` before `checked`; evidence of kind `pairing` only; a `tracker` with no `confirmed` as the only evidence; a `probe` with no `channel` as the only evidence; a VoiceOver `probe`, with a `channel`, as the only evidence; a `memo` that does not exist, and one that does not name the line's file; an `agreedIn` that does not exist, one that does not name the pair, and one dated before `checked`; an X0 in `expect.faults`; an empty `says`, and one that is not a literal in the test file; a reader line with a browser project as `where`; an `upstream` that is not `https://`; a reader line with a `change`; a `shown` of two sentences. *Fails today:* the valid line is refused as "not a small change's number". (unit)
 2. **Kuiper lines are untouched.** The 022f lines pass `lineFaults` before and after. A mutation set's lines (`mutationLines`, whose `change` is `mutation-<set>` and which `lineFaults` never reads) still type-check as Kuiper lines. (unit)
-3. **The matcher.** `mismatch` with a `faults` expect, each case seen failing first where it can: the named faults, held, match; an L3 fault on an unnamed text is a mismatch; a `says` of "was read twice" matches no L3 fault; a fault of an unnamed rule is a mismatch; an X0 with no `after`, beside held faults, is a mismatch (the review's L1 "after window is empty" case); a follow-on X0 with `after: "L1"` beside a held L1 for its text matches; a crash error beside held faults is a mismatch; **two `faults.json` attachments**, the first holding only held faults and the last adding an unheld L1, is a mismatch. And `faultsOf` and `attachment()` return the last attachment. *Fails today:* no `faults` branch, and both read the first. (unit)
-4. **Holding.** `sr-harness.test.ts`, with a fake reader: under a reader line, a test whose first window faults as the line says runs its second window and judges it; a second-window fault of another rule throws at once; an O2 X0 in a call that holds an L1 fault throws; an L3 follow-on X0 beside a held L1 for its text is held; with no other fault the test ends failed with decision 7's message, and the last `faults.json` marks the held faults `held: true`. With no line, the first fault throws as today. `sr-rules.test.ts`: the four follow-on X0s carry `after`, and `text` where they should. *Fails today:* `judge()` throws at the first fault, and no X0 carries `after`. (unit)
-5. **Every pair, and the mutation sets.** `fault-ledger.test.ts` refuses a fixture ledger with reader lines for one test in all four pairs. `mutations.test.ts`, with a fixture reader line on a patch's witness cell: `derive()` leaves that cell out and lists it in `held`; `witnessFaults()` reports no fault for it and `heldWitnesses()` names it; `verdict()` raises nothing for that cell's failure, and still raises "failed, and no patch expects it" for an unheld cell. Every set's committed `expected.json` equals its derivation with an empty `held`. *Fails today:* no `held` parameter or field. (unit)
-6. **The release check.** `release-check.test.ts`: only Kuiper lines, refused; only reader lines, not due, passes and prints each with its culprit, `reviewBy` and memo; a reader line whose `reviewBy` is the day before `today`, refused, naming it; one whose `reviewBy` is `today`, allowed; a reader line whose culprit's version in `ledgered.json` differs from its `versions`, refused, naming both; a reader-lined test with an attempt passed, refused, and allowed when the line is `intermittent`; a reader line and no `ledgered.json`, refused; Kuiper and reader lines together, refused, naming only the Kuiper line. `readerWarnings` names a line past its date. `headers.test.ts`: `--before-ci` prints the new skip line and exits 0. *Fails today:* `ledgerCheck` refuses every non-empty ledger. (unit)
+3. **The matcher.** `mismatch` with a `faults` expect, each case seen failing first where it can: the named faults, held, match; an L3 fault on an unnamed text is a mismatch; a `says` of "was read twice" matches no L3 fault; a fault of an unnamed rule is a mismatch; an X0 with no `after`, beside held faults, is a mismatch (the review's L1 "after window is empty" case); a follow-on X0 with `after: "L1"` beside a held L1 for its text, in the same `call`, matches; the same X0 with its held L1 in another `call` is a mismatch; a follow-on X0 whose `text` is a list of forms matches a held L1 whose `text` shares one form, and not one that shares none; a crash error beside held faults is a mismatch; **two `faults.json` attachments**, the first holding only held faults and the last adding an unheld L1, is a mismatch. And `faultsOf` and `attachment()` return the last attachment. *Fails today:* no `faults` branch, and both read the first. (unit)
+4. **Holding.** `sr-harness.test.ts`, with a fake reader: under a reader line, a test whose first window faults as the line says runs its second window and judges it; a second-window fault of another rule throws at once; an O2 X0 in a call that holds an L1 fault throws; an L3 follow-on X0 beside a held L1 for its text is held; with no other fault the test ends failed with decision 7's message, and the last `faults.json` marks the held faults `held: true`. With no line, the first fault throws as today. Each fault in `faults.json` carries its `call`. `sr-rules.test.ts`: the four follow-on X0s carry `after`; every fault about one text carries `text`, a list where the test passed forms; `sameText` holds for two lists with a form in common, after `normalise()`. *Fails today:* `judge()` throws at the first fault, and no X0 carries `after`. (unit)
+5. **Every pair, and the mutation sets.** `fault-ledger.test.ts` refuses a fixture ledger with reader lines for one test in all four pairs. `mutations.test.ts`, with a fixture reader line on a patch's witness cell: `derive()` leaves that cell out and lists it in `held`; `witnessFaults()` reports no fault for it and `heldWitnesses()` names it; `verdict()` raises nothing for that cell, and still raises "failed, and no patch expects it" for an unheld cell; under `MUTATE=true`, the cells `fixtures.ts` hands to the skip are exactly `expected.held`, and a held cell no patch reaches is not among them. Every set's committed `expected.json` equals its derivation with an empty `held`. *Fails today:* no `held` parameter or field. (unit)
+6. **The release check.** `release-check.test.ts`: only Kuiper lines, refused; only reader lines, not due, passes and prints each with its culprit, `reviewBy` and memo; a reader line whose `reviewBy` is the day before `today`, refused, naming it; one whose `reviewBy` is `today`, allowed; a reader line whose culprit's version in `ledgered.json` differs from its `versions`, refused, naming both; a reader-lined test with an attempt passed, refused, and allowed when the line is `intermittent`; a reader line and no `ledgered.json`, refused, naming the owner's remedy; a reader line with no entry in `ledgered.json`, refused, "no record of the line's test in run {id}"; a version of `"unknown"` in the run or the line, refused as a moved pin; Kuiper and reader lines together, refused, naming only the Kuiper line. `readerWarnings` names a line past its date. `headers.test.ts`: `--before-ci` prints the new skip line and exits 0. *Fails today:* `ledgerCheck` refuses every non-empty ledger. (unit)
 7. **The summary and `ledgered.json`.** A new `report.test.ts` runs `summary()` and `ledgered()` on records holding a Kuiper-ledgered test, a reader-ledgered test not due, one past its date, one whose `versions` differ from its line's, and one flaky: two counts, two lists under decision 9's headings, each of the three marks where it belongs, and one `ledgered.json` entry per ledgered test with its outcome, passed attempts and versions. *Fails today:* one "Ledgered" list, and no `ledgered()`. (unit)
-8. **The annotations.** A unit test drives `ledgerFixture` with a stub `TestInfo` and a reader line: it pushes `ledger` and `ledger-reader` with decision 9's descriptions, and calls `fail()`. A dry speech run's report shows a `versions` annotation on every test. *Fails today:* neither annotation exists. (unit; dry)
+8. **The annotations.** A unit test drives `ledgerFixture` with a stub `TestInfo` and a reader line: it pushes `ledger` and `ledger-reader` with decision 9's descriptions, and calls `fail()`. A dry speech run's report shows a `versions` annotation on every test, with `browser` and `os` read and `reader` `"unknown"`. `workflow.test.ts`: the `nvda` job uploads NVDA's log on a probe run, and not on a normal run. *Fails today:* neither annotation exists, and no log is uploaded. (unit; dry)
 9. **The words.** `rg -n -i -e "until (it|this list|the ledger) is empty" -e "empty (fault )?ledger" -e "ledger is empty" -e "non-empty ledger" tests scripts context/handoff.md`: every hit names the readers' exception or `022af`, or is the "the fault ledger is empty" message of an empty ledger. *Fails today:* six hits, `tests/fault-ledger.ts:6` and `release-check.ts:62` among them (the review, EXECUTED at `28ae0ee`). The skip line at `release-check.ts:92` has no "empty", and criterion 6's `headers.test.ts` check covers it. Decision 13's pointer lines are in `022`; the change review reads them. (search; review)
 10. **The gates.** `bun run test:unit`, `bun run check`, `bun run lint` pass. `bun scripts/site/release-check.ts --before-ci` exits 0. A dry speech run (`SR_DRY=1`) passes in `chromium` and `webkit`. (local)
-11. **The holding path, in a real Playwright run.** Local, like `022`'s criterion 19, with a scratch `.sr.ts` whose `screenReader` fixture is a scripted fake (not a dry run, so rules judge), and a scratch reader line, both removed after. Three outcomes, in the landing notes: faults only as the line says, the run is green and the test "expected"; the same plus an unheld fault in a later window, red, with `ledger-mismatch`; no fault, red. It joins the checks re-run on every Playwright bump (`tests/ledger.ts:15–18`'s comment names it). (e2e, local)
-12. **The first run.** The first `matrix` push run that carries this change fails no test that passed in the run before it, other than a flake its summary lists. Its summary shows decision 9's two lists, and `matrix-report/ledgered.json` holds the 022f lines' entries. Its run id is in the landing notes. (CI)
+11. **The holding path, in a real Playwright run.** Local, like `022`'s criterion 19, with a scratch `.sr.ts` whose `screenReader` fixture is a scripted fake (not a dry run, so rules judge), and a scratch reader line, both removed after. Three outcomes, in the landing notes: faults only as the line says, the run is green and the test "expected"; the same plus an unheld fault in a later window, red, with `ledger-mismatch`; no fault, red; and, with `MUTATE=true` and a fixture set whose patch reaches the scratch cell, the test is skipped with decision 8's reason and the run is green. It joins the checks re-run on every Playwright bump (`tests/ledger.ts:15–18`'s comment names it). (e2e, local)
+12. **The first run.** The first `matrix` push run that carries this change fails no test that passed in the run before it, other than a flake its summary lists. Its summary shows decision 9's two lists, and `matrix-report/ledgered.json` holds the 022f lines' entries. Every speech test, in all four pairs, carries a `versions` annotation with no `"unknown"`; the landing notes record where each value came from. Its run id is in the landing notes. (CI)
 13. **The measure.** The benchmark scorecard is re-run and its movement recorded. Expected: no row moves. Row 3's (h) waits for a run whose reader jobs are green, which this makes reachable. (landing notes)
 
 ## Open questions
@@ -421,6 +444,18 @@ The specification review, [`../reviews/022af-a-readers-own-fault-is-ledgered-spe
 15. **Low, a cell needs a precedence: accepted.** Fault over reader fault over pass, in "Amendments for `030`", 1.
 
 **The review's owner questions.** Q1 was the owner's and is answered. Q2 and Q4 are the design lead's and are ruled, as the review advised. Q3 moved to `030`'s amendments and is the design lead's choice of words. The three questions the review found missing, the narrowings, the probe's route and public naming, were put to the owner and are answered. All are recorded in the Landing notes.
+
+## Re-check response
+
+The re-check, in the same review record, "Re-check" (revise; R1 to R5). It closed all fifteen first findings. Each new finding, and what was done:
+
+- **R1, High, a mutation run goes red on a held cell a patch reaches: accepted, as the re-check proposed.** Under `MUTATE=true`, `fixtures.ts` skips each cell in `expected.held`, "held by a reader line; unprovable here (022af)", so its reader line never meets the patch's fault (decision 8). `derive()` lists in `held` only the held cells a patch reaches; a held cell no patch reaches keeps its line and is judged as on any run. `verdict()` skips `held`, and its "did not run" check covers only expected cells. The draft's sentence that called the red job a guard is gone. Criterion 5 adds: the skipped cells are exactly `expected.held`. Criterion 11 adds a fourth outcome: `MUTATE=true`, a fixture set reaching the scratch cell, the test skipped, the run green.
+- **R2, Medium, the probe rules do not fit `022ag`: accepted.** Read at `716d4a7`: `022ag` keeps only guidepup's capture, and its `probe` input is a closed choice (`none`, `019f`). Decision 3 now names the one real channel: NVDA's own log, at the level that records speech, uploaded by the `nvda` job on a probe run. That upload is in this specification's own scope, in lane E, after `022ag` lands. Decision 3 says plainly that VoiceOver has no second channel. So a VoiceOver probe is never strong, and a VoiceOver-pair line is strong only from a confirmed public tracker issue, or by naming the paired browser as culprit where Chromium's or WebKit's public source and tracker show it. It also says that a new probe set lands as a reviewed lane-E small change before anyone dispatches it. Criteria 1 and 8 count the VoiceOver probe and the upload.
+- **R3, Low, "the same call" and "the same text": accepted.** `Sr` writes a `call` index on each fault, and the matcher passes a fault's own call as `sameCall`, so `Sr` and the matcher test the same set. Every rule fault about one text carries `text`, typed `Spoken`. `sameText`, exported from `rules.ts`, is the one definition: a form in common, after `normalise()` (decision 6). Criteria 3 and 4 count both.
+- **R4, Low, two gaps in the use of `ledgered.json`: accepted.** A reader line with no entry in the qualifying run's `ledgered.json` is due and refuses: "no record of the line's test in run {id}". A green run older than the artifact's 14 days refuses for missing evidence, and the refusal names the remedy as the owner's: re-run all of the run's jobs, or push. Agents may re-run only failed jobs (§6 Q9) (decision 10). Criterion 6 counts both.
+- **R5, Low, the source of each version: accepted.** Decision 9 names one source per value: Playwright's `browser.version()`; `sw_vers` or `os.release()`; NVDA's own log's start line; VoiceOver as its macOS. A value that cannot be read is `"unknown"`, which `due()` treats as a moved pin, so it fails safe. Criterion 8's dry run expects `reader` `"unknown"`, and criterion 12 requires every value read in all four pairs in the first CI run, with the sources in the landing notes.
+
+Per the re-check, the change review reads R1's and R2's fixes; no further spec re-review.
 
 ## Landing notes
 
