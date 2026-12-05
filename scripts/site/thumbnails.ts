@@ -154,6 +154,7 @@ async function fitClip(
   hidden: string[];
   trimmed: [number, number];
   runOn: string[];
+  codeWrong: string[];
 }> {
   return page.evaluate(
     ([sel, clip, box]) => {
@@ -333,7 +334,8 @@ async function fitClip(
           left: `${i.l - 1}px`,
           top: `${i.t}px`,
           width: `${i.r - i.l + 2}px`,
-          height: `${i.b - i.t}px`,
+          // An underlined word's line sits below its box: cover it too.
+          height: `${(i.b - i.t) * (from && /underline/.test(getComputedStyle(from).textDecorationLine) ? 1.25 : 1)}px`,
           background: groundOf(from),
           zIndex: "2147483647",
           pointerEvents: "none",
@@ -386,90 +388,32 @@ async function fitClip(
         const left = all.filter((j) => inside(j) && !doomed.has(j));
         if (left.length === 1 && left.length < all.length) doomed.add(left[0]!);
       }
-      // The design lead's rule (031a's visual re-check, R2): when a line
-      // must lose words, the picture ends its whole paragraph or heading at
-      // that line. Nothing after the cut stays visible, so no line reads on
-      // into the next; no ellipsis. In code a cut line goes whole, and the
-      // block that ends is the code's list or panel, so no expression shows
-      // cut.
+      // The design lead's rule (031a's visual re-check, R2, refined at the
+      // second re-check, S1 and S2). A line that loses words, under a patch
+      // or past the crop's edge, ends its block: nothing below it in that
+      // paragraph or heading stays visible, so no line reads on into the
+      // next; no ellipsis. In code each line is its own block: a numbered
+      // line that would be cut is hidden whole, with its number, and the
+      // lines above and below it stay; an unnumbered line (a shell command)
+      // loses only its tail, unless what is left would leave a bracket or a
+      // quote open, when it goes whole.
+      const text = new Map(items.map((i) => [i, i.label]));
+      const elOf = (i: Item) => i.range!.startContainer.parentElement!;
       const blockOf = (e: Element): Element => {
         for (let a: Element | null = e; a && a !== root; a = a.parentElement)
           if (!/^(inline|contents)/.test(getComputedStyle(a).display)) return a;
         return root;
       };
-      const ends: {
-        block: Element;
-        below: number;
-        from: number;
-        cutTop: number;
-        cutHeight: number;
-        label: string;
-      }[] = [];
-      for (const i of [...doomed]) {
-        if (!i.word || !i.range) continue;
-        const e = i.range.startContainer.parentElement!;
-        const code = e.closest("code, pre, kbd, .cm-content");
-        const block = code
-          ? (code.closest("ul, ol, pre, .cm-content") ?? blockOf(code))
-          : blockOf(e);
-        if (code)
-          for (const j of items)
-            if (
-              j.word &&
-              j.range &&
-              block.contains(j.range.startContainer) &&
-              j.t < i.b - 1 &&
-              j.b > i.t + 1
-            )
-              doomed.add(j);
-        // A later line is one whose top lies more than half a line below
-        // the cut word's: a heading's tight leading overlaps their boxes.
-        const later = items.filter(
-          (j) =>
-            j.word &&
-            j.range &&
-            block.contains(j.range.startContainer) &&
-            j.t > i.t + (i.b - i.t) / 2,
-        );
-        const next = later.length ? Math.min(...later.map((j) => j.t)) : i.b;
-        // In code, the cut line's own painted box (a list item's card)
-        // goes with it, from its top.
-        let top = i.t;
-        if (code)
-          for (
-            let a: Element | null = code;
-            a && a !== block;
-            a = a.parentElement
-          ) {
-            const cs = getComputedStyle(a);
-            if (
-              !/rgba\(0, 0, 0, 0\)|transparent/.test(cs.backgroundColor) ||
-              parseFloat(cs.borderTopWidth) > 0
-            )
-              top = Math.min(top, a.getBoundingClientRect().top + scrollY);
-          }
-        ends.push({
-          block,
-          below: Math.max(0, ...later.map((j) => j.b)),
-          from: code ? top : Math.max(next, i.t + (i.b - i.t) / 2),
-          cutTop: i.t,
-          cutHeight: i.b - i.t,
-          label: i.label,
-        });
-      }
-      for (const i of items) if (doomed.has(i)) hide(i);
-      // Everything in a block below its cut line, patched in the block's
-      // own ground, its painted boxes included.
-      const ended: { l: number; t: number; r: number; b: number }[] = [];
-      for (const { block, from, below } of ends) {
-        const rc = block.getBoundingClientRect();
-        const box = {
-          l: rc.left + scrollX,
-          t: from,
-          r: rc.right + scrollX,
-          b: Math.max(rc.bottom + scrollY, below),
-        };
-        if (box.b - box.t < 1) continue;
+      const codeOf = (e: Element) => e.closest("code, pre, kbd, .cm-content");
+      const pastEdge = (i: Item) =>
+        i.l >= right() - 0.5 && i.t < bottom() && i.b > y;
+      const cutBefore = new Set(doomed);
+      const lost = (i: Item) => cutBefore.has(i) || pastEdge(i);
+      const words = items.filter((i) => i.word && i.range);
+      type Box = { l: number; t: number; r: number; b: number };
+      const patches: Box[] = [];
+      const lay = (box: Box, ground: string) => {
+        if (box.b - box.t < 1 || box.r - box.l < 1) return;
         const patch = document.createElement("div");
         patch.dataset.thumbHidden = "";
         Object.assign(patch.style, {
@@ -478,39 +422,204 @@ async function fitClip(
           top: `${box.t}px`,
           width: `${box.r - box.l}px`,
           height: `${box.b - box.t}px`,
-          background: groundOf(block),
+          background: ground,
           zIndex: "2147483647",
           pointerEvents: "none",
         });
         document.body.append(patch);
-        ended.push(box);
+        patches.push(box);
+      };
+      const pageBox = (e: Element): Box => {
+        const rc = e.getBoundingClientRect();
+        return {
+          l: rc.left + scrollX,
+          t: rc.top + scrollY,
+          r: rc.right + scrollX,
+          b: rc.bottom + scrollY,
+        };
+      };
+      /** Words in reading order, grouped into lines by their tops. */
+      const linesOf = (ws: Item[]) => {
+        const sorted = [...ws].sort((a, b) => a.t - b.t || a.l - b.l);
+        const lines: Item[][] = [];
+        for (const w of sorted) {
+          const line = lines.at(-1);
+          if (line && w.t <= line[0]!.t + (line[0]!.b - line[0]!.t) / 2)
+            line.push(w);
+          else lines.push([w]);
+        }
+        return lines.map((l) => l.sort((a, b) => a.l - b.l));
+      };
+      const unbalanced = (s: string) =>
+        (s.match(/\(/g) ?? []).length !== (s.match(/\)/g) ?? []).length ||
+        (s.match(/"/g) ?? []).length % 2 === 1 ||
+        (s.match(/'/g) ?? []).length % 2 === 1;
+
+      // 1. Code: each line its own block.
+      const codeLines: {
+        words: Item[];
+        numbered: boolean;
+        drop: "none" | "tail" | "whole";
+      }[] = [];
+      const codeGroups = new Map<Element, Item[]>();
+      for (const w of words) {
+        const code = codeOf(elOf(w));
+        if (code) codeGroups.set(code, [...(codeGroups.get(code) ?? []), w]);
       }
-      // What would read on: a visible word on a later line of a block a cut
-      // ended (the check behind the rule).
-      const covered = (i: Item) =>
-        ended.some(
+      for (const [code, ws] of codeGroups)
+        for (const line of linesOf(ws)) {
+          if (!line.some((w) => w.t < bottom() - vslack(w) && w.b > y))
+            continue;
+          const numbered = !!code.closest(".cm-editor, [data-numbered]");
+          const k = line.findIndex(lost);
+          let drop: "none" | "tail" | "whole" = "none";
+          if (k >= 0)
+            drop =
+              numbered ||
+              unbalanced(
+                line
+                  .slice(0, k)
+                  .map((w) => text.get(w))
+                  .join(" "),
+              )
+                ? "whole"
+                : "tail";
+          codeLines.push({ words: line, numbered, drop });
+          if (drop === "none") continue;
+          if (drop === "tail") {
+            for (const w of line.slice(k)) doomed.add(w);
+            continue;
+          }
+          for (const w of line) doomed.add(w);
+          const top = Math.min(...line.map((w) => w.t));
+          const bot = Math.max(...line.map((w) => w.b));
+          if (numbered) {
+            // A strip across the panel, the line's number included.
+            const panel = code.closest(".cm-editor, [data-numbered]")!;
+            const row =
+              elOf(line[0]!).closest(
+                ".cm-line, [data-slot='code-block-line']",
+              ) ?? null;
+            const rb = row ? pageBox(row) : { t: top, b: bot };
+            const pb = pageBox(panel);
+            lay({ l: pb.l, t: rb.t, r: pb.r, b: rb.b }, groundOf(code));
+          } else {
+            // The line's own painted box (a list item's card) goes with it.
+            let boxEl: Element | null = null;
+            for (
+              let a: Element | null = code.parentElement;
+              a && a !== root;
+              a = a.parentElement
+            ) {
+              const cs = getComputedStyle(a);
+              if (
+                !/rgba\(0, 0, 0, 0\)|transparent/.test(cs.backgroundColor) ||
+                parseFloat(cs.borderTopWidth) > 0
+              ) {
+                boxEl = a;
+                break;
+              }
+            }
+            if (boxEl) lay(pageBox(boxEl), groundOf(boxEl.parentElement));
+          }
+        }
+
+      // 2. Prose: a line that loses words ends its block.
+      const proseGroups = new Map<Element, Item[]>();
+      for (const w of words) {
+        if (codeOf(elOf(w))) continue;
+        const b = blockOf(elOf(w));
+        proseGroups.set(b, [...(proseGroups.get(b) ?? []), w]);
+      }
+      for (const [block, ws] of proseGroups) {
+        const lines = linesOf(ws).filter((l) => l[0]!.t < bottom());
+        const k = lines.findIndex((l) => l.some(lost));
+        if (k < 0 || k === lines.length - 1) continue;
+        for (const l of lines.slice(k + 1)) for (const w of l) doomed.add(w);
+        const later = lines.slice(k + 1).flat();
+        const bb = pageBox(block);
+        lay(
+          {
+            l: bb.l,
+            t: Math.min(...later.map((w) => w.t)),
+            r: bb.r,
+            b: Math.max(bb.b, ...later.map((w) => w.b)),
+          },
+          groundOf(block),
+        );
+      }
+
+      // A word a larger patch already covers takes no patch of its own,
+      // which would paint its own ground back over that patch.
+      const inPatch = (i: Item) =>
+        patches.some(
           (b) =>
             i.l >= b.l - 1 &&
             i.r <= b.r + 1 &&
             i.t >= b.t - 1 &&
             i.b <= b.b + 1,
         );
+      for (const i of items)
+        if (doomed.has(i)) {
+          if (inPatch(i)) {
+            hidden.push(i.label);
+            i.label = "";
+          } else hide(i);
+        }
+
+      // The checks: each line's full text against what is drawn.
+      const covered = (i: Item) =>
+        patches.some(
+          (b) =>
+            i.l >= b.l - 1 &&
+            i.r <= b.r + 1 &&
+            i.t >= b.t - 1 &&
+            i.b <= b.b + 1,
+        );
+      const drawn = (i: Item) =>
+        !doomed.has(i) &&
+        !covered(i) &&
+        i.l >= x - 0.5 &&
+        i.r <= right() + 0.5 &&
+        i.t < bottom() &&
+        i.b > y;
+      // runOn: in a paragraph or heading, a line that shows fewer words than
+      // it holds, then a later line that shows any.
       const runOn: string[] = [];
-      for (const { block, cutTop, cutHeight, label } of ends)
-        for (const j of items)
-          if (
-            j.label &&
-            j.word &&
-            j.range &&
-            block.contains(j.range.startContainer) &&
-            j.t > cutTop + cutHeight / 2 &&
-            !covered(j) &&
-            j.t < bottom() &&
-            j.l < right()
-          ) {
-            runOn.push(`${label} … ${j.label}`);
-            break;
-          }
+      for (const [, ws] of proseGroups) {
+        const lines = linesOf(ws).filter((l) => l[0]!.t < bottom());
+        const k = lines.findIndex((l) => l.some((w) => !drawn(w)));
+        if (k < 0) continue;
+        const after = lines
+          .slice(k + 1)
+          .flat()
+          .find(drawn);
+        if (after)
+          runOn.push(
+            `${lines[k]!.map((w) => text.get(w)).join(" ")} … ${text.get(after)}`,
+          );
+      }
+      // codeWrong: a code line drawn otherwise than its own rule says: a
+      // line that lost no word must show whole; a numbered line that lost a
+      // word must show none of it; an unnumbered one, its head or nothing.
+      const codeWrong: string[] = [];
+      for (const { words: line, numbered } of codeLines) {
+        if (!line.some((w) => w.t < bottom() - vslack(w) && w.b > y)) continue;
+        const shown = line.map(drawn);
+        const k = line.findIndex(lost);
+        const head = k < 0 ? line : line.slice(0, k);
+        const label = line.map((w) => text.get(w)).join(" ");
+        if (k < 0 && shown.some((s) => !s)) codeWrong.push(`hidden: ${label}`);
+        else if (k >= 0 && numbered && shown.some(Boolean))
+          codeWrong.push(`partly shown: ${label}`);
+        else if (k >= 0 && !numbered) {
+          const want = !unbalanced(head.map((w) => text.get(w)).join(" "));
+          if (head.some((w) => drawn(w) !== want) || line.slice(k).some(drawn))
+            codeWrong.push(
+              `${want ? "head hidden" : "cut expression"}: ${label}`,
+            );
+        }
+      }
       const cut: string[] = [];
       for (const i of items) {
         if (!i.label || !small(i)) continue;
@@ -528,6 +637,7 @@ async function fitClip(
         cut: [...new Set(cut)],
         hidden,
         runOn,
+        codeWrong,
       };
     },
     [sel, clip, box] as const,
@@ -561,8 +671,10 @@ type Crop = {
   hidden: string[];
   /** How much of the crop's width and height stepping back took. */
   trimmed: [number, number];
-  /** A block a cut ended that still shows a later line: none may. */
+  /** A paragraph or heading that shows a later line after one that lost words: none may. */
   runOn: string[];
+  /** A code line drawn otherwise than its rule says: none may. */
+  codeWrong: string[];
 };
 const cropsPath = path.join(ROOT, THUMBNAILS, "crops.json");
 const crops: Record<string, Crop> = existsSync(cropsPath)
@@ -787,6 +899,7 @@ try {
         hidden: fitted.hidden,
         trimmed: fitted.trimmed,
         runOn: fitted.runOn,
+        codeWrong: fitted.codeWrong,
       };
       sizes[`${name}-${scheme}`] = box.minFont
         ? +(box.minFont * s * SHOWN).toFixed(2)

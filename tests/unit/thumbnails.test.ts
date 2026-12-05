@@ -103,9 +103,11 @@ describe("018 decision 13: the thumbnails", () => {
       expect(cut).toEqual([]);
     });
 
-    // 031a's visual re-check, R2, the design lead's rule: a paragraph or a
-    // heading that loses words at a line ends at that line.
-    test("no patched line has a following visible line in the same block", () => {
+    // 031a's visual re-check, R2, refined at the second re-check (S1): a
+    // line that loses words, under a patch or past the crop's edge, ends
+    // its paragraph or heading. The script reads each line's full text
+    // against what is drawn.
+    test("no line that loses words has a following visible line in the same block", () => {
       const all = crops() as Record<string, Crop & { runOn?: string[] }>;
       for (const [n, c] of Object.entries(all))
         expect(Array.isArray(c.runOn), n).toBe(true);
@@ -113,6 +115,20 @@ describe("018 decision 13: the thumbnails", () => {
         .filter(([, c]) => c.runOn?.length)
         .map(([n, c]) => `${n}: ${c.runOn!.join("; ")}`);
       expect(runOn).toEqual([]);
+    });
+
+    // S2: in code each line is its own block. A numbered line that would be
+    // cut is hidden whole, with its number; the lines around it stay; an
+    // unnumbered line loses its tail, or goes whole if its head would leave
+    // a bracket or a quote open.
+    test("every code line is drawn as its own rule says", () => {
+      const all = crops() as Record<string, Crop & { codeWrong?: string[] }>;
+      for (const [n, c] of Object.entries(all))
+        expect(Array.isArray(c.codeWrong), n).toBe(true);
+      const wrong = Object.entries(all)
+        .filter(([, c]) => c.codeWrong?.length)
+        .map(([n, c]) => `${n}: ${c.codeWrong!.join("; ")}`);
+      expect(wrong).toEqual([]);
     });
 
     test("no picture cuts a word or a control at its edge", () => {
