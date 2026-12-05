@@ -1,10 +1,10 @@
 # 029d — The roles work inside a shadow root
 
-- **Status:** draft, for specification review. Not built.
+- **Status:** reviewed, changes applied; building. The specification review said approve with changes (0 High, 3 Medium, 6 Low). The design lead confirmed the fix, ruled every finding applied as the reviewer proposed, and ruled a build without a second review (Review response).
 - **Date:** 2026-12-05
 - **Author:** a lane-T builder, for the design lead
-- **Kind:** a fix with an **interface change**, so not a small change. The theme CSS an app installs gains 80 lines in `@theme inline`, `--<name>: initial`, one for each colour of `kuiper-theme`. They replace the 77 lines `--<name>: var(--<name>)` the CLI writes today. No token, role, utility, item source or dependency changes. The change has a changelog bullet and a section in the 0.13.0 upgrade guide (decision 6).
-- **Lanes:** T (`scripts/build-tokens.ts` and what it writes: `registry.json`'s `kuiper-theme`, `src/app.css`). Ledger files: `CHANGELOG.md`, `src/lib/site/upgrade/0.13.0.ts`, `static/r/`. One line of lane S: `/start/theme/`'s list of what the theme writes (decision 7). Tests: a new smoke file, `tests/smoke/theme-lines.ts` and `registry-add.test.ts` test 4 (`022bg`'s), `code-add.test.ts` test 9's derived-lines half, and `tests/unit/generated.test.ts`.
+- **Kind:** a fix with an **interface change**, so not a small change. The theme CSS an app installs gains 80 lines in `@theme inline`, `--<name>: initial`, one for each colour of `kuiper-theme`. They replace the 77 lines `--<name>: var(--<name>)` the CLI writes today. No token, role, utility, item source or dependency changes. The change has a changelog bullet and one step in the 0.13.0 upgrade guide's `029` section (decision 6).
+- **Lanes:** T (`scripts/build-tokens.ts` and what it writes: `registry.json`'s `kuiper-theme`, `src/app.css`). Ledger files: `CHANGELOG.md`, `src/lib/site/upgrade/0.13.0.ts`, `static/r/`, `static/v0.13.0/r/`, and `scripts/cost/report.json` (regenerated with `bun run cost --sizes-only`, never hand-merged: `scripts/cost/hash.ts` hashes the served theme into every item's size hash). Lane S: `/start/theme/`'s list of what the theme writes (decision 7) and one sentence on `/start/light-and-dark/` (decision 6). Tests: a new smoke file; `tests/smoke/theme-lines.ts` and `registry-add.test.ts` test 4 (`022bg`'s); a new `code-add.test.ts` test 9c, test 9's derived half moved out (decision 5); `tests/unit/generated.test.ts`. Checked, and left alone because the guide gains no section: `tests/unit/never-released.test.ts` (it pins `SECTIONS` to four ids) and `tests/e2e/upgrade.spec.ts` ("in eight parts").
 - **Depends on:** `029` (the pairs, and decision 7, the item's `color-*` lines), `022bg` (the check this keeps).
 - **Ships with:** 0.13.0, before the tag (roadmap row `029d`).
 - **Ranked by:** [`../roadmap.md`](../roadmap.md) §2, row `029d`: "fix the theme item so the roles work in a shadow root too (for example, a form the CLI reads as a colour, or cssVars that write no self-reference); before the 0.13.0 tag. A fix, not a new commitment, so no owner question" (the design lead, 2026-12-05).
@@ -27,7 +27,7 @@ This specification stops the CLI writing those lines. It also mends an app that 
 
 EXECUTED (*the memo* §4; `022bg`'s review, Medium 1):
 
-- At `e1a86b0`, the CLI writes **77** derived self-references: every pair (61) and the 16 code slots.
+- At `e1a86b0`, the CLI writes **77** derived self-references into a fresh install: every pair (61) and the 16 code slots. No released app holds them: 0.13.0 is untagged. An app installed at 0.11.0 holds **21** derived `--code-*: var(--code-*)` lines (EXECUTED (review), v0.11.0's `pluto-theme`); the theme still has 13 of their names, and removed 8.
 - A built app page, with a shadow root that loads the page's own stylesheet: inside it, `bg-accent` paints `rgba(0, 0, 0, 0)` and `text-code-keyword` paints the inherited text colour. That holds in Chromium, Firefox and WebKit, in a light page and a dark one, in a `data-scheme` part of either scheme, and in the ink surface.
 - Outside a shadow root, nothing is wrong: the self-reference sits in `@layer theme` and loses to the unlayered `:root`.
 
@@ -57,14 +57,17 @@ Why every key, and not only the ones the CLI would write: the rule then does not
 
 `add kuiper-theme -o` (`020`'s step 2 in the upgrade guide) writes `cssVars.theme` with overwrite on, its default. It replaces each `--<name>: var(--<name>)` in place with `--<name>: initial`, and appends the three hex roles' lines (*the memo* §5, EXECUTED):
 
-- After one add, `:root`, `.dark` and `@theme inline` equal a fresh install's, declaration for declaration. No self-reference is left.
-- The next add moves one `}` onto the block's last line (a postcss raw); the add after that is byte-identical. Nothing is declared differently.
-- An app from 0.11.0 holds 16 derived code lines. The update replaces those whose names the theme still has. The lines of the removed names are deleted by hand, as "From 0.11.0" step 3 already says.
+- From an install of today's tree (a 0.13.0 preview; no released app): after one add, `:root`, `.dark` and `@theme inline` equal a fresh install's, declaration for declaration, and no self-reference is left. The next add moves one `}` onto the block's last line (a postcss raw); the add after that is byte-identical.
+- An app from 0.11.0 holds 21 derived code lines. The update replaces the 13 whose names the theme still has, and adds the other 67 `initial` lines. The 8 lines of removed names stay, and are deleted by hand, as "From 0.11.0" step 3 already says. The second and third adds are byte-identical (EXECUTED (review), 029 T17's path).
 - Today's item added over a mended app changes nothing.
 
 ### 4. A colour name may never be a Tailwind theme variable
 
-`initial` also removes a theme variable of the same name declared earlier (*the memo* §2). None of the 80 names is one of Tailwind 4.3.3's `theme.css` variables (EXECUTED). A unit test keeps it so: no `initial` key names a variable in the pinned `tailwindcss/theme.css`, and none is another key of `cssVars.theme`. The smoke check (decision 5) also finds that Tailwind's class list neither gains nor loses a class.
+`initial` also removes a theme variable of the same name declared earlier (*the memo* §2). None of the 80 names is a variable of Tailwind 4.3.3's `theme.css`, nor of `shadcn-svelte/tailwind.css`, which the theme also imports (EXECUTED; the second by the review). A unit test keeps it so: no `initial` key names a variable in either pinned file, and none is another key of `cssVars.theme`. The smoke check (decision 5) also finds that Tailwind's class list neither gains nor loses a class.
+
+### 4a. What Tailwind prints, checked without a browser
+
+The class list cannot see a printed `--accent: initial`: a bare colour name is in no namespace and makes no class. A later Tailwind that printed it into `@layer theme { :root, :host { … } }` would bring back today's defect in a shadow root, and nothing in a page would show it. So a unit test compiles `src/app.css` with the pinned `@tailwindcss/node` over a few candidates (`bg-accent text-code-keyword bg-sunken border-border ring-ring`). It asserts that the output declares none of the 80 names, neither as `initial` nor as `var(--<name>)`, and that it is byte-identical to the output with the 80 lines taken out (the review, Medium 2). Tailwind documents single-key removal (`--breakpoint-2xl: initial`, its responsive-design page, READ by the review).
 
 ### 5. `022bg`'s check follows the item, and keeps its teeth
 
@@ -74,20 +77,23 @@ Why every key, and not only the ones the CLI would write: the rule then does not
 - **Its mutations keep every kind.** They are rebased on a role the item does not cover, `--ghost`, added to the item's `cssVars.light` and to the app's `:root` as a pair, with its derived line `--ghost: var(--ghost)`. Each of today's refusals is kept: the line missing, pointed elsewhere, not implied; a direct cycle, an indirect one through a fallback, no `:root` declaration; and the eleven Tailwind-key ghost names, with `border-color-ghost` gaining `border-ghost`. A new one: the app's `--accent: initial` put back to `var(--accent)` is refused, by test 4's comparison of `@theme inline` with ours.
 - **`theme-lines.ts`'s comments** say why the set is empty (this decision), and that a self-reference in a shadow root is invalid.
 
-`code-add.test.ts` test 9 asserts 16 derived `--code-*: var(--code-*)` lines. Its derived half becomes 16 `--code-*: initial` lines and no self-reference. Its other half is `022bi`'s (`.dark .surface-ink`), and stays failing until `022bi` lands. Whichever of `029d` and `022bi` lands second rebases test 9 on the other.
+`code-add.test.ts` test 9 asserts 16 derived `--code-*: var(--code-*)` lines, after an assertion on `.dark .surface-ink` that fails until `022bi` lands. Bun stops a test at its first failed `expect`, so that half can be seen neither failing nor passing there (the review, Medium 3). It moves out into its own test, **9c**, "`@theme inline` holds 16 `--code-*: initial` lines and no self-reference", owned by `029d`. Test 9 keeps only `022bi`'s half. `022bi`'s writer is told: test 9's derived half is gone, so its plan to reuse `022bg`'s helper there has nothing to rebase.
 
-### 6. The changelog and the upgrade guide
+### 6. The changelog, the upgrade guide and `/start/light-and-dark/`
+
+Written for the reader the guide serves, an app on 0.11.0 (the review, Low 1). No released app holds the 77 lines.
 
 A changelog bullet under 0.13.0:
 
-> `kuiper-theme`: **interface change.** The theme's `@theme inline` now holds `--<name>: initial` for each of its 80 colours, such as `--accent: initial`. Tailwind drops these lines, and they stop the shadcn-svelte CLI writing `--accent: var(--accent)` and the like, which since the colours became pairs made every colour invalid inside a shadow root that loads your stylesheet. Updating the theme replaces those lines. Nothing to do beyond the update.
+> `kuiper-theme`: **interface change.** `@theme inline` holds `--<name>: initial` for each of the 80 colours. Tailwind drops these lines; they stop the shadcn-svelte CLI writing `--<name>: var(--<name>)`, which left a colour unset inside a shadow root that loads your stylesheet (in 0.11.0, the code colours). The update replaces your `--code-…: var(--code-…)` lines; step 3 of the upgrade guide's "From 0.11.0" deletes the removed names' lines.
 
-A guide section, `029d`, after `029`'s, in `SECTIONS`' shape:
+One step in the guide's `029` section, not a new section, after its step on `data-scheme` parts:
 
-- **Title:** "029d: the colours work inside a shadow root".
-- **Summary:** what changed and why, as the bullet. Who sees it: every app with `kuiper-theme`; it matters to an app that loads its stylesheet inside a shadow root.
-- **Step 1:** "Nothing beyond `020`'s step 2. `add kuiper-theme -o` replaces each `--<name>: var(--<name>)` line in `@theme inline` with `--<name>: initial`. A second `add` may move the block's closing brace; nothing else changes."
-- **Step 2:** "Inside a shadow root that loads your stylesheet, the colours now follow the page around the host: its scheme, a `data-scheme` part, the ink surface. A `data-scheme` attribute inside the shadow root does not switch the scheme there."
+> The update also replaces each `--code-…: var(--code-…)` line in `@theme inline` with `--code-…: initial`, and adds one such line for every colour. Tailwind drops them. They keep the colours working inside a shadow root that loads your stylesheet: there the colours follow the page around the host. A `data-scheme` or `.dark` inside the shadow root does not switch the scheme there: set it on the host or around it.
+
+So `never-released.test.ts`'s four section ids and `upgrade.spec.ts`'s eight parts hold.
+
+`/start/light-and-dark/`, the durable home where `data-scheme` is taught, gains one sentence in "A part of the page": "Inside a shadow root, the colours follow the page around the host. A `data-scheme` or `.dark` inside the shadow root does not switch the scheme there: set it on the host or around it."
 
 ### 7. `/start/theme/`
 
@@ -102,7 +108,7 @@ That is lane S's page. It is one bullet, in the list's own markup.
 
 - **Every page's built CSS.** Tailwind drops the lines, so the site's built CSS is byte-identical before and after (criterion 6). No component, example or frame moves.
 - **Tokens, roles, utilities, `kuiper.css`** (it takes only the token-made values of `@theme inline`), the DTCG files, `.dark` and every item's source.
-- **A `data-scheme` attribute inside a shadow root** does not switch the scheme there, before or after: the rules that set `color-scheme` are anchored on `html` (`029` decision 2; INFERRED, *the memo* §6). Out of scope; the guide says so (decision 6, step 2).
+- **A `data-scheme` or `.dark` part made inside a shadow root** does not switch the scheme there, before or after: the rules that set `color-scheme` for them are anchored on `html` (`029` decision 2). EXECUTED (review): a `data-scheme="dark"` part inside a light page's shadow root paints the light `bg-accent`. A `.surface-ink` made inside one does work, in both schemes: `--ink-ground` inherits from `html`, and the class sets `color-scheme` itself (EXECUTED (review)). Out of scope; the guide and `/start/light-and-dark/` say so (decision 6).
 
 ## Scope
 
@@ -110,51 +116,53 @@ In:
 
 - `scripts/build-tokens.ts` `themeCssVars()`, and what `bun run build:tokens` and `build:registry` write from it.
 - The new smoke file and the test edits of decision 5; the unit tests of decision 4 and criterion 1.
-- The changelog bullet, the guide section, `/start/theme/`'s count and bullet.
+- The changelog bullet, the guide's step in `029`'s section, `/start/theme/`'s count and bullet, `/start/light-and-dark/`'s sentence.
+- `scripts/cost/report.json`, regenerated by `bun run cost --sizes-only`.
 
 Out:
 
-- A part (`data-scheme`, `.surface-ink`, `.dark`) made inside a shadow root, rather than around its host.
+- A `data-scheme` or `.dark` part made inside a shadow root, rather than around its host.
 - A shadow root whose page does not load the theme. Nothing declares the colours there, before `029` or after.
 - The smoke fixtures' `vite.config.ts` (`022bi`'s). The new smoke test writes the guide's Lightning CSS line into its own scratch copy.
 
 ## Tests to write first
 
-Each is seen failing on today's tree, `e1a86b0`, before the fix.
+Each is seen failing on the tree before the fix.
 
-- **T1, the shadow root, a new smoke file** (`tests/smoke/theme-shadow-root.test.ts`). A `kit3` copy; `add kuiper-theme` from this tree's `vite dev`; the guide's line `css: { lightningcss: { exclude: 1048576 } }` written into the copy's `vite.config.ts`; a page with, for each case, an element in the page and a host whose shadow root loads the page's stylesheets by `<link>` and holds the same element. The elements are `bg-accent text-code-keyword`, and `bg-background` in the ink case. `vite build`, served, then in Chromium, Firefox and WebKit, with the page light, then dark (`data-scheme` and `.dark` on `<html>`). Cases: plain; in a `data-scheme="dark"` part; in a `data-scheme="light"` part; in `.surface-ink`. Asserts: each shadow element's `background-color` and `color` equal its page sibling's; neither is transparent; and the plain case's values are the tokens' (`--accent`'s pair and `--syntax-violet`'s, through `readTokens()`, as `rgb()`). Fails today: every shadow background is `rgba(0, 0, 0, 0)` (*the memo* §4).
+- **T1, the shadow root, a new smoke file** (`tests/smoke/theme-shadow-root.test.ts`). A `kit3` copy; `add kuiper-theme` from this tree's `vite dev`; the guide's line `css: { lightningcss: { exclude: 1048576 } }` written into the copy's `vite.config.ts`; a page with, for each case, an element in the page and a host whose shadow root loads the page's stylesheets by `<link>` and holds the same element. Each case holds four twins: `bg-accent text-code-keyword`; `bg-sunken border border-border`; `surface-sunken`; `bg-background text-foreground ring-1 ring-ring` (the review, Low 6). `vite build`, served, then in Chromium, Firefox and WebKit, with the page light, then dark (`data-scheme` and `.dark` on `<html>`), and once more in Chromium under forced colours (`emulateMedia({ forcedColors: "active" })`). Cases: plain; in a `data-scheme="dark"` part; in a `data-scheme="light"` part; in `.surface-ink`; in a `surface-sunken` wrapper. Asserts: each shadow twin's `background-color`, `color` and `border-top-color` equal its page twin's; no `bg-` twin's background is transparent; and the plain case's values are the tokens' (`--accent`'s pair and `--syntax-violet`'s, through `readTokens()`, as `rgb()`). Fails today: every shadow background is `rgba(0, 0, 0, 0)` (*the memo* §4).
 - **T2, the item** (`tests/unit/generated.test.ts`). `registry.json`'s `kuiper-theme` `cssVars.theme` holds `<name>: initial` for every key of `cssVars.light` but `radius`, and no other `initial`; `src/app.css`'s `@theme inline` holds the same 80 lines. Fails today: none is there.
-- **T3, no Tailwind name** (the same file). No `initial` key names a variable in `node_modules/tailwindcss/theme.css`, and none is another key of `cssVars.theme`. It passes today, vacuously (no `initial` key). Proven by mutation once T2 passes: a role named `spacing` is refused.
+- **T3, no Tailwind name** (the same file). No `initial` key names a variable in `node_modules/tailwindcss/theme.css` or `node_modules/shadcn-svelte/tailwind.css`, and none is another key of `cssVars.theme`. It passes today, vacuously (no `initial` key). Proven by mutation once T2 passes: a role named `spacing` is refused.
+- **T3a, what Tailwind prints** (the same file; decision 4a). It passes today, vacuously (no line to drop). Proven by mutation: the 80 lines written as `var(--<name>)`, the output declares them and differs.
 - **T4, `022bg`'s test 4, rebased** (decision 5). Fails today: `derived` holds 77 lines, not none, and the app's `@theme inline` holds 77 self-references.
-- **T5, `code-add` test 9's derived half** (decision 5). Fails today: 16 self-references, no `initial`.
+- **T5, `code-add` test 9c** (decision 5). Fails today: 16 self-references, no `initial`.
 
 ## Acceptance criteria
 
-1. T2 and T3 pass; T3's mutation is refused.
-2. T1 passes: 4 cases × 2 schemes × 3 engines, 24 of 24, each shadow element painting as its page sibling. On `e1a86b0` it fails.
+1. T2, T3 and T3a pass; T3's and T3a's mutations are refused.
+2. T1 passes: 5 cases × 4 twins, in 2 schemes × 3 engines and one forced-colours run, each shadow twin painting as its page twin. Before the fix it fails.
 3. `registry-add.test.ts`, 20 of 20, in both apps: no derived line, no self-reference, no class gained or lost, every mutation of decision 5 refused. Test 7 still finds a second add byte-identical.
-4. `code-add.test.ts` test 9's derived half passes; test 9 fails only on its `.dark .surface-ink` line until `022bi` lands.
-5. `029`'s tests and `028`'s forced suites pass in all six Playwright projects; the full Chromium e2e passes.
+4. `code-add.test.ts` test 9c passes in both apps; test 9 fails only on its `.dark .surface-ink` line until `022bi` lands.
+5. `029`'s tests, `028`'s forced suites and `031a`'s tests pass in all six Playwright projects; the full Chromium e2e passes.
 6. The site's built CSS is byte-identical before and after (`build/_app/immutable/assets/*.css`, compared by content). So no pixel moves in any component, example or frame.
 7. The smoke suite after `bun run build`: every failure is one of `022bi`'s 7, and none is new.
-8. The changelog bullet and the guide's `029d` section are in place; the guide's page renders them; `/start/theme/` shows 113 and 80.
-9. The gate: `bun run check`, `bun run lint` and the literal lint clean; `bun test ./tests/unit` passes (a file that times out at 5 s re-run with `--timeout 30000`); `release-check --before-ci` exits 0.
-10. The visual review (AGENTS.md): before-and-after shots of the pages whose text moves, `/start/theme/`, `/changelog/` and `/changelog/0.13.0/upgrade/`, and of the page set, at 1440 and 390, light and dark. The page set is expected unchanged (criterion 6).
+8. The changelog bullet and the guide's step are in place, and the guide's page renders them; `/start/theme/` shows 113 and 80; `/start/light-and-dark/` has its sentence.
+9. The gate: `bun run check`, `bun run lint` and the literal lint clean; `bun test ./tests/unit` passes (a file that times out at 5 s re-run with `--timeout 30000`), `cost.test.ts` included once `report.json` is regenerated; `release-check --before-ci` exits 0.
+10. The visual review (AGENTS.md): before-and-after shots of the pages whose text moves, `/start/theme/`, `/start/light-and-dark/`, `/changelog/` and `/changelog/0.13.0/upgrade/`, and of the page set, at 1440 and 390, light and dark. The page set is expected unchanged (criterion 6).
 
 ## Build order
 
 1. T1 to T5, each seen failing.
 2. `themeCssVars()`; `bun run build:tokens && bun run build:registry`.
-3. The test edits pass. The site's built CSS compared (criterion 6).
-4. The changelog, the guide, `/start/theme/`.
+3. The test edits pass. `bun run cost --sizes-only`. The site's built CSS compared (criterion 6).
+4. The changelog, the guide's step, `/start/theme/`, `/start/light-and-dark/`.
 5. The gate, the shots, the change review and the visual review.
 
 ## Risks
 
-- **Tailwind's `initial` is a removal, and a later Tailwind could read it otherwise.** Tailwind documents `initial` for namespaces (`--color-*: initial`); a single key takes the same path in 4.3.3's code (*the memo* §2, READ). T3 and test 4's class-list check run on the pinned Tailwind and would show a change: an `initial` line printed, or a class lost.
+- **Tailwind's `initial` is a removal, and a later Tailwind could read it otherwise.** Tailwind documents `initial` for namespaces (`--color-*: initial`); a single key takes the same path in 4.3.3's code (*the memo* §2, READ). Its responsive-design page documents a single key too (`--breakpoint-2xl: initial`, READ by the review). A later Tailwind could print `initial` for a key nobody declared, warn on it, or keep it only for keys it knows. T1 and T3a catch a printed line (T3a in the unit suite, in seconds); the class list catches a class gained or lost; T3 catches a name collision.
 - **The CLI's rule could change.** A later shadcn-svelte that replaced or deleted derived lines would still find the property held, and skip it. One that wrote derived lines under another name would show in test 4 as "not implied".
 - **An app's own `@theme` declaring a colour's name** (such as `--accent`) before the theme's block would lose it to `initial`. No Tailwind namespace is a bare colour name, so such a line would make no utility, and nothing would read it from the theme. The guide does not name it.
-- **`022bi` edits `code-add` test 9 too.** The two land one at a time; the second rebases (decision 5).
+- **`022bi` edits `code-add` test 9 too.** Test 9c is `029d`'s alone, and test 9 keeps only `022bi`'s half (decision 5).
 
 ## Predicted scorecard movement
 
@@ -163,6 +171,20 @@ None. Row 4, theming, is held: this restores what `029` had in a shadow root, an
 ## Open questions for the owner
 
 None. The design lead ruled the row a fix, not a new commitment (roadmap row `029d`). Decision 2's choice among the row's options is the design lead's to confirm at review (roadmap §2, "Rulings among a specification's options").
+
+## Review response
+
+[The specification review](../reviews/029d-the-roles-work-inside-a-shadow-root-spec-2026-12-05.md): approve with changes. The design lead confirmed option B, ruled every finding applied as proposed, and ruled a build without a second review. Applied:
+
+- **Medium 1:** `scripts/cost/report.json`, `never-released.test.ts` and `upgrade.spec.ts` are named in Lanes and Scope; `bun run cost --sizes-only` is in the build order. The guide gains a step in `029`'s section, not a section, so the two guide tests hold.
+- **Medium 2:** decision 4a and T3a, a compile test; the Tailwind risk reworded.
+- **Medium 3:** test 9's derived half becomes test 9c (decision 5, T5, criterion 4).
+- **Low 1:** the bullet and the guide's text written for an app on 0.11.0; decision 3's 16 corrected to 21; one step in `029`'s section.
+- **Low 5:** the out-of-scope note: `data-scheme` and `.dark` inside a shadow root do not switch; `.surface-ink` does work. Said in the guide and on `/start/light-and-dark/`.
+- **Low 6:** T1's twins (`sunken`, border, ring), a fifth case and a forced-colours run.
+- **Low 7:** T3 reads `shadcn-svelte/tailwind.css` too.
+- **Low 8:** *the memo* stays as written. Its §5 and `probe.txt`'s "upgraded … initial lines: 77" is its regex's, which stops at the first `}`, inside `@keyframes`; a postcss count gives 80 (EXECUTED (review)). `probe2`'s "lost: 0" compared the fixed app against itself with the lines taken out; today's app against the fixed one is also 0 gained and 0 lost (EXECUTED (review)).
+- **Low 9:** `static/v0.13.0/r/` named among the ledger files.
 
 ## Landing notes
 
