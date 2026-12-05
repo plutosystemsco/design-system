@@ -43,9 +43,7 @@ describe("029 T4: no dark: in items", () => {
   test("the reader finds each form, and not a word that ends in dark", () => {
     expect(darkForms("@variant dark { }")).toHaveLength(1);
     // The line itself, its :is(.dark, and the .dark * inside it.
-    expect(darkForms("@custom-variant dark (&:is(.dark *));")).toHaveLength(
-      3,
-    );
+    expect(darkForms("@custom-variant dark (&:is(.dark *));")).toHaveLength(3);
     expect(darkForms("[.dark_&]:bg-card")).toHaveLength(1);
     expect(darkForms(".dark .x { }")).toHaveLength(1);
     expect(darkForms('class="data-dark:x text-dark"')).toEqual([]);
