@@ -1,6 +1,6 @@
 # 022au — page-states' loading view mounts its status before loading begins
 
-- **Status:** built 2026-12-05; waits for its change review. Lane I.
+- **Status:** landed 2026-12-05, after its change review (lands) and, where it moves pixels, its visual review (lands).
 - **Date:** 2026-12-05
 - **Author:** a lane-I builder
 - **Kind:** small change (`context/README.md`: a fix with no interface change, no new token or dependency, in one item). Its research is the memo below; no spec review. Its check is seen failing first, and the built change is reviewed by someone who did not write it (constitution §5).

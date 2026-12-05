@@ -1,6 +1,6 @@
 # 029a — The chart's surfaces from roles
 
-- **Status:** built 2026-12-05; waits for its change review and its visual review. A small change: no specification review (constitution §5). Its built change is reviewed by someone who did not write it.
+- **Status:** landed 2026-12-05, after its change review (lands) and, where it moves pixels, its visual review (lands).
 - **Date:** 2026-11-15
 - **Author:** the spec author for `029`, for the design lead
 - **Kind:** small change. It touches one item, `chart`. It changes no prop, no export, no class an app passes, no token and no dependency. Lane I.
