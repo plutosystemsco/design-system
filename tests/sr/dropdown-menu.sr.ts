@@ -5,7 +5,7 @@
  * item, which has focus.
  */
 import type { Page } from "@playwright/test";
-import { appears, declared, test } from "./fixtures.ts";
+import { appears, declared, focusArrives, test } from "./fixtures.ts";
 import { O1, O3, O3s } from "./rules.ts";
 
 const PATH = "/example/dropdown-menu/keyboard/";
@@ -88,15 +88,12 @@ test(
     // waits passing (the 019f probe run's memo, §6.3). Now focus moves once,
     // from the first item, where the open window left VoiceOver, to the
     // parent: no key takes the cursor to a sibling first. The wait is
-    // bounded, and the fact before ArrowRight reads `document.activeElement`,
-    // so a focus that does not arrive, or is taken back, is named where it
-    // went.
+    // bounded and, since 022at, reads `document.activeElement`, as the fact
+    // before ArrowRight does, not `:focus` (022al's review, finding 4), so a
+    // focus that does not arrive, or is taken back, is named where it went.
     await sr.after(async () => {
       await parent(page).focus();
-      await appears(
-        menu(page).locator('[data-slot="dropdown-menu-sub-trigger"]:focus'),
-        `the parent item "${PARENT}", focused,`,
-      );
+      await focusArrives(parent(page), `the parent item "${PARENT}"`);
     }, "parent");
     // 022x (a): ArrowRight opens the sub-menu only from its trigger. Record
     // that the trigger has focus, and bound the wait, so a sub-menu that

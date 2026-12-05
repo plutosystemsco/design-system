@@ -19,6 +19,7 @@ import { layCover, liftCover } from "../sr/cover.ts";
 import {
   appears,
   CANNOT_START,
+  focusArrives,
   HELPER_MS,
   onceWrapped,
   OSASCRIPT_TIMEDOUT,
@@ -447,6 +448,136 @@ describe("022aa: a wait with a bound", () => {
     await expect(appears(waiting(page, "crash"), "the menu")).rejects.toThrow(
       "crash",
     );
+    expect(sr.faults).toEqual([]);
+  });
+});
+
+/**
+ * 022at, from 022al's review, finding 4: a bounded wait for focus that
+ * reads `document.activeElement`, as `focusIs` and `Sr.focused` do, not the
+ * `:focus` pseudo-class, which also needs the window to hold the system's
+ * focus. It fails as `appears()` does: a fact, then X0 naming where focus
+ * was, judged once the window is recorded.
+ */
+describe("022at: a bounded wait for focus", () => {
+  /**
+   * A locator whose element gains focus on its `focusAt`th read (never, if
+   * 0). Each read runs the page function against a fake document, so the
+   * test sees what it reads. "missing" times out as a locator with no
+   * element does; "crash" throws another error.
+   */
+  const focusing = (
+    page: FakePage,
+    focusAt: number,
+    ends: "found" | "missing" | "crash" = "found",
+  ) => {
+    const el = { id: "the element" };
+    const reads: (number | undefined)[] = [];
+    const locator = {
+      page: () => page,
+      evaluate: async (
+        fn: (e: unknown) => boolean,
+        _arg: unknown,
+        o?: { timeout?: number },
+      ) => {
+        reads.push(o?.timeout);
+        if (!o?.timeout) throw new Error("read without a bound");
+        if (ends === "crash") throw new Error("crash");
+        if (ends === "missing") {
+          const e = new Error("Timeout exceeded");
+          e.name = "TimeoutError";
+          throw e;
+        }
+        const g = globalThis as { document?: unknown };
+        const saved = g.document;
+        g.document = {
+          activeElement:
+            focusAt > 0 && reads.length >= focusAt ? el : { id: "other" },
+        };
+        try {
+          return fn(el);
+        } finally {
+          g.document = saved;
+        }
+      },
+    } as unknown as Locator;
+    return { locator, reads };
+  };
+
+  test("it has focus: true at the first read, and no fault", async () => {
+    const { sr, page } = make("voiceover");
+    const { locator, reads } = focusing(page, 1);
+    expect(await focusArrives(locator, "the parent item")).toBe(true);
+    expect(reads).toHaveLength(1);
+    expect(sr.faults).toEqual([]);
+    expect(sr.dom).toEqual([
+      { fact: "the parent item is focused within 10 s", holds: true },
+    ]);
+  });
+  test("focus arrives on the third read: true, every read bounded", async () => {
+    const { sr, page } = make("voiceover");
+    const { locator, reads } = focusing(page, 3);
+    expect(await focusArrives(locator, "Undo")).toBe(true);
+    expect(reads).toHaveLength(3);
+    expect(reads.every((t) => typeof t === "number" && t > 0)).toBe(true);
+    expect(sr.faults).toEqual([]);
+  });
+  test("it reads document.activeElement: an element that is not it never holds", async () => {
+    const { sr, page } = make("nvda");
+    const { locator, reads } = focusing(page, 0);
+    await expect(
+      focusArrives(locator, "the list", { timeout: 300 }),
+    ).rejects.toThrow();
+    expect(reads.length).toBeGreaterThan(1);
+    expect(x0s(sr)).toEqual([
+      expect.stringMatching(
+        /^the list was not focused within 0\.3 s; focus was on /,
+      ),
+    ]);
+  });
+  test("a timeout inside a window: the window is recorded first, then X0", async () => {
+    const { sr, page } = make("voiceover", ["Notifications"]);
+    const { locator } = focusing(page, 0);
+    let ran = false;
+    await expect(
+      sr.after(async () => {
+        await focusArrives(locator, "the list", { timeout: 200 });
+        ran = true;
+      }, "into"),
+    ).rejects.toThrow();
+    expect(ran).toBe(true);
+    expect(Object.keys(sr.windows)).toEqual(["into", "into: item text"]);
+    expect(x0s(sr)).toEqual([
+      expect.stringMatching(/^the list was not focused within 0\.2 s/),
+    ]);
+  });
+  test("an element that never appears is a timeout, named the same way", async () => {
+    const { sr, page } = make("voiceover");
+    const { locator } = focusing(page, 1, "missing");
+    await expect(
+      focusArrives(locator, "Next page", { timeout: 200 }),
+    ).rejects.toThrow();
+    expect(x0s(sr)).toEqual([
+      expect.stringMatching(/^Next page was not focused within 0\.2 s/),
+    ]);
+  });
+  test("a dry run fails on the fact", async () => {
+    const page = new FakePage();
+    new Sr(
+      page as unknown as Page,
+      new FakeReader() as unknown as ScreenReaderPlaywright,
+      info,
+      { reader: "dry", dry: true },
+    );
+    const { locator } = focusing(page, 0);
+    await expect(
+      focusArrives(locator, "the list", { timeout: 200 }),
+    ).rejects.toThrow(/the list is focused within 0\.2 s/);
+  });
+  test("any error but a timeout is thrown on, unchanged", async () => {
+    const { sr, page } = make("voiceover");
+    const { locator } = focusing(page, 1, "crash");
+    await expect(focusArrives(locator, "the list")).rejects.toThrow("crash");
     expect(sr.faults).toEqual([]);
   });
 });

@@ -107,35 +107,333 @@ export function unboundedWaits(source: string, file = ""): string[] {
 }
 
 /**
- * 022al: a key pressed straight after another, as `file:line` of the
- * second. Between two presses a speech test waits for the first key's
- * effect (focus moved, a region shown), so a key the page has not acted on
- * yet, or the reader took, is named where it was lost. Comment lines and
- * blank lines between the two do not count as a wait.
+ * 022at: a source with its comments blanked, every other character where
+ * it was, so an offset still gives its line. Strings, template literals and
+ * regular expression literals are kept whole, so a `//` or a quote inside
+ * one is not taken for a comment's start. With `masked`, their contents
+ * are blanked too, so a key or a wait named inside a string is not one.
+ */
+export function codeOnly(source: string, masked = false): string {
+  let out = "";
+  let i = 0;
+  // The last character that was not space: a `/` after one of these opens
+  // a regular expression literal, not a division.
+  let prev = "";
+  const skip = (to: number, keepNewlines: boolean) => {
+    for (; i < to; i++) out += keepNewlines && source[i] === "\n" ? "\n" : " ";
+  };
+  /** A literal from `from` to `i`: whole, or masked between its delimiters. */
+  const literal = (from: number) =>
+    masked
+      ? source[from] +
+        source.slice(from + 1, i - 1).replace(/[^\n]/g, " ") +
+        source[i - 1]
+      : source.slice(from, i);
+  while (i < source.length) {
+    const c = source[i]!;
+    const d = source[i + 1];
+    if (c === "/" && d === "/") {
+      const end = source.indexOf("\n", i);
+      skip(end < 0 ? source.length : end, false);
+    } else if (c === "/" && d === "*") {
+      const end = source.indexOf("*/", i + 2);
+      skip(end < 0 ? source.length : end + 2, true);
+    } else if (c === '"' || c === "'" || c === "`") {
+      const from = i++;
+      while (i < source.length && source[i] !== c)
+        i += source[i] === "\\" ? 2 : 1;
+      i++;
+      out += literal(from);
+      prev = c;
+    } else if (c === "/" && (prev === "" || /[(,=:[!&|?{};]/.test(prev))) {
+      const from = i++;
+      for (let inClass = false; i < source.length; i++) {
+        const r = source[i]!;
+        if (r === "\\") i++;
+        else if (r === "[") inClass = true;
+        else if (r === "]") inClass = false;
+        else if ((r === "/" && !inClass) || r === "\n") break;
+      }
+      i++;
+      out += literal(from);
+      prev = "/";
+    } else {
+      out += c;
+      if (!/\s/.test(c)) prev = c;
+      i++;
+    }
+  }
+  return out;
+}
+
+/** The offset just past the parenthesis that closes the one before `from`. */
+function closing(code: string, from: number): number {
+  let depth = 1;
+  let i = from;
+  for (let quote = ""; i < code.length && depth > 0; i++) {
+    const c = code[i]!;
+    if (quote) {
+      if (c === "\\") i++;
+      else if (c === quote) quote = "";
+    } else if (c === '"' || c === "'" || c === "`") quote = c;
+    else if (c === "(") depth++;
+    else if (c === ")") depth--;
+  }
+  return i;
+}
+
+/**
+ * A key sent to the page: `press`, `down` or `up` (a key, which may move
+ * focus or open something), or `type`, `insertText` or `pressSequentially`
+ * (text entry, which puts characters in the focused field), on `keyboard`
+ * or on a locator.
+ */
+export type KeyCall = {
+  start: number;
+  end: number;
+  method: string;
+  text: boolean;
+  /** The key or the text, when it is a literal; else the call's arguments. */
+  arg: string;
+};
+
+const KEY_METHOD =
+  /\.\s*(?:keyboard\s*\.\s*(press|down|up|type|insertText)|(press|pressSequentially|type))\s*\(/g;
+
+/** 022at: every key method a source calls, in order, comments left out. */
+export function keyCalls(source: string): KeyCall[] {
+  const code = codeOnly(source);
+  return [...codeOnly(source, true).matchAll(KEY_METHOD)].map((m) => {
+    const method = (m[1] ?? m[2])!;
+    const open = m.index + m[0].length;
+    const end = closing(code, open);
+    const args = code.slice(open, end - 1);
+    const literal = /^\s*(["'`])((?:\\.|(?!\1)[^\\])*)\1\s*(?:,|$)/.exec(args);
+    return {
+      start: m.index,
+      end,
+      method,
+      text: !["press", "down", "up"].includes(method),
+      arg: literal ? literal[2]! : args.trim(),
+    };
+  });
+}
+
+/**
+ * 022at: a bounded wait for a state, the only thing that may stand between
+ * a key and the next: `appears()`, `focusArrives()`, a Playwright
+ * `waitFor…` (each bounded, by 022aa's check), `expect.poll` or `toPass`.
+ * A `waitForTimeout` is a pause, not a wait for the key's effect; a window
+ * (`sr.after()`, `sr.before()`) or a `focus()` is not one either.
+ */
+const WAIT_FOR_STATE =
+  /\bappears\s*\(|\bfocusArrives\s*\(|\.\s*waitFor(?!Timeout\b)\w*\s*\(|\bexpect\s*\.\s*poll\s*\(|\.\s*toPass\s*\(/;
+
+/** A locator's `focus()`, which puts focus where the next key acts. */
+const FOCUS_CALL = /\.\s*focus\s*\(\s*\)/;
+
+/**
+ * Where a top-level function or test starts: at column 0, a `function`, a
+ * `class`, a `test` or `describe` call, or a `const` bound to an arrow
+ * function. Keys in two of them are not one sequence.
+ */
+const TOP =
+  /\n(?:export\s+)?(?:(?:async\s+)?function\b|class\b|test\b|describe\b|const\s+\w+\s*=\s*(?:async\s*)?\()/g;
+
+/** A loop's header, at its keyword: `for (…)`, `while (…)` or `do`. */
+const LOOP = /\b(?:for|while)\s*\(|\bdo\b(?=\s*\{)/g;
+
+/**
+ * 022al, widened by 022at: a key sent before the effect of the key before
+ * it was waited for, as `file:line` of the later one. Between a key and
+ * the next key or text entry, a speech test waits, bounded, for the first
+ * key's effect (focus moved, a region shown, a page turned), so a key the
+ * page has not acted on yet, or the reader took, is named where it was
+ * lost. Text entry moves no focus and opens nothing, so what follows it
+ * need not wait (022al's fixture: a typed string, then Enter). A
+ * locator's `focus()` between two keys starts a new sequence: the next key
+ * acts where the test put focus, not where the last key left it, and the
+ * last key's effect is that window's to judge (the error summary's links,
+ * each pressed after its own `focus()`, F1 judged on each).
+ *
+ * Keys are read in source order inside each top-level statement (a line
+ * that starts at column 0), comments left out, so two keys on one line,
+ * after a block's `}` or after a block comment are seen. A key inside a
+ * loop's body also follows itself: the body must wait after its last key
+ * or before its first. A key sent inside a helper the test calls is seen
+ * in the helper, not where the helper is called.
  */
 export function pressesInARow(source: string, file = ""): string[] {
+  const code = codeOnly(source, true);
+  const calls = keyCalls(source);
+  const lineOf = (at: number) => source.slice(0, at).split("\n").length;
+  const top = (at: number) => code.slice(0, at).match(TOP)?.length ?? 0;
+  const waits = (between: string) =>
+    WAIT_FOR_STATE.test(between) || FOCUS_CALL.test(between);
+  const found = new Set<number>();
+  for (let i = 1; i < calls.length; i++) {
+    const [a, b] = [calls[i - 1]!, calls[i]!];
+    if (a.text || top(a.start) !== top(b.start)) continue;
+    if (!waits(code.slice(a.end, b.start))) found.add(lineOf(b.start));
+  }
+  for (const m of code.matchAll(LOOP)) {
+    let from = m.index + m[0].length;
+    if (m[0] !== "do") from = closing(code, from);
+    while (/\s/.test(code[from] ?? "")) from++;
+    const to =
+      code[from] === "{"
+        ? closing(
+            code.replace(/[{}]/g, (c) => (c === "{" ? "(" : ")")),
+            from + 1,
+          )
+        : code.indexOf(";", from) + 1;
+    const inside = calls.filter((c) => c.start >= from && c.end <= to);
+    const [first, last] = [inside[0], inside.at(-1)];
+    if (!first || !last || last.text) continue;
+    const around = code.slice(last.end, to) + code.slice(from, first.start);
+    if (!waits(around)) found.add(lineOf(first.start));
+  }
+  return [...found].sort((x, y) => x - y).map((l) => `${file}:${l}`);
+}
+
+/**
+ * 022at: the selectors in a source that name `:focus`, as `file:line`. A
+ * selector is the arguments of a `locator`, `waitForSelector`, `$`, `$$`,
+ * `querySelector`, `querySelectorAll`, `matches` or `closest` call.
+ */
+export function focusSelectors(source: string, file = ""): string[] {
+  const code = codeOnly(source);
+  const call =
+    /\.\s*(?:locator|waitForSelector|\$\$?|querySelector(?:All)?|matches|closest)\s*\(/g;
   const found: string[] = [];
-  let last = false;
-  source.split("\n").forEach((line, i) => {
-    const code = line.trim();
-    if (!code || code.startsWith("//") || code.startsWith("*")) return;
-    const press = /\.\s*keyboard\s*\.\s*press\s*\(/.test(code);
-    if (press && last) found.push(`${file}:${i + 1}`);
-    last = press;
-  });
+  for (const m of code.matchAll(call)) {
+    const open = m.index + m[0].length;
+    const args = code.slice(open, closing(code, open));
+    const at = /:focus(?![-\w])/.exec(args);
+    if (at)
+      found.push(
+        `${file}:${source.slice(0, open + at.index).split("\n").length}`,
+      );
+  }
   return found;
 }
 
-describe("022al: no key pressed straight after another", () => {
-  // The dropdown menu's file alone. Across tests/sr/ the check also finds
-  // toast S6 (F8, then Tab) and pagination P3 (six Enters, then Enter);
-  // they are not this change's, and are left to the design lead (022al's
-  // landing notes).
-  test("every key in dropdown-menu.sr.ts waits for the one before it", () => {
-    const f = "dropdown-menu.sr.ts";
-    expect(pressesInARow(readFileSync(path.join(DIR, f), "utf8"), f)).toEqual(
-      [],
+describe("022al, widened by 022at: no key pressed before the last one's effect is waited for", () => {
+  // 022at: all of tests/sr/, the probe files included. 022al ran it over
+  // the dropdown menu's file alone; across the folder it also found toast
+  // S6 (F8, then Tab) and pagination P3 (six Enters, then Enter).
+  test("every key in tests/sr/ waits for the effect of the key before it", () => {
+    const found = FILES.flatMap((f) =>
+      pressesInARow(readFileSync(path.join(DIR, f), "utf8"), f),
     );
+    expect(found).toEqual([]);
+  });
+
+  // 022al's review, finding 3: the line check missed each of these.
+  test("the check sees every key method, a loop, one line, and a press after a block or a block comment (fixture)", () => {
+    const k = (s: string) => pressesInARow(s);
+    // A key on a locator, held or let go.
+    expect(
+      k(`await page.keyboard.press("End");\nawait menu.press("ArrowUp");`),
+    ).toEqual([":2"]);
+    expect(
+      k(
+        `await page.keyboard.down("Shift");\nawait page.keyboard.press("Tab");\nawait page.keyboard.up("Shift");`,
+      ),
+    ).toEqual([":2", ":3"]);
+    // Two keys on one line.
+    expect(
+      k(`await page.keyboard.press("F8"); await page.keyboard.press("Tab");`),
+    ).toEqual([":1"]);
+    // A key in a loop follows itself; the key after the loop follows it.
+    expect(
+      k(
+        `for (let i = 0; i < 6; i++) await page.keyboard.press("Enter");\nconst after = await sr.after(() => page.keyboard.press("Enter"));`,
+      ),
+    ).toEqual([":1", ":2"]);
+    expect(
+      k(
+        `while (more) {\n  await page.keyboard.press("ArrowDown");\n}\nawait page.keyboard.press("Enter");`,
+      ),
+    ).toEqual([":2", ":4"]);
+    // A press after a block's closing brace, and after a block comment.
+    expect(
+      k(
+        `await sr.after(async () => {\n  await page.keyboard.press("F8");\n}, "f8");\nawait page.keyboard.press("Tab");`,
+      ),
+    ).toEqual([":4"]);
+    expect(
+      k(
+        `await page.keyboard.press("F8");\n/* then\n   Tab */\nawait page.keyboard.press("Tab");`,
+      ),
+    ).toEqual([":4"]);
+    // A key typed after a key: the typing goes where the key left focus.
+    expect(
+      k(`await page.keyboard.press("Tab");\nawait page.keyboard.type("x");`),
+    ).toEqual([":2"]);
+  });
+
+  test("the check takes a bounded wait for a state between keys, and nothing else (fixture)", () => {
+    const k = (s: string) => pressesInARow(s);
+    for (const wait of [
+      `await appears(menu(page), "the menu");`,
+      `await focusArrives(parent(page), "the parent item");`,
+      `await x.waitFor({ state: "attached", timeout: 2_000 });`,
+      `await page.waitForFunction(() => ok(), null, { timeout: 5_000 });`,
+      `await expect.poll(() => n(), { timeout: 5_000 }).toBe(1);`,
+    ])
+      expect(
+        k(
+          `await page.keyboard.press("Enter");\n${wait}\nawait page.keyboard.press("Enter");`,
+        ),
+        wait,
+      ).toEqual([]);
+    expect(
+      k(
+        `for (let to = 7; to <= 12; to++) {\n  await page.keyboard.press("Enter");\n  await focusArrives(next(page, to), "Next");\n}\nconst after = await sr.after(() => page.keyboard.press("Enter"));`,
+      ),
+    ).toEqual([]);
+    // A focus() puts the next key where the test says, so it starts afresh.
+    for (const between of [
+      `await sr.after(() => page.getByRole("button").focus(), "focus");`,
+      `await button(page).focus();`,
+    ])
+      expect(
+        k(
+          `await page.keyboard.press("Enter");\n${between}\nawait page.keyboard.press("Enter");`,
+        ),
+        between,
+      ).toEqual([]);
+    expect(
+      k(
+        `for (const link of LINKS) {\n  await link.focus();\n  await sr.after(() => page.keyboard.press("Enter"), "link");\n}`,
+      ),
+    ).toEqual([]);
+    // A pause or a window alone is not a wait for the key's effect.
+    for (const between of [
+      `await page.waitForTimeout(900);`,
+      `await sr.after(() => sr.fact("x", true), "nothing");`,
+      `const before = await sr.before();`,
+      `const s = "await appears(x)";`,
+    ])
+      expect(
+        k(
+          `await page.keyboard.press("Enter");\n${between}\nawait page.keyboard.press("Enter");`,
+        ),
+        between,
+      ).toEqual([":3"]);
+    // A key, a comment or a string that only names a key is not a key.
+    expect(
+      k(
+        `// await page.keyboard.press("End");\nconst s = 'page.keyboard.press("x")';\nawait page.keyboard.press("Enter");`,
+      ),
+    ).toEqual([]);
+    // Keys in two top-level functions are not one sequence.
+    expect(
+      k(
+        `async function open(page) {\n  await page.keyboard.press("Enter");\n}\ntest("a", async () => {\n  await page.keyboard.press("Escape");\n});`,
+      ),
+    ).toEqual([]);
   });
 
   test("the check sees two presses in a row, and lets a wait between them through (fixture)", () => {
@@ -166,6 +464,9 @@ describe("022al: no key pressed straight after another", () => {
  * 022ax: the keys a test's body presses before its first press of `key`,
  * in order. The body runs from the test's title to the next top-level
  * `test(`. A key pressed inside a helper the body calls is not counted.
+ * 022at (from 022aw and 022ax's review, finding 5): every key method
+ * `keyCalls()` sees, with any quote, comments left out; text entry is
+ * listed by its text.
  */
 export function keysBefore(
   source: string,
@@ -175,12 +476,9 @@ export function keysBefore(
   const from = source.indexOf(JSON.stringify(title));
   if (from < 0) throw new Error(`no test titled ${JSON.stringify(title)}`);
   const next = source.indexOf("\ntest(", from);
-  const body = source.slice(from, next < 0 ? undefined : next);
-  const until = body.indexOf(`press(${JSON.stringify(key)})`);
-  const before = until < 0 ? body : body.slice(0, until);
-  return [
-    ...before.matchAll(/\.\s*keyboard\s*\.\s*press\(\s*"([^"]+)"\s*\)/g),
-  ].map((m) => m[1]!);
+  const calls = keyCalls(source.slice(from, next < 0 ? undefined : next));
+  const until = calls.findIndex((c) => !c.text && c.arg === key);
+  return calls.slice(0, until < 0 ? undefined : until).map((c) => c.arg);
 }
 
 describe("022ax: the sub-menu test reaches its parent item without walking past a sibling", () => {
@@ -206,6 +504,60 @@ describe("022ax: the sub-menu test reaches its parent item without walking past 
     expect(keysBefore(fixture, "a", "End")).toEqual([]);
     expect(keysBefore(fixture, "b", "ArrowRight")).toEqual(["Tab"]);
     expect(() => keysBefore(fixture, "c", "End")).toThrow();
+  });
+
+  // 022aw and 022ax's review, finding 5, folded into 022at: every key
+  // method, any quote, a press on a locator.
+  test("the check sees every key method and any quote (fixture)", () => {
+    const fixture = `test("a", x, async () => {\n  await menu(page).press('End');\n  await page.keyboard.down("Shift");\n  await page.keyboard.up(\`Shift\`);\n  await page.keyboard.type("ab");\n  await box.pressSequentially("cd");\n  await page.keyboard.insertText("ef");\n  await page.keyboard.press('ArrowRight');\n});\n`;
+    expect(keysBefore(fixture, "a", "ArrowRight")).toEqual([
+      "End",
+      "Shift",
+      "Shift",
+      "ab",
+      "cd",
+      "ef",
+    ]);
+    // A commented-out key is not pressed.
+    expect(
+      keysBefore(
+        `test("a", x, async () => {\n  // await page.keyboard.press("End");\n  await page.keyboard.press("ArrowRight");\n});\n`,
+        "a",
+        "ArrowRight",
+      ),
+    ).toEqual([]);
+  });
+});
+
+/**
+ * 022at, from 022al's review, finding 4: a wait for focus reads
+ * `document.activeElement`, as `focusIs`, `Sr.focused` and
+ * `focusArrives()` do. The `:focus` pseudo-class also needs the window to
+ * have the system's focus, which a headed browser under a reader may not.
+ */
+describe("022at: no wait in tests/sr/ reads focus through :focus", () => {
+  test("no selector in tests/sr/ names :focus", () => {
+    const found = FILES.flatMap((f) =>
+      focusSelectors(readFileSync(path.join(DIR, f), "utf8"), f),
+    );
+    expect(found).toEqual([]);
+  });
+  test("the check sees :focus in a selector, and not :focus-visible, :focus-within or a part's name (fixture)", () => {
+    expect(
+      focusSelectors(
+        `await appears(\n  menu(page).locator('[data-slot="x"]:focus'),\n  "x",\n);`,
+      ),
+    ).toEqual([":2"]);
+    expect(focusSelectors(`page.locator("button:focus, a")`)).toEqual([":1"]);
+    expect(focusSelectors(`await page.waitForSelector(":focus");`)).toEqual([
+      ":1",
+    ]);
+    expect(focusSelectors(`page.locator("button:focus-visible")`)).toEqual([]);
+    expect(focusSelectors(`page.locator("div:focus-within")`)).toEqual([]);
+    expect(
+      focusSelectors(`declared("toast", ["F1"], ["toast:focus"])`),
+    ).toEqual([]);
+    expect(focusSelectors(`// page.locator("a:focus")`)).toEqual([]);
   });
 });
 

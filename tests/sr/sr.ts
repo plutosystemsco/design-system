@@ -284,6 +284,51 @@ export function appears(
   return locator.waitFor({ state, timeout }).then(() => true);
 }
 
+/**
+ * 022at: wait, with a bound, for `locator` to be `document.activeElement`,
+ * the focus `focusIs` and `Sr.focused` read. Not the `:focus` pseudo-class,
+ * which also needs the window to hold the system's focus, which a headed
+ * browser under a reader may not (022al's review, finding 4). On a timeout
+ * it fails as `appears()` does: a false fact, then X0 naming what was
+ * waited for and where focus was, judged after the window it is in.
+ */
+export function focusArrives(
+  locator: Locator,
+  what: string,
+  options: { timeout?: number } = {},
+): Promise<boolean> {
+  const sr = OWNERS.get(locator.page());
+  if (sr) return sr.focusArrives(locator, what, options);
+  return pollFocus(locator, options.timeout ?? WAIT_MS);
+}
+
+/** How often `focusArrives()` reads focus. */
+const FOCUS_POLL_MS = 50;
+
+/**
+ * Read whether `locator` is `document.activeElement` until it is or
+ * `timeout` ends. A locator with no element waits within what is left of
+ * the bound; any error but a timeout is thrown on.
+ */
+async function pollFocus(locator: Locator, timeout: number): Promise<boolean> {
+  const end = Date.now() + timeout;
+  for (;;) {
+    const left = end - Date.now();
+    const holds = await locator
+      .evaluate((el) => el === document.activeElement, undefined, {
+        timeout: Math.max(1, left),
+      })
+      .catch((e: unknown) => {
+        if (e instanceof Error && e.name === "TimeoutError") return false;
+        throw e;
+      });
+    if (holds) return true;
+    const rest = end - Date.now();
+    if (rest <= 0) return false;
+    await locator.page().waitForTimeout(Math.min(FOCUS_POLL_MS, rest));
+  }
+}
+
 /** The focused element, by tag, `data-slot` and text. Runs in the page. */
 function focusedElement(): string {
   const a = document.activeElement;
@@ -353,6 +398,29 @@ export class Sr {
         throw e;
       },
     );
+    return this.waited(came, what, state, timeout);
+  }
+
+  /** `focusArrives()`, on this test. */
+  async focusArrives(
+    locator: Locator,
+    what: string,
+    { timeout = WAIT_MS }: { timeout?: number } = {},
+  ): Promise<boolean> {
+    const came = await pollFocus(locator, timeout);
+    return this.waited(came, what, "focused", timeout);
+  }
+
+  /**
+   * A bounded wait's end: its fact, and on a timeout X0 naming what was
+   * waited for and where focus was, judged now or after the window.
+   */
+  private async waited(
+    came: boolean,
+    what: string,
+    state: string,
+    timeout: number,
+  ): Promise<boolean> {
     const bound = `${timeout / 1000} s`;
     this.fact(`${what} is ${state} within ${bound}`, came);
     if (came) return true;

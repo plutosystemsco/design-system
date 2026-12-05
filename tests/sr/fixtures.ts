@@ -44,9 +44,16 @@ import {
   type Attempt,
 } from "./record.ts";
 import type { RuleId } from "./rules.ts";
-import { appears, onceWrapped, READY, Sr, startWithRetry } from "./sr.ts";
+import {
+  appears,
+  focusArrives,
+  onceWrapped,
+  READY,
+  Sr,
+  startWithRetry,
+} from "./sr.ts";
 
-export { appears, expect, READY, Sr };
+export { appears, expect, focusArrives, READY, Sr };
 
 /** Local only: drive the steps with no reader. Nothing is judged. */
 export const DRY = !process.env.CI && !!process.env.SR_DRY;
