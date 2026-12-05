@@ -19,13 +19,22 @@
     onOpenChange?: TooltipPrimitive.RootProps<T>["onOpenChange"];
   } = $props();
 
+  const uid = $props.id();
+
   /**
    * Shared with `TooltipTrigger`: its element, and whether the person
-   * dismissed the tooltip (Escape, or the pointer) since focus arrived.
+   * dismissed the tooltip (Escape, or the pointer) since focus arrived. And
+   * with `TooltipContent`: the id of the tip's hidden copy, which describes
+   * the trigger whether the tooltip is shut or open.
    */
-  const keyboard: { trigger: HTMLElement | null; dismissed: boolean } = {
+  const keyboard: {
+    trigger: HTMLElement | null;
+    dismissed: boolean;
+    description: string;
+  } = {
     trigger: null,
     dismissed: false,
+    description: `${uid}-description`,
   };
   setContext("kuiper:tooltip", keyboard);
   // Its key before 0.13.0 too, for an app's own code that reads it, until 0.14.0.

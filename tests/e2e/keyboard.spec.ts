@@ -1063,11 +1063,16 @@ test.describe("behaviours", () => {
       }
       await expect(trigger).toBeFocused();
       await page.waitForTimeout(300);
-      await expect(trigger).toHaveAttribute("aria-describedby", /\S/);
+      // 022an: the trigger is described by the tip's hidden copy, open or
+      // shut, so the description does not change as focus arrives; the
+      // tooltip shown holds the same text.
+      await expect(trigger).toHaveAttribute("aria-describedby", /^\S+$/);
       const id = await trigger.getAttribute("aria-describedby");
-      const tooltip = page.locator(`[id="${id}"]`);
+      const tooltip = page.getByRole("tooltip").filter({ hasText: "Copy" });
       await expect(tooltip).toBeVisible();
-      await expect(tooltip).toHaveAttribute("role", "tooltip");
+      await expect(page.locator(`[id="${id}"]`)).toHaveText(
+        (await tooltip.textContent()) ?? "the tooltip's text",
+      );
       await page.keyboard.press("Escape");
       await expect(tooltip).toHaveCount(0);
       await page.waitForTimeout(100);
@@ -1749,15 +1754,23 @@ test.describe("027b test 53: the keyboard rows", () => {
       { type: "check", description: "keyboard" },
     ],
   });
-  /** The focused element's words, or its accessible name's attribute. */
+  /**
+   * The focused element's accessible name's attribute, or its words as a
+   * reader's tree has them: none under `aria-hidden` (022am hides
+   * pagination's shown end word and holds the whole name in hidden text).
+   */
   const focused = (page: Page) =>
     page.evaluate(() => {
       const a = document.activeElement as HTMLElement | null;
       if (!a || a === document.body) return "body";
-      return (
-        a.getAttribute("aria-label") ??
-        (a.textContent ?? "").replace(/\s+/g, " ").trim()
-      );
+      const label = a.getAttribute("aria-label");
+      if (label !== null) return label;
+      let words = "";
+      const walker = document.createTreeWalker(a, NodeFilter.SHOW_TEXT);
+      for (let t = walker.nextNode(); t; t = walker.nextNode())
+        if (!t.parentElement?.closest('[aria-hidden="true"]'))
+          words += t.textContent ?? "";
+      return words.replace(/\s+/g, " ").trim();
     });
   const tabs = async (page: Page, n: number) => {
     const out: string[] = [];

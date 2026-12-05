@@ -1,0 +1,171 @@
+# run A: VoiceOver with Chrome's caption panel in every kept clip of the five failing summary tests (timeline.py, ocr). attempt | window | seconds from the window's start (prev: the caption showing as it opened) | the text read
+error-summary the insertion: the title r0 | before | prev | x You are currently on a main, inside of web content.
+error-summary the insertion: the title r0 | before | 0.47 | x Create project, button, main
+error-summary the insertion: the title r0 | before | 0.70 | X Create project, button, main
+error-summary the insertion: the title r0 | before | 3.50 | X You are currently on a button. To click this button, press / Control-Option-Space.
+error-summary the insertion: the title r0 | after | prev | X You are currently on a button. To click this button, press / Control-Option-Space.
+error-summary the insertion: the title r0 | after | 0.60 | X There is a problern, and 1 more item, group
+error-summary the insertion: the title r0 | after | 0.73 | XThere is a problem, and 1 more item, group
+error-summary the insertion: the title r0 | after | 3.23 | X There is a problem Enter a project name Enter a project / name Enter the owner's email address Enter the owner's / email address Choose who can see the project Choose
+error-summary the insertion: the title r0 | after | 3.53 | X There is a problem Enter a project name Enter a project / name Enter the owner's email address Enter the owner's / email address Choose who can see the project Choose
+error-summary the insertion: the title r0 | after | 14.07 | x You are currently on a heading level 2.
+error-summary the insertion: the title r0 | after | 14.33 | X You are currently on a heading level 2.
+error-summary the insertion: the title r1 | before | prev | x You are currently on a main, inside of web content.
+error-summary the insertion: the title r1 | before | 0.43 | x Create project, button, main
+error-summary the insertion: the title r1 | before | 0.53 | X Create project, button, main
+error-summary the insertion: the title r1 | before | 3.57 | X You are currently on a button. To click this button, press / Control-Option-Space.
+error-summary the insertion: the title r1 | before | 3.73 | X You are currently on a button. To click this button, press / Control-Option-Space.
+error-summary the insertion: the title r1 | after | prev | X You are currently on a button. To click this button, press / Control-Option-Space.
+error-summary the insertion: the title r1 | after | 0.60 | X There is a problern, and 1 more item, group
+error-summary the insertion: the title r1 | after | 0.73 | XThere is a problem, and 1 more item, group
+error-summary the insertion: the title r1 | after | 3.77 | X There is a problem Enter a project name Enter a project / name Enter the owner's email address Enter the owner's / email address Choose who can see the project Choose
+error-summary the insertion: the title r1 | after | 3.93 | X There is a problem Enter a project name Enter a project / name Enter the owner's email address Enter the owner's / email address Choose who can see the project Choose
+error-summary the insertion: the title r1 | after | 14.10 | x You are currently on a heading level 2.
+error-summary the insertion: the title r1 | after | 14.33 | X You are currently on a heading level 2.
+error-summary the insertion: the title r2 | before | prev | x You are currently on a main, inside of web content.
+error-summary the insertion: the title r2 | before | 0.47 | X Create project, button, main
+error-summary the insertion: the title r2 | before | 3.47 | X You are currently on a button. To click this button, press / Control-Option-Space.
+error-summary the insertion: the title r2 | before | 3.67 | X You are currently on a button. To click this button, press / Control-Option-Space.
+error-summary the insertion: the title r2 | after | prev | X You are currently on a button. To click this button, press / Control-Option-Space.
+error-summary the insertion: the title r2 | after | 0.60 | X There is a problern, and 1 more item, group
+error-summary the insertion: the title r2 | after | 0.73 | XThere is a problem, and 1 more item, group
+error-summary the insertion: the title r2 | after | 3.20 | X There is a problem Enter a project name Enter a project / name Enter the owner's email address Enter the owner's / lemail address
+error-summary the insertion: the title r2 | after | 3.53 | X There is a problem Enter a project name Enter a project / name Enter the owner's email address Enter the owner's / email address
+error-summary the insertion: the title r2 | after | 11.13 | X You are currently on a heading level 2.
+error-summary the second submit, uncha r0 | first | prev | x You are currently on a main, inside of web content.
+error-summary the second submit, uncha r0 | first | 0.53 | X Create project, button, main
+error-summary the second submit, uncha r0 | first | 0.73 | XThere is a problem, and 1 more item, group
+error-summary the second submit, uncha r0 | first | 0.93 | XThere is a problem, and 1 more item, group
+error-summary the second submit, uncha r0 | first | 3.33 | X There is a problem Enter a project name Enter a project / name Enter the owner's email address Enter the owner's / email address Choose who can see the project Choose
+error-summary the second submit, uncha r0 | first | 14.30 | x You are currently on a heading level 2.
+error-summary the second submit, uncha r0 | first | 14.53 | X You are currently on a heading level 2.
+error-summary the second submit, uncha r0 | second | prev | X You are currently on a heading level 2.
+error-summary the second submit, uncha r0 | second | 0.37 | x Create project, button
+error-summary the second submit, uncha r0 | second | 0.63 | X Create project, button
+error-summary the second submit, uncha r0 | second | 1.03 | XThere is a problem, and 1 more item, group
+error-summary the second submit, uncha r0 | second | 3.63 | X There is a problem Enter a project name Enter a project / name Enter the owner's email address Enter the owner's / email address Choose who can see the project Choose
+error-summary the second submit, uncha r0 | second | 3.83 | X There is a problem Enter a project name Enter a project / name Enter the owner's email address Enter the owner's / email address Choose who can see the project Choose
+error-summary the second submit, uncha r0 | second | 14.50 | x You are currently on a heading level 2.
+error-summary the second submit, uncha r0 | second | 14.63 | X You are currently on a heading level 2.
+error-summary the second submit, uncha r1 | first | prev | x You are currently on a main, inside of web content.
+error-summary the second submit, uncha r1 | first | 0.67 | X There is a problern, and 1 more iter, group, main
+error-summary the second submit, uncha r1 | first | 0.87 | X There is a problem, and 1 more item, group, main
+error-summary the second submit, uncha r1 | first | 3.70 | X There is a problem
+error-summary the second submit, uncha r1 | first | 5.80 | X You are currently on a heading level 2.
+error-summary the second submit, uncha r1 | first | 6.07 | X You are currently on a heading level 2.
+error-summary the second submit, uncha r1 | second | prev | X You are currently on a heading level 2.
+error-summary the second submit, uncha r1 | second | 0.47 | X Create project, button
+error-summary the second submit, uncha r1 | second | 0.87 | XThere is a problem, and 1 more item, group
+error-summary the second submit, uncha r1 | second | 3.43 | X There is a problem Enter a project name Enter a project / name Enter the owner's email address Enter the owner's / email address Choose who can see the project Choose
+error-summary the second submit, uncha r1 | second | 3.67 | X There is a problem Enter a project name Enter a project / name Enter the owner's email address Enter the owner's / email address Choose who can see the project Choose
+error-summary the second submit, uncha r1 | second | 14.20 | x You are currently on a heading level 2.
+error-summary the second submit, uncha r1 | second | 14.47 | X You are currently on a heading level 2.
+error-summary the second submit, uncha r2 | first | prev | X You are currently on a main, inside of web content.
+error-summary the second submit, uncha r2 | first | 0.50 | XThere is a problem,and 1 more item, group
+error-summary the second submit, uncha r2 | first | 0.70 | XThere is a problem, and 1 more item, group
+error-summary the second submit, uncha r2 | first | 3.13 | X There is a problem Enter a project name Enter a project / name Enter the owner's email address Enter the owner's / email address Choose who can see the project Choose
+error-summary the second submit, uncha r2 | first | 3.50 | X There is a problem Enter a project name Enter a project / name Enter the owner's email address Enter the owner's / email address Choose who can see the project Choose
+error-summary the second submit, uncha r2 | first | 14.00 | x You are currently on a heading level 2.
+error-summary the second submit, uncha r2 | first | 14.30 | X You are currently on a heading level 2.
+error-summary the second submit, uncha r2 | second | prev | X You are currently on a heading level 2.
+error-summary the second submit, uncha r2 | second | 0.33 | X Create project, button
+error-summary the second submit, uncha r2 | second | 0.50 | XThere is a problem, and 1 more item, group
+error-summary the second submit, uncha r2 | second | 0.73 | XThere is a problem, and 1 more item, group
+error-summary the second submit, uncha r2 | second | 3.13 | X There is a problem Enter a project name Enter a project / name Enter the owner's email address Enter the owner's / email address Choose who can see the project Choose
+error-summary the second submit, uncha r2 | second | 13.93 | X You are currently on a heading level 2.
+settings a save with an empty nam r0 | focus | prev | * You are currently in a main.
+settings a save with an empty nam r0 | focus | 1.07 | x Save changes, button, main
+settings a save with an empty nam r0 | focus | 1.37 | X Save changes, button, main
+settings a save with an empty nam r0 | focus | 4.17 | X You are currently on a button. To click this button, press / Control-Option-Space.
+settings a save with an empty nam r0 | after | prev | X You are currently on a button. To click this button, press / Control-Option-Space.
+settings a save with an empty nam r0 | after | 1.00 | XThere is a problem, and 1 more item, group
+settings a save with an empty nam r0 | after | 3.57 | X There is a problem Enter your name Enter your name
+settings a save with an empty nam r0 | after | 3.80 | X There is a problem Enter your name Enter your name
+settings a save with an empty nam r0 | after | 7.07 | X You are currently on a heading level 2.
+settings a save with an empty nam r0 | after | 7.40 | X You are currently on a heading level 2.
+settings a save with an empty nam r1 | focus | prev | * You are currently in a main.
+settings a save with an empty nam r1 | focus | 0.53 | x Name, edit text, Profile, group
+settings a save with an empty nam r1 | focus | 0.67 | x Save changes, button, main
+settings a save with an empty nam r1 | focus | 0.80 | X Save changes, button, main
+settings a save with an empty nam r1 | focus | 3.70 | x You are currently on a button. To click this button, press / Control-Option-Space.
+settings a save with an empty nam r1 | focus | 4.00 | X You are currently on a button. To click this button, press / Control-Option-Space.
+settings a save with an empty nam r1 | after | prev | X You are currently on a button. To click this button, press / Control-Option-Space.
+settings a save with an empty nam r1 | after | 0.87 | X There is a problern, and 1 more item, group
+settings a save with an empty nam r1 | after | 1.00 | XThere is a problem, and 1 more item, group
+settings a save with an empty nam r1 | after | 3.40 | X There is a problem Enter your name Enter your name
+settings a save with an empty nam r1 | after | 6.83 | X You are currently on a heading level 2.
+settings a save with an empty nam r1 | after | 7.00 | X You are currently on a heading level 2.
+settings a save with an empty nam r2 | focus | prev | * You are currently in a main.
+settings a save with an empty nam r2 | focus | 0.50 | x Name, edit text, Profile, group
+settings a save with an empty nam r2 | focus | 0.67 | X Save changes, button, main
+settings a save with an empty nam r2 | focus | 3.63 | x You are currently on a button. To click this button, press / Control-Option-Space.
+settings a save with an empty nam r2 | focus | 3.87 | X You are currently on a button. To click this button, press / Control-Option-Space.
+settings a save with an empty nam r2 | after | prev | X You are currently on a button. To click this button, press / Control-Option-Space.
+settings a save with an empty nam r2 | after | 0.57 | X There is a problern, and 1 more item, group
+settings a save with an empty nam r2 | after | 0.67 | XThere is a problem, and 1 more item, group
+settings a save with an empty nam r2 | after | 3.20 | X There is a problem Enter your name Enter your name
+settings a save with an empty nam r2 | after | 3.47 | X There is a problem Enter your name Enter your name
+settings a save with an empty nam r2 | after | 6.70 | X You are currently on a heading level 2.
+settings a save with an empty nam r2 | after | 7.07 | X You are currently on a heading level 2.
+sign-in an empty submit: the sum r0 | focus | prev | * You are currently on a main, inside of web content.
+sign-in an empty submit: the sum r0 | focus | 1.23 | x Sign in, button, main
+sign-in an empty submit: the sum r0 | focus | 1.40 | X Sign in, button, main
+sign-in an empty submit: the sum r0 | focus | 4.07 | X You are currently on a button. To click this button, press / Control-Option-Space.
+sign-in an empty submit: the sum r0 | focus | 4.20 | X You are currently on a button. To click this button, press / Control-Option-Space.
+sign-in an empty submit: the sum r0 | after | prev | X You are currently on a button. To click this button, press / Control-Option-Space.
+sign-in an empty submit: the sum r0 | after | 0.93 | X There is a probler, and 1 more item, group
+sign-in an empty submit: the sum r0 | after | 1.30 | XThere is a problem, and 1 more item, group
+sign-in an empty submit: the sum r0 | after | 3.70 | XThere is a problem Enter your email address Enter your / email address Enter your password Enter your password
+sign-in an empty submit: the sum r0 | after | 10.27 | x You are currently on a heading level 2.
+sign-in an empty submit: the sum r0 | after | 10.50 | X You are currently on a heading level 2.
+sign-in an empty submit: the sum r1 | focus | prev | * You are currently on a main, inside of web content.
+sign-in an empty submit: the sum r1 | focus | 0.60 | X Sign in, button, main
+sign-in an empty submit: the sum r1 | focus | 3.27 | X You are currently on a button. To click this button, press / Control-Option-Space.
+sign-in an empty submit: the sum r1 | focus | 3.40 | X You are currently on a button. To click this button, press / Control-Option-Space.
+sign-in an empty submit: the sum r1 | after | prev | X You are currently on a button. To click this button, press / Control-Option-Space.
+sign-in an empty submit: the sum r1 | after | 0.80 | XThere is a problem, and 1 more item, group
+sign-in an empty submit: the sum r1 | after | 3.47 | X There is a problem Enter your email address Enter your / email address Enter your password Enter your password
+sign-in an empty submit: the sum r1 | after | 3.60 | XThere is a problem Enter your email address Enter your / email address Enter your password Enter your password
+sign-in an empty submit: the sum r1 | after | 10.13 | x You are currently on a heading level 2.
+sign-in an empty submit: the sum r1 | after | 10.40 | X You are currently on a heading level 2.
+sign-in an empty submit: the sum r2 | focus | prev | * You are currently on a main, inside of web content.
+sign-in an empty submit: the sum r2 | focus | 0.57 | X Sign in, button, main
+sign-in an empty submit: the sum r2 | focus | 3.27 | X You are currently on a button. To click this button, press / Control-Option-Space.
+sign-in an empty submit: the sum r2 | focus | 3.37 | X You are currently on a button. To click this button, press / Control-Option-Space.
+sign-in an empty submit: the sum r2 | after | prev | X You are currently on a button. To click this button, press / Control-Option-Space.
+sign-in an empty submit: the sum r2 | after | 1.00 | X There is a problern, and 1 more item, group
+sign-in an empty submit: the sum r2 | after | 1.33 | XThere is a problem, and 1 more item, group
+sign-in an empty submit: the sum r2 | after | 3.53 | X There is a problem Enter your email address Enter your / email address Enter your password Enter your password
+sign-in an empty submit: the sum r2 | after | 3.73 | XThere is a problem Enter your email address Enter your / email address Enter your password Enter your password
+sign-in an empty submit: the sum r2 | after | 10.27 | x You are currently on a heading level 2.
+sign-in an empty submit: the sum r2 | after | 10.53 | X You are currently on a heading level 2.
+sign-up an empty submit: the sum r0 | focus | prev | * You are currently on a main, inside of web content.
+sign-up an empty submit: the sum r0 | focus | 0.50 | x Create account, button, main
+sign-up an empty submit: the sum r0 | focus | 3.47 | X You are currently on a button. To click this button, press / Control-Option-Space.
+sign-up an empty submit: the sum r0 | focus | 3.70 | X You are currently on a button. To click this button, press / Control-Option-Space.
+sign-up an empty submit: the sum r0 | after | prev | X You are currently on a button. To click this button, press / Control-Option-Space.
+sign-up an empty submit: the sum r0 | after | 0.73 | X There is a problern, and 1 more item, group
+sign-up an empty submit: the sum r0 | after | 1.03 | XThere is a problem, and 1 more item, group
+sign-up an empty submit: the sum r0 | after | 3.33 | X There is a problem Enter your email address Enter your / email address Enter a password Enter a password
+sign-up an empty submit: the sum r0 | after | 3.43 | x There is a problem Enter your email address Enter your / email address Enter a password Enter a password
+sign-up an empty submit: the sum r0 | after | 9.93 | x You are currently on a heading level 2.
+sign-up an empty submit: the sum r0 | after | 10.23 | X You are currently on a heading level 2.
+sign-up an empty submit: the sum r1 | focus | prev | * You are currently on a main, inside of web content.
+sign-up an empty submit: the sum r1 | focus | 0.43 | X Create account, button, main
+sign-up an empty submit: the sum r1 | focus | 0.73 | x Create account, button, main
+sign-up an empty submit: the sum r1 | focus | 3.53 | X You are currently on a button. To click this button, press / Control-Option-Space.
+sign-up an empty submit: the sum r1 | after | prev | X You are currently on a button. To click this button, press / Control-Option-Space.
+sign-up an empty submit: the sum r1 | after | 0.70 | X There is a probler, and 1 more item, group
+sign-up an empty submit: the sum r1 | after | 1.07 | XThere is a problem, and 1 more item, group
+sign-up an empty submit: the sum r1 | after | 3.20 | X There is a problem Enter your email address Enter your / email address Enter a password Enter a password
+sign-up an empty submit: the sum r1 | after | 3.47 | x There is a problem Enter your email address Enter your / email address Enter a password Enter a password
+sign-up an empty submit: the sum r1 | after | 9.77 | x You are currently on a heading level 2.
+sign-up an empty submit: the sum r1 | after | 9.87 | X You are currently on a heading level 2.
+sign-up an empty submit: the sum r2 | focus | prev | * You are currently on a main, inside of web content.
+sign-up an empty submit: the sum r2 | focus | 0.47 | X Create account, buttonı, main
+sign-up an empty submit: the sum r2 | focus | 0.67 | x Create account, button, main
+sign-up an empty submit: the sum r2 | focus | 3.47 | X You are currently on a button. To click this button, press / Control-Option-Space.
+sign-up an empty submit: the sum r2 | after | prev | X You are currently on a button. To click this button, press / Control-Option-Space.
+sign-up an empty submit: the sum r2 | after | 0.60 | XThere is a problem, and 1 more item, group
+sign-up an empty submit: the sum r2 | after | 3.20 | X There is a problem
+sign-up an empty submit: the sum r2 | after | 5.40 | X You are currently on a heading level 2.

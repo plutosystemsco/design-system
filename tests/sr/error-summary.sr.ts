@@ -7,6 +7,8 @@
  * A dry run checks the second submit's mechanism (022t decision 11): the old
  * content node is gone, and the root is focused; and the insertion's (019f
  * decision 12): the root is a group named Error summary, and the alert is
+ * described by its title. A summary in the page at load, focused, speaks
+ * its name and its title (F1; 019h), and a dry run checks that its root is
  * described by its title.
  *
  * `hears` omits `alert`: the summary passes `role="group"` to `Alert` and
@@ -107,6 +109,47 @@ test(
     );
     await sr.focused(fixture(page).locator('[data-slot="error-summary"]'));
     await sr.judge(whole(after));
+  },
+);
+
+/**
+ * 019h: a summary rendered at load (`announce={false}`), which the app
+ * focuses. The root is described by its title, so the title is said with
+ * the name as focus lands (the 022ak probe run, §3.8: "Error summary There
+ * is a problem group" under VoiceOver, 6 of 6; NVDA's words unchanged). On
+ * the variants example's second specimen, links only, as the probe's page.
+ * Its dry fact: the root's description is its title.
+ */
+test(
+  "the summary at load, focused: its name and its title spoken whole",
+  declared("error-summary", ["F1"]),
+  async ({ page, sr }) => {
+    await sr.open("/example/error-summary/variants/");
+    const root = page
+      .getByTestId("summary-specimens")
+      .locator('[data-slot="error-summary"]')
+      .nth(1);
+    await sr.after(
+      () =>
+        page.evaluate(() => (document.activeElement as HTMLElement)?.blur()),
+      "away",
+    );
+    const description = await root.evaluate((el) =>
+      (el.getAttribute("aria-describedby") ?? "")
+        .split(/\s+/)
+        .filter(Boolean)
+        .map((id) => document.getElementById(id)?.textContent ?? "")
+        .join(" ")
+        .replace(/\s+/g, " ")
+        .trim(),
+    );
+    sr.fact(
+      "the summary at load is described by its title",
+      description === TITLE,
+    );
+    const after = await sr.after(() => root.focus(), "focus");
+    await sr.focused(root);
+    await sr.judge(F1(after, "Error summary"), F1(after, TITLE));
   },
 );
 

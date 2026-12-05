@@ -189,10 +189,15 @@
   }
 </script>
 
+<!-- An end's name is one text, the whole name, so a screen reader reads it
+     whole; the word shown is hidden from the tree. As two texts, the word
+     and " page", NVDA with Chrome read "Previouspage". -->
 {#snippet endWords(kind: "previous" | "next")}
-  {#if kind === "previous"}<CaretLeft aria-hidden="true" />{s.previous}<span
-      class="sr-only">{s.endSuffix}</span
-    >{:else}{s.next}<span class="sr-only">{s.endSuffix}</span><CaretRight
+  {#if kind === "previous"}<CaretLeft aria-hidden="true" /><span
+      aria-hidden="true">{s.previous}</span
+    ><span class="sr-only">{s.previous}{s.endSuffix}</span>{:else}<span
+      aria-hidden="true">{s.next}</span
+    ><span class="sr-only">{s.next}{s.endSuffix}</span><CaretRight
       aria-hidden="true"
     />{/if}
 {/snippet}

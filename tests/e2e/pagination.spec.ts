@@ -262,6 +262,85 @@ test.describe(
         },
       );
 
+    // 022am: NVDA with Chrome read "Previouspage" where the name is
+    // "Previous page" (run 9, row 5): the visible word and the hidden
+    // " page" were two texts, joined with no space. Each end's name is now
+    // one text, the whole name, and the visible word is hidden from the tree
+    // (the 022ak probe's variant J, read whole in all four pairs).
+    for (const id of ["links", "buttons"])
+      test(
+        `15b. each end's name is one text, read whole, in ${id}`,
+        tag("structure"),
+        async ({ page, browserName }, info) => {
+          await openExample(page, info, ITEM, id);
+          const n = nav(page);
+          for (const name of ["Previous page", "Next page"]) {
+            const control = n.getByRole(id === "links" ? "link" : "button", {
+              name,
+              exact: true,
+            });
+            await expect(control).toHaveCount(1);
+            // Every text in the control a reader's tree keeps: none under
+            // aria-hidden, none empty.
+            const texts = await control.evaluate((el) => {
+              const out: string[] = [];
+              const walker = document.createTreeWalker(
+                el,
+                NodeFilter.SHOW_TEXT,
+              );
+              for (let t = walker.nextNode(); t; t = walker.nextNode()) {
+                if (t.parentElement?.closest('[aria-hidden="true"]')) continue;
+                if ((t.textContent ?? "").trim() === "") continue;
+                out.push(t.textContent ?? "");
+              }
+              return out;
+            });
+            expect(texts, `${name}: its texts`).toEqual([name]);
+            // In Chromium, the engine's own tree: one static text under the
+            // control, holding the whole name.
+            if (browserName === "chromium") {
+              const cdp = await page.context().newCDPSession(page);
+              const { nodes } = (await cdp.send(
+                "Accessibility.getFullAXTree",
+              )) as {
+                nodes: {
+                  nodeId: string;
+                  ignored?: boolean;
+                  role?: { value: string };
+                  name?: { value: string };
+                  childIds?: string[];
+                }[];
+              };
+              const byId = new Map(nodes.map((x) => [x.nodeId, x]));
+              const own = nodes.filter(
+                (x) =>
+                  !x.ignored &&
+                  x.role?.value === (id === "links" ? "link" : "button") &&
+                  x.name?.value === name,
+              );
+              expect(
+                own,
+                `${name}: one node in the engine's tree`,
+              ).toHaveLength(1);
+              const statics: string[] = [];
+              const walk = (nodeId: string) => {
+                const x = byId.get(nodeId);
+                if (!x || x.ignored) {
+                  x?.childIds?.forEach(walk);
+                  return;
+                }
+                if (x.role?.value === "StaticText")
+                  statics.push(x.name?.value ?? "");
+                else x.childIds?.forEach(walk);
+              };
+              own[0]!.childIds?.forEach(walk);
+              expect(statics, `${name}: the engine's texts`).toEqual([name]);
+              await cdp.detach();
+            }
+          }
+        },
+      );
+
     test(
       "16. the ends are omitted, and the slot keeps its width",
       tag("layout"),
