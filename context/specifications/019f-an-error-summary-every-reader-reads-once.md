@@ -1,6 +1,6 @@
 # 019f — An error summary every reader reads once
 
-- **Status:** ready to build; reviewed, changes applied. The spec review ([`../reviews/019f-an-error-summary-every-reader-reads-once-spec-2026-12-05.md`](../reviews/019f-an-error-summary-every-reader-reads-once-spec-2026-12-05.md), approve with changes) raised 1 High, 2 Medium and 8 Low findings. Each is answered under "Review response", from the design lead's rulings of 2026-12-05 (roadmap §6 Q12).
+- **Status:** landed 2026-12-05 (both landings); awaits the speech run (run B) for criteria 13 to 15 and `019c`'s close.
 - **Date:** 2026-12-05
 - **Author:** the design lead
 - **Kind:** specification, lane I. An additive interface change to one item, `error-summary`: a new optional prop, `label`; the root becomes a group named by it; the alert gains a description. Five components in three blocks (`sign-in`, `sign-up`, `settings`) install the item and change with it, with no change to their own source. The item's page, its changelog bullet and the 0.13.0 upgrade step change. No token and no dependency changes. A specification, not a small change: it adds a prop, and it changes what an app's tests find by role and name on the root.
@@ -533,3 +533,5 @@ As criteria 13 to 15 state, in each pair: the new test passes in all four; the f
 - **B1:** "Your part" now says "Never pass an empty one: VoiceOver with Chrome may then say the title twice." The evidence is VoiceOver with Chrome's group phrase in 10 of 72 nameless windows, not every window or every browser. Decision 15's quoted sentence is read in this form.
 - **B2:** the folded `019` bullet now says "No export or class name changes, and the box looks the same; the new props are `attempt` and `label` (above)." Against 0.11.0, both props are new.
 - **B4:** the Status line is the design lead's to set at merge. Nothing in these notes says landing B has landed.
+
+**Run A** (47534964670, on a8f8a1b, 2026-12-05): as decision 13 and criterion 12 predicted. Under NVDA with Chrome and with Firefox, the refused sign-in's window reads "Signing in.... busy. section. alert, That email address and password do not match an account…" with no title, the phrase run 10 recorded; the test fails L1 on the title with its follow-on X0. **Landing B merged** 2026-12-05, after B1, B2 and B4 were fixed (61aaade). Its push run is run B.
