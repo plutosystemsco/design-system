@@ -195,9 +195,9 @@ This is what follows, not what is recommended now.
 - **Each changes what the suite judges,** so each is a lane-E specification, not a small change. It would first run on `022ak`'s probe pages, recorded, so its clips calibrate it.
 - **Patching guidepup in place is not on that list.** Kuiper owns its harness, not guidepup's source. An upstream report on the word-count sleep and the stale-entry comparison (§3.1, points 4 and 6) would be the design lead's to draft.
 
-## 7. Recommended: a small change, `022ar` VoiceOver's tests recorded
+## 7. Recommended: a small change, `022as` VoiceOver's tests recorded
 
-Checked on 2026-12-04 at `52b6f41`: no file, roadmap row or branch uses `022ar`. The design lead may instead make it `022ah`'s build.
+Checked on 2026-12-04 at `52b6f41`: no file, roadmap row or branch uses `022as`. The design lead may instead make it `022ah`'s build.
 
 - **Lane:** E (the speech harness and CI).
 - **Kind:** small change. It changes no item's interface, adds no token, and adds no package. It spawns the binary `022i` already fetches and checks by hash. It touches only the harness: `tests/sr/` (a new `record.ts`, a fixture in `fixtures.ts`, window times in `sr.ts`), `matrix.yml` and its unit test.
