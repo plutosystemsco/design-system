@@ -510,6 +510,103 @@ test.describe("page states", () => {
     ).toBe(0);
   });
 
+  // 022au: reached by a client-side link, as an app reaches it, the status is
+  // in the page empty, and at least one frame is rendered before its text;
+  // SvelteKit's announcer says the page's title first. Rendered frames are
+  // counted by a task posted from each animation frame, which runs only
+  // after that frame's rendering steps (the memo, §5.1): an animation-frame
+  // count passes a one-frame deferral whose text the tree first sees filled.
+  test("18a. loading, by a client-side link: the status is first seen empty, a rendered frame passes before its text, and the announcer's title comes first", async ({
+    page,
+  }) => {
+    const path = "/view/page-states/loading/";
+    await openView(page, "/view/page-states/");
+    await page.evaluate((href) => {
+      type Row = {
+        cb: number;
+        rendered: number;
+        status: string | null;
+        announcer: string | null;
+      };
+      const p = { rendered: 0, log: [] as Row[], same: true };
+      (window as unknown as { __states: typeof p }).__states = p;
+      const tick = () => {
+        const ch = new MessageChannel();
+        ch.port1.onmessage = () => {
+          p.rendered += 1;
+        };
+        ch.port2.postMessage(0);
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+      let cb = 0;
+      let last = "";
+      new MutationObserver(() => {
+        cb += 1;
+        const st = document.querySelector(
+          '[data-slot="page-states-loading"] + [data-slot="status"]',
+        );
+        const an = document.getElementById("svelte-announcer");
+        const row = {
+          cb,
+          rendered: p.rendered,
+          status: st ? (st.textContent ?? "").trim() : null,
+          announcer: an ? (an.textContent ?? "").trim() : null,
+        };
+        const key = `${row.status}|${row.announcer}`;
+        if (key !== last) p.log.push(row);
+        last = key;
+      }).observe(document, {
+        subtree: true,
+        childList: true,
+        characterData: true,
+      });
+      const a = document.createElement("a");
+      a.href = href;
+      a.hidden = true;
+      a.setAttribute("data-states-link", "");
+      document.body.append(a);
+    }, path);
+    await page.evaluate(() =>
+      document.querySelector<HTMLAnchorElement>("a[data-states-link]")!.click(),
+    );
+    const status = page.locator(
+      '[data-slot="page-states-loading"] + [data-slot="status"]',
+    );
+    await expect(status).toHaveText("Loading projects");
+    const { log, same } = await page.evaluate(
+      () =>
+        (
+          window as unknown as {
+            __states: {
+              same: boolean;
+              log: {
+                cb: number;
+                rendered: number;
+                status: string | null;
+                announcer: string | null;
+              }[];
+            };
+          }
+        ).__states,
+    );
+    expect(new URL(page.url()).pathname, "the loading view's URL").toBe(path);
+    expect(same, "no page load").toBe(true);
+    const inserted = log.find((r) => r.status !== null);
+    const filled = log.find((r) => r.status === "Loading projects");
+    const announced = log.find((r) => r.announcer === "Projects");
+    expect(inserted?.status, "the status is first seen empty").toBe("");
+    expect(
+      (filled?.rendered ?? 0) - (inserted?.rendered ?? 0),
+      "rendered frames between the status's insertion and its text",
+    ).toBeGreaterThanOrEqual(1);
+    expect(announced, "SvelteKit's announcer says the title").toBeDefined();
+    expect(
+      announced!.cb,
+      "the announcer's title is seen before the status's text",
+    ).toBeLessThan(filled!.cb);
+  });
+
   test("19. an unknown path answers 404 with one h1, Page not found; its view answers 200 with the same", async ({
     page,
   }) => {

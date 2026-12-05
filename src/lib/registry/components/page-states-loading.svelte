@@ -25,13 +25,19 @@
     class?: string;
   } = $props();
 
-  // The status region renders empty, and its text arrives after mount, so the
-  // region is in the page before its text changes. Mount this component
-  // before loading starts and drive `loading`, rather than mounting it at the
-  // moment loading begins.
+  // The status region renders empty, and its text arrives two frames after
+  // mount, so the region is in the accessibility tree before its text
+  // changes. On a client-side navigation, onMount runs in the same task as
+  // the insertion, so text set there would arrive with the region; one frame
+  // is not enough either, since a frame's callbacks run before it renders.
+  // The second frame is the first after a rendered one. SvelteKit's title
+  // announcement comes first, and the status follows it.
   let mounted = $state(false);
   onMount(() => {
-    mounted = true;
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => (mounted = true));
+    });
+    return () => cancelAnimationFrame(frame);
   });
 </script>
 
