@@ -1,6 +1,6 @@
 # 022ak — A probe set for run 9's rows
 
-- **Status:** built 2026-12-05; its change review (does not land yet: 1 High, 2 Low) answered the same day, all three fixed, awaiting the reviewer's re-check. Not merged, not pushed, not dispatched. Lane E.
+- **Status:** landed 2026-12-05. Lane E.
 - **Date:** 2026-12-05
 - **Author:** a lane-E builder
 - **Kind:** small change (`context/README.md`: no interface change, no new token or dependency). It adds a second probe set to `022ag`'s job: bare-HTML pages in a dated evidence folder, their cases, one probe file, and one more choice on `matrix.yml`'s `probe` input. No item, block or site page changes. No research memo of its own and no spec review. Its check is seen failing first, and the built change is reviewed by someone who did not write it (constitution §5).
@@ -123,3 +123,5 @@ It is titled `matrix (probe 022ak)`, in its own concurrency group. It runs `buil
 **The scorecard:** no row moves (a harness change).
 
 **Roadmap:** the `022ak` row's status is the design lead's to update at landing. Ledger files are untouched.
+
+**Landed** 2026-12-05 by the design lead: the review's condition ("fix it and the change lands") is met by c8d720e, whose new dry fact was seen failing on the old `?later` page. The probe run is dispatched by the design lead (roadmap §6 Q12).
