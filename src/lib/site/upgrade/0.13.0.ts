@@ -122,7 +122,7 @@ export const SECTIONS: readonly UpgradeSection[] = [
         text: 'Replace the removed and renamed exports. From `code-editor`: in place of `codeHighlight`, add `codeHighlighting(language)` for the editor\'s language; in place of `pythonLanguageConfigured`, use `pythonLanguage` from `@codemirror/lang-python` with `codeHighlighting("python")`; drop `pythonRoles`. From `highlighter`: `codeTheme` is now `shikiTheme`, and `tokenClasses` is now `roleClasses`.',
       },
       {
-        text: '`error-summary`: `role="alert"` moved from the root to a new inner element. Code or tests that found the alert on the root, or expected `getByRole("alert")` to be the focused element, look for `[data-slot="error-summary-content"]`. A class on the root that targeted its children targets that element.',
+        text: '`error-summary`: `role="alert"` moved from the root to a new inner element. Code or tests that found the alert on the root, or expected `getByRole("alert")` to be the focused element, look for `[data-slot="error-summary-content"]`. A class on the root that targeted its children targets that element. The root is now a group named "Error summary", with the new `label` prop. A test that asserted the root has no role finds `role="group"`. A test that finds a group by a partial name or none should pass `exact: true`. Pass `label` to translate the name.',
       },
       {
         text: '`kbd`: a key now sits on the code ground, and its text can be selected. Pass `class="bg-muted"` to keep the old ground, and `class="select-none"` to keep a key unselectable.',

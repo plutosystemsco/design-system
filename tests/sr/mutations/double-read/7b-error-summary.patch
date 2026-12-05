@@ -1,22 +1,24 @@
 diff --git a/src/lib/registry/ui/error-summary/error-summary.svelte b/src/lib/registry/ui/error-summary/error-summary.svelte
-index b634cd4..b464a91 100644
+index 3e31412..5705542 100644
 --- a/src/lib/registry/ui/error-summary/error-summary.svelte
 +++ b/src/lib/registry/ui/error-summary/error-summary.svelte
-@@ -142,7 +142,7 @@
+@@ -159,8 +159,7 @@
      bind:ref
      variant="destructive"
      data-slot="error-summary"
--    role={null}
+-    role="group"
+-    aria-label={label}
 +    role="alert"
      tabindex={-1}
      class={cn(className)}
      {...restProps}
-@@ -151,7 +151,7 @@
+@@ -169,8 +168,7 @@
      {#key attempt}
        <div
          data-slot="error-summary-content"
 -        role={announce ? "alert" : null}
+-        aria-describedby={announce ? describedBy : undefined}
 +        role={null}
-         class="col-start-2 row-span-2 grid gap-1"
+         class="col-start-2 row-span-2 grid gap-1 wrap-anywhere"
        >
          <svelte:element

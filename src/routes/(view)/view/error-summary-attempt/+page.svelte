@@ -8,7 +8,8 @@
 
   // 022t decision 10: a test surface, not a block's view. Its errors are
   // re-derived on every keystroke, as an app might do. Summary A passes
-  // `attempt`; summary B, with the same errors, does not.
+  // `attempt`; summary B, with the same errors, does not. 019f: B is named
+  // "Form errors", so one page holds two names and two sets of ids.
   let name = $state("");
   let notes = $state("");
   let submitted = $state(false);
@@ -66,6 +67,7 @@
       {errors}
       data-testid="summary-b"
       title="There is a problem (B)"
+      label="Form errors"
     />
     <Field.Field id="attempt-name">
       <Field.Label>Name</Field.Label>

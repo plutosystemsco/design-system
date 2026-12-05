@@ -5,9 +5,11 @@
  * message are spoken whole (L1), and none is read twice in a row (L3), on
  * the insertion and on the second submit; each link's field is spoken (F1).
  * A dry run checks the second submit's mechanism (022t decision 11): the old
- * content node is gone, and the root is focused.
+ * content node is gone, and the root is focused; and the insertion's (019f
+ * decision 12): the root is a group named Error summary, and the alert is
+ * described by its title.
  *
- * `hears` omits `alert`: the summary passes `role={null}` to `Alert` and
+ * `hears` omits `alert`: the summary passes `role="group"` to `Alert` and
  * sets its own inner `role="alert"`, so a change to alert's role map does
  * not reach it (022 decision 15).
  */
@@ -38,6 +40,31 @@ const ready = (page: import("@playwright/test").Page) =>
 const submit = (page: import("@playwright/test").Page) =>
   page.keyboard.press("Enter");
 
+/**
+ * 019f decision 12: the root's role and name, and the alert's description,
+ * resolved in the page: the text of each element its `aria-describedby`
+ * names, joined by a space, whitespace collapsed.
+ */
+const read = (page: import("@playwright/test").Page) =>
+  fixture(page)
+    .locator('[data-slot="error-summary"]')
+    .evaluate((el) => {
+      const content = el.querySelector('[data-slot="error-summary-content"]');
+      const ids = (content?.getAttribute("aria-describedby") ?? "").split(
+        /\s+/,
+      );
+      return {
+        role: el.getAttribute("role"),
+        name: el.getAttribute("aria-label"),
+        description: ids
+          .filter(Boolean)
+          .map((id) => document.getElementById(id)?.textContent ?? "")
+          .join(" ")
+          .replace(/\s+/g, " ")
+          .trim(),
+      };
+    });
+
 /** L1 and L3 for the title and each message, in one window. */
 const whole = (after: string[]) =>
   [TITLE, ...ERRORS].flatMap((m) => [...L1(after, m), ...L3(after, m)]);
@@ -50,6 +77,12 @@ test(
     await ready(page);
     const before = await sr.before();
     const after = await sr.after(() => submit(page));
+    const now = await read(page);
+    sr.fact(
+      "the root is a group named Error summary",
+      now.role === "group" && now.name === "Error summary",
+    );
+    sr.fact("the alert's description is its title", now.description === TITLE);
     await sr.judge(whole(after), L2(before, after, TITLE));
   },
 );

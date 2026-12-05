@@ -82,6 +82,7 @@
     level = 2,
     announce = true,
     attempt,
+    label = "Error summary",
     ...restProps
   }: WithElementRef<HTMLAttributes<HTMLDivElement>> & {
     /** A link per invalid field, in field order: the field's id and its inline error. */
@@ -100,7 +101,19 @@
      * changed. Without it, only a new or changed summary is announced.
      */
     attempt?: number;
+    /**
+     * The summary's name, which a screen reader says as focus lands on it.
+     * Translate it with the page's other text; never pass an empty one. A
+     * page with two summaries may name each.
+     */
+    label?: string;
   } = $props();
+
+  const uid = $props.id();
+  const titleId = `${uid}-title`;
+  const messageId = `${uid}-message`;
+  // The alert's description: its title, then its message when there is one.
+  const describedBy = $derived(message ? `${titleId} ${messageId}` : titleId);
 
   // A fragment moves the scroll position but may not focus an input, so the
   // link focuses its field itself. A field already in view, with its
@@ -135,14 +148,19 @@
   app that renders errors from its server passes announce={false} and moves
   focus here itself. The form raises attempt on each failed submit, and each
   new value renders the content anew, so an unchanged submit is announced
-  again.
+  again. The root is a group named by `label`, so a screen reader names the
+  box as focus lands on it. The alert is described by its title and its
+  message, so a reader that reads the description speaks each once, then the
+  links. A long word in the title, the message or a link breaks where it
+  would not fit, so the summary never widens the page.
 -->
 {#if errors.length > 0 || message}
   <Alert
     bind:ref
     variant="destructive"
     data-slot="error-summary"
-    role={null}
+    role="group"
+    aria-label={label}
     tabindex={-1}
     class={cn(className)}
     {...restProps}
@@ -152,10 +170,12 @@
       <div
         data-slot="error-summary-content"
         role={announce ? "alert" : null}
-        class="col-start-2 row-span-2 grid gap-1"
+        aria-describedby={announce ? describedBy : undefined}
+        class="col-start-2 row-span-2 grid gap-1 wrap-anywhere"
       >
         <svelte:element
           this={`h${level}`}
+          id={titleId}
           data-slot="error-summary-title"
           class="font-heading text-base font-bold"
         >
@@ -163,7 +183,7 @@
         </svelte:element>
         <div class="grid gap-2">
           {#if message}
-            <p>{message}</p>
+            <p id={messageId}>{message}</p>
           {/if}
           {#if errors.length > 0}
             <ul class="grid gap-1">
