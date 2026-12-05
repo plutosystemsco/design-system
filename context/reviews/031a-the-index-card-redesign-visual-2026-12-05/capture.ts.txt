@@ -11,7 +11,8 @@
  * dark); index (the Components index alone, 1440, light and dark: the
  * Firefox and WebKit look); widths (the index at 1024 and 768, light and
  * dark, and under forced colours at 1440 and 390, Chromium: the
- * checkpoint's widths).
+ * checkpoint's widths); recheck (the visual review's re-check: the index
+ * at 1440 and 390, Tokens and the theme page at 1440, light and dark).
  */
 import { chromium, firefox, webkit, type Page } from "@playwright/test";
 import { existsSync, mkdirSync, statSync } from "node:fs";
@@ -135,6 +136,21 @@ try {
         await full(page, path.join(out, `components-1440-${scheme}`));
       await c.close();
     }
+
+  if (set === "recheck")
+    for (const scheme of ["light", "dark"] as const)
+      for (const [name, url, widths] of [
+        ["components", "/components/", [1440, 390]],
+        ["foundations-tokens", "/foundations/tokens/", [1440]],
+        ["kuiper-theme", "/components/kuiper-theme/", [1440]],
+      ] as const)
+        for (const width of widths) {
+          const c = await context(scheme, width);
+          const page = await c.newPage();
+          if (await open(page, url))
+            await full(page, path.join(out, `${name}-${width}-${scheme}`));
+          await c.close();
+        }
 
   if (set === "widths") {
     for (const scheme of ["light", "dark"] as const)
