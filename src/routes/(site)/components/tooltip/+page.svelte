@@ -26,9 +26,10 @@
   {/snippet}
   {#snippet accessibility()}
     <li>
-      It opens on hover and focus. While open, it describes its trigger through <code
-        >aria-describedby</code
-      >. Escape closes it, and it stays closed until focus leaves.
+      It opens on hover and focus. Shut or open, its text describes its trigger
+      through <code>aria-describedby</code>, from a hidden copy that is in the
+      page before focus arrives, so a screen reader says it with the trigger's
+      name. Escape closes it, and it stays closed until focus leaves.
     </li>
     <li>
       Never an icon button's only name: the button keeps its

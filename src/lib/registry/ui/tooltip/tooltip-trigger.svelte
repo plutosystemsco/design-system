@@ -33,7 +33,8 @@
   } = $props();
 
   const keyboard = getContext<
-    { trigger: HTMLElement | null; dismissed: boolean } | undefined
+    | { trigger: HTMLElement | null; dismissed: boolean; description?: string }
+    | undefined
   >("kuiper:tooltip");
 
   $effect(() => {
@@ -50,9 +51,35 @@
       event as E & { currentTarget: EventTarget & HTMLButtonElement },
     );
   }
+
+  // The tip's hidden copy, unless the app describes the trigger itself.
+  const described = $derived(
+    restProps["aria-describedby"] ? undefined : keyboard?.description,
+  );
 </script>
 
-<!-- Escape and the pointer dismiss the tooltip for as long as focus stays. -->
+<!-- bits-ui's props for the trigger, with the description set last, so it
+     names the hidden copy whether the tooltip is shut or open. -->
+{#snippet own({ props }: { props: Record<string, unknown> })}
+  {@const merged = described
+    ? { ...props, "aria-describedby": described }
+    : props}
+  {#if restProps.child}
+    {@render restProps.child({ props: merged })}
+  {:else}
+    <button {...merged}>{@render restProps.children?.()}</button>
+  {/if}
+{/snippet}
+
+<!--
+  Escape and the pointer dismiss the tooltip for as long as focus stays.
+  The trigger is described from its first render by the tip's hidden copy,
+  and by that one node whether the tooltip is shut or open, so the
+  description does not change as focus arrives and the tip is said once. A
+  description written as focus arrives is not spoken by NVDA with Firefox;
+  one already there is, by every reader. Your own aria-describedby replaces
+  the copy.
+-->
 <TooltipPrimitive.Trigger
   bind:ref
   data-slot="tooltip-trigger"
@@ -73,4 +100,5 @@
     call(onpointerleave, event);
   }}
   {...restProps}
+  child={own}
 />

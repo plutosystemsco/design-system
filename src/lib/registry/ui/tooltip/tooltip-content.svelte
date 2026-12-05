@@ -3,7 +3,7 @@
   import { cn } from "#lib/utils";
   import type { WithoutChildrenOrChild } from "#lib/utils";
   import TooltipPortal from "./tooltip-portal.svelte";
-  import type { ComponentProps } from "svelte";
+  import { getContext, type ComponentProps } from "svelte";
 
   let {
     ref = $bindable(null),
@@ -31,13 +31,23 @@
      */
     side?: TooltipPrimitive.ContentProps["side"];
   } = $props();
+
+  const shared = getContext<{ description?: string } | undefined>(
+    "kuiper:tooltip",
+  );
 </script>
 
 <!--
   An inverted chip, so it stands out without elevation. It fades in and out
   over the micro budget. It is never an icon button's only name. bits-ui
-  gives the content no role, so it is set here.
+  gives the content no role, so it is set here. A hidden copy of the tip
+  stays in the page, so the trigger is described before focus arrives.
 -->
+{#if shared?.description}
+  <span id={shared.description} data-slot="tooltip-description" hidden
+    >{@render children?.()}</span
+  >
+{/if}
 <TooltipPortal {...portalProps}>
   <TooltipPrimitive.Content
     bind:ref

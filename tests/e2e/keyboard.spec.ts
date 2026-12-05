@@ -1063,11 +1063,16 @@ test.describe("behaviours", () => {
       }
       await expect(trigger).toBeFocused();
       await page.waitForTimeout(300);
-      await expect(trigger).toHaveAttribute("aria-describedby", /\S/);
+      // 022an: the trigger is described by the tip's hidden copy, open or
+      // shut, so the description does not change as focus arrives; the
+      // tooltip shown holds the same text.
+      await expect(trigger).toHaveAttribute("aria-describedby", /^\S+$/);
       const id = await trigger.getAttribute("aria-describedby");
-      const tooltip = page.locator(`[id="${id}"]`);
+      const tooltip = page.getByRole("tooltip").filter({ hasText: "Copy" });
       await expect(tooltip).toBeVisible();
-      await expect(tooltip).toHaveAttribute("role", "tooltip");
+      await expect(page.locator(`[id="${id}"]`)).toHaveText(
+        (await tooltip.textContent()) ?? "the tooltip's text",
+      );
       await page.keyboard.press("Escape");
       await expect(tooltip).toHaveCount(0);
       await page.waitForTimeout(100);
