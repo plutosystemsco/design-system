@@ -3,7 +3,7 @@
 Reviews [`specifications/028-forced-colours.md`](../specifications/028-forced-colours.md): its decisions, its criteria, and its Landing notes as the builder wrote them ("The build", 16 rulings) with the design lead's ruling on `native-select`'s options. This reviewer wrote neither the specification nor the code (constitution §5). The visual review is a separate record, [`028-forced-colours-visual-2026-12-04.md`](./028-forced-colours-visual-2026-12-04.md); it was read after this review's own probes, and is cited where the two meet.
 
 - **Date:** 2026-12-04
-- **Status:** in review; does not land yet (2 High, 1 Medium, 5 Low)
+- **Status:** dispositioned; lands with fixes. The first round's 8 findings (2 High, 1 Medium, 5 Low) are closed. The re-check's 3 new findings are all Low (R1 to R3; "Re-check", below).
 - **Reviewer:** a reviewer; not the author
 - **Reviewed:** branch `worktree-agent-a1a45d9d3b5d1f797`, `db36482..3eb958b`: `47435f0` (the check, L25, L26), `0e30132` (the items), `9f0ba2f` (the ledgers), `debe4be` (site.spec's names), `c75c611` (§4.3, the notes, the screenshots), `3eb958b` (the design lead's ruling). `fdfb8f9`, the visual review, landed on the branch during this review; it holds only its review file. Also read: the spec review of 2026-11-15, the memo `research/2026-11-15-forced-colours.md`, `002`'s `native-select` design line, `024`'s budgets table, `src/routes/layout.css`'s `@source` lines.
 - **Re-ran:** Bun, macOS arm64, 2026-12-04. Nothing in the repository was written but this file. `git status` was clean before and after. The site was rebuilt at `3eb958b` in the worktree (`bun run build`, exit 0, no file changed: `static/r` regenerates byte-equal). The base and the tests-first commit ran from `git archive` copies in the session scratchpad (`base-db36482`, `at-47435f0`), the trial merge from a `git clone --shared` (`mclone`). Servers on 4391 to 4395, never 4173.
@@ -111,4 +111,77 @@ Does not land yet: findings 1 and 2 (High: `input-group`'s doubled invalid edge,
 
 ## Disposition
 
-<after the builder answers>
+The builder answered in the Landing notes, "Review response (2026-12-04)", in `f89ee4a`, `a54dafd`, `3042cca`, `bdd78db` and `6e416cb`. Each finding, as this reviewer re-checked it (below):
+
+1. **High 1, `input-group`'s doubled edge** — fixed. Seen failing first.
+2. **High 2, `input-otp`'s painted digits** — fixed. Seen failing first.
+3. **Medium 3, L26** — fixed. Seen failing first in test 3.
+4. **Low 4, the Status line** — fixed, as proposed.
+5. **Low 5, the count** — fixed.
+6. **Low 6, the DOM outside the mode** — recorded.
+7. **Low 7, the lint's comment** — fixed.
+8. **Low 8, decision 15's sentence** — fixed.
+
+Three new findings stand, all Low (R1 to R3). The verdict as it stands is at the end of the Re-check.
+
+## Re-check (2026-12-04)
+
+- **Reviewed:** `894bf24..6e416cb`: the merge of `release/0.13.0` at `9eaf00d` (`f89ee4a`), the new checks and L26 (`a54dafd`), the item fixes (`3042cca`), the ledgers (`bdd78db`), and the response, corrections and new screenshots (`6e416cb`). Read: the "Review response" section, every changed item and test file, the changelog's three changed bullets.
+- **Re-ran,** macOS arm64, the worktree's `git status` clean before and after; nothing written but this file:
+  - `bun run build` at `6e416cb` → exit 0, no file changed.
+  - `bun run check` → 2,451 files, **0 errors, 0 warnings**.
+  - `bun run lint` → clean. The literal lint → **0 literals**, 1 allowance (L24).
+  - `bun test ./tests/unit` → **2,179 pass, 0 fail**, 75 files. No file timed out at 5 s.
+  - `bun scripts/site/release-check.ts --before-ci` → **exit 0**.
+  - **The forced suites in all six projects** (`forced/`, `forced-colors.spec.ts`, and the toast, progress, tag and pagination specs) → **859 passed, 353 skipped, 0 failed** (4.2 min).
+  - **Failing first, re-run:** the draw test at `a54dafd`, which has the new checks but the items before `3042cca`, in `chromium-light` and `firefox-light`, `--retries=0` → **8 failed, 100 passed**. The 8 are `input-group`, `input-otp`, `sign-in` and `sign-up`, in both engines. The failures are D3, "draws 2 2 2 2 px"; D4, 579 to 1,085 of the hidden input's own pixels; A2, "spans 340–788 px, past its content's 340–668"; and C's new shape pair. This is the response's account. I did not re-run `native-select`'s new G role at `a54dafd`.
+  - **L26 probes** (`lintText`, an item path): `forced-colors:md:`, `forced-colors:hover:`, `forced-colors:group-hover:`, `forced-colors:*:` and `forced-colors:[&_svg]:` forms now fail. `forced-colors:data-[state=on]:` passes. `forced-colors:**:data-[slot=x]:` and `forced-colors:in-[.x]:` also pass (R3).
+  - **Criterion 9, across trees.** I compared the stylesheet at `db36482` and `6e416cb`, every rule outside `@media (forced-colors: active)`. Two rules are new. `.max-w-fit` is `028`'s (R1). `.\[sr\:setup\]{sr:setup}` comes from a log line in `scripts/ci/sr-setup.ts:53`, which arrived with `022ai` from the release, not with `028`. The comment's junk rules of finding 7 are gone. The stylesheet is 26,073 B with `gzip -6`, +1,328 B on `db36482`.
+  - **The new screenshot set**, 184 normal-mode pairs compared byte for byte → 180 identical. The two `input-otp-invalid-active` pairs differ because the element is narrower (992 → 752 px, `max-w-fit`). The two `tag` pairs at 390 differ because `after/` has the site's sticky bar painted across the stage at y ≈ 395–435, and `before/` does not (R2). No thumbnail image changed since `db36482`.
+  - **The trial merge with `eb11f10`** (`022ar`) in a `git clone --shared` in the scratchpad, at `6e416cb` → **no conflict**. `022ar` touches 18 test files and context. None of them is a file `028` changed. On the merge:
+    - `bun run check` → 2,452 files, **0 errors**. It first showed 110 `./$types` errors. They came from the clone's linked `node_modules`, and the unmerged head showed the same 110 there; after `bun install --frozen-lockfile` in the clone, 0.
+    - `bun test ./tests/unit` → **2,179 pass, 0 fail**.
+    - The forced suites (`forced/` and `forced-colors.spec.ts`) in `chromium-light` → **115 passed, 0 failed**.
+    - `build:registry` and `thumbnails.ts --hash-only` → no drift.
+    - `release/0.13.0` is now at `bdf5841`. It adds only two roadmap lines past `eb11f10`.
+  - **`cssVar` and raw token reads:** none in `028`'s tests. `tests/e2e/forced/` and the lines `028` added to the toast, progress, tag, pagination and `forced-colors` specs call neither `cssVar` nor `cssColour`. They read no `--` custom property. Their colour reads are computed system colours from a probe beside the element, and border widths. Nothing must move to `cssColour`.
+
+### Each finding, closed or not
+
+1. **High 1 — closed.** `forced-colors:aria-invalid:border-0` now sits beside `border-0` in both group controls. A new assertion, D3, reads `[data-slot=input-group-control]` in the `input-group`, `search-field`, `sign-in` and `sign-up` cases. It failed first (above) and passes now. D3 reads only the selectors a case declares in `bare`, so a future composite that resets a composed item's edge is caught only if its case names it. The response says so, and test 8's one-string limit stays. I leave that as a known limit, not a finding.
+2. **High 2 — closed.** Under the mode the root sets `forced-colors:**:data-[slot=input-otp-input]:opacity-0!`. `!important` is needed to beat bits-ui's inline `opacity: 1`, and it sits under the mode only. The cells still show the digits; the input stays focusable and named. D4 failed first and passes now. It reads every filled example in Chromium and Firefox. E now skips an element at opacity 0 and reads its ancestors' opacity instead. That is narrow and sound, because D4 holds the element itself.
+3. **Medium 3 — closed.** L26 now needs `forced-colors:` and a state variant (`isStateVariant`). The variant lists moved into the lint, and test 8 imports them. Decision 12's L26 bullet is amended to match. Test 3 refuses the four forms I named, and failed first. Building it also exposed a fault in test 8: its old pattern read `data-active` as `active`, so the tabs' `data-active` twins went unread. They are read and pass now. That fault was not in my first report; the new pattern is stricter. One residual gap remains (R3).
+4. **Low 4 — closed.** The Status line reads "Amended 2026-12-04, at `028`'s landing (the owner's answer to Q1, 2026-11-15): …" and now runs in date order. Decision 12's quoted text matches. The response records that this departs from the owner's verbatim text by its date and place alone. §4.3 and `AGENTS.md` are unchanged and still match decision 12.
+5. **Low 5 — closed.** "What was built" now says 25 and 104. The listing agrees.
+6. **Low 6 — closed.** Recorded in the response. The changelog's `native-select` bullet names the wrapper span.
+7. **Low 7 — closed.** The comment is reworded, and L26's class name is joined from two strings, so the lint adds no rule to the site. The `@source not "../../scripts"` line is left to the design lead as a lane-S change. The release's own `[sr:setup]` rule shows it is still worth doing.
+8. **Low 8 — closed.** Decision 15 now says the `no-user` mark is on the draw test's and the four moved tests' WebKit skips, and that `webkit-dark`'s compute skip is a repeat.
+
+### The two changes outside forced colours
+
+- **The OTP root's `max-w-fit`: acceptable.** It fixes a real fault: the focus ring ran 120 px past the last cell. A2 holds it. Unfocused, the root draws nothing, so the stage shots differ only by the element's box (992 → 752 px) and the thumbnails are unchanged. Its one reach into an app: a `class="w-full"` passed to the root no longer stretches the ring. An app can still pass `max-w-none` through `cn`. The changelog says the ring now ends at the last cell "outside the mode too". It moves pixels in normal mode, so the visual re-check should see a focused OTP, normal, both schemes.
+- **The caret wrapper spans: acceptable.** They are pixel-neutral: the normal pairs of `accordion` and `native-select` are byte-identical across trees. The change is recorded in the response and named in the changelog. Their only reach is a selector aimed at the `<svg>` as a direct child of the trigger or wrapper.
+
+**Criterion 9 no longer holds as stated** (R1). The specification's Kind line still says "Every added class sits under the `forced-colors:` variant, so no rule outside the mode changes (criterion 9)". The criterion is titled "Nothing changes outside the mode". Two changes now reach outside the mode, each ruled:
+- `native-select`'s options, ruled by the design lead on 2026-12-04;
+- the OTP root's `max-w-fit`, on the design lead's minors list.
+
+Test 6 passes, but only because it compares one tree with itself. It cannot see either change. The DOM changes are pixel-neutral.
+
+### New findings
+
+R1. **Criterion 9 and the Kind line overstate the change** (`028-forced-colours.md`: the Kind line, criterion 9, and Review response item 6, which says "the stylesheet changes only by `native-select`'s options", though `.max-w-fit` is a new rule). This is a guarantee in text that the tree does not keep.
+   Fix: amend the Kind line to "Every added class but two sits under the `forced-colors:` variant: `native-select`'s options take popover tokens (the design lead, 2026-12-04), and `input-otp`'s root takes `max-w-fit`, so its focus indicator ends at its last cell (the review round)." Amend criterion 9 to "Nothing changes outside the mode but those two, each ruled; the carets' wrapper spans and `group/checkbox` change the DOM and draw the same." Its tests are unchanged. Correct item 6's "the stylesheet changes only by" to name `.max-w-fit` too. **Low.**
+
+R2. **The re-shot `tag` stage at 390 still carries the site's sticky bar, in `after/` only** (`context/reviews/2026-12-04-028-forced-colours-visual/after/tag--normal--{light,dark}--390.jpg`, y ≈ 395–435). The response says the capture now hides the bar (polish 17). It is a capture artefact, not an item change, but it breaks the normal-mode pair. **Low**, for the capture script and the visual re-check: re-shoot the four `tag` 390 files with the bar hidden.
+
+R3. **L26 counts any data attribute as a state, a structural slot included** (`scripts/lint-literals.ts`, `isStateVariant`). `forced-colors:**:data-[slot=x]:forced-color-adjust-none` and `forced-colors:in-[.x]:forced-color-adjust-none` pass. Decision 12 as amended says "a data or aria attribute", so the lint matches its text. But `data-[slot=…]` names a part, not a state, so a whole part could be opted out of the palette. No item does so today. **Low.**
+   Fix: treat `data-[slot=…]` and `in-[…]` as structure in `NOT_STATE`. Add both forms to test 3's refusals.
+
+### Merging
+
+`release/0.13.0` (`bdf5841`) merges cleanly. Since `9eaf00d` it has touched no ledger file and no item. At the merge, re-run `build:registry`, `cost --sizes-only` and `thumbnails.ts --hash-only`, and expect no drift (none in the trial). Re-run `bun run check` on the merge. Test 1's pinned counts and test 6's `CHANGED_ITEMS` need a re-read only if an item lands first; `028a` and `028b` are queued behind it.
+
+### Verdict after the re-check
+
+Lands with fixes. Nothing at Medium or above stands. Fix R1's text in the landing commit, and R2 before the visual re-check reads the pairs. R3 is a write-in. The landing still needs the visual re-check and the design lead's checkpoint (criterion 17), the scorecard at the landing (criterion 18), and CI's `matrix` run for smoke, Firefox and WebKit beyond the forced suites (criterion 16).
