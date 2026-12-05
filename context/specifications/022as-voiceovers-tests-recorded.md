@@ -100,4 +100,48 @@ Built in a lane-E worktree on `eb11f10` (`release/0.13.0`), macOS 26.5 on an M1 
 - **The fixture's own throws are caught.** A throw in starting (a folder it cannot make, say) or in keeping (a write, the attachment) prints one `[sr:record]` line and the test goes on. Added after the runs above; the gate below and a short re-run (`status.sr.ts`, with the pattern and with the refused screen) were run after it.
 - **Split off,** as the spec says: the memo's two diagnostics (§7 item 6), audio, and the viewport.
 
-**The scorecard.** The roadmap row marks 3 (h). The build alone adds no record a reader can see. The change review re-runs the scorecard and says whether (h) moves once the first run's clips exist.
+**The scorecard.** The roadmap row marks 3 (h). The build alone adds no record a reader can see. The change review re-ran it: only the specification and review counts move, and no row (its "Re-ran"). Whether (h) moves waits for the first run's clips.
+
+### Review response (2026-12-05)
+
+The [change review](../reviews/022as-voiceovers-tests-recorded-pr-2026-12-05.md) found 0 High, 2 Medium and 5 Low. Every finding is fixed, in commit `c7b2274`, in the same worktree. Then `release/0.13.0` (`bd96698`, `028` and context) was merged in (`ba6b912`); no file overlapped.
+
+**Failing first (EXECUTED), before each fix.**
+
+- `sr-record.test.ts`'s new tests, against the built `record.ts` with stubs for the new names: **10 failed, 30 passed, of 40.** They failed on: the unexpected pass (finding 3); the keep table's new argument; `q`'s 1 s with no frame (finding 1); `outputPath` and `attach` throwing (finding 5); a pass deleted and a failure kept; the breaker on no first frame and across a new process, and on a signalled stop (finding 1); the orphan killed and a reused pid spared (finding 4). The one new test that passed was "off touches nothing", which the stub's `null` already met.
+- `workflow.test.ts`, before the `record` input: **3 failed, 36 passed.** The triggers' inputs, the input's options, and `SR_RECORD`'s expression.
+- **Finding 4's time slot, by mutation (EXECUTED).** A throwaway file (deleted) whose test fixture's teardown hangs 8 s, run with `--timeout=3000`, then a second test. With the fixture's `timeout: ATTEMPT_MS` taken out, Playwright skipped the recording's teardown: no `recording.json` for that attempt, and its ffmpeg ran on. The next test's start killed it: `[sr:record] killed an ffmpeg an earlier attempt left running (pid 20858)`. With the slot put back, the hung attempt's clip was stopped by `q` and kept (`failed`), and no ffmpeg was left.
+- **The breaker on the refused screen (EXECUTED).** `SR_RECORD=all SR_DRY=1`, `webkit`, `dialog.sr.ts` and `status.sr.ts`: 4 passed. One `ffmpeg exited … before its first frame` line, one `recording stops for this shard: attempt 1 of opening speaks the dialog's title had no first frame: …` line, and one `recording.json`. The other three tests spawned nothing.
+
+**Finding 1 (Medium), the shard deadline: fixed.** A breaker for the whole shard, a file under `test-results/.sr-record/`. After the first attempt with no first frame, or whose stop needed SIGTERM or SIGKILL, nothing more in that shard records. One `[sr:record]` line says so, and that attempt's `recording.json` carries the same note (kept as `breaker` if no other rule keeps it). It holds across a worker restart: a unit test trips it, then starts an attempt in a fresh `bun` process, which returns null and spawns nothing (the fake ffmpeg ran once). With no frame, `q` gets 1 s, not 20. The worst case is now one attempt of about 31 to 40 s per shard ("The cost", above).
+
+**Finding 2 (Medium), the observer effect: fixed, with a plan.** A `record` dispatch input: `auto` (the default: `all` on a probe run, `failed` otherwise), `off`, `failed` or `all`. It reaches the `voiceover` step as `SR_RECORD`; the bootstrap has the same input. **The comparison:** after `022as` lands, its push run records (`failed`). Then one full dispatch of the same commit runs with recording off:
+
+```
+gh workflow run matrix.yml --ref release/0.13.0 -f record=off
+```
+
+That run's memo sets the two runs side by side: per pair, the failed and flaky counts and the tests named; per shard, the test step's time. A full (non-probe) dispatch is **the owner's to start**: roadmap §6 Q9 lets agents dispatch probe runs and re-run failed jobs only. The dispatch shares the push run's concurrency group (`matrix-<sha>-full`), so it waits for that run to end. It never qualifies for the release check: its event is not `push`. One pair of runs is noisy; if the counts differ by more than a test or two in a pair, the memo says so and asks for a second pair before reading it as recording's effect.
+
+**Finding 3 (Low), an unexpected pass: fixed.** `keepReason` takes `expectedStatus`. An attempt whose status is not the expected one, and not a skip, is kept as `unexpected`: a ledgered test passing on its first try keeps its clip.
+
+**Finding 4 (Low), ffmpeg outliving its test: fixed.** Two parts, with `-t 900` kept as the backstop.
+
+- The fixture has its own time slot (`timeout: 90_000`, `ATTEMPT_MS`). Playwright then checks its teardown against that slot, not the test's (READ, `workerProcessEntry.js`, `teardown` and `isTimeExhaustedFor`). So a guidepup `stop()` that hangs and uses up the test's time can no longer skip the clip's stop. This bounds the clip's teardown, not guidepup's own `stop()`, which is `022ad`'s area and unchanged.
+- Each running ffmpeg's pid and clip go in a file under `test-results/.sr-record/pids/`. Each attempt's start kills any ffmpeg left there whose command line still names its clip (`ps -p <pid> -o command=`), and notes it. A pid reused by another process is left alone (unit tested). A worker killed outright is unit tested too: its ffmpeg outlives it, and the next start kills it.
+- **Why not a process group.** ffmpeg starts no children, so killing its group adds nothing to killing its pid. Spawning it detached in its own group would also take it out of the worker's group, so a Ctrl-C (or any signal sent to the group) would no longer reach it, and it would run on. The pid files cover the case the review found, a parent killed outright, which no group setting does. The one case left is the shard's last attempt, whose leftover nothing follows: `-t 900`, and the runner's end of job, stop it.
+
+**Finding 5 (Low), the fixture's own throws: fixed.** The fixture's body is now `startAttempt()` and `finishAttempt()` in `record.ts`, each wrapped whole, `outputPath` included. A unit test drives them with a fake `TestInfo`: an `outputPath` that throws gives one line and no recording; an `attach` that throws gives one line and no throw.
+
+**Finding 6 (Low), four sentences: corrected** in place above, each marked "corrected after the review": the stub's counts (28 then 29 tests), the pattern's display, the empty folder a first-try pass leaves, and, in "Not a new dependency", what happens in CI if a later guidepup drops `ffmpeg-static` (`022i`'s step fails the job first).
+
+**Finding 7 (Low), a mutation run's size: estimated (INFERRED).** A `mutate` dispatch keeps every mutated test's expected failure, as it is a ledgered failure. The `main` set expects 42 VoiceOver failures over its two pairs, and `double-read` 10 (READ, each `expected.json`). At about a minute an attempt, and 4 to 7 MB a minute at 30 fps (below the memo's 7.2 MB a minute for the 60 fps set-up clip), that is about 0.2 to 0.3 GB of clips for `main` and 0.04 to 0.07 GB for `double-read`, on top of the run's ordinary failures and retries. If that is too much, the owner dispatches it with `-f record=off` as well.
+
+**After the fixes and the merge (EXECUTED), on `ba6b912`.** The site rebuilt once, for `028`'s changes.
+
+- `sr-record.test.ts`: 40 of 40, the real-binary case included; `workflow.test.ts`: 39 of 39.
+- `bun run check`: 2454 files, 0 errors, 0 warnings. `bun run lint`: clean.
+- `bun test ./tests/unit`: 2228 pass, 0 fail, 0 skip, 76 files, 50.4 s. No file hit the 5 s test timeout, so none was re-run at 30 s.
+- `bun scripts/site/release-check.ts --before-ci`: exit 0, its four CI-only checks skipped as usual.
+- The dry speech suite, `SR_RECORD` unset: `chromium` 87 of 87 (1.0 min), `webkit` 87 of 87 (1.3 min). No `recording.json` made.
+- The pattern, `SR_RECORD=all SR_RECORD_SOURCE=pattern SR_DRY=1`, `webkit`: 87 of 87 (1.7 min). 87 clips and 87 `recording.json`s, 12 MB. Each first frame read, each stop by `q`, no note written, and all 188 windows inside their clips. The breaker did not trip, no pid file was left in `test-results/.sr-record/pids/`, and no ffmpeg was left running.
