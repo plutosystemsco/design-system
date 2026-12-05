@@ -29,6 +29,11 @@ import {
   waitFor200,
   type Result,
 } from "./process.ts";
+import {
+  derivedThemeLines,
+  tailwindNamespaces,
+  type CssVars,
+} from "./theme-lines.ts";
 
 const REPO = process.cwd();
 const scratch = mkdtempSync(path.join(tmpdir(), "kuiper-smoke-"));
@@ -74,6 +79,8 @@ type Run = {
   cssAfterSecond: string;
   build: Result;
   check: Result;
+  themeVars: CssVars;
+  namespaces: Set<string>;
 };
 
 describe.each([
@@ -126,7 +133,26 @@ describe.each([
       ),
       app,
     );
-    r = { app, first, cssAfterFirst, second, cssAfterSecond, build, check };
+    const item = await fetch(
+      `http://localhost:${port}/r/styles/maia/kuiper-theme.json`,
+    ).then((res) => res.json() as Promise<{ cssVars: CssVars }>);
+    const namespaces = tailwindNamespaces(
+      readFileSync(
+        path.join(app, "node_modules", "tailwindcss", "theme.css"),
+        "utf8",
+      ),
+    );
+    r = {
+      app,
+      first,
+      cssAfterFirst,
+      second,
+      cssAfterSecond,
+      build,
+      check,
+      themeVars: item.cssVars,
+      namespaces,
+    };
   }, 280_000);
 
   test("1. the first add exits 0 under Bun", () => {
@@ -153,29 +179,69 @@ describe.each([
     }
   });
 
-  // 004 decision 5's by-product: the CLI's theme updater derives an inline
-  // theme variable from every cssVars key, so the app's @theme inline gains
-  // one line `--code-<slot>: var(--code-<slot>)` per slot beside our
-  // `--color-code-<slot>`. They are harmless (the unlayered :root wins, and
-  // `--code-` is no Tailwind namespace) and expected: exactly those 16 (013
-  // decision 12), and nothing else beyond our own block.
-  test("4. :root, .dark and @theme inline equal our src/app.css, but for the 16 derived code lines", () => {
+  // 004 decision 5's by-product, grown by 029: the CLI's theme updater
+  // derives a line `--<key>: var(--<key>)` into the app's @theme inline for
+  // every cssVars key whose value it does not read as a colour. That was the
+  // 16 code slots (013 decision 12); since 029's light-dark() pairs it is every
+  // paired role too (022bg). They are harmless: Tailwind puts them in
+  // @layer theme, where the unlayered :root wins, and none is a Tailwind
+  // namespace. So the allowance is computed from the item, and each line is
+  // checked for the ways a derived line could be wrong (`theme-lines.ts`).
+  test("4. :root, .dark and @theme inline equal our src/app.css, but for the CLI's derived lines, each right", () => {
     const ours = readFileSync(path.join(REPO, "src", "app.css"), "utf8");
+    const lines = derivedThemeLines(
+      r.cssAfterFirst,
+      ours,
+      r.themeVars,
+      r.namespaces,
+    );
+    expect(lines.problems).toEqual([]);
+    expect(lines.derived).toContain("--accent");
+    expect(lines.derived).toContain("--code-keyword");
     let equal = 0;
     for (const prelude of [":root", ".dark", "@theme inline"]) {
       const theirs = Object.fromEntries(topLevelMap(r.cssAfterFirst, prelude));
-      if (prelude === "@theme inline") {
-        const derived = Object.entries(theirs).filter(([name]) =>
-          name.startsWith("--code-"),
-        );
-        expect(derived).toHaveLength(16);
-        for (const [name, value] of derived) expect(value).toBe(`var(${name})`);
-        for (const [name] of derived) delete theirs[name];
-      }
+      if (prelude === "@theme inline")
+        for (const name of lines.derived) delete theirs[name];
       expect(theirs).toEqual(Object.fromEntries(topLevelMap(ours, prelude)));
       equal++;
     }
     expect(equal).toBe(3);
+
+    // The check refuses a wrong line: each of these breaks one role.
+    const problems = (css: string, vars: CssVars = r.themeVars) =>
+      derivedThemeLines(css, ours, vars, r.namespaces).problems.join("\n");
+    const line = "--accent: var(--accent);";
+    const pair = /--accent: (light-dark\([^;]*\));/;
+    expect(r.cssAfterFirst).toContain(line);
+    expect(r.cssAfterFirst).toMatch(pair);
+    expect(problems(r.cssAfterFirst.replace(line, ""))).toContain(
+      "--accent: missing",
+    );
+    expect(
+      problems(r.cssAfterFirst.replace(line, "--accent: var(--ring);")),
+    ).toContain("--accent: not self-referencing");
+    expect(
+      problems(r.cssAfterFirst.replace(pair, "--accent: var(--accent);")),
+    ).toContain("--accent: refers to itself on :root");
+    expect(problems(r.cssAfterFirst.replace(pair, ""))).toContain(
+      "--accent: no unlayered :root declaration",
+    );
+    expect(
+      problems(r.cssAfterFirst.replace(line, `${line} --ghost: var(--ghost);`)),
+    ).toContain("--ghost: not implied by the item");
+    const ghost = "light-dark(#000, #fff)";
+    expect(
+      problems(
+        r.cssAfterFirst
+          .replace(line, `${line} --text-ghost: var(--text-ghost);`)
+          .replace(pair, `--accent: $1; --text-ghost: ${ghost};`),
+        {
+          ...r.themeVars,
+          light: { ...r.themeVars.light, "text-ghost": ghost },
+        },
+      ),
+    ).toContain("--text-ghost: in Tailwind's --text- namespace");
   });
 
   test("5. the font imports and base rules", () => {
