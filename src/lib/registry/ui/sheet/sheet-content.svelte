@@ -60,7 +60,7 @@
     data-side={side}
     aria-label={label}
     class={cn(
-      "fixed z-50 flex flex-col gap-6 overflow-y-auto bg-popover p-6 text-popover-foreground shadow-elevation scrollbar data-open:animate-enter data-closed:animate-exit data-[side=bottom]:inset-x-0 data-[side=bottom]:bottom-0 data-[side=bottom]:h-auto data-[side=bottom]:max-h-full data-[side=end]:inset-y-0 data-[side=end]:end-0 data-[side=end]:h-full data-[side=end]:w-2xs data-[side=end]:max-w-full data-[side=start]:inset-y-0 data-[side=start]:start-0 data-[side=start]:h-full data-[side=start]:w-2xs data-[side=start]:max-w-full data-[side=top]:inset-x-0 data-[side=top]:top-0 data-[side=top]:h-auto data-[side=top]:max-h-full",
+      "fixed z-50 flex flex-col gap-6 overflow-y-auto bg-popover p-6 text-popover-foreground shadow-elevation scrollbar data-open:animate-enter data-closed:animate-exit data-[side=bottom]:inset-x-0 data-[side=bottom]:bottom-0 data-[side=bottom]:h-auto data-[side=bottom]:max-h-full data-[side=end]:inset-y-0 data-[side=end]:end-0 data-[side=end]:h-full data-[side=end]:w-2xs data-[side=end]:max-w-full data-[side=start]:inset-y-0 data-[side=start]:start-0 data-[side=start]:h-full data-[side=start]:w-2xs data-[side=start]:max-w-full data-[side=top]:inset-x-0 data-[side=top]:top-0 data-[side=top]:h-auto data-[side=top]:max-h-full forced-colors:border-(length:--focus-width)",
       className,
     )}
     {...restProps}

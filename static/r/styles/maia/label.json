@@ -29,7 +29,7 @@
 	},
 	"files": [
 		{
-			"content": "<script lang=\"ts\">\n  import { Label as LabelPrimitive } from \"bits-ui\";\n  import { cn } from \"$UTILS$\";\n\n  let {\n    ref = $bindable(null),\n    class: className,\n    ...restProps\n  }: LabelPrimitive.RootProps = $props();\n</script>\n\n<LabelPrimitive.Root\n  bind:ref\n  data-slot=\"label\"\n  class={cn(\n    \"flex items-center gap-2 text-base font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50\",\n    className,\n  )}\n  {...restProps}\n/>\n",
+			"content": "<script lang=\"ts\">\n  import { Label as LabelPrimitive } from \"bits-ui\";\n  import { cn } from \"$UTILS$\";\n\n  let {\n    ref = $bindable(null),\n    class: className,\n    ...restProps\n  }: LabelPrimitive.RootProps = $props();\n</script>\n\n<LabelPrimitive.Root\n  bind:ref\n  data-slot=\"label\"\n  class={cn(\n    \"flex items-center gap-2 text-base font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 forced-colors:group-data-[disabled=true]:text-[GrayText] forced-colors:group-data-[disabled=true]:opacity-100 forced-colors:peer-disabled:text-[GrayText] forced-colors:peer-disabled:opacity-100\",\n    className,\n  )}\n  {...restProps}\n/>\n",
 			"type": "registry:ui",
 			"target": "label/label.svelte"
 		},

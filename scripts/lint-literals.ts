@@ -41,6 +41,14 @@
  * `.style` still fails. Each allowance is reported, so it stays counted.
  * 012 decision 1 takes the stage and its light off L22's list; decision 5
  * adds `busy-edge`.
+ * 028 decision 12 adds L25 and L26, read over whole class tokens (an
+ * arbitrary variant's `=` kept): L25, a system colour (any keyword of CSS
+ * Color 4's list, the deprecated ones included) fails unless the class sits
+ * under `forced-colors:` and names one of `028` decision 2's six; L26, the
+ * class that opts an element out of the forced palette fails unless it sits
+ * under `forced-colors:` and a state variant (`028` decision 12, as amended:
+ * option A's inverted state fill). A breakpoint, a pseudo-element or hover
+ * is not a state.
  * The CSS-variable form `-(--token)` is always allowed: its value is a token.
  */
 import { existsSync, readFileSync } from "node:fs";
@@ -401,7 +409,10 @@ function expressiveOnly(modes: readonly Mode[]): boolean {
  * closes with none open (the token began inside an arbitrary variant that the
  * tokeniser split at `=`) resets the depth, so the utility is still found.
  */
-function splitClass(token: string): { variants: string[]; utility: string } {
+export function splitClass(token: string): {
+  variants: string[];
+  utility: string;
+} {
   let depth = 0;
   const colons: number[] = [];
   for (let i = 0; i < token.length; i++) {
@@ -716,7 +727,93 @@ export function lintText(
     )
       add("expressive volume", match.index ?? 0, match[0]);
   }
+
+  // L25 and L26 (028): whole class tokens, so `forced-colors:data-[state=on]:`
+  // stays one token.
+  for (const match of text.matchAll(WHOLE_TOKEN)) {
+    const rule = forcedRule(match[0]);
+    if (rule) add(rule, match.index ?? 0, match[0]);
+  }
   return found;
+}
+
+/**
+ * 028 decision 12: CSS Color 4's system colours, lower-cased, the deprecated
+ * ones included.
+ */
+const SYSTEM_COLOURS = new Set(
+  (
+    "accentcolor accentcolortext activetext buttonborder buttonface buttontext canvas canvastext " +
+    "field fieldtext graytext highlight highlighttext linktext mark marktext selecteditem " +
+    "selecteditemtext visitedtext activeborder activecaption appworkspace background " +
+    "buttonhighlight buttonshadow captiontext inactiveborder inactivecaption inactivecaptiontext " +
+    "infobackground infotext menu menutext scrollbar threeddarkshadow threedface threedhighlight " +
+    "threedlightshadow threedshadow window windowframe windowtext"
+  ).split(" "),
+);
+/** 028 decision 2: the six an item may name, under forced colours only. */
+export const ROLE_COLOURS = new Set([
+  "highlight",
+  "highlighttext",
+  "canvastext",
+  "buttontext",
+  "graytext",
+  "canvas",
+]);
+/**
+ * 028: hover, focus and the like, which hold no state an item draws: the
+ * mode forces their colours on any element it does not opt out.
+ */
+export const INTERACTION =
+  /^(?:group-|peer-)?(?:hover|active|focus|focus-visible|focus-within|visited)(?:\/[\w-]+)?$/;
+/** 028: variants that hold no state: breakpoints, pseudo-elements, structure (a part named by its slot, an ancestor), media. */
+export const NOT_STATE =
+  /^(?:sm|md|lg|xl|2xl|max-.+|min-.+|@.+|before|after|placeholder|file|marker|selection|first-line|first-letter|backdrop|\*|\*\*|\[&.+\]|first|last|only|odd|even|not-first|not-last|motion-safe|motion-reduce|print|supports-.+|starting|rtl|ltr|in-data-numbered|in-\[.+\]|(?:group-|peer-)?data-\[slot=[^\]]+\](?:\/[\w-]+)?|forced-colors|dark)$/;
+/** 028: a variant that names a state, such as `data-[state=on]` or `disabled`. */
+export function isStateVariant(variant: string): boolean {
+  return !INTERACTION.test(variant) && !NOT_STATE.test(variant);
+}
+/** A class token whole: an arbitrary variant's `=` and `,` kept. */
+const WHOLE_TOKEN = /[^\s"'`{}<>;]+/g;
+
+/**
+ * The system colours a class names, lower-cased: in its arbitrary value or
+ * its arbitrary property. A word is whole with its hyphens, so a transition
+ * listing background-color names none. (Written without class syntax:
+ * Tailwind reads this file, and would add the rules a comment names to the
+ * site's stylesheet.)
+ */
+export function systemColoursIn(token: string): string[] {
+  const { utility } = splitClass(token.replace(/:$/, ""));
+  if (!/^(?:[a-z][a-z0-9-]*-\[|\[[\w-]+:)/.test(utility)) return [];
+  return [...utility.matchAll(/\[([^\]]*)\]/g)]
+    .flatMap((m) => m[1]!.toLowerCase().match(/[a-z]+(?:-[a-z]+)*/g) ?? [])
+    .filter((w) => SYSTEM_COLOURS.has(w));
+}
+
+/**
+ * L26's class, and its rule's name. Joined, so Tailwind, which reads this
+ * file, finds no class here to add to the site's stylesheet.
+ */
+const ADJUST_NONE = ["forced-color-adjust", "none"].join("-");
+
+/**
+ * L25 and L26 for one whole class token, or undefined. L26 passes the
+ * opt-out only under the mode and a state (028 decision 12, as amended).
+ */
+function forcedRule(token: string): string | undefined {
+  const { variants, utility } = splitClass(token.replace(/:$/, ""));
+  const forced = variants.includes("forced-colors");
+  if (
+    utility === ADJUST_NONE ||
+    /^\[forced-color-adjust:\s*none\]$/.test(utility)
+  )
+    return forced && variants.some(isStateVariant) ? undefined : ADJUST_NONE;
+  const system = systemColoursIn(token);
+  if (!system.length) return undefined;
+  return forced && system.every((w) => ROLE_COLOURS.has(w))
+    ? undefined
+    : "system colour";
 }
 
 /** Class-like tokens: split on whitespace, quotes and markup punctuation. */

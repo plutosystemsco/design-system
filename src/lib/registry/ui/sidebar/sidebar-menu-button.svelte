@@ -8,14 +8,16 @@
    * so the text never shifts. As icons, a 32 px square.
    */
   export const sidebarMenuButtonVariants = tv({
-    base: "peer/menu-button group/menu-button flex w-full items-center gap-2 overflow-hidden rounded border-s-(length:--focus-width) border-transparent px-3 text-start text-sm transition-[width,height,padding] duration-(--motion-micro) hover:bg-sidebar-accent hover:text-sidebar-accent-foreground active:bg-sidebar-accent active:text-sidebar-accent-foreground aria-[current=page]:border-sidebar-primary aria-[current=page]:bg-sidebar-accent aria-[current=page]:text-sidebar-accent-foreground data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground group-has-data-[sidebar=menu-action]/menu-item:pe-8 group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:p-2! disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0 [&>span:last-child]:truncate",
+    base: "peer/menu-button group/menu-button flex w-full items-center gap-2 overflow-hidden rounded border-s-(length:--focus-width) border-transparent px-3 text-start text-sm transition-[width,height,padding] duration-(--motion-micro) hover:bg-sidebar-accent hover:text-sidebar-accent-foreground active:bg-sidebar-accent active:text-sidebar-accent-foreground aria-[current=page]:border-sidebar-primary aria-[current=page]:bg-sidebar-accent aria-[current=page]:text-sidebar-accent-foreground data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground group-has-data-[sidebar=menu-action]/menu-item:pe-8 group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:p-2! disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0 [&>span:last-child]:truncate forced-colors:aria-[current=page]:border-s-[Highlight] forced-colors:aria-[current=page]:font-bold forced-colors:aria-[current=page]:text-[CanvasText] forced-colors:disabled:text-[GrayText] forced-colors:disabled:opacity-100 forced-colors:aria-disabled:text-[GrayText] forced-colors:aria-disabled:opacity-100",
     variants: {
       variant: {
-        default: "",
+        // The reserved edge is Canvas under forced colours,
+        // so only the current row's shows.
+        default: "forced-colors:border-s-[Canvas]",
         // The start width is written again after the shorthand, which would
         // otherwise drop it in the merge.
         outline:
-          "border border-input border-s-(length:--focus-width) bg-background hover:border-foreground aria-[current=page]:border-s-sidebar-primary",
+          "border border-input border-s-(length:--focus-width) bg-background hover:border-foreground aria-[current=page]:border-s-sidebar-primary forced-colors:aria-[current=page]:border-s-[Highlight]",
       },
       size: {
         default: "h-12",

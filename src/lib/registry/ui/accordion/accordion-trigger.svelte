@@ -29,15 +29,18 @@
     id={context?.triggerId}
     aria-controls={context?.contentId}
     class={cn(
-      "group/accordion-trigger flex h-12 flex-1 items-center justify-between gap-4 py-0 text-start font-heading text-base font-bold underline-offset-4 hover:underline disabled:pointer-events-none disabled:opacity-50",
+      "group/accordion-trigger flex h-12 flex-1 items-center justify-between gap-4 py-0 text-start font-heading text-base font-bold underline-offset-4 hover:underline disabled:pointer-events-none disabled:opacity-50 forced-colors:disabled:text-[GrayText] forced-colors:disabled:opacity-100",
       className,
     )}
     {...restProps}
   >
     {@render children?.()}
-    <CaretRight
-      aria-hidden="true"
-      class="size-4 shrink-0 text-muted-foreground transition group-aria-expanded/accordion-trigger:rotate-90"
-    />
+    <!-- The icon takes its colour from the text around it, so forced colours repaint it. -->
+    <span class="contents text-muted-foreground">
+      <CaretRight
+        aria-hidden="true"
+        class="size-4 shrink-0 transition group-aria-expanded/accordion-trigger:rotate-90"
+      />
+    </span>
   </AccordionPrimitive.Trigger>
 </AccordionPrimitive.Header>
