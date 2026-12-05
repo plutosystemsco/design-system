@@ -15,6 +15,9 @@
     copy: string;
   } = $props();
 
+  /** A custom property's "--" and its first word, kept on one line. */
+  const head = $derived(/^--[^-]*-?/.exec(name)?.[0] ?? "");
+
   let copied = $state(false);
   let timeout: ReturnType<typeof setTimeout> | undefined;
 
@@ -38,7 +41,14 @@
   status beside it says "Copied": the one place "Copied" is said (017a).
 -->
 <span class="inline-flex items-center gap-1">
-  <code class="font-medium">{name}</code>
+  <!-- 031a's second visual re-check, S3: a role's leading "--" stays with
+       its first word, so the name never breaks after it; a longer name may
+       still break at its inner hyphens. -->
+  <code class="font-medium"
+    >{#if head}<span class="whitespace-nowrap">{head}</span>{name.slice(
+        head.length,
+      )}{:else}{name}{/if}</code
+  >
   <Button
     variant="ghost"
     size="icon-sm"

@@ -56,6 +56,25 @@ for (const width of [1440, 1024, 390])
       return out;
     });
     expect(narrow).toEqual([]);
+    // 031a's second visual re-check, S3: a role's leading "--" never stands
+    // alone on a line; it stays with the first word of the name.
+    const split = await page.locator("table td code").evaluateAll((codes) =>
+      codes
+        .filter((c) => (c.textContent ?? "").startsWith("--"))
+        .filter((c) => {
+          const n = document
+            .createTreeWalker(c, NodeFilter.SHOW_TEXT)
+            .nextNode();
+          if (!n || (n.textContent ?? "").length < 3) return false;
+          const r = document.createRange();
+          r.setStart(n, 0);
+          r.setEnd(n, 3);
+          const rects = [...r.getClientRects()].filter((x) => x.width > 0);
+          return new Set(rects.map((x) => Math.round(x.top))).size > 1;
+        })
+        .map((c) => c.textContent),
+    );
+    expect(split).toEqual([]);
     // From md each table fits its scrolling region: no column sits past it.
     if (width >= 768)
       expect(
