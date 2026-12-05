@@ -1,7 +1,6 @@
 import {
   contrastTable,
   fieldRows,
-  forbiddenRows,
   glassFallbackRows,
   glassRingRows,
   glassRows,
@@ -26,7 +25,6 @@ export async function load() {
       light: contrastTable(tokens, "light"),
       dark: contrastTable(tokens, "dark"),
     },
-    forbidden: forbiddenRows(tokens),
     scrim: scrimRows(tokens),
     elevation: tokens.elevation,
     scale: Object.entries(tokens.type.scale).map(([step, value]) => ({

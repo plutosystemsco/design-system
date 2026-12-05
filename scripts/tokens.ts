@@ -49,34 +49,7 @@ export type Family = {
   selector?: string;
 };
 
-export type TintPair = {
-  text: string;
-  tint: string;
-  over: string;
-  alpha: Record<Theme, number>;
-};
-
 export type Exception = { theme: Theme; pair: [string, string]; why: string };
-
-/** A state tint on a ground that no item may draw (001 decision 8). */
-export type ForbiddenRule = {
-  theme: Theme;
-  text: string;
-  tint: string;
-  over: string;
-  alpha: number;
-  why: string;
-};
-
-/** A forbidden pair with its measured ratio, which must stay below 4.5. */
-export type Forbidden = ForbiddenRule & { ratio: number };
-
-/**
- * 011 decision 11: the ban is kept as a rule. `measured` rows are its
- * witnesses, each recomputed and below 4.5; `ruleOnly` pairs are forbidden
- * whatever they measure.
- */
-export type ForbiddenSet = { measured: Forbidden[]; ruleOnly: ForbiddenRule[] };
 
 /** An elevated surface's edge against a ground under the scrim (002 decision 7). */
 export type ScrimRow = {
@@ -205,10 +178,8 @@ export type Tokens = {
   expressive: Expressive;
   contrast: {
     text: [string, string][];
-    tints: TintPair[];
     nonText: [string, string][];
     exceptions: Exception[];
-    forbidden: ForbiddenSet;
     scrim: ScrimRow[];
     field: FieldRow[];
     glass: GlassRow[];
@@ -1363,10 +1334,8 @@ function checkContrast(raw: Json, semantic: Set<string>): Tokens["contrast"] {
   };
   for (const part of [
     "text",
-    "tints",
     "nonText",
     "exceptions",
-    "forbidden",
     "scrim",
     "field",
     "glass",
@@ -1388,14 +1357,6 @@ function checkContrast(raw: Json, semantic: Set<string>): Tokens["contrast"] {
     });
   pairs(raw.text, "text");
   pairs(raw.nonText, "nonText");
-  array(raw.tints, "tints").forEach((value, i) => {
-    const k = `tints[${i}]`;
-    const tint = object(value, k);
-    for (const f of ["text", "tint", "over"])
-      semanticName(tint[f], `${k}.${f}`);
-    const alpha = object(tint.alpha, `${k}.alpha`);
-    for (const t of THEMES) tenths(alpha[t], key(`${k}.alpha.${t}`));
-  });
   array(raw.exceptions, "exceptions").forEach((value, i) => {
     const k = `exceptions[${i}]`;
     const exception = object(value, k);
@@ -1403,23 +1364,14 @@ function checkContrast(raw: Json, semantic: Set<string>): Tokens["contrast"] {
     pairs([exception.pair], `${k}.pair`);
     string(exception.why, `${k}.why`);
   });
-  const forbidden = object(raw.forbidden, "forbidden");
-  for (const part of ["measured", "ruleOnly"] as const)
-    array(forbidden[part], `forbidden.${part}`).forEach((value, i) => {
-      const k = `forbidden.${part}[${i}]`;
-      const row = object(value, k);
-      theme(row.theme, `${k}.theme`);
-      for (const f of ["text", "tint", "over"])
-        semanticName(row[f], `${k}.${f}`);
-      tenths(row.alpha, key(`${k}.alpha`));
-      if (part === "measured") positive(row.ratio, `${k}.ratio`);
-      else if ("ratio" in row)
-        throw new TokenError(
-          key(`${k}.ratio`),
-          "a rule-only pair holds no ratio",
-        );
-      string(row.why, `${k}.why`);
-    });
+  // 029: the tints and forbidden rows retired with alert's translucent
+  // tints; a file that still holds them is out of date.
+  for (const gone of ["tints", "forbidden"])
+    if (gone in raw)
+      throw new TokenError(
+        key(gone),
+        "retired by 029: alert's tints are solid roles, and pairs in text",
+      );
   array(raw.scrim, "scrim").forEach((value, i) => {
     const k = `scrim[${i}]`;
     const row = object(value, k);

@@ -12,16 +12,69 @@
  * `readToken` returns an empty string.
  */
 
-/** The value of `--<name>` on `element`, or on the root, trimmed. */
+/**
+ * The value of `--<name>` on `element`, or on the root. A colour comes back
+ * resolved where it is read, as lower-case hex: `#rrggbb`, or `#rrggbbaa`
+ * when it is translucent. A theme colour holds both schemes, and the browser
+ * picks one where it paints, so the colour inside a part of the page in the
+ * other scheme is that scheme's. Any other value comes back as its text,
+ * trimmed.
+ *
+ * To resolve a colour, it appends a hidden span to `element`, reads the
+ * span's computed colour, and removes it in the same call. A
+ * `MutationObserver` on `element`'s children sees that span come and go;
+ * nothing is laid out or painted between the two. A canvas repaints only
+ * when told: read again when the scheme around it changes.
+ */
 export function readToken(name: string, element?: Element): string {
   if (typeof document === "undefined") return "";
-  const value = getComputedStyle(element ?? document.documentElement)
+  const at = element ?? document.documentElement;
+  const value = getComputedStyle(at)
     .getPropertyValue("--" + name)
     .trim();
   // A misspelled name reads empty; say so while developing.
   if (!value && import.meta.env?.DEV)
     console.warn(`readToken: --${name} is empty here; check the name.`);
-  return value;
+  if (!value || typeof CSS === "undefined" || !CSS.supports("color", value))
+    return value;
+  const probe = document.createElement("span");
+  probe.hidden = true;
+  probe.style.setProperty("color", `var(--${name})`);
+  at.appendChild(probe);
+  const computed = getComputedStyle(probe).color;
+  probe.remove();
+  return hexOf(computed) ?? computed;
+}
+
+/**
+ * A computed colour as lower-case hex, or undefined for a form this does not
+ * read. The engines compute a theme colour in one of two forms: the sRGB
+ * function, with channels 0 to 255 and an optional alpha, or the `color`
+ * function in `srgb`, with channels 0 to 1. Each channel rounds to a byte,
+ * and alpha to a byte of 255; a canvas round trip would lose precision.
+ */
+function hexOf(computed: string): string | undefined {
+  const open = computed.indexOf("(");
+  const close = computed.lastIndexOf(")");
+  if (open < 0 || close < open) return undefined;
+  const form = computed.slice(0, open).trim();
+  let body = computed.slice(open + 1, close).trim();
+  let scale = 1;
+  if (form === "color") {
+    if (!body.startsWith("srgb ")) return undefined;
+    body = body.slice(4);
+    scale = 255;
+  } else if (form !== "rgb" && form !== "rgba") return undefined;
+  const numbers = (body.match(/-?\d*\.?\d+(?:e-?\d+)?/g) ?? []).map(Number);
+  if (numbers.length !== 3 && numbers.length !== 4) return undefined;
+  if (numbers.some((n) => !Number.isFinite(n))) return undefined;
+  const byte = (n: number) =>
+    Math.min(255, Math.max(0, Math.round(n)))
+      .toString(16)
+      .padStart(2, "0");
+  const [r, g, b] = numbers.slice(0, 3).map((n) => byte(n * scale));
+  const alpha = numbers.length === 4 ? Math.round(numbers[3] * 255) : 255;
+  return `#${r}${g}${b}${alpha < 255 ? byte(alpha) : ""}`;
 }
 
 /** A duration token in milliseconds: 600 for `600ms` or `.6s`, 0 when it does not read. */

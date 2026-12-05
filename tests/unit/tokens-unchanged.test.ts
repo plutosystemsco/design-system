@@ -53,9 +53,13 @@ describe("021 T7: the lowering returns today's object", () => {
       expressiveDarkMarks: _marks,
       ...rest
     } = tokens;
-    expect(JSON.stringify(rest)).toBe(
-      JSON.stringify(JSON.parse(fixture("tokens.json"))),
-    );
+    // 029 also retires the contrast file's tints and forbidden rows.
+    const before = JSON.parse(fixture("tokens.json")) as {
+      contrast: Record<string, unknown>;
+    };
+    delete before.contrast.tints;
+    delete before.contrast.forbidden;
+    expect(JSON.stringify(rest)).toBe(JSON.stringify(before));
   });
 
   test("its two new fields: expressiveDarkMarks, the lifted four; descriptions, of 61 roles (63 with 029's) and 16 slots", () => {

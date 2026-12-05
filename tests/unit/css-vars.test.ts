@@ -14,12 +14,29 @@ import {
   type Prefix,
 } from "../helpers/css-vars.ts";
 
-/** Decision 10's one dynamic prefix: Shiki's theme reads a variable per role. */
+/**
+ * Decision 10's dynamic prefixes: Shiki's theme reads a variable per role;
+ * 029 decision 11's probe reads the colour it is asked for, one of the
+ * theme's colour variables.
+ */
+const THEME_COLOURS = Object.keys(
+  (
+    JSON.parse(readFileSync("registry.json", "utf8")).items as {
+      name: string;
+      cssVars?: { light: Record<string, string> };
+    }[]
+  ).find((i) => i.name === "kuiper-theme")!.cssVars!.light,
+).filter((name) => name !== "radius");
 const PREFIXES: Prefix[] = [
   {
     file: "src/lib/registry/lib/highlight/shiki.ts",
     prefix: "--code-",
     names: CODE_ROLES,
+  },
+  {
+    file: "src/lib/registry/lib/read-token.ts",
+    prefix: "--",
+    names: THEME_COLOURS,
   },
 ];
 

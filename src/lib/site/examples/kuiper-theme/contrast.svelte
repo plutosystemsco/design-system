@@ -72,18 +72,3 @@
 <div class="hidden dark:block">
   {@render table(data.contrast.dark, "Dark theme")}
 </div>
-
-<h4 class="mt-8 text-base font-semibold">Forbidden: state tints on muted</h4>
-<p class="mt-2 max-w-prose text-sm text-muted-foreground">
-  Forbidden by rule. The light row is the measured witness and stays below 4.5;
-  the dark pairs pass on this palette and stay forbidden all the same.
-</p>
-<ul class="mt-2 grid gap-1 text-sm">
-  {#each data.forbidden as row (row.theme + row.label)}
-    <li>
-      <code>{row.theme}</code>: {row.label} on <code>{row.bg}</code>, {row.ruleOnly
-        ? "by rule"
-        : row.ratio.toFixed(2)}
-    </li>
-  {/each}
-</ul>

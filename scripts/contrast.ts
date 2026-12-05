@@ -114,9 +114,9 @@ export type ContrastRow = {
   result: "pass" | "exception" | "fail";
 };
 
-/** Every pair of the token file's contrast list in one theme: text, then tints, then non-text. */
+/** Every pair of the token file's contrast list in one theme: text, then non-text. */
 export function contrastTable(tokens: Tokens, theme: Theme): ContrastRow[] {
-  const { text, tints, nonText, exceptions } = tokens.contrast;
+  const { text, nonText, exceptions } = tokens.contrast;
   const isException = (fg: string, bg: string) =>
     exceptions.some(
       (e) => e.theme === theme && e.pair[0] === fg && e.pair[1] === bg,
@@ -136,23 +136,6 @@ export function contrastTable(tokens: Tokens, theme: Theme): ContrastRow[] {
       bg,
       minimum: 4.5,
       names: [fgName, bgName],
-    });
-  }
-  for (const tint of tints) {
-    const alpha = tint.alpha[theme];
-    const over = opaque(tokens, theme, tint.over);
-    const bg = compositeTenths(
-      opaque(tokens, theme, tint.tint, over),
-      over,
-      alpha,
-    );
-    pending.push({
-      kind: "text",
-      label: `${tint.text} on ${tint.tint}/${Math.round(alpha * 100)} over ${tint.over}`,
-      fg: opaque(tokens, theme, tint.text, bg),
-      bg,
-      minimum: 4.5,
-      names: [tint.text, `${tint.tint}/${tint.over}`],
     });
   }
   for (const [fgName, bgName] of nonText) {
@@ -176,47 +159,6 @@ export function contrastTable(tokens: Tokens, theme: Theme): ContrastRow[] {
           ? "exception"
           : "fail";
     return { theme, n: i + 1, ...row, ratio, result };
-  });
-}
-
-export type ForbiddenRow = {
-  theme: Theme;
-  label: string;
-  fg: string;
-  bg: string;
-  ratio: number;
-  /** The token file's ratio for a measured row; none for a rule-only pair. */
-  stated?: number;
-  /** 011 decision 11: forbidden by rule, whatever it measures. */
-  ruleOnly: boolean;
-};
-
-/**
- * The forbidden state tints on `muted`, recomputed: the measured rows first,
- * each of which must still fail, then the rule-only pairs.
- */
-export function forbiddenRows(tokens: Tokens): ForbiddenRow[] {
-  const { measured, ruleOnly } = tokens.contrast.forbidden;
-  return [
-    ...measured.map((f) => ({ f, stated: f.ratio as number | undefined })),
-    ...ruleOnly.map((f) => ({ f, stated: undefined })),
-  ].map(({ f, stated }) => {
-    const over = opaque(tokens, f.theme, f.over);
-    const bg = compositeTenths(
-      opaque(tokens, f.theme, f.tint, over),
-      over,
-      f.alpha,
-    );
-    const fg = opaque(tokens, f.theme, f.text, bg);
-    return {
-      theme: f.theme,
-      label: `${f.text} on ${f.tint}/${Math.round(f.alpha * 100)} over ${f.over}`,
-      fg,
-      bg,
-      ratio: contrastRatio(fg, bg),
-      ...(stated === undefined ? {} : { stated }),
-      ruleOnly: stated === undefined,
-    };
   });
 }
 
