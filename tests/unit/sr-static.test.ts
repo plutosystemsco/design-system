@@ -106,6 +106,62 @@ export function unboundedWaits(source: string, file = ""): string[] {
   return found;
 }
 
+/**
+ * 022al: a key pressed straight after another, as `file:line` of the
+ * second. Between two presses a speech test waits for the first key's
+ * effect (focus moved, a region shown), so a key the page has not acted on
+ * yet, or the reader took, is named where it was lost. Comment lines and
+ * blank lines between the two do not count as a wait.
+ */
+export function pressesInARow(source: string, file = ""): string[] {
+  const found: string[] = [];
+  let last = false;
+  source.split("\n").forEach((line, i) => {
+    const code = line.trim();
+    if (!code || code.startsWith("//") || code.startsWith("*")) return;
+    const press = /\.\s*keyboard\s*\.\s*press\s*\(/.test(code);
+    if (press && last) found.push(`${file}:${i + 1}`);
+    last = press;
+  });
+  return found;
+}
+
+describe("022al: no key pressed straight after another", () => {
+  // The dropdown menu's file alone. Across tests/sr/ the check also finds
+  // toast S6 (F8, then Tab) and pagination P3 (six Enters, then Enter);
+  // they are not this change's, and are left to the design lead (022al's
+  // landing notes).
+  test("every key in dropdown-menu.sr.ts waits for the one before it", () => {
+    const f = "dropdown-menu.sr.ts";
+    expect(pressesInARow(readFileSync(path.join(DIR, f), "utf8"), f)).toEqual(
+      [],
+    );
+  });
+
+  test("the check sees two presses in a row, and lets a wait between them through (fixture)", () => {
+    expect(
+      pressesInARow(
+        `await page.keyboard.press("End");\nawait page.keyboard.press("ArrowUp");`,
+      ),
+    ).toEqual([":2"]);
+    expect(
+      pressesInARow(
+        `await page.keyboard.press("End");\n\n  // then up\nawait page.keyboard.press("ArrowUp");`,
+      ),
+    ).toEqual([":4"]);
+    expect(
+      pressesInARow(
+        `await page.keyboard.press("End");\nawait appears(last(page), "x");\nawait page.keyboard.press("ArrowUp");`,
+      ),
+    ).toEqual([]);
+    expect(
+      pressesInARow(
+        `await page.keyboard.type("Estimate pi");\nawait page.keyboard.press("Enter");`,
+      ),
+    ).toEqual([]);
+  });
+});
+
 describe("022aa: no screen-reader wait without a bound", () => {
   test("every wait in tests/sr/ has a timeout", () => {
     const found = FILES.flatMap((f) =>

@@ -12,6 +12,7 @@ const PATH = "/example/dropdown-menu/keyboard/";
 const TRIGGER = "Account";
 const FIRST = "Profile";
 const PARENT = "Invite users";
+const LAST = "Sign out";
 
 const trigger = (page: Page) =>
   page.getByTestId("keyboard-fixture").getByRole("button", { name: TRIGGER });
@@ -75,10 +76,24 @@ test(
     await sr.open(PATH);
     await sr.after(() => trigger(page).focus(), "focus");
     await sr.after(() => open(page), "open");
-    // The parent item, by keyboard: the last item, then one up.
+    // The parent item, by keyboard: the last item, then one up. 022al: each
+    // key waits, bounded, for the focus it moves, so ArrowUp is never pressed
+    // before End has landed, and a lost key is named where it was lost (the
+    // ninth matrix run, rows 27 and 28: focus stayed on "Sign out").
     await sr.after(async () => {
       await page.keyboard.press("End");
+      const last = await appears(
+        menu(page).locator('[data-slot="dropdown-menu-item"]:focus', {
+          hasText: LAST,
+        }),
+        `the last item "${LAST}", focused after End,`,
+      );
+      if (!last) return;
       await page.keyboard.press("ArrowUp");
+      await appears(
+        menu(page).locator('[data-slot="dropdown-menu-sub-trigger"]:focus'),
+        `the parent item "${PARENT}", focused after ArrowUp,`,
+      );
     }, "parent");
     // 022x (a): ArrowRight opens the sub-menu only from its trigger. Record
     // that the trigger has focus, and bound the wait, so a sub-menu that
