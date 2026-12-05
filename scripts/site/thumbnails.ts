@@ -299,12 +299,26 @@ async function fitClip(
       // Hidden for the photograph by a patch of the ground behind it, laid
       // over the page: a DOM edit would not hold where an editor redraws its
       // own lines.
+      // The ground behind an element, its translucent layers (a glass's
+      // tint) composited over the first opaque one, so a patch matches it.
       const groundOf = (e: Element | null) => {
+        const rgba = (c: string) => {
+          const m = /rgba?\(([^)]*)\)/.exec(c);
+          const p = (m?.[1] ?? "0, 0, 0, 0").split(/[\s,/]+/).map(Number);
+          return [p[0]!, p[1]!, p[2]!, p.length > 3 ? p[3]! : 1];
+        };
+        const layers: number[][] = [];
         for (let a = e; a; a = a.parentElement) {
-          const c = getComputedStyle(a).backgroundColor;
-          if (!/rgba\(0, 0, 0, 0\)|transparent/.test(c)) return c;
+          const c = rgba(getComputedStyle(a).backgroundColor);
+          if (c[3]! > 0) layers.push(c);
+          if (c[3]! >= 1) break;
         }
-        return getComputedStyle(document.body).backgroundColor;
+        let base = rgba(getComputedStyle(document.body).backgroundColor);
+        if (base[3]! < 1) base = [255, 255, 255, 1];
+        if (layers.at(-1)?.[3] === 1) base = layers.pop()!;
+        for (const l of layers.reverse())
+          base = [0, 1, 2].map((k) => l[k]! * l[3]! + base[k]! * (1 - l[3]!));
+        return `rgb(${base.slice(0, 3).map(Math.round).join(", ")})`;
       };
       const hide = (i: Item) => {
         const patch = document.createElement("div");
