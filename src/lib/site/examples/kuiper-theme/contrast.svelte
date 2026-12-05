@@ -15,6 +15,8 @@
 </script>
 
 {#snippet table(rows: Row[], caption: string)}
+  <!-- 031a's visual review, m3: the pair, its result and its ratio first,
+       so a narrow box keeps them in view and the swatches scroll. -->
   <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
   <div
     role="region"
@@ -30,23 +32,26 @@
       <thead>
         <tr class="border-b border-border">
           <th scope="col" class="py-2 pr-3 font-medium">Number</th>
-          <th scope="col" class="py-2 pr-3 font-medium">Kind</th>
           <th scope="col" class="py-2 pr-3 font-medium">Pair</th>
-          <th scope="col" class="py-2 pr-3 font-medium">Foreground</th>
-          <th scope="col" class="py-2 pr-3 font-medium">Background</th>
+          <th scope="col" class="py-2 pr-3 font-medium">Result</th>
           <th scope="col" class="py-2 pr-3 font-medium">Ratio</th>
           <th scope="col" class="py-2 pr-3 font-medium">Minimum</th>
-          <th scope="col" class="py-2 font-medium">Result</th>
+          <th scope="col" class="py-2 pr-3 font-medium">Kind</th>
+          <th scope="col" class="py-2 pr-3 font-medium">Foreground</th>
+          <th scope="col" class="py-2 font-medium">Background</th>
         </tr>
       </thead>
       <tbody>
         {#each rows as row (row.n)}
           <tr class="border-b border-border">
             <td class="py-1 pr-3 font-mono">{row.n}</td>
-            <td class="py-1 pr-3">{row.kind}</td>
             <td class="py-1 pr-3">{row.label}</td>
+            <td class="py-1 pr-3">{row.result}</td>
+            <td class="py-1 pr-3 font-mono">{row.ratio.toFixed(2)}</td>
+            <td class="py-1 pr-3 font-mono">{row.minimum}</td>
+            <td class="py-1 pr-3">{row.kind}</td>
             {#each [row.fg, row.bg] as colour, i (i)}
-              <td class="py-1 pr-3">
+              <td class={["py-1", i === 0 && "pr-3"]}>
                 <span class="flex items-center gap-2">
                   <span
                     aria-hidden="true"
@@ -57,9 +62,6 @@
                 </span>
               </td>
             {/each}
-            <td class="py-1 pr-3 font-mono">{row.ratio.toFixed(2)}</td>
-            <td class="py-1 pr-3 font-mono">{row.minimum}</td>
-            <td class="py-1">{row.result}</td>
           </tr>
         {/each}
       </tbody>

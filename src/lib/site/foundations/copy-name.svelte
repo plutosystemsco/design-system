@@ -38,7 +38,7 @@
   status beside it says "Copied": the one place "Copied" is said (017a).
 -->
 <span class="inline-flex items-center gap-1">
-  <code class="font-medium">{name}</code>
+  <code class="font-medium whitespace-nowrap">{name}</code>
   <Button
     variant="ghost"
     size="icon-sm"

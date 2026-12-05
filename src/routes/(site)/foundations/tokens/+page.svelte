@@ -74,12 +74,15 @@
   >
     <h2 id="well" class="text-2xl font-semibold tracking-section">A well</h2>
     <p>
-      <a href="#sunken" class={link}><code>sunken</code></a> is the ground below
-      the page, for a well or an inset region. With Tailwind, paint it with the
-      theme's <code>surface-sunken</code> utility, not <code>bg-sunken</code>:
-      it gives back the theme's text roles, which a colour field changes, then
-      paints the ground. Without Tailwind, give a well these declarations, in
-      this order:
+      <a href="#sunken" class={link}
+        ><code class="whitespace-nowrap">sunken</code></a
+      >
+      is the ground below the page, for a well or an inset region. With
+      Tailwind, paint it with the theme's
+      <code class="whitespace-nowrap">surface-sunken</code>
+      utility, not <code class="whitespace-nowrap">bg-sunken</code>: it gives
+      back the theme's text roles, which a colour field changes, then paints the
+      ground. Without Tailwind, give a well these declarations, in this order:
     </p>
     <Snippet
       step="well"
@@ -89,11 +92,14 @@
       language="css"
     />
     <p>
-      In a well, set text in <code>foreground</code>,
-      <code>muted-foreground</code> or <code>primary</code>. Set status
-      messages, controls, badges and charts on a <code>surface-plain</code> card
-      inside the well: on <code>sunken</code> their colours fall below their
-      minimums in light. The restricted pairs are listed under
+      In a well, set text in <code class="whitespace-nowrap">foreground</code>,
+      <code class="whitespace-nowrap">muted-foreground</code> or
+      <code class="whitespace-nowrap">primary</code>. Set status messages,
+      controls, badges and charts on a
+      <code class="whitespace-nowrap">surface-plain</code>
+      card inside the well: on <code class="whitespace-nowrap">sunken</code>
+      their colours fall below their minimums in light. The restricted pairs are
+      listed under
       <a href="/foundations/colour/#contrast" class={link}>Colour › Contrast</a
       >.
     </p>

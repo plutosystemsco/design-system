@@ -336,48 +336,96 @@ test.describe("031a tests 6, 6a and 7: the pictures", () => {
 });
 
 test.describe("031a test 8: solid, and edged under forced colours", () => {
-  /** Every tile's, mat's and stage's fill and border colours, with their alpha. */
-  const translucent = (page: Page) =>
-    page.locator(TILE).evaluateAll((tiles, sel) => {
-      const out: string[] = [];
-      const alpha = (c: string) => {
-        const m = /rgba?\(([^)]*)\)/.exec(c);
-        if (!m) return 1;
-        const parts = m[1]!.split(/[\s,/]+/).filter(Boolean);
-        return parts.length === 4 ? parseFloat(parts[3]!) : 1;
-      };
-      for (const t of tiles.slice(0, 12))
-        for (const [part, el] of [
-          ["tile", t],
-          ["stage", t.querySelector(sel)!],
-        ] as const) {
-          const cs = getComputedStyle(el);
-          for (const prop of [
-            "backgroundColor",
-            "borderTopColor",
-            "borderRightColor",
-            "borderBottomColor",
-            "borderLeftColor",
+  /**
+   * Every tile's, mat's and stage's fill and border colours whose alpha is
+   * strictly between 0 and 1; `only`, one tile's. Below md the row's picture
+   * box keeps the hairline, `--border` (the design lead's checkpoint,
+   * 2026-12-05), which is 10% ink until `031b` makes the line solid: that
+   * one border, and only as exactly the hairline, is allowed.
+   */
+  const translucent = (page: Page, hairline: string | null, only?: number) =>
+    page.locator(TILE).evaluateAll(
+      (tiles, [sel, hairline, only]) => {
+        const out: string[] = [];
+        const alpha = (c: string) => {
+          const m = /rgba?\(([^)]*)\)/.exec(c);
+          if (!m) return 1;
+          const parts = m[1]!.split(/[\s,/]+/).filter(Boolean);
+          return parts.length === 4 ? parseFloat(parts[3]!) : 1;
+        };
+        const which = only === null ? tiles : [tiles[only as number]!];
+        for (const t of which)
+          for (const [part, el] of [
+            ["tile", t],
+            ["stage", t.querySelector(sel as string)!],
           ] as const) {
-            const a = alpha(cs[prop]);
-            if (a > 0 && a < 1)
-              out.push(`${t.getAttribute("href")} ${part} ${prop} ${cs[prop]}`);
+            const cs = getComputedStyle(el);
+            for (const prop of [
+              "backgroundColor",
+              "borderTopColor",
+              "borderRightColor",
+              "borderBottomColor",
+              "borderLeftColor",
+            ] as const) {
+              // A border of no width paints nothing, whatever its colour.
+              const side = prop.slice("border".length, -"Color".length);
+              if (
+                prop !== "backgroundColor" &&
+                parseFloat(cs[`border${side}Width` as "borderTopWidth"]) === 0
+              )
+                continue;
+              const a = alpha(cs[prop]);
+              if (
+                part === "stage" &&
+                prop !== "backgroundColor" &&
+                hairline !== null &&
+                cs[prop] === hairline
+              )
+                continue;
+              if (a > 0 && a < 1)
+                out.push(
+                  `${t.getAttribute("href")} ${part} ${prop} ${cs[prop]}`,
+                );
+            }
           }
-        }
-      return out;
-    }, STAGE);
+        return out;
+      },
+      [STAGE, hairline, only ?? null] as const,
+    );
+
+  /** The hairline as the page computes a border in it. */
+  const hairlineOf = (page: Page) =>
+    page.evaluate(() => {
+      const p = document.createElement("div");
+      p.style.border = "1px solid var(--border)";
+      document.body.append(p);
+      const c = getComputedStyle(p).borderTopColor;
+      p.remove();
+      return c;
+    });
 
   for (const width of [1440, 390])
-    test(`at ${width}: no tile, mat or stage is translucent, at rest or hovered across its padding`, async ({
+    test(`at ${width}: no tile, mat or stage is translucent, at rest or with any tile hovered across its padding`, async ({
       page,
     }) => {
       await page.setViewportSize({ width, height: 900 });
       await open(page, "/components/");
-      expect(await translucent(page)).toEqual([]);
-      for (const t of (await page.locator(TILE).all()).slice(0, 3)) {
+      const hairline = width < 768 ? await hairlineOf(page) : null;
+      expect(await translucent(page, hairline)).toEqual([]);
+      const tiles = await page.locator(TILE).all();
+      expect(tiles).toHaveLength(82);
+      for (const [i, t] of tiles.entries()) {
         await t.hover({ position: { x: 4, y: 4 } });
-        expect(await translucent(page)).toEqual([]);
+        expect(await translucent(page, hairline, i)).toEqual([]);
       }
+      if (hairline !== null)
+        expect(
+          await page
+            .locator(`${TILE} ${STAGE}`)
+            .first()
+            .evaluate((e) => getComputedStyle(e).borderTopColor),
+          "the row's picture box keeps the hairline",
+        ).toBe(hairline);
     });
 
   test("under forced colours: each tile at 1440 and each row's box at 390 paints a 1 px edge; the inset stage paints none", async ({
@@ -390,7 +438,7 @@ test.describe("031a test 8: solid, and edged under forced colours", () => {
     await page.emulateMedia({ forcedColors: "active" });
     const edges = (sel: string) =>
       page.locator(sel).evaluateAll((els) =>
-        els.slice(0, 12).map((e) => {
+        els.map((e) => {
           const cs = getComputedStyle(e);
           return {
             width: cs.borderTopWidth,
