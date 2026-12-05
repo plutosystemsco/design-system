@@ -22,7 +22,7 @@
   bind:ref
   data-slot="input-otp-slot"
   class={cn(
-    "relative flex size-12 items-center justify-center border-y border-r border-input bg-card text-base text-foreground transition-[border-color] first:rounded-l first:border-l last:rounded-r data-[active=true]:z-10 data-[active=true]:border-ring forced-colors:data-[active=true]:border-[Highlight]",
+    "relative flex size-12 items-center justify-center border-y border-r border-input bg-card text-base text-foreground transition-[border-color] first:rounded-l first:border-l last:rounded-r data-[active=true]:z-10 data-[active=true]:border-ring forced-colors:data-[active=true]:border-[Highlight] forced-colors:data-[active=true]:border-(length:--focus-width)",
     className,
   )}
   {...restProps}

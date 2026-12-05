@@ -71,7 +71,9 @@
     {@render children?.()}
   </select>
   <!-- The icon takes its colour from the text around it, so forced colours repaint it. -->
-  <span class="contents text-muted-foreground">
+  <span
+    class="contents text-muted-foreground forced-colors:group-has-[select:disabled]/native-select:text-[GrayText]"
+  >
     <CaretDownIcon
       class="pointer-events-none absolute top-1/2 right-4 size-4 -translate-y-1/2 select-none"
       aria-hidden="true"

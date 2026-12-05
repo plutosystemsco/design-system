@@ -65,12 +65,15 @@
   non-digit first, so "123 456" or a trailing newline still fills six cells.
   bits-ui gives the input an inline style that hides its focus indicator, so
   this root draws it, and turns the cells' borders red when the input is
-  invalid.
+  invalid. The root is never wider than its cells, so its focus indicator follows them,
+  inside a field too. bits-ui hides the input's text with an inline
+  transparent colour, which forced colours repaint, so under the mode the
+  input is hidden outright; the cells show its value.
 -->
 <div
   data-slot="input-otp"
   class={cn(
-    "inline-flex w-fit rounded has-disabled:opacity-50 has-[:focus-visible]:focus-ring forced-colors:has-disabled:opacity-100 forced-colors:has-disabled:**:data-[slot=input-otp-slot]:border-[GrayText] forced-colors:has-disabled:**:data-[slot=input-otp-slot]:text-[GrayText]",
+    "inline-flex w-fit max-w-fit rounded forced-colors:**:data-[slot=input-otp-input]:opacity-0! has-disabled:opacity-50 has-[:focus-visible]:focus-ring forced-colors:has-disabled:opacity-100 forced-colors:has-disabled:**:data-[slot=input-otp-slot]:border-[GrayText] forced-colors:has-disabled:**:data-[slot=input-otp-slot]:text-[GrayText]",
     // Invalid: the hidden input carries aria-invalid; every cell's border turns red.
     "has-[input[aria-invalid=true]]:**:data-[slot=input-otp-slot]:border-destructive forced-colors:has-[input[aria-invalid=true]]:**:data-[slot=input-otp-slot]:border-(length:--focus-width)",
     className,
