@@ -666,3 +666,78 @@ describe("022aa: no screen-reader wait without a bound", () => {
     ).toEqual([]);
   });
 });
+
+/**
+ * 022bc: the texts each call of `call` names, resolved, one list a call. A
+ * string literal is its text. An upper-case `const` bound to a string
+ * literal in the same source is that string. Any other argument is left
+ * out, and comments are not read.
+ */
+export function textsIn(source: string, call: RegExp): string[][] {
+  const code = codeOnly(source);
+  const consts = new Map(
+    [...code.matchAll(/\bconst\s+([A-Z][A-Z0-9_]*)\s*=\s*"([^"\\]*)"/g)].map(
+      (m) => [m[1]!, m[2]!],
+    ),
+  );
+  const found: string[][] = [];
+  for (const m of code.matchAll(new RegExp(call.source, "g"))) {
+    const open = m.index + m[0].length;
+    const args = code.slice(open, closing(code, open) - 1);
+    found.push(
+      [...args.matchAll(/"([^"\\]*)"|\b([A-Z][A-Z0-9_]*)\b/g)]
+        .map((a) => a[1] ?? consts.get(a[2]!))
+        .filter((t): t is string => t !== undefined),
+    );
+  }
+  return found;
+}
+
+/**
+ * 022bc, from the 022ak probe run's memo, row 21 (§3.2): the spinner's
+ * speech test is titled "speaks its label when it changes", but it wrote
+ * back the label the page shows at load. VoiceOver with Chrome reads no
+ * repeat there (0 of 3) and reads a changed label (3 of 3), so the test
+ * asked for row 18's repeat, not a change. It writes a label the page does
+ * not show, and L1 and L2 judge that label, as they judged the old one.
+ */
+describe("022bc: the spinner's speech test writes a changed label", () => {
+  const source = readFileSync(path.join(DIR, "spinner.sr.ts"), "utf8");
+  const example = readFileSync(
+    "src/lib/site/examples/spinner/variants.svelte",
+    "utf8",
+  );
+  const shown = /<Spinner\s+label="([^"]+)"/.exec(example)?.[1];
+  const AFTER = /\bsr\s*\.\s*after\s*\(/;
+
+  test("the label written in the after window is not the one the page shows", () => {
+    expect(shown).toBe("Loading runs");
+    const written = textsIn(source, AFTER);
+    expect(written.length).toBe(1);
+    expect(written[0]!.length).toBe(1);
+    expect(written[0]![0]).not.toBe(shown);
+  });
+
+  test("L1 and L2 judge the label written, and the test declares the same rules", () => {
+    const [written] = textsIn(source, AFTER)[0]!;
+    expect(textsIn(source, /\bL1\s*\(/)).toEqual([[written!]]);
+    expect(textsIn(source, /\bL2\s*\(/)).toEqual([[written!]]);
+    expect(source).toMatch(/declared\("spinner", \["L1", "L2"\]\)/);
+  });
+
+  test("the check resolves a literal and a constant, and sees the same label written back (fixture)", () => {
+    const same = `const LABEL = "Loading runs";\nawait sr.after(() => setLabel(page, LABEL));\nL1(after, LABEL);`;
+    expect(textsIn(same, AFTER)).toEqual([["Loading runs"]]);
+    expect(textsIn(same, /\bL1\s*\(/)).toEqual([["Loading runs"]]);
+    expect(
+      textsIn(`await sr.after(() => setLabel(page, "Loading builds"));`, AFTER),
+    ).toEqual([["Loading builds"]]);
+    // A commented call is not read, and a lower-case name is not a text.
+    expect(
+      textsIn(
+        `// sr.after(() => x("a"))\nawait sr.after(() => go(page));`,
+        AFTER,
+      ),
+    ).toEqual([[]]);
+  });
+});
