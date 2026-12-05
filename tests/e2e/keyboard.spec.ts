@@ -1749,15 +1749,23 @@ test.describe("027b test 53: the keyboard rows", () => {
       { type: "check", description: "keyboard" },
     ],
   });
-  /** The focused element's words, or its accessible name's attribute. */
+  /**
+   * The focused element's accessible name's attribute, or its words as a
+   * reader's tree has them: none under `aria-hidden` (022am hides
+   * pagination's shown end word and holds the whole name in hidden text).
+   */
   const focused = (page: Page) =>
     page.evaluate(() => {
       const a = document.activeElement as HTMLElement | null;
       if (!a || a === document.body) return "body";
-      return (
-        a.getAttribute("aria-label") ??
-        (a.textContent ?? "").replace(/\s+/g, " ").trim()
-      );
+      const label = a.getAttribute("aria-label");
+      if (label !== null) return label;
+      let words = "";
+      const walker = document.createTreeWalker(a, NodeFilter.SHOW_TEXT);
+      for (let t = walker.nextNode(); t; t = walker.nextNode())
+        if (!t.parentElement?.closest('[aria-hidden="true"]'))
+          words += t.textContent ?? "";
+      return words.replace(/\s+/g, " ").trim();
     });
   const tabs = async (page: Page, n: number) => {
     const out: string[] = [];
