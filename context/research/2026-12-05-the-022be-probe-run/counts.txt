@@ -1,0 +1,50 @@
+## Status, the precondition: Filter said in between  (window "between"; cells r0..r4)
+plain       'Filter'                           | N-chr: 1 1 1 1 1 | N-ff: 1 1 1 1 1 | VO chr: 0/1@0.47 0/1@0.37 0/1@0.47 0/1@0.33 0/1@0.37 | VO wk: 0/1@0.40 0/1@0.43 0/1@0.40 0/1@0.53 0/1@0.27
+?w1         'Filter'                           | N-chr: 1 1 1 1 1 | N-ff: 1 1 1 1 1 | VO chr: 0/1@0.47 0/1@0.50 0/1@0.50 0/1@0.60 0/1@0.47 | VO wk: 0/1@0.60 0/1@0.33 0/1@0.60 0/1@0.27 0/1@0.30
+?w2         'Filter'                           | N-chr: 1 1 1 1 1 | N-ff: 1 1 1 1 1 | VO chr: 0/1@0.50 0/1@0.60 0/1@0.37 0/1@0.63 0/1@0.40 | VO wk: 0/1@0.43 0/1@0.33 0/1@0.43 0/1@0.40 0/1@0.27
+?w3         'Filter'                           | N-chr: 1 1 1 1 1 | N-ff: 1 1 1 1 1 | VO chr: 0/1@0.37 0/1@0.50 0/1@0.43 0/1@0.40 0/1@0.40 | VO wk: 0/1@0.50 0/1@0.27 0/1@0.33 0/1@0.60 0/1@0.30
+?different  'Filter'                           | N-chr: 1 1 1 1 1 | N-ff: 1 1 1 1 1 | VO chr: 0/1@0.43 0/1@0.40 0/1@0.37 0/1@0.50 0/1@0.33 | VO wk: 0/1@0.40 0/1@0.30 0/1@0.37 0/1@0.60 0/1@0.30
+
+## Status, the precondition: Save said in between  (window "between"; cells r0..r4)
+plain       'Save'                             | N-chr: 1 1 1 1 1 | N-ff: 1 1 1 1 1 | VO chr: 1/1@1.90 1/1@1.87 1/1@1.90 1/1@1.87 1/1@1.90 | VO wk: 1/1@1.90 1/1@1.97 1/1@1.90 1/1@2.03 1/1@1.83
+?w1         'Save'                             | N-chr: 1 1 1 1 1 | N-ff: 1 1 1 1 1 | VO chr: 1/1@1.90 1/1@1.87 1/1@2.00 1/1@2.00 1/1@1.83 | VO wk: 1/1@2.00 1/1@1.87 1/1@2.00 1/1@1.83 1/1@1.77
+?w2         'Save'                             | N-chr: 1 1 1 1 1 | N-ff: 1 1 1 1 1 | VO chr: 1/1@1.87 1/1@1.90 1/1@1.87 1/1@2.20 1/1@1.83 | VO wk: 1/1@1.90 1/1@1.80 1/1@1.93 1/1@1.90 1/1@1.73
+?w3         'Save'                             | N-chr: 1 1 1 1 1 | N-ff: 1 1 1 1 1 | VO chr: 1/1@1.90 1/1@1.90 1/1@1.83 1/1@1.90 1/1@1.87 | VO wk: 1/1@1.90 1/1@1.83 1/1@1.83 1/1@1.93 1/1@1.90
+?different  'Save'                             | N-chr: 1 1 1 1 1 | N-ff: 1 1 1 1 1 | VO chr: 1/1@1.87 1/1@1.83 1/1@1.90 1/1@1.93 1/1@1.90 | VO wk: 1/1@1.80 1/1@1.87 1/1@1.90 1/1@1.93 1/1@1.83
+
+## Status, the precondition: the caption showing as "again" opened (VoiceOver)
+plain       VO chr: 5 of 5 not "N results"; ['You are currently on a button. To click this button, press /']
+plain       VO wk : 5 of 5 not "N results"; ['You are currently on a button. To click this button, press /']
+?w1         VO chr: 5 of 5 not "N results"; ['You are currently on a button. To click this button, press /']
+?w1         VO wk : 5 of 5 not "N results"; ['You are currently on a button. To click this button, press /']
+?w2         VO chr: 5 of 5 not "N results"; ['You are currently on a button. To click this button, press /']
+?w2         VO wk : 5 of 5 not "N results"; ['You are currently on a button. To click this button, press /']
+?w3         VO chr: 5 of 5 not "N results"; ['You are currently on a button. To click this button, press /']
+?w3         VO wk : 5 of 5 not "N results"; ['You are currently on a button. To click this button, press /']
+?different  VO chr: 5 of 5 not "N results"; ['You are currently on a button. To click this button, press /']
+?different  VO wk : 5 of 5 not "N results"; ['You are currently on a button. To click this button, press /']
+
+## Status, the answer: the count in "again"  (window "again"; cells r0..r4)
+plain       '3 results'                        | N-chr: 1 1 1 1 1 | N-ff: 1 1 1 1 1 | VO chr: 0/0 0/0 0/0 0/0 0/0 | VO wk: 1/1@1.17 1/1@1.20 1/1@1.17 1/1@1.23 1/1@1.10
+?w1         '3 results'                        | N-chr: 1 1 1 1 1 | N-ff: 1 1 1 1 1 | VO chr: 1/1@0.47 1/1@0.47 1/1@0.53 1/1@0.67 1/1@0.57 | VO wk: 1/1@0.53 1/1@0.47 1/1@0.47 1/1@0.33 1/1@0.40
+?w2         '3 results'                        | N-chr: 1 1 1 1 1 | N-ff: 1 1 1 1 1 | VO chr: 1/1@1.33 1/1@1.37 1/1@1.40 1/1@1.53 1/1@1.37 | VO wk: 1/1@1.23 1/1@1.13 1/1@1.20 1/1@1.10 1/1@1.17
+?w3         '3 results'                        | N-chr: 1 1 1 1 1 | N-ff: 1 1 1 1 1 | VO chr: 1/1@1.17 1/1@1.40 1/1@1.27 1/1@1.27 1/1@1.37 | VO wk: 1/1@1.10 1/1@1.17 1/1@1.20 1/1@1.13 1/1@1.13
+?different  '4 results'                        | N-chr: 1 1 1 1 1 | N-ff: 1 1 1 1 1 | VO chr: 1/1@1.23 1/1@1.30 1/1@1.47 1/1@1.47 1/1@1.27 | VO wk: 1/1@1.10 1/1@1.17 1/1@1.20 1/1@1.20 1/1@1.20
+
+## Status, the first write in "first"  (window "first"; cells r0..r4)
+plain       '3 results'                        | N-chr: 1 1 1 1 1 | N-ff: 1 1 1 1 1 | VO chr: 1/1@1.83 1/1@1.33 1/1@1.47 1/1@1.37 1/1@1.27 | VO wk: 1/1@1.23 1/1@1.20 1/1@1.13 1/1@1.20 1/1@1.20
+?w1         '3 results'                        | N-chr: 1 1 1 1 1 | N-ff: 1 1 1 1 1 | VO chr: 1/1@1.47 1/1@1.40 1/1@1.27 1/1@1.33 1/1@1.43 | VO wk: 1/1@1.30 1/1@1.23 1/1@1.27 1/1@1.17 1/1@1.20
+?w2         '3 results'                        | N-chr: 1 1 1 1 1 | N-ff: 1 1 1 1 1 | VO chr: 1/1@1.40 1/1@1.40 1/1@1.20 1/1@1.53 1/1@1.40 | VO wk: 1/1@1.23 1/1@1.20 1/1@1.20 1/1@1.13 1/1@1.20
+?w3         '3 results'                        | N-chr: 1 1 1 1 1 | N-ff: 1 1 1 1 1 | VO chr: 1/1@1.40 1/1@1.43 1/1@1.40 1/1@1.40 1/1@1.30 | VO wk: 1/1@1.20 1/1@1.10 1/1@1.20 1/1@1.23 1/1@1.03
+?different  '3 results'                        | N-chr: 1 1 1 1 1 | N-ff: 1 1 1 1 1 | VO chr: 1/1@1.30 1/1@1.27 1/1@1.30 1/1@1.50 1/1@1.40 | VO wk: 1/1@1.17 1/1@1.20 1/1@1.20 1/1@1.20 1/1@1.20
+
+## Two regions  (window "after"; cells r0..r4)
+plain       "Couldn't save Record B"           | N-chr: 1 1 1 1 1 | N-ff: 1 1 1 1 1 | VO chr: 1/1@0.63 1/1@0.67 1/1@0.57 1/1@0.53 1/1@0.50 | VO wk: 1/1@0.60 0/1@0.37 0/1@0.53 0/1@0.43 1/1@0.40
+plain       'Record A saved'                   | N-chr: 1 1 1 1 1 | N-ff: 1 1 1 1 1 | VO chr: 0/0 0/0 0/0 0/0 0/0 | VO wk: 0/1@0.47 1/1@2.43 1/1@2.57 1/1@2.50 0/0
+?rewrite    "Couldn't save Record B"           | N-chr: 1 1 1 1 1 | N-ff: 1 1 1 1 1 | VO chr: 1/1@0.50 0/1@0.60 1/1@0.60 1/1@0.50 1/1@0.57 | VO wk: 1/1@0.50 1/1@0.53 1/1@0.40 1/1@0.47 0/1@0.37
+?rewrite    'Record A saved'                   | N-chr: 1 1 1 1 1 | N-ff: 1 1 1 1 1 | VO chr: 0/0 1/1@2.80 0/0 0/0 0/0 | VO wk: 0/1@0.40 0/0 0/0 0/0 1/1@2.40
+
+## Spinner  (window "after"; cells r0..r4)
+?different  'Loading builds'                   | N-chr: 1 1 1 1 1 | N-ff: 1 1 1 1 1 | VO chr: 1/1@0.57 1/1@0.60 1/1@0.80 1/1@0.47 1/1@0.60 | VO wk: 1/1@0.50 1/1@0.43 1/1@0.43 1/1@0.40 1/1@0.37
+?insert     'Loading builds'                   | N-chr: 0 0 0 0 0 | N-ff: 0 0 0 0 0 | VO chr: 0/0 0/0 0/0 0/0 0/0 | VO wk: 0/0 0/0 0/0 0/0 0/0
+

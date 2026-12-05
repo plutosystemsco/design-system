@@ -1,0 +1,984 @@
+==============================================================================
+status  status-words-between (plain)
+  -- N-chr (5 runs)
+    r0 before   
+    r0 first    3 results
+    r0 between  Filter, button. Save, button
+    r0 again    3 results
+    r1 before   
+    r1 first    3 results
+    r1 between  Filter, button. Save, button
+    r1 again    3 results
+    r2 before   
+    r2 first    3 results
+    r2 between  Filter, button. Save, button
+    r2 again    3 results
+    r3 before   
+    r3 first    3 results
+    r3 between  Filter, button. Save, button
+    r3 again    3 results
+    r4 before   
+    r4 first    3 results
+    r4 between  Filter, button. Save, button
+    r4 again    3 results
+  -- N-ff (5 runs)
+    r0 before   
+    r0 first    3 results
+    r0 between  Filter, button. Save, button
+    r0 again    3 results
+    r1 before   
+    r1 first    3 results
+    r1 between  Filter, button. Save, button
+    r1 again    3 results
+    r2 before   
+    r2 first    3 results
+    r2 between  Filter, button. Save, button
+    r2 again    3 results
+    r3 before   
+    r3 first    3 results
+    r3 between  Filter, button. Save, button
+    r3 again    3 results
+    r4 before   
+    r4 first    3 results
+    r4 between  Filter, button. Save, button
+    r4 again    3 results
+  -- VO chr (5 runs)
+    r0 before   Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r0 before: item text Save button
+    r0 first    You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+    r0 first: item text Save button | Save button
+    r0 between  Save button. You are currently on a button. To click this button, press Control-Option-Space.
+    r0 between: item text Save button | Save button
+    r0 again    You are currently on a button. To click this button, press Control-Option-Space.
+    r0 again: item text Save button | Save button
+    r0 advisory {"between": ["F1:"], "again": ["L1:"]}
+    r1 before   Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r1 before: item text Save button
+    r1 first    You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+    r1 first: item text Save button | Save button
+    r1 between  Save button. You are currently on a button. To click this button, press Control-Option-Space.
+    r1 between: item text Save button | Save button
+    r1 again    You are currently on a button. To click this button, press Control-Option-Space.
+    r1 again: item text Save button | Save button
+    r1 advisory {"between": ["F1:"], "again": ["L1:"]}
+    r2 before   Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r2 before: item text Save button
+    r2 first    You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+    r2 first: item text Save button | Save button
+    r2 between  Save button. You are currently on a button. To click this button, press Control-Option-Space.
+    r2 between: item text Save button | Save button
+    r2 again    You are currently on a button. To click this button, press Control-Option-Space.
+    r2 again: item text Save button | Save button
+    r2 advisory {"between": ["F1:"], "again": ["L1:"]}
+    r3 before   Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r3 before: item text Save button
+    r3 first    You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+    r3 first: item text Save button | Save button
+    r3 between  Save button. You are currently on a button. To click this button, press Control-Option-Space.
+    r3 between: item text Save button | Save button
+    r3 again    You are currently on a button. To click this button, press Control-Option-Space.
+    r3 again: item text Save button | Save button
+    r3 advisory {"between": ["F1:"], "again": ["L1:"]}
+    r4 before   Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r4 before: item text Save button
+    r4 first    You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+    r4 first: item text Save button | Save button
+    r4 between  Save button. You are currently on a button. To click this button, press Control-Option-Space.
+    r4 between: item text Save button | Save button
+    r4 again    You are currently on a button. To click this button, press Control-Option-Space.
+    r4 again: item text Save button | Save button
+    r4 advisory {"between": ["F1:"], "again": ["L1:"]}
+  -- VO wk (5 runs)
+    r0 before   Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r0 before: item text Save button
+    r0 first    You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+    r0 first: item text Save button | Save button
+    r0 between  Save button. You are currently on a button. To click this button, press Control-Option-Space.
+    r0 between: item text Save button | Save button
+    r0 again    3 results
+    r0 again: item text Save button | Save button
+    r0 advisory {"between": ["F1:"]}
+    r1 before   Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r1 before: item text Save button
+    r1 first    You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+    r1 first: item text Save button | Save button
+    r1 between  Save button. You are currently on a button. To click this button, press Control-Option-Space.
+    r1 between: item text Save button | Save button
+    r1 again    3 results
+    r1 again: item text Save button | Save button
+    r1 advisory {"between": ["F1:"]}
+    r2 before   Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r2 before: item text Save button
+    r2 first    You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+    r2 first: item text Save button | Save button
+    r2 between  Save button. You are currently on a button. To click this button, press Control-Option-Space.
+    r2 between: item text Save button | Save button
+    r2 again    3 results
+    r2 again: item text Save button | Save button
+    r2 advisory {"between": ["F1:"]}
+    r3 before   Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r3 before: item text Save button
+    r3 first    You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+    r3 first: item text Save button | Save button
+    r3 between  Save button. You are currently on a button. To click this button, press Control-Option-Space.
+    r3 between: item text Save button | Save button
+    r3 again    3 results
+    r3 again: item text Save button | Save button
+    r3 advisory {"between": ["F1:"]}
+    r4 before   Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r4 before: item text Save button
+    r4 first    You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+    r4 first: item text Save button | Save button
+    r4 between  Save button. You are currently on a button. To click this button, press Control-Option-Space.
+    r4 between: item text Save button | Save button
+    r4 again    3 results
+    r4 again: item text Save button | Save button
+    r4 advisory {"between": ["F1:"]}
+==============================================================================
+status  status-words-between?w1
+  -- N-chr (5 runs)
+    r0 before   
+    r0 first    3 results
+    r0 between  Filter, button. Save, button
+    r0 again    3 results
+    r1 before   
+    r1 first    3 results
+    r1 between  Filter, button. Save, button
+    r1 again    3 results
+    r2 before   
+    r2 first    3 results
+    r2 between  Filter, button. Save, button
+    r2 again    3 results
+    r3 before   
+    r3 first    3 results
+    r3 between  Filter, button. Save, button
+    r3 again    3 results
+    r4 before   
+    r4 first    3 results
+    r4 between  Filter, button. Save, button
+    r4 again    3 results
+  -- N-ff (5 runs)
+    r0 before   
+    r0 first    3 results
+    r0 between  Filter, button. Save, button
+    r0 again    3 results
+    r1 before   
+    r1 first    3 results
+    r1 between  Filter, button. Save, button
+    r1 again    3 results
+    r2 before   
+    r2 first    3 results
+    r2 between  Filter, button. Save, button
+    r2 again    3 results
+    r3 before   
+    r3 first    3 results
+    r3 between  Filter, button. Save, button
+    r3 again    3 results
+    r4 before   
+    r4 first    3 results
+    r4 between  Filter, button. Save, button
+    r4 again    3 results
+  -- VO chr (5 runs)
+    r0 before   Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r0 before: item text Save button
+    r0 first    You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+    r0 first: item text Save button | Save button
+    r0 between  Save button. You are currently on a button. To click this button, press Control-Option-Space.
+    r0 between: item text Save button | Save button
+    r0 again    3 results
+    r0 again: item text Save button | Save button
+    r0 advisory {"between": ["F1:"]}
+    r1 before   Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r1 before: item text Save button
+    r1 first    You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+    r1 first: item text Save button | Save button
+    r1 between  Save button. You are currently on a button. To click this button, press Control-Option-Space.
+    r1 between: item text Save button | Save button
+    r1 again    3 results
+    r1 again: item text Save button | Save button
+    r1 advisory {"between": ["F1:"]}
+    r2 before   Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r2 before: item text Save button
+    r2 first    You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+    r2 first: item text Save button | Save button
+    r2 between  Save button. You are currently on a button. To click this button, press Control-Option-Space.
+    r2 between: item text Save button | Save button
+    r2 again    3 results
+    r2 again: item text Save button | Save button
+    r2 advisory {"between": ["F1:"]}
+    r3 before   Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r3 before: item text Save button
+    r3 first    You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+    r3 first: item text Save button | Save button
+    r3 between  Save button. You are currently on a button. To click this button, press Control-Option-Space.
+    r3 between: item text Save button | Save button
+    r3 again    3 results
+    r3 again: item text Save button | Save button
+    r3 advisory {"between": ["F1:"]}
+    r4 before   Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r4 before: item text Save button
+    r4 first    You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+    r4 first: item text Save button | Save button
+    r4 between  Save button. You are currently on a button. To click this button, press Control-Option-Space.
+    r4 between: item text Save button | Save button
+    r4 again    3 results
+    r4 again: item text Save button | Save button
+    r4 advisory {"between": ["F1:"]}
+  -- VO wk (5 runs)
+    r0 before   Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r0 before: item text Save button
+    r0 first    You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+    r0 first: item text Save button | Save button
+    r0 between  Save button. You are currently on a button. To click this button, press Control-Option-Space.
+    r0 between: item text Save button | Save button
+    r0 again    3 results
+    r0 again: item text Save button | Save button
+    r0 advisory {"between": ["F1:"]}
+    r1 before   Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r1 before: item text Save button
+    r1 first    You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+    r1 first: item text Save button | Save button
+    r1 between  Save button. You are currently on a button. To click this button, press Control-Option-Space.
+    r1 between: item text Save button | Save button
+    r1 again    3 results
+    r1 again: item text Save button | Save button
+    r1 advisory {"between": ["F1:"]}
+    r2 before   Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r2 before: item text Save button
+    r2 first    You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+    r2 first: item text Save button | Save button
+    r2 between  Save button. You are currently on a button. To click this button, press Control-Option-Space.
+    r2 between: item text Save button | Save button
+    r2 again    3 results
+    r2 again: item text Save button | Save button
+    r2 advisory {"between": ["F1:"]}
+    r3 before   Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r3 before: item text Save button
+    r3 first    You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+    r3 first: item text Save button | Save button
+    r3 between  Save button. You are currently on a button. To click this button, press Control-Option-Space.
+    r3 between: item text Save button | Save button
+    r3 again    3 results
+    r3 again: item text Save button | Save button
+    r3 advisory {"between": ["F1:"]}
+    r4 before   Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r4 before: item text Save button
+    r4 first    You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+    r4 first: item text Save button | Save button
+    r4 between  Save button. You are currently on a button. To click this button, press Control-Option-Space.
+    r4 between: item text Save button | Save button
+    r4 again    3 results
+    r4 again: item text Save button | Save button
+    r4 advisory {"between": ["F1:"]}
+==============================================================================
+status  status-words-between?w2
+  -- N-chr (5 runs)
+    r0 before   
+    r0 first    3 results
+    r0 between  Filter, button. Save, button
+    r0 again    3 results
+    r1 before   
+    r1 first    3 results
+    r1 between  Filter, button. Save, button
+    r1 again    3 results
+    r2 before   
+    r2 first    3 results
+    r2 between  Filter, button. Save, button
+    r2 again    3 results
+    r3 before   
+    r3 first    3 results
+    r3 between  Filter, button. Save, button
+    r3 again    3 results
+    r4 before   
+    r4 first    3 results
+    r4 between  Filter, button. Save, button
+    r4 again    3 results
+  -- N-ff (5 runs)
+    r0 before   
+    r0 first    3 results
+    r0 between  Filter, button. Save, button
+    r0 again    3 results
+    r1 before   
+    r1 first    3 results
+    r1 between  Filter, button. Save, button
+    r1 again    3 results
+    r2 before   
+    r2 first    3 results
+    r2 between  Filter, button. Save, button
+    r2 again    3 results
+    r3 before   
+    r3 first    3 results
+    r3 between  Filter, button. Save, button
+    r3 again    3 results
+    r4 before   
+    r4 first    3 results
+    r4 between  Filter, button. Save, button
+    r4 again    3 results
+  -- VO chr (5 runs)
+    r0 before   You are currently on a button. To click this button, press Control-Option-Space.
+    r0 before: item text Save button
+    r0 first    3 results
+    r0 first: item text Save button | Save button
+    r0 between  Save button. You are currently on a button. To click this button, press Control-Option-Space.
+    r0 between: item text Save button | Save button
+    r0 again    3 results
+    r0 again: item text Save button | Save button
+    r0 advisory {"between": ["F1:"]}
+    r1 before   Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r1 before: item text Save button
+    r1 first    You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+    r1 first: item text Save button | Save button
+    r1 between  Save button. You are currently on a button. To click this button, press Control-Option-Space.
+    r1 between: item text Save button | Save button
+    r1 again    3 results
+    r1 again: item text Save button | Save button
+    r1 advisory {"between": ["F1:"]}
+    r2 before   Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r2 before: item text Save button
+    r2 first    You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+    r2 first: item text Save button | Save button
+    r2 between  Save button. You are currently on a button. To click this button, press Control-Option-Space.
+    r2 between: item text Save button | Save button
+    r2 again    3 results
+    r2 again: item text Save button | Save button
+    r2 advisory {"between": ["F1:"]}
+    r3 before   Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r3 before: item text Save button
+    r3 first    You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+    r3 first: item text Save button | Save button
+    r3 between  Save button. You are currently on a button. To click this button, press Control-Option-Space.
+    r3 between: item text Save button | Save button
+    r3 again    3 results
+    r3 again: item text Save button | Save button
+    r3 advisory {"between": ["F1:"]}
+    r4 before   Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r4 before: item text Save button
+    r4 first    You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+    r4 first: item text Save button | Save button
+    r4 between  Save button. You are currently on a button. To click this button, press Control-Option-Space.
+    r4 between: item text Save button | Save button
+    r4 again    3 results
+    r4 again: item text Save button | Save button
+    r4 advisory {"between": ["F1:"]}
+  -- VO wk (5 runs)
+    r0 before   Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r0 before: item text Save button
+    r0 first    You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+    r0 first: item text Save button | Save button
+    r0 between  Save button. You are currently on a button. To click this button, press Control-Option-Space.
+    r0 between: item text Save button | Save button
+    r0 again    3 results
+    r0 again: item text Save button | Save button
+    r0 advisory {"between": ["F1:"]}
+    r1 before   Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r1 before: item text Save button
+    r1 first    You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+    r1 first: item text Save button | Save button
+    r1 between  Save button. You are currently on a button. To click this button, press Control-Option-Space.
+    r1 between: item text Save button | Save button
+    r1 again    3 results
+    r1 again: item text Save button | Save button
+    r1 advisory {"between": ["F1:"]}
+    r2 before   Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r2 before: item text Save button
+    r2 first    You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+    r2 first: item text Save button | Save button
+    r2 between  Save button. You are currently on a button. To click this button, press Control-Option-Space.
+    r2 between: item text Save button | Save button
+    r2 again    3 results
+    r2 again: item text Save button | Save button
+    r2 advisory {"between": ["F1:"]}
+    r3 before   Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r3 before: item text Save button
+    r3 first    You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+    r3 first: item text Save button | Save button
+    r3 between  Save button. You are currently on a button. To click this button, press Control-Option-Space.
+    r3 between: item text Save button | Save button
+    r3 again    3 results
+    r3 again: item text Save button | Save button
+    r3 advisory {"between": ["F1:"]}
+    r4 before   Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r4 before: item text Save button
+    r4 first    You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+    r4 first: item text Save button | Save button
+    r4 between  Save button. You are currently on a button. To click this button, press Control-Option-Space.
+    r4 between: item text Save button | Save button
+    r4 again    3 results
+    r4 again: item text Save button | Save button
+    r4 advisory {"between": ["F1:"]}
+==============================================================================
+status  status-words-between?w3
+  -- N-chr (5 runs)
+    r0 before   
+    r0 first    3 results
+    r0 between  Filter, button. Save, button
+    r0 again    3 results
+    r1 before   
+    r1 first    3 results
+    r1 between  Filter, button. Save, button
+    r1 again    3 results
+    r2 before   
+    r2 first    3 results
+    r2 between  Filter, button. Save, button
+    r2 again    3 results
+    r3 before   
+    r3 first    3 results
+    r3 between  Filter, button. Save, button
+    r3 again    3 results
+    r4 before   
+    r4 first    3 results
+    r4 between  Filter, button. Save, button
+    r4 again    3 results
+  -- N-ff (5 runs)
+    r0 before   
+    r0 first    3 results
+    r0 between  Filter, button. Save, button
+    r0 again    3 results
+    r1 before   
+    r1 first    3 results
+    r1 between  Filter, button. Save, button
+    r1 again    3 results
+    r2 before   
+    r2 first    3 results
+    r2 between  Filter, button. Save, button
+    r2 again    3 results
+    r3 before   
+    r3 first    3 results
+    r3 between  Filter, button. Save, button
+    r3 again    3 results
+    r4 before   
+    r4 first    3 results
+    r4 between  Filter, button. Save, button
+    r4 again    3 results
+  -- VO chr (5 runs)
+    r0 before   Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r0 before: item text Save button
+    r0 first    You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+    r0 first: item text Save button | Save button
+    r0 between  Save button. You are currently on a button. To click this button, press Control-Option-Space.
+    r0 between: item text Save button | Save button
+    r0 again    3 results
+    r0 again: item text Save button | Save button
+    r0 advisory {"between": ["F1:"]}
+    r1 before   Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r1 before: item text Save button
+    r1 first    You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+    r1 first: item text Save button | Save button
+    r1 between  Save button. You are currently on a button. To click this button, press Control-Option-Space.
+    r1 between: item text Save button | Save button
+    r1 again    3 results
+    r1 again: item text Save button | Save button
+    r1 advisory {"between": ["F1:"]}
+    r2 before   Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r2 before: item text Save button
+    r2 first    You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+    r2 first: item text Save button | Save button
+    r2 between  Save button. You are currently on a button. To click this button, press Control-Option-Space.
+    r2 between: item text Save button | Save button
+    r2 again    3 results
+    r2 again: item text Save button | Save button
+    r2 advisory {"between": ["F1:"]}
+    r3 before   Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r3 before: item text Save button
+    r3 first    You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+    r3 first: item text Save button | Save button
+    r3 between  Save button. You are currently on a button. To click this button, press Control-Option-Space.
+    r3 between: item text Save button | Save button
+    r3 again    3 results
+    r3 again: item text Save button | Save button
+    r3 advisory {"between": ["F1:"]}
+    r4 before   Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r4 before: item text Save button
+    r4 first    You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+    r4 first: item text Save button | Save button
+    r4 between  Save button. You are currently on a button. To click this button, press Control-Option-Space.
+    r4 between: item text Save button | Save button
+    r4 again    3 results
+    r4 again: item text Save button | Save button
+    r4 advisory {"between": ["F1:"]}
+  -- VO wk (5 runs)
+    r0 before   Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r0 before: item text Save button
+    r0 first    You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+    r0 first: item text Save button | Save button
+    r0 between  Save button. You are currently on a button. To click this button, press Control-Option-Space.
+    r0 between: item text Save button | Save button
+    r0 again    3 results
+    r0 again: item text Save button | Save button
+    r0 advisory {"between": ["F1:"]}
+    r1 before   Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r1 before: item text Save button
+    r1 first    You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+    r1 first: item text Save button | Save button
+    r1 between  Save button. You are currently on a button. To click this button, press Control-Option-Space.
+    r1 between: item text Save button | Save button
+    r1 again    3 results
+    r1 again: item text Save button | Save button
+    r1 advisory {"between": ["F1:"]}
+    r2 before   Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r2 before: item text Save button
+    r2 first    You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+    r2 first: item text Save button | Save button
+    r2 between  Save button. You are currently on a button. To click this button, press Control-Option-Space.
+    r2 between: item text Save button | Save button
+    r2 again    3 results
+    r2 again: item text Save button | Save button
+    r2 advisory {"between": ["F1:"]}
+    r3 before   Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r3 before: item text Save button
+    r3 first    You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+    r3 first: item text Save button | Save button
+    r3 between  Save button. You are currently on a button. To click this button, press Control-Option-Space.
+    r3 between: item text Save button | Save button
+    r3 again    3 results
+    r3 again: item text Save button | Save button
+    r3 advisory {"between": ["F1:"]}
+    r4 before   Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r4 before: item text Save button
+    r4 first    You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+    r4 first: item text Save button | Save button
+    r4 between  Save button. You are currently on a button. To click this button, press Control-Option-Space.
+    r4 between: item text Save button | Save button
+    r4 again    3 results
+    r4 again: item text Save button | Save button
+    r4 advisory {"between": ["F1:"]}
+==============================================================================
+status  status-words-between?different
+  -- N-chr (5 runs)
+    r0 before   
+    r0 first    3 results
+    r0 between  Filter, button. Save, button
+    r0 again    4 results
+    r1 before   
+    r1 first    3 results
+    r1 between  Filter, button. Save, button
+    r1 again    4 results
+    r2 before   
+    r2 first    3 results
+    r2 between  Filter, button. Save, button
+    r2 again    4 results
+    r3 before   
+    r3 first    3 results
+    r3 between  Filter, button. Save, button
+    r3 again    4 results
+    r4 before   
+    r4 first    3 results
+    r4 between  Filter, button. Save, button
+    r4 again    4 results
+  -- N-ff (5 runs)
+    r0 before   
+    r0 first    3 results
+    r0 between  Filter, button. Save, button
+    r0 again    4 results
+    r1 before   
+    r1 first    3 results
+    r1 between  Filter, button. Save, button
+    r1 again    4 results
+    r2 before   
+    r2 first    3 results
+    r2 between  Filter, button. Save, button
+    r2 again    4 results
+    r3 before   
+    r3 first    3 results
+    r3 between  Filter, button. Save, button
+    r3 again    4 results
+    r4 before   
+    r4 first    3 results
+    r4 between  Filter, button. Save, button
+    r4 again    4 results
+  -- VO chr (5 runs)
+    r0 before   Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r0 before: item text Save button
+    r0 first    You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+    r0 first: item text Save button | Save button
+    r0 between  Save button. You are currently on a button. To click this button, press Control-Option-Space.
+    r0 between: item text Save button | Save button
+    r0 again    4 results
+    r0 again: item text Save button | Save button
+    r0 advisory {"between": ["F1:"]}
+    r1 before   Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r1 before: item text Save button
+    r1 first    You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+    r1 first: item text Save button | Save button
+    r1 between  Save button. You are currently on a button. To click this button, press Control-Option-Space.
+    r1 between: item text Save button | Save button
+    r1 again    4 results
+    r1 again: item text Save button | Save button
+    r1 advisory {"between": ["F1:"]}
+    r2 before   Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r2 before: item text Save button
+    r2 first    You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+    r2 first: item text Save button | Save button
+    r2 between  Save button. You are currently on a button. To click this button, press Control-Option-Space.
+    r2 between: item text Save button | Save button
+    r2 again    4 results
+    r2 again: item text Save button | Save button
+    r2 advisory {"between": ["F1:"]}
+    r3 before   Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r3 before: item text Save button
+    r3 first    You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+    r3 first: item text Save button | Save button
+    r3 between  Save button. You are currently on a button. To click this button, press Control-Option-Space.
+    r3 between: item text Save button | Save button
+    r3 again    4 results
+    r3 again: item text Save button | Save button
+    r3 advisory {"between": ["F1:"]}
+    r4 before   Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r4 before: item text Save button
+    r4 first    You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+    r4 first: item text Save button | Save button
+    r4 between  Save button. You are currently on a button. To click this button, press Control-Option-Space.
+    r4 between: item text Save button | Save button
+    r4 again    4 results
+    r4 again: item text Save button | Save button
+    r4 advisory {"between": ["F1:"]}
+  -- VO wk (5 runs)
+    r0 before   Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r0 before: item text Save button
+    r0 first    You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+    r0 first: item text Save button | Save button
+    r0 between  Save button. You are currently on a button. To click this button, press Control-Option-Space.
+    r0 between: item text Save button | Save button
+    r0 again    4 results
+    r0 again: item text Save button | Save button
+    r0 advisory {"between": ["F1:"]}
+    r1 before   Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r1 before: item text Save button
+    r1 first    You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+    r1 first: item text Save button | Save button
+    r1 between  Save button. You are currently on a button. To click this button, press Control-Option-Space.
+    r1 between: item text Save button | Save button
+    r1 again    4 results
+    r1 again: item text Save button | Save button
+    r1 advisory {"between": ["F1:"]}
+    r2 before   Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r2 before: item text Save button
+    r2 first    You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+    r2 first: item text Save button | Save button
+    r2 between  Save button. You are currently on a button. To click this button, press Control-Option-Space.
+    r2 between: item text Save button | Save button
+    r2 again    4 results
+    r2 again: item text Save button | Save button
+    r2 advisory {"between": ["F1:"]}
+    r3 before   Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r3 before: item text Save button
+    r3 first    You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+    r3 first: item text Save button | Save button
+    r3 between  Save button. You are currently on a button. To click this button, press Control-Option-Space.
+    r3 between: item text Save button | Save button
+    r3 again    4 results
+    r3 again: item text Save button | Save button
+    r3 advisory {"between": ["F1:"]}
+    r4 before   Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r4 before: item text Save button
+    r4 first    You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+    r4 first: item text Save button | Save button
+    r4 between  Save button. You are currently on a button. To click this button, press Control-Option-Space.
+    r4 between: item text Save button | Save button
+    r4 again    4 results
+    r4 again: item text Save button | Save button
+    r4 advisory {"between": ["F1:"]}
+==============================================================================
+two-regions  two-regions-rewrite (plain)
+  -- N-chr (5 runs)
+    r0 before   
+    r0 after    Error: Couldn't save Record B. Success: Record A saved
+    r1 before   
+    r1 after    Error: Couldn't save Record B. Success: Record A saved
+    r2 before   
+    r2 after    Error: Couldn't save Record B. Success: Record A saved
+    r3 before   
+    r3 after    Error: Couldn't save Record B. Success: Record A saved
+    r4 before   
+    r4 after    Error: Couldn't save Record B. Success: Record A saved
+  -- N-ff (5 runs)
+    r0 before   
+    r0 after    Success: Record A saved. Error: Couldn't save Record B. alert, Error: Couldn't save Record B
+    r1 before   
+    r1 after    Success: Record A saved. Error: Couldn't save Record B. alert, Error: Couldn't save Record B
+    r2 before   
+    r2 after    Error: Couldn't save Record B. Success: Record A saved. alert, Error: Couldn't save Record B
+    r3 before   
+    r3 after    Success: Record A saved. Error: Couldn't save Record B. alert, Error: Couldn't save Record B
+    r4 before   
+    r4 after    Success: Record A saved. Error: Couldn't save Record B. alert, Error: Couldn't save Record B
+  -- VO chr (5 runs)
+    r0 before   Save two records button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r0 before: item text Save two records button
+    r0 after    Error: Couldn't save Record B
+    r0 after: item text Save two records button | Save two records button
+    r0 advisory {"after": ["L1:"]}
+    r1 before   Save two records button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r1 before: item text Save two records button
+    r1 after    You are currently on a button. To click this button, press Control-Option-Space.. Error: Couldn't save Record B
+    r1 after: item text Save two records button | Save two records button
+    r1 advisory {"after": ["L1:"]}
+    r2 before   Save two records button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r2 before: item text Save two records button
+    r2 after    Error: Couldn't save Record B
+    r2 after: item text Save two records button | Save two records button
+    r2 advisory {"after": ["L1:"]}
+    r3 before   Save two records button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r3 before: item text Save two records button
+    r3 after    You are currently on a button. To click this button, press Control-Option-Space.. Error: Couldn't save Record B
+    r3 after: item text Save two records button | Save two records button
+    r3 advisory {"after": ["L1:"]}
+    r4 before   Save two records button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r4 before: item text Save two records button
+    r4 after    You are currently on a button. To click this button, press Control-Option-Space.. Error: Couldn't save Record B
+    r4 after: item text Save two records button | Save two records button
+    r4 advisory {"after": ["L1:"]}
+  -- VO wk (5 runs)
+    r0 before   Save two records button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r0 before: item text Save two records button
+    r0 after    Error: Couldn't save Record B
+    r0 after: item text Save two records button | Save two records button
+    r0 advisory {"after": ["L1:"]}
+    r1 before   Save two records button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r1 before: item text Save two records button
+    r1 after    Success: Record A saved
+    r1 after: item text Save two records button | Save two records button
+    r1 advisory {"after": ["L1:"]}
+    r2 before   Save two records button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r2 before: item text Save two records button
+    r2 after    Success: Record A saved
+    r2 after: item text Save two records button | Save two records button
+    r2 advisory {"after": ["L1:"]}
+    r3 before   Save two records button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r3 before: item text Save two records button
+    r3 after    Success: Record A saved
+    r3 after: item text Save two records button | Save two records button
+    r3 advisory {"after": ["L1:"]}
+    r4 before   Save two records button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r4 before: item text Save two records button
+    r4 after    Error: Couldn't save Record B
+    r4 after: item text Save two records button | Save two records button
+    r4 advisory {"after": ["L1:"]}
+==============================================================================
+two-regions  two-regions-rewrite?rewrite
+  -- N-chr (5 runs)
+    r0 before   
+    r0 after    Error: Couldn't save Record B. Success: Record A saved
+    r1 before   
+    r1 after    Error: Couldn't save Record B. Success: Record A saved
+    r2 before   
+    r2 after    Success: Record A saved. Error: Couldn't save Record B
+    r3 before   
+    r3 after    Error: Couldn't save Record B. Success: Record A saved
+    r4 before   
+    r4 after    Error: Couldn't save Record B. Success: Record A saved
+  -- N-ff (5 runs)
+    r0 before   
+    r0 after    Error: Couldn't save Record B. Success: Record A saved. alert, Error: Couldn't save Record B
+    r1 before   
+    r1 after    Success: Record A saved. Error: Couldn't save Record B. alert, Error: Couldn't save Record B
+    r2 before   
+    r2 after    Error: Couldn't save Record B. Success: Record A saved. alert, Error: Couldn't save Record B
+    r3 before   
+    r3 after    Error: Couldn't save Record B. Success: Record A saved. alert, Error: Couldn't save Record B
+    r4 before   
+    r4 after    Success: Record A saved. Error: Couldn't save Record B. alert, Error: Couldn't save Record B
+  -- VO chr (5 runs)
+    r0 before   Save two records button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r0 before: item text Save two records button
+    r0 after    You are currently on a button. To click this button, press Control-Option-Space.. Error: Couldn't save Record B
+    r0 after: item text Save two records button | Save two records button
+    r0 advisory {"after": ["L1:"]}
+    r1 before   Save two records button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r1 before: item text Save two records button
+    r1 after    You are currently on a button. To click this button, press Control-Option-Space.. Success: Record A saved
+    r1 after: item text Save two records button | Save two records button
+    r1 advisory {"after": ["L1:"]}
+    r2 before   Save two records button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r2 before: item text Save two records button
+    r2 after    You are currently on a button. To click this button, press Control-Option-Space.. Error: Couldn't save Record B
+    r2 after: item text Save two records button | Save two records button
+    r2 advisory {"after": ["L1:"]}
+    r3 before   Save two records button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r3 before: item text Save two records button
+    r3 after    You are currently on a button. To click this button, press Control-Option-Space.. Error: Couldn't save Record B
+    r3 after: item text Save two records button | Save two records button
+    r3 advisory {"after": ["L1:"]}
+    r4 before   Save two records button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r4 before: item text Save two records button
+    r4 after    You are currently on a button. To click this button, press Control-Option-Space.. Error: Couldn't save Record B
+    r4 after: item text Save two records button | Save two records button
+    r4 advisory {"after": ["L1:"]}
+  -- VO wk (5 runs)
+    r0 before   Save two records button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r0 before: item text Save two records button
+    r0 after    Error: Couldn't save Record B
+    r0 after: item text Save two records button | Save two records button
+    r0 advisory {"after": ["L1:"]}
+    r1 before   Save two records button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r1 before: item text Save two records button
+    r1 after    Error: Couldn't save Record B
+    r1 after: item text Save two records button | Save two records button
+    r1 advisory {"after": ["L1:"]}
+    r2 before   Save two records button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r2 before: item text Save two records button
+    r2 after    Error: Couldn't save Record B
+    r2 after: item text Save two records button | Save two records button
+    r2 advisory {"after": ["L1:"]}
+    r3 before   Save two records button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r3 before: item text Save two records button
+    r3 after    Error: Couldn't save Record B
+    r3 after: item text Save two records button | Save two records button
+    r3 advisory {"after": ["L1:"]}
+    r4 before   Save two records button main. You are currently on a button. To click this button, press Control-Option-Space.
+    r4 before: item text Save two records button
+    r4 after    You are currently on a button. To click this button, press Control-Option-Space.. Success: Record A saved
+    r4 after: item text Save two records button | Save two records button
+    r4 advisory {"after": ["L1:"]}
+==============================================================================
+spinner  spinner-insert?different
+  -- N-chr (5 runs)
+    r0 before   
+    r0 after    Loading builds
+    r1 before   
+    r1 after    Loading builds
+    r2 before   
+    r2 after    Loading builds
+    r3 before   
+    r3 after    Loading builds
+    r4 before   
+    r4 after    Loading builds
+  -- N-ff (5 runs)
+    r0 before   
+    r0 after    Loading builds
+    r1 before   
+    r1 after    Loading builds
+    r2 before   
+    r2 after    Loading builds
+    r3 before   
+    r3 after    Loading builds
+    r4 before   
+    r4 after    Loading builds
+  -- VO chr (5 runs)
+    r0 before   You are currently on a main, inside of web content.
+    r0 before: item text main
+    r0 after    Loading builds
+    r0 after: item text main | main
+    r1 before   You are currently on a main, inside of web content.
+    r1 before: item text main
+    r1 after    Loading builds
+    r1 after: item text main | main
+    r2 before   You are currently on a main, inside of web content.
+    r2 before: item text main
+    r2 after    Loading builds
+    r2 after: item text main | main
+    r3 before   You are currently on a main, inside of web content.
+    r3 before: item text main
+    r3 after    Loading builds
+    r3 after: item text main | main
+    r4 before   You are currently on a main, inside of web content.
+    r4 before: item text main
+    r4 after    Loading builds
+    r4 after: item text main | main
+  -- VO wk (5 runs)
+    r0 before   You are currently on a main, inside of web content.
+    r0 before: item text main
+    r0 after    Loading builds
+    r0 after: item text main | main
+    r1 before   You are currently on a main, inside of web content.
+    r1 before: item text main
+    r1 after    Loading builds
+    r1 after: item text main | main
+    r2 before   You are currently on a main, inside of web content.
+    r2 before: item text main
+    r2 after    Loading builds
+    r2 after: item text main | main
+    r3 before   You are currently on a main, inside of web content.
+    r3 before: item text main
+    r3 after    Loading builds
+    r3 after: item text main | main
+    r4 before   You are currently on a main, inside of web content.
+    r4 before: item text main
+    r4 after    Loading builds
+    r4 after: item text main | main
+==============================================================================
+spinner  spinner-insert?insert
+  -- N-chr (5 runs)
+    r0 before   
+    r0 after    
+    r0 advisory {"after": ["X0:", "X0:"]}
+    r1 before   
+    r1 after    
+    r1 advisory {"after": ["X0:", "X0:"]}
+    r2 before   
+    r2 after    
+    r2 advisory {"after": ["X0:", "X0:"]}
+    r3 before   
+    r3 after    
+    r3 advisory {"after": ["X0:", "X0:"]}
+    r4 before   
+    r4 after    
+    r4 advisory {"after": ["X0:", "X0:"]}
+  -- N-ff (5 runs)
+    r0 before   
+    r0 after    
+    r0 advisory {"after": ["X0:", "X0:"]}
+    r1 before   
+    r1 after    
+    r1 advisory {"after": ["X0:", "X0:"]}
+    r2 before   
+    r2 after    
+    r2 advisory {"after": ["X0:", "X0:"]}
+    r3 before   
+    r3 after    
+    r3 advisory {"after": ["X0:", "X0:"]}
+    r4 before   
+    r4 after    
+    r4 advisory {"after": ["X0:", "X0:"]}
+  -- VO chr (5 runs)
+    r0 before   You are currently on a main, inside of web content.
+    r0 before: item text main
+    r0 after    You are currently on a main, inside of web content.
+    r0 after: item text main | main
+    r0 advisory {"after": ["L1:", "X0:"]}
+    r1 before   You are currently on a main, inside of web content.
+    r1 before: item text main
+    r1 after    You are currently on a main, inside of web content.
+    r1 after: item text main | main
+    r1 advisory {"after": ["L1:", "X0:"]}
+    r2 before   You are currently on a main, inside of web content.
+    r2 before: item text main
+    r2 after    You are currently on a main, inside of web content.
+    r2 after: item text main | main
+    r2 advisory {"after": ["L1:", "X0:"]}
+    r3 before   You are currently on a main, inside of web content.
+    r3 before: item text main
+    r3 after    You are currently on a main, inside of web content.
+    r3 after: item text main | main
+    r3 advisory {"after": ["L1:", "X0:"]}
+    r4 before   You are currently on a main, inside of web content.
+    r4 before: item text main
+    r4 after    You are currently on a main, inside of web content.
+    r4 after: item text main | main
+    r4 advisory {"after": ["L1:", "X0:"]}
+  -- VO wk (5 runs)
+    r0 before   You are currently on a main, inside of web content.
+    r0 before: item text main
+    r0 after    You are currently on a main, inside of web content.
+    r0 after: item text main | main
+    r0 advisory {"after": ["L1:", "X0:"]}
+    r1 before   You are currently on a main, inside of web content.
+    r1 before: item text main
+    r1 after    You are currently on a main, inside of web content.
+    r1 after: item text main | main
+    r1 advisory {"after": ["L1:", "X0:"]}
+    r2 before   You are currently on a main, inside of web content.
+    r2 before: item text main
+    r2 after    You are currently on a main, inside of web content.
+    r2 after: item text main | main
+    r2 advisory {"after": ["L1:", "X0:"]}
+    r3 before   You are currently on a main, inside of web content.
+    r3 before: item text main
+    r3 after    You are currently on a main, inside of web content.
+    r3 after: item text main | main
+    r3 advisory {"after": ["L1:", "X0:"]}
+    r4 before   You are currently on a main, inside of web content.
+    r4 before: item text main
+    r4 after    You are currently on a main, inside of web content.
+    r4 after: item text main | main
+    r4 advisory {"after": ["L1:", "X0:"]}

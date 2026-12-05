@@ -1,0 +1,1177 @@
+==============================================================================
+VO chr  spinner-insert?different  r0
+  [before] log: You are currently on a main, inside of web content.
+        prev  You are currently on a main, inside of web content.
+  [after] log: Loading builds
+        prev  You are currently on a main, inside of web content.
+        0.57  Loading builds
+==============================================================================
+VO chr  spinner-insert?different  r1
+  [before] log: You are currently on a main, inside of web content.
+        prev  You are currently on a main, inside of web content.
+  [after] log: Loading builds
+        prev  You are currently on a main, inside of web content.
+        0.60  Loading builds
+==============================================================================
+VO chr  spinner-insert?different  r2
+  [before] log: You are currently on a main, inside of web content.
+        prev  You are currently on a main, inside of web content.
+  [after] log: Loading builds
+        prev  You are currently on a main, inside of web content.
+        0.80  Loading builds
+==============================================================================
+VO chr  spinner-insert?different  r3
+  [before] log: You are currently on a main, inside of web content.
+        prev  You are currently on a main, inside of web content.
+  [after] log: Loading builds
+        prev  You are currently on a main, inside of web content.
+        0.47  Loading builds
+==============================================================================
+VO chr  spinner-insert?different  r4
+  [before] log: You are currently on a main, inside of web content.
+        prev  You are currently on a main, inside of web content.
+  [after] log: Loading builds
+        prev  You are currently on a main, inside of web content.
+        0.60  Loading builds
+==============================================================================
+VO chr  spinner-insert?insert  r0
+  [before] log: You are currently on a main, inside of web content.
+        prev  You are currently on a main, inside of web content.
+  [after] log: You are currently on a main, inside of web content.
+        prev  You are currently on a main, inside of web content.
+==============================================================================
+VO chr  spinner-insert?insert  r1
+  [before] log: You are currently on a main, inside of web content.
+        prev  You are currently on a main, inside of web content.
+  [after] log: You are currently on a main, inside of web content.
+        prev  You are currently on a main, inside of web content.
+==============================================================================
+VO chr  spinner-insert?insert  r2
+  [before] log: You are currently on a main, inside of web content.
+        prev  You are currently on a main, inside of web content.
+  [after] log: You are currently on a main, inside of web content.
+        prev  You are currently on a main, inside of web content.
+==============================================================================
+VO chr  spinner-insert?insert  r3
+  [before] log: You are currently on a main, inside of web content.
+        prev  You are currently on a main, inside of web content.
+  [after] log: You are currently on a main, inside of web content.
+        prev  You are currently on a main, inside of web content.
+==============================================================================
+VO chr  spinner-insert?insert  r4
+  [before] log: You are currently on a main, inside of web content.
+        prev  You are currently on a main, inside of web content.
+  [after] log: You are currently on a main, inside of web content.
+        prev  You are currently on a main, inside of web content.
+==============================================================================
+VO chr  status-words-between  r0
+  [before] log: Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  You are currently on a main, inside of web content.
+        0.37  Save, button, main
+        2.97  You are currently on a button. To click this button, press / Control-Option-Space.
+  [first] log: You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.83  3 results
+  [between] log: Save button. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  3 results
+        0.47  Filter, button
+        1.90  Save, button
+        4.03  You are currently on a button. To click this button, press / Control-Option-Space.
+  [again] log: You are currently on a button. To click this button, press Control-Option-Space.
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+==============================================================================
+VO chr  status-words-between  r1
+  [before] log: Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  You are currently on a main, inside of web content.
+        0.47  Save, button, main
+        2.90  You are currently on a button. To click this button, press / Control-Option-Space.
+  [first] log: You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.33  3 results
+  [between] log: Save button. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  3 results
+        0.37  Filter, button
+        1.87  Save, button
+        3.93  You are currently on a button. To click this button, press / Control-Option-Space.
+  [again] log: You are currently on a button. To click this button, press Control-Option-Space.
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+==============================================================================
+VO chr  status-words-between  r2
+  [before] log: Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  You are currently on a main, inside of web content.
+        0.53  Save, button, main
+        3.03  You are currently on a button. To click this button, press / Control-Option-Space.
+  [first] log: You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.47  3 results
+  [between] log: Save button. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  3 results
+        0.47  Filter, button
+        1.90  Save, button
+        4.00  You are currently on a button. To click this button, press / Control-Option-Space.
+  [again] log: You are currently on a button. To click this button, press Control-Option-Space.
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+==============================================================================
+VO chr  status-words-between  r3
+  [before] log: Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  You are currently on a main, inside of web content.
+        0.30  Save, button, main
+        2.83  You are currently on a button. To click this button, press / Control-Option-Space.
+  [first] log: You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.37  3 results
+  [between] log: Save button. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  3 results
+        0.33  Filter, button
+        1.87  Save, button
+        3.97  You are currently on a button. To click this button, press / Control-Option-Space.
+  [again] log: You are currently on a button. To click this button, press Control-Option-Space.
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+==============================================================================
+VO chr  status-words-between  r4
+  [before] log: Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  You are currently on a main, inside of web content.
+        0.37  Save, button, main
+        2.83  You are currently on a button. To click this button, press / Control-Option-Space.
+  [first] log: You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.27  3 results
+  [between] log: Save button. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  3 results
+        0.37  Filter, button
+        1.90  Save, button
+        4.00  You are currently on a button. To click this button, press / Control-Option-Space.
+  [again] log: You are currently on a button. To click this button, press Control-Option-Space.
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+==============================================================================
+VO chr  status-words-between?different  r0
+  [before] log: Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  You are currently on a main, inside of web content.
+        0.40  Save, button, main
+        2.90  You are currently on a button. To click this button, press / Control-Option-Space.
+  [first] log: You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.30  3 results
+  [between] log: Save button. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  3 results
+        0.43  Filter, button
+        1.87  Save, button
+        3.97  You are currently on a button. To click this button, press / Control-Option-Space.
+  [again] log: 4 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.23  4 results
+==============================================================================
+VO chr  status-words-between?different  r1
+  [before] log: Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  You are currently on a main, inside of web content.
+        0.37  Save, button, main
+        2.83  You are currently on a button. To click this button, press / Control-Option-Space.
+  [first] log: You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.27  3 results
+  [between] log: Save button. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  3 results
+        0.40  Filter, button
+        1.83  Save, button
+        3.90  You are currently on a button. To click this button, press / Control-Option-Space.
+  [again] log: 4 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.30  4 results
+==============================================================================
+VO chr  status-words-between?different  r2
+  [before] log: Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  You are currently on a main, inside of web content.
+        0.33  Save, button, main
+        2.83  You are currently on a button. To click this button, press / Control-Option-Space.
+  [first] log: You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.30  3 results
+  [between] log: Save button. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  3 results
+        0.37  Filter, button
+        1.90  Save, button
+        4.00  You are currently on a button. To click this button, press / Control-Option-Space.
+  [again] log: 4 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.47  4 results
+==============================================================================
+VO chr  status-words-between?different  r3
+  [before] log: Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  You are currently on a main, inside of web content.
+        0.47  Save, button, main
+        3.00  You are currently on a button. To click this button, press / Control-Option-Space.
+  [first] log: You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.50  3 results
+  [between] log: Save button. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  3 results
+        0.50  Filter, button
+        1.93  Save, button
+        4.00  You are currently on a button. To click this button, press / Control-Option-Space.
+  [again] log: 4 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.47  4 results
+==============================================================================
+VO chr  status-words-between?different  r4
+  [before] log: Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  You are currently on a main, inside of web content.
+        0.40  Save, button, main
+        2.90  You are currently on a button. To click this button, press / Control-Option-Space.
+  [first] log: You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.40  3 results
+  [between] log: Save button. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  3 results
+        0.33  Filter, button
+        1.90  Save, button
+        3.90  You are currently on a button. To click this button, press / Control-Option-Space.
+  [again] log: 4 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.27  4 results
+==============================================================================
+VO chr  status-words-between?w1  r0
+  [before] log: Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  You are currently on a main, inside of web content.
+        0.40  Save, button, main
+        2.87  You are currently on a button. To click this button, press / Control-Option-Space.
+  [first] log: You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.47  3 results
+  [between] log: Save button. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  3 results
+        0.47  Filter, button
+        1.90  Save, button
+        3.97  You are currently on a button. To click this button, press / Control-Option-Space.
+  [again] log: 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        0.47  3 results
+==============================================================================
+VO chr  status-words-between?w1  r1
+  [before] log: Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  You are currently on a main, inside of web content.
+        0.40  Save, button, main
+        2.90  You are currently on a button. To click this button, press / Control-Option-Space.
+  [first] log: You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.40  3 results
+  [between] log: Save button. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  3 results
+        0.50  Filter, button
+        1.87  Save, button
+        4.00  You are currently on a button. To click this button, press / Control-Option-Space.
+  [again] log: 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        0.47  3 results
+==============================================================================
+VO chr  status-words-between?w1  r2
+  [before] log: Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  You are currently on a main, inside of web content.
+        0.40  Save, button, main
+        2.93  You are currently on a button. To click this button, press / Control-Option-Space.
+  [first] log: You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.27  3 results
+  [between] log: Save button. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  3 results
+        0.50  Filter, button
+        2.00  Save, button
+        4.10  You are currently on a button. To click this button, press / Control-Option-Space.
+  [again] log: 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        0.53  3 results
+==============================================================================
+VO chr  status-words-between?w1  r3
+  [before] log: Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  You are currently on a main, inside of web content.
+        0.40  Save, button, main
+        2.93  You are currently on a button. To click this button, press / Control-Option-Space.
+  [first] log: You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.33  3 results
+  [between] log: Save button. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  3 results
+        0.60  Filter, button
+        2.00  Save, button
+        4.07  You are currently on a button. To click this button, press / Control-Option-Space.
+  [again] log: 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        0.67  3 results
+==============================================================================
+VO chr  status-words-between?w1  r4
+  [before] log: Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  You are currently on a main, inside of web content.
+        0.33  Save, button, main
+        2.90  You are currently on a button. To click this button, press / Control-Option-Space.
+  [first] log: You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.43  3 results
+  [between] log: Save button. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  3 results
+        0.47  Filter, button
+        1.83  Save, button
+        4.00  You are currently on a button. To click this button, press / Control-Option-Space.
+  [again] log: 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        0.57  3 results
+==============================================================================
+VO chr  status-words-between?w2  r0
+  [before] log: You are currently on a button. To click this button, press Control-Option-Space.
+        prev  You are currently on a main, inside of web content.
+        0.30  Save, button, main
+        3.03  You are currently on a button. To click this button, press / Control-Option-Space.
+  [first] log: 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.40  3 results
+  [between] log: Save button. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  3 results
+        0.50  Filter, button
+        1.87  Save, button
+        4.00  You are currently on a button. To click this button, press / Control-Option-Space.
+  [again] log: 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.33  3 results
+==============================================================================
+VO chr  status-words-between?w2  r1
+  [before] log: Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  You are currently on a main, inside of web content.
+        0.47  Save, button, main
+        3.00  You are currently on a button. To click this button, press / Control-Option-Space.
+  [first] log: You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.40  3 results
+  [between] log: Save button. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  3 results
+        0.60  Filter, button
+        1.90  Save, button
+        3.90  You are currently on a button. To click this button, press / Control-Option-Space.
+  [again] log: 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.37  3 results
+==============================================================================
+VO chr  status-words-between?w2  r2
+  [before] log: Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  You are currently on a main, inside of web content.
+        0.40  Save, button, main
+        2.83  You are currently on a button. To click this button, press / Control-Option-Space.
+  [first] log: You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.20  3 results
+  [between] log: Save button. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  3 results
+        0.37  Filter, button
+        1.87  Save, button
+        3.97  You are currently on a button. To click this button, press / Control-Option-Space.
+  [again] log: 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.40  3 results
+==============================================================================
+VO chr  status-words-between?w2  r3
+  [before] log: Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  You are currently on a main, inside of web content.
+        0.50  Save, button, main
+        3.00  You are currently on a button. To click this button, press / Control-Option-Space.
+  [first] log: You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.53  3 results
+  [between] log: Save button. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  3 results
+        0.63  Filter, button
+        2.20  Save, button
+        4.20  You are currently on a button. To click this button, press / Control-Option-Space.
+  [again] log: 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.53  3 results
+==============================================================================
+VO chr  status-words-between?w2  r4
+  [before] log: Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  You are currently on a main, inside of web content.
+        0.30  Save, button, main
+        2.80  You are currently on a button. To click this button, press / Control-Option-Space.
+  [first] log: You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.40  3 results
+  [between] log: Save button. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  3 results
+        0.40  Filter, button
+        1.83  Save, button
+        3.87  You are currently on a button. To click this button, press / Control-Option-Space.
+  [again] log: 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.37  3 results
+==============================================================================
+VO chr  status-words-between?w3  r0
+  [before] log: Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  You are currently on a main, inside of web content.
+        0.30  Save, button, main
+        2.80  You are currently on a button. To click this button, press / Control-Option-Space.
+  [first] log: You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.40  3 results
+  [between] log: Save button. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  3 results
+        0.37  Filter, button
+        1.90  Save, button
+        3.97  You are currently on a button. To click this button, press / Control-Option-Space.
+  [again] log: 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.17  3 results
+==============================================================================
+VO chr  status-words-between?w3  r1
+  [before] log: Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  You are currently on a main, inside of web content.
+        0.40  Save, button, main
+        2.90  You are currently on a button. To click this button, press / Control-Option-Space.
+  [first] log: You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.43  3 results
+  [between] log: Save button. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  3 results
+        0.50  Filter, button
+        1.90  Save, button
+        3.97  You are currently on a button. To click this button, press / Control-Option-Space.
+  [again] log: 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.40  3 results
+==============================================================================
+VO chr  status-words-between?w3  r2
+  [before] log: Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  You are currently on a main, inside of web content.
+        0.33  Save, button, main
+        2.87  You are currently on a button. To click this button, press / Control-Option-Space.
+  [first] log: You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.40  3 results
+  [between] log: Save button. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  3 results
+        0.43  Filter, button
+        1.83  Save, button
+        4.00  You are currently on a button. To click this button, press / Control-Option-Space.
+  [again] log: 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.27  3 results
+==============================================================================
+VO chr  status-words-between?w3  r3
+  [before] log: Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  You are currently on a main, inside of web content.
+        0.43  Save, button, main
+        2.90  You are currently on a button. To click this button, press / Control-Option-Space.
+  [first] log: You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.40  3 results
+  [between] log: Save button. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  3 results
+        0.40  Filter, button
+        1.90  Save, button
+        3.90  You are currently on a button. To click this button, press / Control-Option-Space.
+  [again] log: 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.27  3 results
+==============================================================================
+VO chr  status-words-between?w3  r4
+  [before] log: Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  You are currently on a main, inside of web content.
+        0.40  Save, button, main
+        2.90  You are currently on a button. To click this button, press / Control-Option-Space.
+  [first] log: You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.30  3 results
+  [between] log: Save button. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  3 results
+        0.40  Filter, button
+        1.87  Save, button
+        4.00  You are currently on a button. To click this button, press / Control-Option-Space.
+  [again] log: 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.37  3 results
+==============================================================================
+VO chr  two-regions-rewrite  r0
+  [before] log: Save two records button main. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  You are currently on a main, inside of web content.
+        0.33  Save two records, button, main
+        3.57  You are currently on a button. To click this button, press / Control-Option-Space.
+  [after] log: Error: Couldn't save Record B
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        0.63  Error: Couldn't save Record B
+==============================================================================
+VO chr  two-regions-rewrite  r1
+  [before] log: Save two records button main. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  You are currently on a main, inside of web content.
+        0.50  Save two records, button, main
+        3.70  You are currently on a button. To click this button, press / Control-Option-Space.
+  [after] log: You are currently on a button. To click this button, press Control-Option-Space.. Error: Couldn't save Record B
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        0.67  Error, Couldn't save Record B
+        0.80  Error: Couldn't save Record B
+==============================================================================
+VO chr  two-regions-rewrite  r2
+  [before] log: Save two records button main. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  You are currently on a main, inside of web content.
+        0.40  Save two records, button, main
+        3.70  You are currently on a button. To click this button, press / Control-Option-Space.
+  [after] log: Error: Couldn't save Record B
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        0.57  Error, Couldn't save Record B
+        0.70  Error: Couldn't save Record B
+==============================================================================
+VO chr  two-regions-rewrite  r3
+  [before] log: Save two records button main. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  You are currently on a main, inside of web content.
+        0.37  Save two records, button, main
+        3.57  You are currently on a button. To click this button, press / Control-Option-Space.
+  [after] log: You are currently on a button. To click this button, press Control-Option-Space.. Error: Couldn't save Record B
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        0.53  XError Couldn't save Record B
+        0.70  Error: Couldn't save Record B
+==============================================================================
+VO chr  two-regions-rewrite  r4
+  [before] log: Save two records button main. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  You are currently on a main, inside of web content.
+        0.37  Save two records, button, main
+        3.70  You are currently on a button. To click this button, press / Control-Option-Space.
+  [after] log: You are currently on a button. To click this button, press Control-Option-Space.. Error: Couldn't save Record B
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        0.50  XError Couldn't save Record B
+        0.70  Error: Couldn't save Record B
+==============================================================================
+VO chr  two-regions-rewrite?rewrite  r0
+  [before] log: Save two records button main. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  You are currently on a main, inside of web content.
+        0.27  Save two records, button, main
+        3.50  You are currently on a button. To click this button, press / Control-Option-Space.
+  [after] log: You are currently on a button. To click this button, press Control-Option-Space.. Error: Couldn't save Record B
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        0.50  Error: Couldn't save Record B
+==============================================================================
+VO chr  two-regions-rewrite?rewrite  r1
+  [before] log: Save two records button main. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  You are currently on a main, inside of web content.
+        0.40  Save two records, button, main
+        3.70  You are currently on a button. To click this button, press / Control-Option-Space.
+  [after] log: You are currently on a button. To click this button, press Control-Option-Space.. Success: Record A saved
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        0.60  XError Couldn't save Record B
+        0.80  Error: Couldn't save Record B
+        2.80  Success: Record A saved
+==============================================================================
+VO chr  two-regions-rewrite?rewrite  r2
+  [before] log: Save two records button main. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  You are currently on a main, inside of web content.
+        0.37  Save two records, button, main
+        3.60  You are currently on a button. To click this button, press / Control-Option-Space.
+  [after] log: You are currently on a button. To click this button, press Control-Option-Space.. Error: Couldn't save Record B
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        0.60  Error: Couldn't save Record B
+==============================================================================
+VO chr  two-regions-rewrite?rewrite  r3
+  [before] log: Save two records button main. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  You are currently on a main, inside of web content.
+        0.37  Save two records, button, main
+        3.63  You are currently on a button. To click this button, press / Control-Option-Space.
+  [after] log: You are currently on a button. To click this button, press Control-Option-Space.. Error: Couldn't save Record B
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        0.50  XError Couldn't save Record B
+        0.70  Error: Couldn't save Record B
+==============================================================================
+VO chr  two-regions-rewrite?rewrite  r4
+  [before] log: Save two records button main. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  You are currently on a main, inside of web content.
+        0.33  Save two records, button, main
+        3.60  You are currently on a button. To click this button, press / Control-Option-Space.
+  [after] log: You are currently on a button. To click this button, press Control-Option-Space.. Error: Couldn't save Record B
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        0.57  Error, Couldn't save Record B
+        0.70  Error: Couldn't save Record B
+==============================================================================
+VO wk  spinner-insert?different  r0
+  [before] log: You are currently on a main, inside of web content.
+        prev  You are currently on a main, inside of web content.
+  [after] log: Loading builds
+        prev  You are currently on a main, inside of web content.
+        0.50  Loading builds
+==============================================================================
+VO wk  spinner-insert?different  r1
+  [before] log: You are currently on a main, inside of web content.
+        prev  You are currently on a main, inside of web content.
+  [after] log: Loading builds
+        prev  You are currently on a main, inside of web content.
+        0.43  Loading builds
+==============================================================================
+VO wk  spinner-insert?different  r2
+  [before] log: You are currently on a main, inside of web content.
+        prev  You are currently on a main, inside of web content.
+  [after] log: Loading builds
+        prev  You are currently on a main, inside of web content.
+        0.43  Loading builds
+==============================================================================
+VO wk  spinner-insert?different  r3
+  [before] log: You are currently on a main, inside of web content.
+        prev  You are currently on a main, inside of web content.
+  [after] log: Loading builds
+        prev  You are currently on a main, inside of web content.
+        0.40  Loading builds
+==============================================================================
+VO wk  spinner-insert?different  r4
+  [before] log: You are currently on a main, inside of web content.
+        prev  You are currently on a main, inside of web content.
+  [after] log: Loading builds
+        prev  You are currently on a main, inside of web content.
+        0.37  Loading builds
+==============================================================================
+VO wk  spinner-insert?insert  r0
+  [before] log: You are currently on a main, inside of web content.
+        prev  You are currently on a main, inside of web content.
+  [after] log: You are currently on a main, inside of web content.
+        prev  You are currently on a main, inside of web content.
+==============================================================================
+VO wk  spinner-insert?insert  r1
+  [before] log: You are currently on a main, inside of web content.
+        prev  You are currently on a main, inside of web content.
+  [after] log: You are currently on a main, inside of web content.
+        prev  You are currently on a main, inside of web content.
+==============================================================================
+VO wk  spinner-insert?insert  r2
+  [before] log: You are currently on a main, inside of web content.
+        prev  You are currently on a main, inside of web content.
+  [after] log: You are currently on a main, inside of web content.
+        prev  You are currently on a main, inside of web content.
+==============================================================================
+VO wk  spinner-insert?insert  r3
+  [before] log: You are currently on a main, inside of web content.
+        prev  You are currently on a main, inside of web content.
+  [after] log: You are currently on a main, inside of web content.
+        prev  You are currently on a main, inside of web content.
+==============================================================================
+VO wk  spinner-insert?insert  r4
+  [before] log: You are currently on a main, inside of web content.
+        prev  You are currently on a main, inside of web content.
+  [after] log: You are currently on a main, inside of web content.
+        prev  You are currently on a main, inside of web content.
+==============================================================================
+VO wk  status-words-between  r0
+  [before] log: Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  You are currently on a main, inside of web content.
+        0.37  Save, button, main
+        2.83  You are currently on a button. To click this button, press / Control-Option-Space.
+  [first] log: You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.23  3 results
+  [between] log: Save button. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  3 results
+        0.40  Filter, button
+        1.90  Save, button
+        4.00  You are currently on a button. To click this button, press / Control-Option-Space.
+  [again] log: 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.17  3 results
+==============================================================================
+VO wk  status-words-between  r1
+  [before] log: Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  You are currently on a main, inside of web content.
+        0.40  Save, button, main
+        2.80  You are currently on a button. To click this button, press / Control-Option-Space.
+  [first] log: You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.20  3 results
+  [between] log: Save button. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  3 results
+        0.43  Filter, button
+        1.97  Save, button
+        4.07  You are currently on a button. To click this button, press / Control-Option-Space.
+  [again] log: 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.20  3 results
+==============================================================================
+VO wk  status-words-between  r2
+  [before] log: Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  You are currently on a main, inside of web content.
+        0.50  Save, button, main
+        2.90  You are currently on a button. To click this button, press / Control-Option-Space.
+  [first] log: You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.13  3 results
+  [between] log: Save button. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  3 results
+        0.40  Filter, button
+        1.90  Save, button
+        3.90  You are currently on a button. To click this button, press / Control-Option-Space.
+  [again] log: 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.17  3 results
+==============================================================================
+VO wk  status-words-between  r3
+  [before] log: Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  You are currently on a main, inside of web content.
+        0.50  Save, button, main
+        2.90  You are currently on a button. To click this button, press / Control-Option-Space.
+  [first] log: You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.20  3 results
+  [between] log: Save button. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  3 results
+        0.53  Filter, button
+        2.03  Save, button
+        4.30  You are currently on a button. To click this button, press / Control-Option-Space.
+  [again] log: 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.23  3 results
+==============================================================================
+VO wk  status-words-between  r4
+  [before] log: Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  You are currently on a main, inside of web content.
+        0.27  Save, button, main
+        2.80  You are currently on a button. To click this button, press / Control-Option-Space.
+  [first] log: You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.20  3 results
+  [between] log: Save button. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  3 results
+        0.27  Filter, button
+        1.83  Save, button
+        3.87  You are currently on a button. To click this button, press / Control-Option-Space.
+  [again] log: 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.10  3 results
+==============================================================================
+VO wk  status-words-between?different  r0
+  [before] log: Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  You are currently on a main, inside of web content.
+        0.33  Save, button, main
+        2.80  You are currently on a button. To click this button, press / Control-Option-Space.
+  [first] log: You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.17  3 results
+  [between] log: Save button. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  3 results
+        0.40  Filter, button
+        1.80  Save, button
+        3.87  You are currently on a button. To click this button, press / Control-Option-Space.
+  [again] log: 4 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.10  4 results
+==============================================================================
+VO wk  status-words-between?different  r1
+  [before] log: Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  You are currently on a main, inside of web content.
+        0.30  Save, button, main
+        2.77  You are currently on a button. To click this button, press / Control-Option-Space.
+  [first] log: You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.20  3 results
+  [between] log: Save button. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  3 results
+        0.30  Filter, button
+        1.87  Save, button
+        3.90  You are currently on a button. To click this button, press / Control-Option-Space.
+  [again] log: 4 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.17  4 results
+==============================================================================
+VO wk  status-words-between?different  r2
+  [before] log: Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  You are currently on a main, inside of web content.
+        0.33  Save, button, main
+        2.87  You are currently on a button. To click this button, press / Control-Option-Space.
+  [first] log: You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.20  3 results
+  [between] log: Save button. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  3 results
+        0.37  Filter, button
+        1.90  Save, button
+        3.93  You are currently on a button. To click this button, press / Control-Option-Space.
+  [again] log: 4 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.20  4 results
+==============================================================================
+VO wk  status-words-between?different  r3
+  [before] log: Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  You are currently on a main, inside of web content.
+        0.40  Save, button, main
+        2.87  You are currently on a button. To click this button, press / Control-Option-Space.
+  [first] log: You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.20  3 results
+  [between] log: Save button. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  3 results
+        0.60  Filter, button
+        1.93  Save, button
+        3.93  You are currently on a button. To click this button, press / Control-Option-Space.
+  [again] log: 4 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.20  4 results
+==============================================================================
+VO wk  status-words-between?different  r4
+  [before] log: Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  You are currently on a main, inside of web content.
+        0.40  Save, button, main
+        2.80  You are currently on a button. To click this button, press / Control-Option-Space.
+  [first] log: You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.20  3 results
+  [between] log: Save button. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  3 results
+        0.30  Filter, button
+        1.83  Save, button
+        3.87  You are currently on a button. To click this button, press / Control-Option-Space.
+  [again] log: 4 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.20  4 results
+==============================================================================
+VO wk  status-words-between?w1  r0
+  [before] log: Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  You are currently on a main, inside of web content.
+        0.43  Save, button, main
+        2.97  You are currently on a button. To click this button, press / Control-Option-Space.
+  [first] log: You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.30  3 results
+  [between] log: Save button. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  3 results
+        0.60  Filter, button
+        2.00  Save, button
+        4.10  You are currently on a button. To click this button, press / Control-Option-Space.
+  [again] log: 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        0.53  3 results
+==============================================================================
+VO wk  status-words-between?w1  r1
+  [before] log: Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  You are currently on a main, inside of web content.
+        0.40  Save, button, main
+        2.90  You are currently on a button. To click this button, press / Control-Option-Space.
+  [first] log: You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.23  3 results
+  [between] log: Save button. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  3 results
+        0.33  Filter, button
+        1.87  Save, button
+        3.93  You are currently on a button. To click this button, press / Control-Option-Space.
+  [again] log: 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        0.47  3 results
+==============================================================================
+VO wk  status-words-between?w1  r2
+  [before] log: Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  You are currently on a main, inside of web content.
+        0.50  Save, button, main
+        3.00  You are currently on a button. To click this button, press / Control-Option-Space.
+  [first] log: You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.27  3 results
+  [between] log: Save button. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  3 results
+        0.60  Filter, button
+        2.00  Save, button
+        4.10  You are currently on a button. To click this button, press / Control-Option-Space.
+  [again] log: 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        0.47  3 results
+==============================================================================
+VO wk  status-words-between?w1  r3
+  [before] log: Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  You are currently on a main, inside of web content.
+        0.33  Save, button, main
+        2.90  You are currently on a button. To click this button, press / Control-Option-Space.
+  [first] log: You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.17  3 results
+  [between] log: Save button. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  3 results
+        0.27  Filter, button
+        1.83  Save, button
+        3.83  You are currently on a button. To click this button, press / Control-Option-Space.
+  [again] log: 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        0.33  3 results
+==============================================================================
+VO wk  status-words-between?w1  r4
+  [before] log: Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  You are currently on a main, inside of web content.
+        0.30  Save, button, main
+        2.80  You are currently on a button. To click this button, press / Control-Option-Space.
+  [first] log: You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.20  3 results
+  [between] log: Save button. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  3 results
+        0.30  Filter, button
+        1.77  Save, button
+        3.87  You are currently on a button. To click this button, press / Control-Option-Space.
+  [again] log: 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        0.40  3 results
+==============================================================================
+VO wk  status-words-between?w2  r0
+  [before] log: Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  You are currently on a main, inside of web content.
+        0.37  Save, button, main
+        2.93  You are currently on a button. To click this button, press / Control-Option-Space.
+  [first] log: You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.23  3 results
+  [between] log: Save button. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  3 results
+        0.43  Filter, button
+        1.90  Save, button
+        4.00  You are currently on a button. To click this button, press / Control-Option-Space.
+  [again] log: 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.23  3 results
+==============================================================================
+VO wk  status-words-between?w2  r1
+  [before] log: Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  You are currently on a main, inside of web content.
+        0.37  Save, button, main
+        2.83  You are currently on a button. To click this button, press / Control-Option-Space.
+  [first] log: You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.20  3 results
+  [between] log: Save button. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  3 results
+        0.33  Filter, button
+        1.80  Save, button
+        3.87  You are currently on a button. To click this button, press / Control-Option-Space.
+  [again] log: 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.13  3 results
+==============================================================================
+VO wk  status-words-between?w2  r2
+  [before] log: Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  You are currently on a main, inside of web content.
+        0.40  Save, button, main
+        2.93  You are currently on a button. To click this button, press / Control-Option-Space.
+  [first] log: You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.20  3 results
+  [between] log: Save button. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  3 results
+        0.43  Filter, button
+        1.93  Save, button
+        3.90  You are currently on a button. To click this button, press / Control-Option-Space.
+  [again] log: 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.20  3 results
+==============================================================================
+VO wk  status-words-between?w2  r3
+  [before] log: Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  You are currently on a main, inside of web content.
+        0.30  Save, button, main
+        2.80  You are currently on a button. To click this button, press / Control-Option-Space.
+  [first] log: You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.13  3 results
+  [between] log: Save button. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  3 results
+        0.40  Filter, button
+        1.90  Save, button
+        3.97  You are currently on a button. To click this button, press / Control-Option-Space.
+  [again] log: 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.10  3 results
+==============================================================================
+VO wk  status-words-between?w2  r4
+  [before] log: Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  You are currently on a main, inside of web content.
+        0.27  Save, button, main
+        2.70  You are currently on a button. To click this button, press / Control-Option-Space.
+  [first] log: You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.20  3 results
+  [between] log: Save button. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  3 results
+        0.27  Filter, button
+        1.73  Save, button
+        3.83  You are currently on a button. To click this button, press / Control-Option-Space.
+  [again] log: 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.17  3 results
+==============================================================================
+VO wk  status-words-between?w3  r0
+  [before] log: Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  You are currently on a main, inside of web content.
+        0.37  Save, button, main
+        2.90  You are currently on a button. To click this button, press / Control-Option-Space.
+  [first] log: You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.20  3 results
+  [between] log: Save button. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  3 results
+        0.50  Filter, button
+        1.90  Save, button
+        3.93  You are currently on a button. To click this button, press / Control-Option-Space.
+  [again] log: 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.10  3 results
+==============================================================================
+VO wk  status-words-between?w3  r1
+  [before] log: Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  You are currently on a main, inside of web content.
+        0.33  Save, button, main
+        2.77  You are currently on a button. To click this button, press / Control-Option-Space.
+  [first] log: You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.10  3 results
+  [between] log: Save button. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  3 results
+        0.27  Filter, button
+        1.83  Save, button
+        3.87  You are currently on a button. To click this button, press / Control-Option-Space.
+  [again] log: 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.17  3 results
+==============================================================================
+VO wk  status-words-between?w3  r2
+  [before] log: Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  You are currently on a main, inside of web content.
+        0.30  Save, button, main
+        2.83  You are currently on a button. To click this button, press / Control-Option-Space.
+  [first] log: You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.20  3 results
+  [between] log: Save button. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  3 results
+        0.33  Filter, button
+        1.83  Save, button
+        3.90  You are currently on a button. To click this button, press / Control-Option-Space.
+  [again] log: 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.20  3 results
+==============================================================================
+VO wk  status-words-between?w3  r3
+  [before] log: Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  You are currently on a main, inside of web content.
+        0.33  Save, button, main
+        2.80  You are currently on a button. To click this button, press / Control-Option-Space.
+  [first] log: You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.23  3 results
+  [between] log: Save button. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  3 results
+        0.60  Filter, button
+        1.93  Save, button
+        4.10  You are currently on a button. To click this button, press / Control-Option-Space.
+  [again] log: 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.13  3 results
+==============================================================================
+VO wk  status-words-between?w3  r4
+  [before] log: Save button main. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  You are currently on a main, inside of web content.
+        0.27  Save, button, main
+        2.70  You are currently on a button. To click this button, press / Control-Option-Space.
+  [first] log: You are currently on a button. To click this button, press Control-Option-Space.. 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.03  3 results
+  [between] log: Save button. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  3 results
+        0.30  Filter, button
+        1.90  Save, button
+        3.90  You are currently on a button. To click this button, press / Control-Option-Space.
+  [again] log: 3 results
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        1.13  3 results
+==============================================================================
+VO wk  two-regions-rewrite  r0
+  [before] log: Save two records button main. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  You are currently on a main, inside of web content.
+        0.37  Save two records, button, main
+        3.60  You are currently on a button. To click this button, press / Control-Option-Space.
+  [after] log: Error: Couldn't save Record B
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        0.47  Success: Record A saved
+        0.60  Error: Couldn't save Record B
+==============================================================================
+VO wk  two-regions-rewrite  r1
+  [before] log: Save two records button main. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  You are currently on a main, inside of web content.
+        0.40  Save two records, button, main
+        3.67  You are currently on a button. To click this button, press / Control-Option-Space.
+  [after] log: Success: Record A saved
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        0.37  XError Couldn't save Record B
+        0.70  Error: Couldn't save Record B
+        2.43  Success: Record A saved
+==============================================================================
+VO wk  two-regions-rewrite  r2
+  [before] log: Save two records button main. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  You are currently on a main, inside of web content.
+        0.40  Save two records, button, main
+        3.60  You are currently on a button. To click this button, press / Control-Option-Space.
+  [after] log: Success: Record A saved
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        0.53  XError Couldn't save Record B
+        0.70  Error: Couldn't save Record B
+        2.57  Success: Record A saved
+==============================================================================
+VO wk  two-regions-rewrite  r3
+  [before] log: Save two records button main. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  You are currently on a main, inside of web content.
+        0.40  Save two records, button, main
+        3.67  You are currently on a button. To click this button, press / Control-Option-Space.
+  [after] log: Success: Record A saved
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        0.43  XError Couldn't save Record B
+        0.70  Error: Couldn't save Record B
+        2.50  Success: Record A saved
+==============================================================================
+VO wk  two-regions-rewrite  r4
+  [before] log: Save two records button main. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  You are currently on a main, inside of web content.
+        0.30  Save two records, button, main
+        3.53  You are currently on a button. To click this button, press / Control-Option-Space.
+  [after] log: Error: Couldn't save Record B
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        0.40  XError Couldn't save Record B
+        0.60  Error: Couldn't save Record B
+==============================================================================
+VO wk  two-regions-rewrite?rewrite  r0
+  [before] log: Save two records button main. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  You are currently on a main, inside of web content.
+        0.33  Save two records, button, main
+        3.53  You are currently on a button. To click this button, press / Control-Option-Space.
+  [after] log: Error: Couldn't save Record B
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        0.40  Success: Record A saved
+        0.50  Error, Couldn't save Record B
+        0.60  Error: Couldn't save Record B
+==============================================================================
+VO wk  two-regions-rewrite?rewrite  r1
+  [before] log: Save two records button main. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  You are currently on a main, inside of web content.
+        0.33  Save two records, button, main
+        3.60  You are currently on a button. To click this button, press / Control-Option-Space.
+  [after] log: Error: Couldn't save Record B
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        0.53  Error: Couldn't save Record B
+==============================================================================
+VO wk  two-regions-rewrite?rewrite  r2
+  [before] log: Save two records button main. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  You are currently on a main, inside of web content.
+        0.40  Save two records, button, main
+        3.60  You are currently on a button. To click this button, press / Control-Option-Space.
+  [after] log: Error: Couldn't save Record B
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        0.40  XError Couldn't save Record B
+        0.60  Error: Couldn't save Record B
+==============================================================================
+VO wk  two-regions-rewrite?rewrite  r3
+  [before] log: Save two records button main. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  You are currently on a main, inside of web content.
+        0.33  Save two records, button, main
+        3.60  You are currently on a button. To click this button, press / Control-Option-Space.
+  [after] log: Error: Couldn't save Record B
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        0.47  XError Couldn't save Record B
+        0.70  Error: Couldn't save Record B
+==============================================================================
+VO wk  two-regions-rewrite?rewrite  r4
+  [before] log: Save two records button main. You are currently on a button. To click this button, press Control-Option-Space.
+        prev  You are currently on a main, inside of web content.
+        0.33  Save two records, button, main
+        3.53  You are currently on a button. To click this button, press / Control-Option-Space.
+  [after] log: You are currently on a button. To click this button, press Control-Option-Space.. Success: Record A saved
+        prev  You are currently on a button. To click this button, press / Control-Option-Space.
+        0.37  XError Couldn't save Record B
+        0.60  Error: Couldn't save Record B
+        2.40  Success: Record A saved
