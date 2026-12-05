@@ -1,6 +1,6 @@
 # 028 — Forced colours
 
-- **Status:** Built on its branch (2026-12-04), not yet landed: it awaits its change review and its visual review (Landing notes, "The build"). Was: ready to build: owner answers recorded, review approved with changes, all applied (2026-11-15). The review, [`../reviews/028-forced-colours-spec-2026-11-15.md`](../reviews/028-forced-colours-spec-2026-11-15.md), raised 16 findings (1 High, 7 Medium, 8 Low); each is answered under "Review". The owner answered Q1 to Q4 on 2026-11-15 (Landing notes). It builds after `023`, `026`, `027a` and `027b`, as the roadmap orders.
+- **Status:** Built on its branch (2026-12-04), reviewed, and answered (Landing notes, "Review response"); not yet landed: it awaits the reviewers' re-read and the checkpoint. Was: ready to build: owner answers recorded, review approved with changes, all applied (2026-11-15). The review, [`../reviews/028-forced-colours-spec-2026-11-15.md`](../reviews/028-forced-colours-spec-2026-11-15.md), raised 16 findings (1 High, 7 Medium, 8 Low); each is answered under "Review". The owner answered Q1 to Q4 on 2026-11-15 (Landing notes). It builds after `023`, `026`, `027a` and `027b`, as the roadmap orders.
 - **Date:** 2026-11-15
 - **Author:** the spec author for `028`, for the design lead
 - **Kind:** forced-colours rules in existing items' source (lane I), two literal-lint rules, two unit tests and one browser check per item. **Interface changes:** none. No prop, slot, export or default changes. Every added class sits under the `forced-colors:` variant, so no rule outside the mode changes (criterion 9). No token and no dependency is added. Each item whose source changes gets one changelog bullet (decision 18). Constitution §4.3 gains one clause at landing, and `AGENTS.md` one sentence, both given verbatim in decision 12 (the owner, Q1).
@@ -148,12 +148,12 @@ A **mark** is a small element drawn by its background: a dot, a thumb, a caret, 
 Two rules join the literal lint (`scripts/lint-literals.ts`), numbered after the last one at landing (L25 and L26 if none has been added):
 
 - **L25, a system colour outside the mode.** A class whose arbitrary value names a system colour (any keyword of CSS Color 4's list, case-insensitive, including the deprecated ones such as `WindowText`) fails unless its variants include `forced-colors`, and unless the keyword is one of decision 2's: `Highlight`, `HighlightText`, `CanvasText`, `ButtonText`, `GrayText`, `Canvas`. Today `bg-[Canvas]` passes anywhere (*the memo* §4.3). Only item files are linted, so the site's `SelectedItem` and swatches are untouched.
-- **L26, `forced-color-adjust-none`** fails in any item file. `027a`'s one use is removed by decision 10.
+- **L26, `forced-color-adjust-none`** fails in any item file, unless it sits under `forced-colors:` and a state variant (a data or aria attribute, `disabled` and the like): option A's inverted state fill needs it there. A breakpoint, a pseudo-element, hover or focus is not a state, so `forced-colors:md:`, `forced-colors:hover:` and `forced-colors:before:` forms fail. `027a`'s one use is removed by decision 10. (Amended at the build's checkpoint, ruling 1, and narrowed at the change review, finding 3.)
 - **Not linted:** a reserved transparent border (decision 6) and an icon's colour class (decision 11) are judged by the check, which sees what the class does. The specificity rule (decision 2) is held by test 8, which reads class strings as the lint does.
 - Both rules report like the others and are counted in the lint's totals. No allowance is added. Every class in this specification passes today's rules (EXECUTED, *the review*), `font-bold` included.
 - **The constitution, amended at landing (the owner, Q1, 2026-11-15).** §4.3 says a colour in a component comes from a token. L25 allows six keywords under the mode. The owner ruled that §4.3 gains one clause, noted in its Status line, that `AGENTS.md` mirrors it, and that L25 enforces it. The builder applies these three texts verbatim at landing, in the landing commit; the constitution is not edited before then.
   - **§4.3, as amended** (the second sentence is new): "3. **Tokens are the one source.** A colour or size in a component comes from a token, never a literal. Under forced colours, an item may name the system colours of `028` decision 2 (`Highlight`, `HighlightText`, `CanvasText`, `ButtonText`, `GrayText` and `Canvas`); they are the user's palette, not design colours."
-  - **Appended to the constitution's Status line:** " Amended 2026-11-15 (`028`, the owner's answer to Q1): §4.3, under forced colours an item may name six system colours, the user's palette, not design colours."
+  - **Appended to the constitution's Status line:** " Amended 2026-12-04, at `028`'s landing (the owner's answer to Q1, 2026-11-15): §4.3, under forced colours an item may name six system colours, the user's palette, not design colours."
   - **`AGENTS.md`'s rule, as amended:** "- **Tokens are the one source** of every colour and size. Under forced colours, an item may name `028`'s six system colours, which are the user's palette (constitution §4.3)."
 
 ### 13. The check: one test per item, from data
@@ -221,7 +221,7 @@ Two rules join the literal lint (`scripts/lint-literals.ts`), numbered after the
 - **One reason, one vocabulary.** Every forced-colours test that asserts what the mode paints skips WebKit through `notIn("webkit", …)` with `FORCED_WEBKIT_GAP`'s reason and its `gap: "no-user"` mark (decision 13a). Engine-level skips use `notIn`; project-level ones use `onlyProjects` (above), with the same reason and mark for WebKit. At `028`'s landing, these move onto `notIn`, and any ledger line or engine-list line they carried is retired:
   - `026` test 68 ("forced colours draw the edge, and the icons differ"), whose transparent border WebKit leaves unpainted (EXECUTED, *the review*);
   - `027` tests 24 and 40, and test 48's forced-colours half, whose "not emulated" lines have no form under `onlyIn`.
-- **What `030` reads.** Every WebKit skip, through `notIn` or `onlyProjects`, carries the `no-user` mark (decision 13a). `firefox-dark` and `webkit-dark` are not in `FORCED_PROJECTS`, so they are not required cells. `030` reads neither as a partial result or a fault, but as **"not applicable in this engine"**. Carbon reads a skipped test as "Partially tested" (`030`'s memo, line 79); Kuiper's status will not, because the reason says the engine has no such mode or repeats another project.
+- **What `030` reads.** Every WebKit skip of the draw test, and of the four moved tests, carries the `no-user` mark (decision 13a); `webkit-dark`'s compute skip is a repeat of `webkit-light`, read as not applicable (corrected at the change review, finding 8). `firefox-dark` and `webkit-dark` are not in `FORCED_PROJECTS`, so they are not required cells. `030` reads neither as a partial result or a fault, but as **"not applicable in this engine"**. Carbon reads a skipped test as "Partially tested" (`030`'s memo, line 79); Kuiper's status will not, because the reason says the engine has no such mode or repeats another project.
 - **Not seen by any engine:** a real Windows contrast theme, an edited palette, Edge. **The owner ruled no CI run for now (Q4, 2026-11-15):** before 1.0, a person runs this check by hand in Edge on Windows with the Aquatic and Desert contrast themes, and the result is recorded in `030`'s report as evidence.
 
 ### 16. Failing first, and proven where nothing fails
@@ -452,7 +452,7 @@ Built on the branch `worktree-agent-a1a45d9d3b5d1f797`, from `release/0.13.0` at
 
 - 156 `forced-colors:` classes in 35 files of 27 items: the 26 that `028` changes, and `pagination`'s three from `027b`. Every class is stacked on the variant of the class it overrides, in the same class string (decision 2).
 - `tests/status/interactive.ts` (decision 13a), `tests/e2e/forced/` (the cases, `EXCLUDED`, the spec and its pixel helpers), and `tests/unit/forced-items`, `forced-twins` (with `forced-twins-check.ts`), `forced-css`, and L25 and L26's tests in `literals.test.ts`.
-- `items.spec.ts` generates 54 draw tests, 25 compute tests and 27 "nothing changes outside the mode" tests. Each declares `item` and `check: "forced-colors"`.
+- `items.spec.ts` generates 54 draw tests, 25 compute tests and 25 "nothing changes outside the mode" tests, 104 in all, as the listing shows (corrected at the change review, finding 5: `field` and `label` have no case, and are photographed inside `input`'s and `checkbox`'s stages). Each declares `item` and `check: "forced-colors"`.
 
 **Seen failing first.** Each test was run against the tree before its code.
 
@@ -537,7 +537,7 @@ Built on the branch `worktree-agent-a1a45d9d3b5d1f797`, from `release/0.13.0` at
 - **The listing** (`playwright test --list --reporter=json`, `chromium-light`): 104 of 104 forced-colours tests declare `item` and `check: "forced-colors"` (criterion 13).
 - `bun scripts/site/release-check.ts --before-ci`: exit 0. It skipped the fault ledger, the matrix run, CI's LCP figures and the cost run, as `--before-ci` does.
 
-**The visual review's screenshots.** `context/reviews/2026-12-04-028-forced-colours-visual/`, `before/` (the items at `47435f0`) and `after/` (at `9f0ba2f`), 240 each. Each is named `<page>--<forced|normal>--<light|dark>--<1440|390>.jpg`. The 30 pages and states: the stages of `switch`, `radio-group`, `toggle`, `toggle-group`, `tabs`, `checkbox`, `input`, `textarea`, `native-select`, `input-group`, `button`, `accordion`, `sidebar`, `code-block`, `meter`, `progress`, `toast`, `pagination`, `input-otp` (its first input focused) and `tag` (one pressed); and the viewport with `dialog`, `alert-dialog`, `sheet`, `popover`, `dropdown-menu` and `tooltip` open, `sign-in` after an empty submit, `settings`' errors view, and `app-shell`'s and `marketing-bar`'s views (their sheets open at 390). Chromium, reduced motion, JPEG at quality 60. No visual bar is written yet (`context/visual-bar.md`); the reviewer reads them against the specification's decisions.
+**The visual review's screenshots.** `context/reviews/2026-12-04-028-forced-colours-visual/`. This first set, `before/` (the items at `47435f0`) and `after/` (at `9f0ba2f`), 240 each, was replaced in the review round by a fuller set of 368 each (Review response, polish 17). Each is named `<page>--<forced|normal>--<light|dark>--<1440|390>.jpg`. The 30 pages and states: the stages of `switch`, `radio-group`, `toggle`, `toggle-group`, `tabs`, `checkbox`, `input`, `textarea`, `native-select`, `input-group`, `button`, `accordion`, `sidebar`, `code-block`, `meter`, `progress`, `toast`, `pagination`, `input-otp` (its first input focused) and `tag` (one pressed); and the viewport with `dialog`, `alert-dialog`, `sheet`, `popover`, `dropdown-menu` and `tooltip` open, `sign-in` after an empty submit, `settings`' errors view, and `app-shell`'s and `marketing-bar`'s views (their sheets open at 390). Chromium, reduced motion, JPEG at quality 60. No visual bar is written yet (`context/visual-bar.md`); the reviewer reads them against the specification's decisions.
 
 **Left for the change review.**
 
@@ -552,6 +552,75 @@ Built on the branch `worktree-agent-a1a45d9d3b5d1f797`, from `release/0.13.0` at
 1. **The menus' tokens, `bg-popover text-popover-foreground`** (built, recommended): the option list matches every other menu, and the rule has no exception. It moves the option list's colours where the system draws it.
 2. Keep `002`'s system colours with one counted L25 allowance for the two files, as L24 counts its one style write. It keeps today's look, and needs decision 12 and §4.3's new clause to name the exception.
 3. Drop the classes, so the options inherit the select's own `bg-card text-foreground`.
+
+### Review response (2026-12-04)
+
+The change review ([`../reviews/028-forced-colours-pr-2026-12-04.md`](../reviews/028-forced-colours-pr-2026-12-04.md): 2 High, 1 Medium, 5 Low) and the visual review ([`../reviews/028-forced-colours-visual-2026-12-04.md`](../reviews/028-forced-colours-visual-2026-12-04.md): 1 blocker, 3 major, 7 minor, 6 polish) each said "does not land yet". The design lead ruled what this round fixes. Each fix has a check seen failing first on this branch before its code.
+
+**First, the merge.** `release/0.13.0` at `9eaf00d` merged into the branch with no conflict (`f89ee4a`). After the fixes, the ledger files were regenerated: `bun run build:registry`, `bun run cost --sizes-only` (9 items size-stale, every item within budget) and `thumbnails.ts --hash-only`.
+
+**Commits this round.** `f89ee4a` the merge; `a54dafd` the review's checks and L26; `3042cca` the item fixes; `bdd78db` the ledger files; and the last commit, this response, the corrections and the screenshots.
+
+**Seen failing first.** With the new checks (`a54dafd`) and the items before `3042cca`, the forced suite in `chromium-light`, `chromium-dark`, `firefox-light` and `webkit-light` gave 16 failed, 296 passed. Failed:
+
+- D3 for `input-group`, `sign-in` and `sign-up`: the invalid group control drew `2 2 2 2 px`.
+- D4 for `input-otp`: 579 to 1,085 of the real input's own pixels in each filled example.
+- A2 for `input-otp`: the root spans 340–788 px against its cells' 340–668.
+- G for `native-select`: the disabled caret was `CanvasText` in Chromium and Firefox, and muted in WebKit.
+
+The OTP's shape pair (C, `shape`) also failed, in a run of its own after its peer selector was corrected: the active cell read as its neighbour, `1px` on every side. L26's four new refusals failed in test 3 before the lint changed. After `3042cca`, the suite in the same four projects: 0 failed.
+
+**Change review.**
+
+1. **High 1, `input-group`'s doubled invalid edge.** Fixed: `forced-colors:aria-invalid:border-0` beside `border-0` in `input-group-input.svelte` and `input-group-textarea.svelte`. Caught by a new assertion, **D3**: a composed control whose composite resets its edge must draw no edge under the mode. It reads `[data-slot=input-group-control]` in the `input-group`, `search-field`, `sign-in` and `sign-up` cases. Test 8 still reads one class string at a time. D3 sees the reset in the browser, where the two files' classes meet.
+2. **High 2, `input-otp`'s painted digits.** Fixed here, not by a ledger line. bits-ui hides the input with an inline transparent colour, which the mode repaints. So under the mode the root sets `forced-colors:**:data-[slot=input-otp-input]:opacity-0!`, which must be `!important` to beat the inline `opacity: 1`. The cells show the value. Caught by a new assertion, **D4**: hiding an element the item hides by design (`unpainted`) changes no pixel of its box. E now reads an element at opacity 0 through its ancestors only, so the hidden input's own opacity does not count as faded.
+3. **Medium 3, L26.** Fixed: L26 now requires a state variant beside `forced-colors:`. The state test (`isStateVariant`, with `NOT_STATE` and `INTERACTION`) moved into the lint, and test 8 uses it too. Test 3 refuses `forced-colors:md:`, `forced-colors:hover:`, `forced-colors:before:` and `md:forced-colors:`. Decision 12's L26 bullet is amended to match. Building it found a fault in test 8's old interaction pattern: it read `data-active` as `active`, so the tabs' `data-active` twins had gone unread. They pass now that the pattern reads only whole interaction variants.
+4. **Low 4, the Status line's date.** Done as the design lead worded it. The constitution's entry now reads "Amended 2026-12-04, at `028`'s landing (the owner's answer to Q1, 2026-11-15): §4.3, …", after the other 2026-12-04 entry, so the line runs in date order. Decision 12's quoted text is changed to match. **This departs from the owner's verbatim text (Q1) by its date and its place alone**: the Status line records when the constitution changed, which is at the landing. §4.3's clause and `AGENTS.md`'s sentence are unchanged.
+5. **Low 5, the count.** Corrected in "What was built": 25 "nothing changes" tests, not 27, and 104 in all. `field` and `label` are photographed inside `input`'s and `checkbox`'s stages.
+6. **Low 6, the DOM outside the mode.** Recorded here. Outside the mode, the stylesheet changes only by `native-select`'s options (ruled). The DOM also changes by two wrapper spans around the carets (`accordion`, `native-select`) and the `group/checkbox` class, and these draw the same. An app selector such as `[data-slot=native-select-wrapper] > svg` no longer reaches the caret. This round adds one more change outside the mode: the OTP root's `max-w-fit`, which bounds its focus indicator to the cells inside a field. Unfocused, it draws the same.
+7. **Low 7, the lint's comment.** Reworded without class syntax. L26's own class name in the lint's code is joined from two strings, so Tailwind finds no class in it. The rest of `scripts/` still feeds the site's stylesheet. An `@source not "../../scripts"` in `src/routes/layout.css` would close that for good, but it is lane S, so it is left for the design lead.
+8. **Low 8, decision 15's sentence.** Narrowed: every WebKit skip of the draw test, and of the four moved tests, carries `no-user`. `webkit-dark`'s compute skip is a repeat of `webkit-light`.
+
+**Visual review.**
+
+- **Blocker 1, `input-otp`.** Closed by High 2's fix and D4. After: no digit outside the cells, light and dark, Chromium (`input-otp--forced--*`, `input-otp-invalid-active--*`).
+- **Major 2, `input-group`.** Closed by High 1's fix and D3.
+- **Major 3, the page set and Firefox.** Shot, before and after: `page-home`, `page-components`, `page-type` and `page-colour`, forced and normal, light and dark, 1440 and 390 (Button and Dialog were already in the set). Also `firefox-switch`, `-radio-group`, `-tabs`, `-meter` and `-dialog-open`, forced and normal, light and dark, at 1440.
+- **Major 4, focus on states.** Shot, at twice the device pixels and 1440, forced and normal, light and dark: `focus-toggle-pressed`, `focus-toggle-group-pressed`, `focus-tab-active-default`, `focus-tab-active-line`, `focus-tag-pressed`, `focus-switch-on`, `focus-checkbox-checked`, `focus-radio-checked`, and `focus-menu-item` (a keyboard-highlighted item). On the inverted states, the `CanvasText` ring sits 2 px off the fill with a `Canvas` gap.
+- **Minor 5, the disabled caret.** Fixed: `forced-colors:group-has-[select:disabled]/native-select:text-[GrayText]` on the caret's span. G checks it.
+- **Minor 6, the OTP's active cell.** Fixed: its `Highlight` edge is 2 px (`--focus-width`), so it differs from its neighbours in shape. In an invalid code every cell is 2 px, and the active one differs by `Highlight`. C's new `shape` pairs check it.
+- **Minor 7, resting ghost toggles and tabs draw no edge.** My view: leave it. Outside the mode they draw no edge either, and the selected one is clear. If the design lead wants Windows' look, it is a 1 px edge under the mode, as decision 7 gives the switch's track, in a later small change.
+- **Minor 8, the link button's tight box.** My view: a real fault in a changed item, one class (`forced-colors:border-[Canvas]` on the link variant, stacked on its border class, per decision 6). It was not in this round's list, so it is left for a small change.
+- **Minors 9 and 10** (pagination's Narrow "Next", toggle-group's strips at 390): older than `028`; the design lead queues them (`028a`).
+- **Minor 11, coverage gaps.** Shot now, before and after:
+  - `pagination-links` (the page list with its current page);
+  - `sidebar-outline-current-simulated`: no example draws the outline variant, so the current row takes that variant's classes in the page;
+  - `input-otp-invalid-active`;
+  - `app-shell-account-menu` and `dropdown-sub-menu`;
+  - `dropdown-disabled-item-simulated`: no example disables an item, so the second item takes `data-disabled` and `aria-disabled`;
+  - `toast-raised` and `sign-up-empty-submit`;
+  - `search-field-disabled`.
+
+  Not shot: `native-select`'s option list, which the system draws outside the page; Playwright's screenshot does not capture it.
+- **Polish 12, the meter's fill off-centre.** My view: worth a follow-up; zero the meter bar's own inset under the mode.
+- **Polish 13, the line tabs' edge.** My view: option A supersedes decision 6's `Highlight` bottom edge for the line variant. The inverted fill marks the active tab. Decision 6's tabs line should say so at the landing.
+- **Polish 14, the popover flush at 390.** My view: an older placement fault; a collision padding later.
+- **Polish 15, the OTP's ring past its last cell.** Fixed (the design lead's minors list): the root takes `max-w-fit`, so inside a field its ring ends at the last cell. A2 checks it.
+- **Polish 16, the site sheet's close button.** Site chrome (decision 21); for G7.
+- **Polish 17, capture artefacts.** Fixed in the capture:
+  - Stage shots hide the site's sticky bar and are not capped at 2,400 px.
+  - Triggers are looked for inside the stages, so `sheet-open` at 390 opens the item's sheet, not the site's.
+  - The whole folder was re-shot, `before/` (the items at `release/0.13.0`, `9eaf00d`) and `after/` (this branch), 368 each.
+
+**The gate after this round.** On the merged branch with this round's fixes, macOS (arm64), the site built once and served with `E2E_PREBUILT=1`:
+
+- `bun run check`: 0 errors, 0 warnings, 2,451 files.
+- `bun run lint` (Prettier): clean. The literal lint: 0 literals, L24's one allowance.
+- `bun run test:unit`: 2,179 pass, 0 fail, 75 files.
+- `bun scripts/site/release-check.ts --before-ci`: exit 0, skipping what `--before-ci` skips.
+- **The forced suites in all six projects** (`forced/items.spec.ts`, `forced-colors.spec.ts`, and the toast, progress, tag and pagination specs): 859 passed, 353 skipped, 0 failed. The listing holds 104 forced-colours tests in `chromium-light`.
+- **Chromium, every browser suite** (`--project='chromium-*'`): 3,970 passed, 126 skipped, 4 failed. The four are this machine's, as before: E6 at full height ("python: the cursor at the end", which fails on the release's items too) and E7 ("Expected to fail, but passed", `022f`'s ledger line), in both projects.
+- **Perf, alone:** 26 of 26 passed. The site's stylesheet is 27,263 B gzipped at this branch.
 
 ### The owner's answers (2026-11-15)
 
