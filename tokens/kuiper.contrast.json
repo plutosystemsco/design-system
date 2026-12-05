@@ -34,7 +34,10 @@
     ["caution-text", "card"],
     ["caution-text", "muted"],
     ["destructive", "destructive-tint"],
-    ["success", "success-tint"]
+    ["success", "success-tint"],
+    ["foreground", "sunken"],
+    ["muted-foreground", "sunken"],
+    ["primary", "sunken"]
   ],
   "nonText": [
     ["input", "background"],
@@ -57,7 +60,8 @@
     ["chart-4", "card"],
     ["chart-5", "background"],
     ["chart-5", "card"],
-    ["primary", "syntax-active-line"]
+    ["primary", "syntax-active-line"],
+    ["ring", "sunken"]
   ],
   "exceptions": [
     {
@@ -71,72 +75,430 @@
       "why": "yellow series are labelled directly (the design book §03; WCAG 1.4.11)"
     }
   ],
+  "restricted": [
+    {
+      "pair": ["destructive", "sunken"],
+      "kind": "text",
+      "floor": 4.5,
+      "why": "status text: set it on a surface-plain card inside the well",
+      "readings": {
+        "light": 4.17,
+        "dark": "by rule"
+      }
+    },
+    {
+      "pair": ["success", "sunken"],
+      "kind": "text",
+      "floor": 4.5,
+      "why": "status text: set it on a surface-plain card inside the well",
+      "readings": {
+        "light": 4.09,
+        "dark": "by rule"
+      }
+    },
+    {
+      "pair": ["caution-text", "sunken"],
+      "kind": "text",
+      "floor": 4.5,
+      "why": "status text: set it on a surface-plain card inside the well",
+      "readings": {
+        "light": 3.98,
+        "dark": "by rule"
+      }
+    },
+    {
+      "pair": ["input", "sunken"],
+      "kind": "nonText",
+      "floor": 3,
+      "why": "a control's edge: set controls on a surface-plain card inside the well",
+      "readings": {
+        "light": 2.8,
+        "dark": "by rule"
+      }
+    },
+    {
+      "pair": ["caution", "sunken"],
+      "kind": "nonText",
+      "floor": 3,
+      "why": "a status fill: set badges and status marks on a surface-plain card inside the well",
+      "readings": {
+        "light": 1.39,
+        "dark": "by rule"
+      }
+    },
+    {
+      "pair": ["destructive-fill", "sunken"],
+      "kind": "nonText",
+      "floor": 3,
+      "why": "a status fill: set badges and status marks on a surface-plain card inside the well",
+      "readings": {
+        "light": "by rule",
+        "dark": "by rule"
+      }
+    },
+    {
+      "pair": ["success-fill", "sunken"],
+      "kind": "nonText",
+      "floor": 3,
+      "why": "a status fill: set badges and status marks on a surface-plain card inside the well",
+      "readings": {
+        "light": "by rule",
+        "dark": "by rule"
+      }
+    },
+    {
+      "pair": ["chart-1", "sunken"],
+      "kind": "nonText",
+      "floor": 3,
+      "why": "a chart colour: set charts on a surface-plain card inside the well",
+      "readings": {
+        "light": "by rule",
+        "dark": "by rule"
+      }
+    },
+    {
+      "pair": ["chart-2", "sunken"],
+      "kind": "nonText",
+      "floor": 3,
+      "why": "a chart colour: set charts on a surface-plain card inside the well",
+      "readings": {
+        "light": "by rule",
+        "dark": "by rule"
+      }
+    },
+    {
+      "pair": ["chart-3", "sunken"],
+      "kind": "nonText",
+      "floor": 3,
+      "why": "a chart colour: set charts on a surface-plain card inside the well",
+      "readings": {
+        "light": 1.39,
+        "dark": "by rule"
+      }
+    },
+    {
+      "pair": ["chart-4", "sunken"],
+      "kind": "nonText",
+      "floor": 3,
+      "why": "a chart colour: set charts on a surface-plain card inside the well",
+      "readings": {
+        "light": "by rule",
+        "dark": "by rule"
+      }
+    },
+    {
+      "pair": ["chart-5", "sunken"],
+      "kind": "nonText",
+      "floor": 3,
+      "why": "a chart colour: set charts on a surface-plain card inside the well",
+      "readings": {
+        "light": "by rule",
+        "dark": "by rule"
+      }
+    }
+  ],
   "field": [
-    { "theme": "light", "field": "field-1" },
-    { "theme": "light", "field": "field-2" },
-    { "theme": "light", "field": "field-3" },
-    { "theme": "light", "field": "field-4" },
-    { "theme": "dark", "field": "field-1" },
-    { "theme": "dark", "field": "field-2" },
-    { "theme": "dark", "field": "field-3" },
-    { "theme": "dark", "field": "field-4" }
+    {
+      "theme": "light",
+      "field": "field-1"
+    },
+    {
+      "theme": "light",
+      "field": "field-2"
+    },
+    {
+      "theme": "light",
+      "field": "field-3"
+    },
+    {
+      "theme": "light",
+      "field": "field-4"
+    },
+    {
+      "theme": "dark",
+      "field": "field-1"
+    },
+    {
+      "theme": "dark",
+      "field": "field-2"
+    },
+    {
+      "theme": "dark",
+      "field": "field-3"
+    },
+    {
+      "theme": "dark",
+      "field": "field-4"
+    }
   ],
   "glass": [
-    { "theme": "light", "text": "foreground", "over": "background" },
-    { "theme": "light", "text": "foreground", "over": "field-1" },
-    { "theme": "light", "text": "foreground", "over": "field-2" },
-    { "theme": "light", "text": "foreground", "over": "field-3" },
-    { "theme": "light", "text": "foreground", "over": "field-4" },
-    { "theme": "light", "text": "foreground", "over": "foreground" },
-    { "theme": "light", "text": "muted-foreground", "over": "background" },
-    { "theme": "light", "text": "muted-foreground", "over": "field-1" },
-    { "theme": "light", "text": "muted-foreground", "over": "field-2" },
-    { "theme": "light", "text": "muted-foreground", "over": "field-3" },
-    { "theme": "light", "text": "muted-foreground", "over": "field-4" },
-    { "theme": "light", "text": "muted-foreground", "over": "foreground" },
-    { "theme": "light", "text": "primary", "over": "background" },
-    { "theme": "light", "text": "primary", "over": "field-1" },
-    { "theme": "light", "text": "primary", "over": "field-2" },
-    { "theme": "light", "text": "primary", "over": "field-3" },
-    { "theme": "light", "text": "primary", "over": "field-4" },
-    { "theme": "light", "text": "primary", "over": "foreground" },
-    { "theme": "dark", "text": "foreground", "over": "background" },
-    { "theme": "dark", "text": "foreground", "over": "field-1" },
-    { "theme": "dark", "text": "foreground", "over": "field-2" },
-    { "theme": "dark", "text": "foreground", "over": "field-3" },
-    { "theme": "dark", "text": "foreground", "over": "field-4" },
-    { "theme": "dark", "text": "muted-foreground", "over": "background" },
-    { "theme": "dark", "text": "muted-foreground", "over": "field-1" },
-    { "theme": "dark", "text": "muted-foreground", "over": "field-2" },
-    { "theme": "dark", "text": "muted-foreground", "over": "field-3" },
-    { "theme": "dark", "text": "muted-foreground", "over": "field-4" },
-    { "theme": "dark", "text": "primary", "over": "background" },
-    { "theme": "dark", "text": "primary", "over": "field-1" },
-    { "theme": "dark", "text": "primary", "over": "field-2" },
-    { "theme": "dark", "text": "primary", "over": "field-3" },
-    { "theme": "dark", "text": "primary", "over": "field-4" }
+    {
+      "theme": "light",
+      "text": "foreground",
+      "over": "background"
+    },
+    {
+      "theme": "light",
+      "text": "foreground",
+      "over": "field-1"
+    },
+    {
+      "theme": "light",
+      "text": "foreground",
+      "over": "field-2"
+    },
+    {
+      "theme": "light",
+      "text": "foreground",
+      "over": "field-3"
+    },
+    {
+      "theme": "light",
+      "text": "foreground",
+      "over": "field-4"
+    },
+    {
+      "theme": "light",
+      "text": "foreground",
+      "over": "foreground"
+    },
+    {
+      "theme": "light",
+      "text": "muted-foreground",
+      "over": "background"
+    },
+    {
+      "theme": "light",
+      "text": "muted-foreground",
+      "over": "field-1"
+    },
+    {
+      "theme": "light",
+      "text": "muted-foreground",
+      "over": "field-2"
+    },
+    {
+      "theme": "light",
+      "text": "muted-foreground",
+      "over": "field-3"
+    },
+    {
+      "theme": "light",
+      "text": "muted-foreground",
+      "over": "field-4"
+    },
+    {
+      "theme": "light",
+      "text": "muted-foreground",
+      "over": "foreground"
+    },
+    {
+      "theme": "light",
+      "text": "primary",
+      "over": "background"
+    },
+    {
+      "theme": "light",
+      "text": "primary",
+      "over": "field-1"
+    },
+    {
+      "theme": "light",
+      "text": "primary",
+      "over": "field-2"
+    },
+    {
+      "theme": "light",
+      "text": "primary",
+      "over": "field-3"
+    },
+    {
+      "theme": "light",
+      "text": "primary",
+      "over": "field-4"
+    },
+    {
+      "theme": "light",
+      "text": "primary",
+      "over": "foreground"
+    },
+    {
+      "theme": "dark",
+      "text": "foreground",
+      "over": "background"
+    },
+    {
+      "theme": "dark",
+      "text": "foreground",
+      "over": "field-1"
+    },
+    {
+      "theme": "dark",
+      "text": "foreground",
+      "over": "field-2"
+    },
+    {
+      "theme": "dark",
+      "text": "foreground",
+      "over": "field-3"
+    },
+    {
+      "theme": "dark",
+      "text": "foreground",
+      "over": "field-4"
+    },
+    {
+      "theme": "dark",
+      "text": "muted-foreground",
+      "over": "background"
+    },
+    {
+      "theme": "dark",
+      "text": "muted-foreground",
+      "over": "field-1"
+    },
+    {
+      "theme": "dark",
+      "text": "muted-foreground",
+      "over": "field-2"
+    },
+    {
+      "theme": "dark",
+      "text": "muted-foreground",
+      "over": "field-3"
+    },
+    {
+      "theme": "dark",
+      "text": "muted-foreground",
+      "over": "field-4"
+    },
+    {
+      "theme": "dark",
+      "text": "primary",
+      "over": "background"
+    },
+    {
+      "theme": "dark",
+      "text": "primary",
+      "over": "field-1"
+    },
+    {
+      "theme": "dark",
+      "text": "primary",
+      "over": "field-2"
+    },
+    {
+      "theme": "dark",
+      "text": "primary",
+      "over": "field-3"
+    },
+    {
+      "theme": "dark",
+      "text": "primary",
+      "over": "field-4"
+    }
   ],
   "glassOverGlass": [
-    { "theme": "light", "text": "foreground", "over": "background" },
-    { "theme": "light", "text": "foreground", "over": "field-1" },
-    { "theme": "light", "text": "foreground", "over": "field-2" },
-    { "theme": "light", "text": "foreground", "over": "field-3" },
-    { "theme": "light", "text": "foreground", "over": "field-4" },
-    { "theme": "light", "text": "primary", "over": "background" },
-    { "theme": "light", "text": "primary", "over": "field-1" },
-    { "theme": "light", "text": "primary", "over": "field-2" },
-    { "theme": "light", "text": "primary", "over": "field-3" },
-    { "theme": "light", "text": "primary", "over": "field-4" },
-    { "theme": "dark", "text": "foreground", "over": "background" },
-    { "theme": "dark", "text": "foreground", "over": "field-1" },
-    { "theme": "dark", "text": "foreground", "over": "field-2" },
-    { "theme": "dark", "text": "foreground", "over": "field-3" },
-    { "theme": "dark", "text": "foreground", "over": "field-4" },
-    { "theme": "dark", "text": "primary", "over": "background" },
-    { "theme": "dark", "text": "primary", "over": "field-1" },
-    { "theme": "dark", "text": "primary", "over": "field-2" },
-    { "theme": "dark", "text": "primary", "over": "field-3" },
-    { "theme": "dark", "text": "primary", "over": "field-4" }
+    {
+      "theme": "light",
+      "text": "foreground",
+      "over": "background"
+    },
+    {
+      "theme": "light",
+      "text": "foreground",
+      "over": "field-1"
+    },
+    {
+      "theme": "light",
+      "text": "foreground",
+      "over": "field-2"
+    },
+    {
+      "theme": "light",
+      "text": "foreground",
+      "over": "field-3"
+    },
+    {
+      "theme": "light",
+      "text": "foreground",
+      "over": "field-4"
+    },
+    {
+      "theme": "light",
+      "text": "primary",
+      "over": "background"
+    },
+    {
+      "theme": "light",
+      "text": "primary",
+      "over": "field-1"
+    },
+    {
+      "theme": "light",
+      "text": "primary",
+      "over": "field-2"
+    },
+    {
+      "theme": "light",
+      "text": "primary",
+      "over": "field-3"
+    },
+    {
+      "theme": "light",
+      "text": "primary",
+      "over": "field-4"
+    },
+    {
+      "theme": "dark",
+      "text": "foreground",
+      "over": "background"
+    },
+    {
+      "theme": "dark",
+      "text": "foreground",
+      "over": "field-1"
+    },
+    {
+      "theme": "dark",
+      "text": "foreground",
+      "over": "field-2"
+    },
+    {
+      "theme": "dark",
+      "text": "foreground",
+      "over": "field-3"
+    },
+    {
+      "theme": "dark",
+      "text": "foreground",
+      "over": "field-4"
+    },
+    {
+      "theme": "dark",
+      "text": "primary",
+      "over": "background"
+    },
+    {
+      "theme": "dark",
+      "text": "primary",
+      "over": "field-1"
+    },
+    {
+      "theme": "dark",
+      "text": "primary",
+      "over": "field-2"
+    },
+    {
+      "theme": "dark",
+      "text": "primary",
+      "over": "field-3"
+    },
+    {
+      "theme": "dark",
+      "text": "primary",
+      "over": "field-4"
+    }
   ],
   "scrim": [
     {

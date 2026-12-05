@@ -111,7 +111,8 @@ export type ContrastRow = {
   bg: string;
   ratio: number;
   minimum: number;
-  result: "pass" | "exception" | "fail";
+  /** "restricted" only on `restrictedRows`' rows (031a decision 1a). */
+  result: "pass" | "exception" | "fail" | "restricted";
 };
 
 /** Every pair of the token file's contrast list in one theme: text, then non-text. */
@@ -159,6 +160,44 @@ export function contrastTable(tokens: Tokens, theme: Theme): ContrastRow[] {
           ? "exception"
           : "fail";
     return { theme, n: i + 1, ...row, ratio, result };
+  });
+}
+
+/** 031a decision 1a: a restricted pair, measured in one context. */
+export type RestrictedRow = ContrastRow & {
+  pair: [string, string];
+  /** The ratio the pair would need: its kind's floor, or the row's own. */
+  floor: number;
+  /** The file's reading for this context: the measured ratio, or "by rule". */
+  reading: number | "by rule";
+  why: string;
+};
+
+/**
+ * 031a decision 1a: the contrast file's restricted block in one theme, each
+ * pair measured as `contrastTable` measures its rows. A restricted pair is
+ * never a row of that table: it is not allowed, in any context.
+ */
+export function restrictedRows(tokens: Tokens, theme: Theme): RestrictedRow[] {
+  return tokens.contrast.restricted.map((row, i) => {
+    const [fgName, bgName] = row.pair;
+    const bg = opaque(tokens, theme, bgName);
+    const fg = opaque(tokens, theme, fgName, bg);
+    return {
+      theme,
+      n: i + 1,
+      kind: row.kind === "text" ? ("text" as const) : ("non-text" as const),
+      label: `${fgName} on ${bgName}`,
+      fg,
+      bg,
+      ratio: contrastRatio(fg, bg),
+      minimum: row.floor,
+      result: "restricted" as const,
+      pair: row.pair,
+      floor: row.floor,
+      reading: row.readings[theme],
+      why: row.why,
+    };
   });
 }
 
@@ -377,6 +416,89 @@ export function deltaE(a: string, b: string): number {
   const [l1, a1, b1] = oklab(a);
   const [l2, a2, b2] = oklab(b);
   return Math.hypot(l1 - l2, a1 - a2, b1 - b2) * 100;
+}
+
+/** A colour in CIELAB: L*, a*, b*. */
+export type Lab = readonly [number, number, number];
+
+/**
+ * An opaque sRGB colour in CIELAB under D65 (031a, Terms): linear sRGB to
+ * XYZ by IEC 61966-2-1's matrix, then CIE 15's formula with the exact
+ * constants, ε = 216/24389 and κ = 24389/27.
+ */
+export function lab(hex: string): Lab {
+  const { r, g, b } = parseHex(hex);
+  const [lr, lg, lb] = [linear(r), linear(g), linear(b)];
+  const x = 0.4124564 * lr + 0.3575761 * lg + 0.1804375 * lb;
+  const y = 0.2126729 * lr + 0.7151522 * lg + 0.072175 * lb;
+  const z = 0.0193339 * lr + 0.119192 * lg + 0.9503041 * lb;
+  const [xn, yn, zn] = [0.95047, 1, 1.08883];
+  const epsilon = 216 / 24389;
+  const kappa = 24389 / 27;
+  const f = (t: number) =>
+    t > epsilon ? Math.cbrt(t) : (kappa * t + 16) / 116;
+  const [fx, fy, fz] = [f(x / xn), f(y / yn), f(z / zn)];
+  return [116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)];
+}
+
+const radians = (deg: number) => (deg * Math.PI) / 180;
+const degrees = (rad: number) => (rad * 180) / Math.PI;
+
+/**
+ * 031a decision 2: CIEDE2000, the colour difference ΔE00 of two colours, as
+ * hex or as CIELAB, with kL = kC = kH = 1. Written from Sharma, Wu and Dalal
+ * (2005), whose 34 test pairs `contrast.test.ts` reproduces to 4 places.
+ */
+export function deltaE2000(a: string | Lab, b: string | Lab): number {
+  const [l1, a1, b1] = typeof a === "string" ? lab(a) : a;
+  const [l2, a2, b2] = typeof b === "string" ? lab(b) : b;
+  const c1 = Math.hypot(a1, b1);
+  const c2 = Math.hypot(a2, b2);
+  const cMean7 = ((c1 + c2) / 2) ** 7;
+  const g = 0.5 * (1 - Math.sqrt(cMean7 / (cMean7 + 25 ** 7)));
+  const a1p = (1 + g) * a1;
+  const a2p = (1 + g) * a2;
+  const c1p = Math.hypot(a1p, b1);
+  const c2p = Math.hypot(a2p, b2);
+  const hue = (bb: number, ap: number) =>
+    bb === 0 && ap === 0 ? 0 : (degrees(Math.atan2(bb, ap)) + 360) % 360;
+  const h1p = hue(b1, a1p);
+  const h2p = hue(b2, a2p);
+
+  const dLp = l2 - l1;
+  const dCp = c2p - c1p;
+  let dhp = 0;
+  if (c1p * c2p !== 0) {
+    dhp = h2p - h1p;
+    if (dhp > 180) dhp -= 360;
+    else if (dhp < -180) dhp += 360;
+  }
+  const dHp = 2 * Math.sqrt(c1p * c2p) * Math.sin(radians(dhp / 2));
+
+  const lMean = (l1 + l2) / 2;
+  const cMeanP = (c1p + c2p) / 2;
+  let hMean = h1p + h2p;
+  if (c1p * c2p !== 0) {
+    if (Math.abs(h1p - h2p) <= 180) hMean = (h1p + h2p) / 2;
+    else if (h1p + h2p < 360) hMean = (h1p + h2p + 360) / 2;
+    else hMean = (h1p + h2p - 360) / 2;
+  }
+  const t =
+    1 -
+    0.17 * Math.cos(radians(hMean - 30)) +
+    0.24 * Math.cos(radians(2 * hMean)) +
+    0.32 * Math.cos(radians(3 * hMean + 6)) -
+    0.2 * Math.cos(radians(4 * hMean - 63));
+  const dTheta = 30 * Math.exp(-(((hMean - 275) / 25) ** 2));
+  const cMeanP7 = cMeanP ** 7;
+  const rc = 2 * Math.sqrt(cMeanP7 / (cMeanP7 + 25 ** 7));
+  const sl =
+    1 + (0.015 * (lMean - 50) ** 2) / Math.sqrt(20 + (lMean - 50) ** 2);
+  const sc = 1 + 0.045 * cMeanP;
+  const sh = 1 + 0.015 * cMeanP * t;
+  const rt = -Math.sin(radians(2 * dTheta)) * rc;
+  const [dl, dc, dh] = [dLp / sl, dCp / sc, dHp / sh];
+  return Math.sqrt(dl * dl + dc * dc + dh * dh + rt * dc * dh);
 }
 
 /** 014 decision 8: `t` of the way from `a` to `b`, in sRGB, each channel rounded. */

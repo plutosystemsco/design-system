@@ -456,6 +456,17 @@
         }
       }
     },
+    "sunken": {
+      "$type": "color",
+      "$value": "{primitive.ink-sunken}",
+      "$description": "The ground below the page, for a well or an inset region. Paint it with surface-sunken. On it, set text in foreground, muted-foreground or primary. Set status messages, controls, badges and charts on a surface-plain card inside the well.",
+      "$extensions": {
+        "co.plutosystems.kuiper": {
+          "cssVariable": "--sunken",
+          "since": "0.13.0"
+        }
+      }
+    },
     "mark-1": {
       "$type": "color",
       "$value": "{primitive.paper}",

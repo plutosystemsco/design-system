@@ -54,6 +54,14 @@
  * `readToken`'s probe, its `cssText` set to the token it reads and
  * `forced-color-adjust: none`, in `read-token`'s `read-token.ts`; its
  * colour is a token.
+ * 031a decisions 1a and 1b add L28. An item paints the public `sunken`
+ * ground only through `surface-sunken`: any other form of it (`bg-sunken`
+ * under any variant, a gradient stop, any other paint, the variable forms,
+ * `var(--sunken)` in a `.ts` string) fails outside the theme's own files.
+ * Inside an element that carries `surface-sunken`, a class that paints a
+ * role of the contrast file's `restricted` block fails, and so does the
+ * component of a restricted item: one whose own files, or whose registry
+ * dependencies' files, paint a restricted role.
  * The CSS-variable form `-(--token)` is always allowed: its value is a token.
  */
 import { existsSync, readFileSync } from "node:fs";
@@ -83,6 +91,20 @@ export type Rules = {
   textSteps: Set<string>;
   /** The tracking names, for L9. */
   tracking: Set<string>;
+  /** 031a decision 1a, L28: what may not sit in a well. */
+  sunken: SunkenRules;
+};
+
+/**
+ * 031a, L28: the roles the contrast file's `restricted` block names, in its
+ * order; the items whose own files, or whose registry dependencies' files,
+ * paint one of them; and each registry directory's items, so an import
+ * names the item it brings.
+ */
+export type SunkenRules = {
+  restrictedRoles: string[];
+  restrictedItems: string[];
+  dirs: Map<string, string[]>;
 };
 
 /** L11 and L13: the files, by name, in which one otherwise forbidden class is allowed. */
@@ -348,8 +370,222 @@ export function loadRules(root: string = process.cwd()): Rules {
     colours: new Set(Object.keys(tokens.themes.light)),
     textSteps: new Set(Object.keys(tokens.type.scale)),
     tracking: new Set(Object.keys(tokens.type.tracking)),
+    sunken: sunkenRules(
+      root,
+      tokens.contrast.restricted
+        .filter((r) => r.pair[1] === "sunken")
+        .map((r) => r.pair[0]),
+    ),
   };
 }
+
+/**
+ * 031a, L28: the utilities that paint with a colour, the prefix of a class
+ * that names one. A border's sides are borders too.
+ */
+const PAINTS =
+  "(?:bg|from|via|to|fill|stroke|border(?:-[xytrblse])?|text|ring|ring-offset|outline|shadow|inset-shadow|inset-ring|divide|decoration|accent|caret|placeholder)";
+const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+/** A class that paints with one of `roles`, in any form: bare, `-(--x)`, `-[var(--x)]`, with an alpha. */
+const paintsWith = (roles: string[]) => {
+  const names = roles.map(escape).join("|");
+  return new RegExp(
+    `^${PAINTS}-(?:(?:${names})|\\(--(?:color-)?(?:${names})\\)|\\[(?:color:)?var\\(--(?:color-)?(?:${names})\\)\\])(?:/\\S*)?$`,
+  );
+};
+/** L28: `sunken` as any paint. `surface-sunken` is not a paint class, so it passes. */
+const SUNKEN_PAINT = paintsWith(["sunken"]);
+/** L28: `var(--sunken)` in a quoted string of a `.ts` file. */
+const SUNKEN_STRING =
+  /(["'`])(?:(?!\1)[^\n])*?var\(\s*--(?:color-)?sunken\s*[,)](?:(?!\1)[^\n])*?\1/g;
+/** L28: the items whose files may paint `sunken` bare: the theme's own. */
+const SUNKEN_ITEMS = new Set(["kuiper-theme"]);
+/** L28: a restricted role through `var()`, as a chart's config writes it. */
+const varOf = (roles: string[]) =>
+  new RegExp(
+    `var\\(\\s*--(?:color-)?(?:${roles.map(escape).join("|")})\\s*[,)]`,
+  );
+
+/** True when a text holds a class or a `var()` that paints with a restricted role. */
+function paintsRestricted(text: string, roles: string[]): boolean {
+  if (!roles.length) return false;
+  const cls = paintsWith(roles);
+  for (const match of text.matchAll(WHOLE_TOKEN))
+    if (cls.test(splitClass(match[0].replace(/:$/, "")).utility)) return true;
+  return varOf(roles).test(text);
+}
+
+/**
+ * 031a, L28: the restricted items, from the registry. An item is restricted
+ * if its own files paint a restricted role, or if any item it depends on is
+ * restricted. The theme's own files never make an item restricted. An
+ * installed app has no registry: no item is restricted by name there, and
+ * the class rule still holds.
+ */
+function sunkenRules(root: string, restrictedRoles: string[]): SunkenRules {
+  const file = path.join(root, "registry.json");
+  const dirs = new Map<string, string[]>();
+  if (!existsSync(file)) return { restrictedRoles, restrictedItems: [], dirs };
+  const registry = JSON.parse(readFileSync(file, "utf8")) as {
+    items: {
+      name: string;
+      files?: { path: string }[];
+      registryDependencies?: string[];
+    }[];
+  };
+  const items = registry.items.filter(isListed);
+  const own = new Map<string, boolean>();
+  for (const item of items) {
+    for (const { path: f } of item.files ?? []) {
+      const dir = path.posix.dirname(f);
+      for (const key of [dir, f.replace(/\.(svelte\.ts|svelte|ts|js)$/, "")])
+        dirs.set(key, [...new Set([...(dirs.get(key) ?? []), item.name])]);
+    }
+    own.set(
+      item.name,
+      !SUNKEN_ITEMS.has(item.name) &&
+        (item.files ?? []).some(({ path: f }) =>
+          paintsRestricted(
+            readFileSync(path.join(root, f), "utf8"),
+            restrictedRoles,
+          ),
+        ),
+    );
+  }
+  const deps = new Map(
+    items.map((i) => [i.name, i.registryDependencies ?? []]),
+  );
+  const memo = new Map<string, boolean>();
+  const restricted = (name: string, seen = new Set<string>()): boolean => {
+    if (memo.has(name)) return memo.get(name)!;
+    if (SUNKEN_ITEMS.has(name) || seen.has(name)) return false;
+    seen.add(name);
+    const out =
+      own.get(name) === true ||
+      (deps.get(name) ?? []).some((d) => restricted(d, seen));
+    memo.set(name, out);
+    return out;
+  };
+  return {
+    restrictedRoles,
+    restrictedItems: items.map((i) => i.name).filter((n) => restricted(n)),
+    dirs,
+  };
+}
+
+/** The registry directory or file an import specifier names, from `file`. */
+function importTarget(specifier: string, file: string): string {
+  let p = specifier.replace(/^[#$]lib\//, "src/lib/");
+  if (p.startsWith(".")) p = path.posix.join(path.posix.dirname(file), p);
+  return p
+    .replace(/\/index(?:\.(?:js|ts))?$/, "")
+    .replace(/\.(svelte\.ts|svelte|ts|js)$/, "");
+}
+
+/** The names a file imports from each restricted item: a component's tag names. */
+function restrictedImports(
+  text: string,
+  file: string,
+  sunken: SunkenRules,
+): Map<string, string> {
+  const out = new Map<string, string>();
+  const restricted = new Set(sunken.restrictedItems);
+  const IMPORT = /import\s+([^;]*?)\s+from\s+["']([^"']+)["']/g;
+  for (const [, clause, specifier] of text.matchAll(IMPORT)) {
+    const item = (sunken.dirs.get(importTarget(specifier, file)) ?? []).find(
+      (name) => restricted.has(name),
+    );
+    if (!item) continue;
+    const names = [
+      ...(/\*\s+as\s+([\w$]+)/.exec(clause)?.slice(1) ?? []),
+      ...(/^\s*([\w$]+)\s*(?:,|$)/.exec(clause)?.slice(1) ?? []),
+      ...[...(/\{([^}]*)\}/.exec(clause)?.[1] ?? "").split(",")]
+        .map((s) =>
+          s
+            .trim()
+            .split(/\s+as\s+/)
+            .at(-1)!,
+        )
+        .filter((s) => /^[\w$]+$/.test(s) && s !== "type"),
+    ];
+    for (const name of names) out.set(name, item);
+  }
+  return out;
+}
+
+/** 031a, L28: each element carrying `surface-sunken`, from its opening tag to its closing tag. */
+function wells(text: string): { start: number; end: number }[] {
+  const out: { start: number; end: number }[] = [];
+  const OPEN = /<([A-Za-z][\w.:-]*)(?=[\s/>])[^>]*?\bsurface-sunken\b[^>]*>/g;
+  for (const match of text.matchAll(OPEN)) {
+    const tag = match[1];
+    const start = match.index ?? 0;
+    const after = start + match[0].length;
+    if (match[0].endsWith("/>")) {
+      out.push({ start, end: after });
+      continue;
+    }
+    const TAG = new RegExp(`<(/?)${escape(tag)}(?=[\\s/>])[^>]*?(/?)>`, "g");
+    TAG.lastIndex = after;
+    let depth = 1;
+    let end = text.length;
+    for (let m = TAG.exec(text); m; m = TAG.exec(text)) {
+      if (m[1]) depth--;
+      else if (!m[2]) depth++;
+      if (depth === 0) {
+        end = m.index;
+        break;
+      }
+    }
+    out.push({ start, end });
+  }
+  return out;
+}
+
+/**
+ * 031a decision 1a, L28: `sunken` painted outside `surface-sunken`, and a
+ * restricted class or a restricted item's component inside a well.
+ */
+function sunkenViolations(
+  text: string,
+  file: string,
+  rules: Rules,
+  items: readonly string[],
+  add: (rule: string, index: number, match: string) => void,
+): void {
+  const theme = items.length > 0 && items.every((i) => SUNKEN_ITEMS.has(i));
+  if (!theme) {
+    for (const match of text.matchAll(WHOLE_TOKEN))
+      if (SUNKEN_PAINT.test(splitClass(match[0].replace(/:$/, "")).utility))
+        add(SUNKEN_OUTSIDE, match.index ?? 0, match[0]);
+    if (/\.ts$/.test(file)) {
+      SUNKEN_STRING.lastIndex = 0;
+      for (const match of text.matchAll(SUNKEN_STRING))
+        add(SUNKEN_OUTSIDE, match.index ?? 0, match[0]);
+    }
+  }
+  const { restrictedRoles } = rules.sunken;
+  if (!restrictedRoles.length || !text.includes("surface-sunken")) return;
+  const cls = paintsWith(restrictedRoles);
+  const imported = restrictedImports(text, file, rules.sunken);
+  for (const { start, end } of wells(text)) {
+    const region = text.slice(start, end);
+    for (const match of region.matchAll(WHOLE_TOKEN))
+      if (cls.test(splitClass(match[0].replace(/:$/, "")).utility))
+        add(SUNKEN_INSIDE, start + (match.index ?? 0), match[0]);
+    for (const match of region.matchAll(/<([A-Z][\w$]*)((?:\.[\w$]+)*)/g)) {
+      const item = imported.get(match[1]);
+      if (item)
+        add(
+          SUNKEN_INSIDE,
+          start + (match.index ?? 0),
+          `<${match[1]}${match[2]}> (${item})`,
+        );
+    }
+  }
+}
+const SUNKEN_OUTSIDE = "L28 sunken outside surface-sunken";
+const SUNKEN_INSIDE = "L28 restricted in a well";
 
 /** The files registry items carry, from `registry.json`. */
 export function itemFiles(root: string = process.cwd()): string[] {
@@ -759,6 +995,9 @@ export function lintText(
     const rule = forcedRule(match[0]);
     if (rule) add(rule, match.index ?? 0, match[0]);
   }
+
+  // L28 (031a): sunken only through surface-sunken; nothing restricted in a well.
+  sunkenViolations(text, file, rules, items, add);
   return found;
 }
 

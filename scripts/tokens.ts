@@ -51,6 +51,22 @@ export type Family = {
 
 export type Exception = { theme: Theme; pair: [string, string]; why: string };
 
+/**
+ * 031a decision 1a: a restricted pair, a ground's contract. The pair is not
+ * allowed, in any context: no item and no site page renders it. `kind` is
+ * the contrast file's own spelling, `text` or `nonText`; `floor` is the
+ * ratio the pair would need. Each context's reading is the ratio where the
+ * pair fails its floor ("measured"), or `"by rule"` where it passes but is
+ * restricted anyway, since an item cannot change its colours by scheme.
+ */
+export type Restricted = {
+  pair: [string, string];
+  kind: "text" | "nonText";
+  floor: number;
+  why: string;
+  readings: Record<Theme, number | "by rule">;
+};
+
 /** An elevated surface's edge against a ground under the scrim (002 decision 7). */
 export type ScrimRow = {
   theme: Theme;
@@ -180,6 +196,8 @@ export type Tokens = {
     text: [string, string][];
     nonText: [string, string][];
     exceptions: Exception[];
+    /** 031a decision 1a: pairs no item or page may render, in any context. */
+    restricted: Restricted[];
     scrim: ScrimRow[];
     field: FieldRow[];
     glass: GlassRow[];
@@ -1336,6 +1354,7 @@ function checkContrast(raw: Json, semantic: Set<string>): Tokens["contrast"] {
     "text",
     "nonText",
     "exceptions",
+    "restricted",
     "scrim",
     "field",
     "glass",
@@ -1363,6 +1382,49 @@ function checkContrast(raw: Json, semantic: Set<string>): Tokens["contrast"] {
     theme(exception.theme, `${k}.theme`);
     pairs([exception.pair], `${k}.pair`);
     string(exception.why, `${k}.why`);
+  });
+  // 031a decision 1a: the restricted block, a ground's contract. Each row a
+  // pair of roles, its kind in the file's own spelling, a floor, a reason,
+  // and one reading per context: the measured ratio, or "by rule". A pair
+  // is restricted or allowed, never both. That a measured reading is the
+  // ratio, below its floor, is the contrast test's (031a test 4).
+  const allowed = new Set(
+    [...(raw.text as Json[]), ...(raw.nonText as Json[])].map((p) =>
+      JSON.stringify(p),
+    ),
+  );
+  array(raw.restricted, "restricted").forEach((value, i) => {
+    const k = `restricted[${i}]`;
+    const row = object(value, k);
+    pairs([row.pair], `${k}.pair`);
+    if (allowed.has(JSON.stringify(row.pair)))
+      throw new TokenError(
+        key(`${k}.pair`),
+        "is allowed in text or nonText; a pair is restricted or allowed, never both",
+      );
+    if (row.kind !== "text" && row.kind !== "nonText")
+      throw new TokenError(key(`${k}.kind`), 'must be "text" or "nonText"');
+    if (typeof row.floor !== "number" || !(row.floor > 0))
+      throw new TokenError(key(`${k}.floor`), "must be a number above 0");
+    string(row.why, `${k}.why`);
+    const readings = object(row.readings, `${k}.readings`);
+    const contexts = Object.keys(readings).sort();
+    if (contexts.join() !== [...THEMES].sort().join())
+      throw new TokenError(
+        key(`${k}.readings`),
+        `must give exactly one reading per context (${THEMES.join(", ")})`,
+      );
+    for (const context of contexts) {
+      const reading = readings[context];
+      if (
+        reading !== "by rule" &&
+        !(typeof reading === "number" && reading > 0)
+      )
+        throw new TokenError(
+          key(`${k}.readings.${context}`),
+          'must be the measured ratio or "by rule"',
+        );
+    }
   });
   // 029: the tints and forbidden rows retired with alert's translucent
   // tints; a file that still holds them is out of date.
