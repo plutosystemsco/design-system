@@ -487,7 +487,7 @@ Built by a lane-E builder in its own worktree on `1a061c6` (`release/0.13.0`), o
 - **b. Every kept attempt has a `captions.json`**, in the `video-voiceover-…` artifact with its frames, and a `[sr:captions]` line in the job's log. A `notRead` is one of the reasons above; "no helper" or "Vision revision 3 missing" in any shard is a finding.
 - **c. The deadline.** Every shard's test step ends inside 40 minutes, set beside the previous push run's. The `[sr:captions]` lines give each shard's reading against its 120 s; a typical attempt above 10 s, or a step above 37 minutes, sends the bounds back to the design lead before landing 2 (decision 9).
 - **d. The marks.** The summary holds "VoiceOver's capture faults (n)". If they fail as in the memo's runs, P2 in both pairs, P3 VO wk, the composer in both pairs and S8 VO wk are marked capture, each with its caption and frame; the skip links, S3, S8 VO chr, the spinner and page-states are not. Each failed VoiceOver attempt not read is listed with its reason.
-- **e. No verdict changes.** Failed and flaky counts per pair beside the previous push run's, inside `022as`'s band of two.
+- **e. No verdict changes.** Failed and flaky counts per pair beside the previous push run's, inside `022as`'s band of two. _Added after the change review (Low 6):_ the one change a real run sees that no local run can show is the focus-name read. Under VoiceOver with a recording, which on a push run is every attempt, each window now starts after one `page.evaluate`: a few milliseconds, bounded at 2 s, before the logs are cleared. INFERRED negligible; this comparison is its evidence, and is read with it in mind.
 - **f. The record.** The Landing notes take, per shard: kept attempts read, captions, reading time, the budget's use, the step's minutes; the median OCR time a caption on the runner; `ocr.json`. A reviewer who wrote neither this nor the build reads 20 frames against their `text`.
 
 **What the next probe run must show** (criterion 1.12), dispatched by an agent after this landing is reviewed and pushed: `gh workflow run matrix.yml --ref release/0.13.0 -f probe=022be`, then `gh run download <id> -p 'video-voiceover-*'`.
@@ -496,3 +496,44 @@ Built by a lane-E builder in its own worktree on `1a061c6` (`release/0.13.0`), o
 - Each read that gave text is set beside the frame at its `atMs`, read with `readOcr`, and compared by `holds()`.
 - **The answer**, by decision 1: **exposed** (in each pair, at least two reads give text, and every read that gives text holds its frame's caption); **not exposed** (no read gives panel text: errors, timeouts, no VoiceOver window, or empty values); or **unanswered** (anything else, a refusal by permission included). The answer and the branch go here before landing 2: exposed means a dated amendment and a re-review; not exposed or unanswered means landing 2 is built as written, on OCR, and removes `panelText()`.
 - Its recall: of the phrases the log holds in passing probe windows that the opening caption does not hold, the share a caption in the window holds.
+- _Added after the change review (Low 7):_ killing `osascript` at 5 s does not stop System Events' walk of VoiceOver's `entire contents`, so a slow walk could overlap the next probe attempt. Probe runs judge nothing, but their clips are evidence. The probe memo sets each read's `atMs` beside the next attempt's first window, and reads any `{ error: "no answer within 5 s" }` as a possible overlap. If one is seen, the read walks only the panel window's static texts in the amendment.
+
+### The change review's fixes, 2026-12-05
+
+The change review ([`../reviews/022bf-voiceovers-captions-read-from-its-clips-pr-2026-12-05.md`](../reviews/022bf-voiceovers-captions-read-from-its-clips-pr-2026-12-05.md)) found landing 1 lands with fixes: 0 High, 1 Medium, 8 Low. The design lead's rulings, each applied:
+
+- **Medium 1, decision 8's conditions untested: fixed, tests only.** `sr-captions.test.ts` gains 20 cases for `resolves()`: two controls that resolve (P2's F1 and S8's B1), and one case for each condition, criterion 2.3's shapes, each differing from a control by one thing. Each asserts the reason `resolves()` gives, not only that it fails, so a check that another check backs up (the opening's text, which the earlier captions also hold) still fails a test when removed. **Seen failing under its mutation (EXECUTED):** each of 17 mutations, one condition removed from `captions-match.ts` at a time, run against `sr-captions.test.ts` and `report.test.ts` (51 tests unmutated, 0 failing):
+
+  | Condition removed | Fails |
+  |---|---|
+  | 3: the opening caption's text | 2 |
+  | 3: no opening caption | 1 |
+  | 3: the unread opening | 1 |
+  | 6: focus names null | 1 |
+  | 6: a focus name holds (T3's and S9's shapes) | 2 |
+  | 7: no DOM fact | 1 |
+  | 7: a failing DOM fact (the composer's Send message) | 1 |
+  | 5: an earlier caption holds (the carry-over) | 2 |
+  | 5: an earlier caption unread | 1 |
+  | 5: an earlier window's log phrase | 1 |
+  | 4: `sameAs` (the misread opening) | 2 |
+  | 1: the window's bounds | 1 |
+  | B1: `then` must resolve (only in the opening; not captioned) | 2 |
+  | B1: `first` captioned before `then` | 1 |
+  | B1: `first`'s words before `then`'s in one caption | 1 |
+  | B1: nothing from the opening to `first` holds `then` | 1 |
+  | B1: an unread caption before `first` (Low 2) | 1 |
+
+  The S9 and T3 cases use the focus names the reviewer read from the built pages (`["Delete project", "Delete pluto-sandbox?"]`, `["Remove Writing", "Filters"]`).
+- **Low 2, B1's last clause skipped unread captions: fixed.** An unread caption from the opening up to `first`'s caption now blocks ("then may be captioned before first (unread at … ms)"), as condition 5 blocks on an unread earlier caption (ruling 5). Its case failed first: it resolved at 0.60 s.
+- **Low 3, focus names leave out descriptions and markup-named groups: noted.** `focusNamesIn` reads the focused element's name and the names its ancestors take from `aria-label` or `aria-labelledby`. It does not read the focused element's `aria-describedby` text, a `fieldset`'s `legend`, a wrapping `<label>` of a group, or a `title`. VoiceOver can speak each as focus lands, so each could be captioned late and carried over. Each gap can only let a carry-over through, never block a real resolution, and no judged text has that shape today (the review, EXECUTED on the built pages). Until landing 2 decides whether to read them, they belong with decision 8's "What remains".
+- **Low 4, the slot's comment: fixed.** With `CAPTIONS_MS` the slot's sum is 80 s, so one further leftover fits (85 s), not six. The comment in `record.ts` and `022av R3`'s test now say so; a second further leftover reaches the slot's end only if every bound runs out at once.
+- **Low 5, `judged.json` had no freshness check: fixed.** A unit test reads every string literal, list of literals and same-file `const` passed to L1, F1, O1 or B1 in `tests/sr/*.sr.ts`, at the call's top level, and fails if `judged.json` lacks one (run-time values, such as S8's title, come only from the dry run). It passed on `1a061c6`'s tree, **failed on the merge of `31d1af4`** with exactly `error-summary.sr.ts: "Error summary"` (`019h`), and passed once `judged.json` was re-made from a dry run of the merged tree: 66 texts. The tolerance's holdings over the 810 captions are unchanged, and no judged text holds another by the tolerance alone.
+- **Low 6, the focus-name read's cost: noted** in criterion 1.11(e) above.
+- **Low 7, the panel read can outlive its bound: noted** in criterion 1.12 above.
+- **Low 8, one unreadable frame discarded the attempt: fixed.** The helper prints `<path>\t-\t` for a frame it cannot load or whose request fails, goes on, and exits 2 only when every frame fails. The reader gives that frame text null, which decision 8 treats as unread. Its two cases failed first (the real helper on macOS, and a fake helper's output anywhere).
+- **Low 9, the printed revision: noted** in `ocr.m`'s header: it prints the revision it set, which is the one run, since a request for an unsupported revision fails rather than run another. Decision 3's "the revision each request ran with" holds by construction.
+
+**The merge.** `release/0.13.0` at `31d1af4` merged with no conflict (`0ec2ddc`). `tests/fixtures/pluto-allowed.json`'s `pluto-sandbox` count rises to 19, for the S9 case's focus name.
+
+**The gate after the merge.** `bun run check`: 2471 files, 0 errors, 0 warnings. `bun run lint`: clean. `bun test ./tests/unit`: 2450 pass, 0 fail, 80 files (81.8 s); no file needed `--timeout 30000`. `bun scripts/site/release-check.ts --before-ci`: exit 0. The dry speech suite, `SR_RECORD` unset: 178 of 178 (89 a browser, Chromium and WebKit), no `captions.json` or `recording.json`. The pattern recording, WebKit: 89 of 89, 89 `captions.json`s, none `notRead`, 509 captions, 32.8 s of reading; every test's status and every `faults.json` byte-identical with the unrecorded run, 89 of 89; the replay through `report.ts` gives the same table and verdicts with and without `captions.json`. `bun run test:smoke` after `bun run build`: 151 pass, 7 fail, exactly `022bi`'s seven.
