@@ -177,9 +177,11 @@ test.describe("019: the error summary", () => {
     `);
   });
 
-  // 019f criterion 4: rendered from props, no live role and no description;
-  // each root a group named Error summary, and nothing else with a role.
-  test("1. the raw prerendered HTML: the 3 specimens hold 0 live roles and 0 descriptions; each root is a group named Error summary, with no other role", async ({
+  // 019f criterion 4: rendered from props, no live role; each root a group
+  // named Error summary, and nothing else with a role. 019h: each root is
+  // described by its title, and its message when it has one, from the
+  // server's HTML; nothing else in it carries a description.
+  test("1. the raw prerendered HTML: the 3 specimens hold 0 live roles; each root is a group named Error summary, described by its title and message, with no other role or description", async ({
     browser,
     request,
   }) => {
@@ -202,21 +204,42 @@ test.describe("019: the error summary", () => {
           label: s.getAttribute("aria-label"),
           live: shown.filter((e) => live.includes(e.getAttribute("role") ?? ""))
             .length,
-          described: shown.filter((e) => e.hasAttribute("aria-describedby"))
-            .length,
+          described: shown.filter(
+            (e) => e !== s && e.hasAttribute("aria-describedby"),
+          ).length,
+          // Each id the root names is held once, inside its own summary.
+          rootDescription: (s.getAttribute("aria-describedby") ?? "")
+            .split(/\s+/)
+            .filter(Boolean)
+            .map((id) => {
+              const held = s.ownerDocument.querySelectorAll(
+                `[id="${CSS.escape(id)}"]`,
+              );
+              return held.length === 1 && s.contains(held[0]!)
+                ? (held[0]!.textContent ?? "").replace(/\s+/g, " ").trim()
+                : `<${held.length} held ${id}>`;
+            })
+            .join(" "),
           otherRoles: shown.filter((e) => e !== s && e.hasAttribute("role"))
             .length,
         };
       }),
     );
-    const want = {
+    const want = (rootDescription: string) => ({
       role: "group",
       label: "Error summary",
       live: 0,
       described: 0,
+      rootDescription,
       otherRoles: 0,
-    };
-    expect(read).toEqual([want, want, want]);
+    });
+    expect(read).toEqual([
+      want(
+        "There is a problem That email address and password do not match an account. Check them and try again.",
+      ),
+      want("There is a problem"),
+      want("There is a problem The project was not created."),
+    ]);
     await close();
   });
 
@@ -860,6 +883,59 @@ test.describe("019f: an error summary every reader reads once", () => {
     );
     // 019f decision 2: the same ids on every attempt.
     expect(await aContent.getAttribute("aria-describedby")).toBe(first);
+  });
+});
+
+/**
+ * 019h: a summary at load, `announce={false}`, which the app focuses, is
+ * described at its root by its title, and its message when it has one, so
+ * VoiceOver says the title with the name (the 022ak probe run, §3.8: "Error
+ * summary There is a problem group", 6 of 6; NVDA's words unchanged). Once
+ * it announces, the alert carries the description and the root none.
+ */
+test.describe("019h: the summary at load is described by its title", () => {
+  test("1. on /view/sign-in/errors/: at load the root, not the content, is described by the title; in Chromium the engine's group says so; after a submit the alert is, and the root is not", async ({
+    page,
+    browserName,
+  }) => {
+    await openView(page, "/view/sign-in/errors/");
+    const root = page.locator('[data-slot="error-summary"]');
+    const content = root.locator(CONTENT);
+    const title = root.locator('[data-slot="error-summary-title"]');
+    const titleId = (await title.getAttribute("id")) ?? "the title's id";
+    await expect(root).toHaveAttribute("aria-describedby", titleId);
+    await expect(root).toHaveAccessibleDescription("There is a problem");
+    expect(await content.getAttribute("aria-describedby")).toBeNull();
+    // The engine's own tree, which a reader reads.
+    if (browserName === "chromium") {
+      const cdp = await page.context().newCDPSession(page);
+      const { nodes } = (await cdp.send("Accessibility.getFullAXTree")) as {
+        nodes: {
+          role?: { value: string };
+          name?: { value: string };
+          description?: { value: string };
+        }[];
+      };
+      await cdp.detach();
+      const groups = nodes.filter(
+        (n) => n.role?.value === "group" && n.name?.value === "Error summary",
+      );
+      expect(groups.map((n) => n.description?.value)).toEqual([
+        "There is a problem",
+      ]);
+    }
+    // The app focuses it, as the page's "Your part" says.
+    await root.focus();
+    await expect(root).toBeFocused();
+    await expect(root).toHaveAccessibleDescription("There is a problem");
+
+    // A failed submit makes it announce: the alert is described, the root
+    // no longer.
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await expect(root).toBeFocused();
+    await expect(content).toHaveAttribute("role", "alert");
+    await expect(content).toHaveAttribute("aria-describedby", titleId);
+    expect(await root.getAttribute("aria-describedby")).toBeNull();
   });
 });
 

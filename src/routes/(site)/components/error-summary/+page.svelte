@@ -96,8 +96,8 @@
         </li>
         <li>
           With <code>announce={"{false}"}</code>, a screen reader names the box
-          as focus lands on it; the title and the links follow as the person
-          reads on.
+          as focus lands on it, then says its title, and its message when it has
+          one; the links follow as the person reads on.
         </li>
         <li>
           Pass <code>label</code> in the page's language. Never pass an empty one:

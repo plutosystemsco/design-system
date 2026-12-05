@@ -112,7 +112,8 @@
   const uid = $props.id();
   const titleId = `${uid}-title`;
   const messageId = `${uid}-message`;
-  // The alert's description: its title, then its message when there is one.
+  // The description: its title, then its message when there is one. The
+  // alert's, or, while the summary does not announce, the root's.
   const describedBy = $derived(message ? `${titleId} ${messageId}` : titleId);
 
   // A fragment moves the scroll position but may not focus an input, so the
@@ -151,7 +152,8 @@
   again. The root is a group named by `label`, so a screen reader names the
   box as focus lands on it. The alert is described by its title and its
   message, so a reader that reads the description speaks each once, then the
-  links. A long word in the title, the message or a link breaks where it
+  links. With announce={false} there is no alert, and the root carries that
+  description instead, so the title is said with the name as focus lands. A long word in the title, the message or a link breaks where it
   would not fit, so the summary never widens the page.
 -->
 {#if errors.length > 0 || message}
@@ -161,6 +163,7 @@
     data-slot="error-summary"
     role="group"
     aria-label={label}
+    aria-describedby={announce ? undefined : describedBy}
     tabindex={-1}
     class={cn(className)}
     {...restProps}
