@@ -1,6 +1,6 @@
 # 022be — The status re-probe with words between
 
-- **Status:** built 2026-12-05; held by its change review, fixed the same day; waits for its re-check. Lane E.
+- **Status:** landed 2026-12-05, after its change review's re-check (lands). Lane E.
 - **Date:** 2026-12-05
 - **Author:** a lane-E builder
 - **Kind:** small change (`context/README.md`: no interface change, no new token or dependency). It adds a third probe set to `022ag`'s job, as `022ak` added the second: three bare-HTML pages in a dated evidence folder, their nine cases, one probe file, and one more choice on `matrix.yml`'s `probe` input. No item, block or site page changes. No research memo of its own and no spec review. Its check is seen failing first, and the built change is reviewed by someone who did not write it (constitution §5).
@@ -120,3 +120,5 @@ It is titled `matrix (probe 022be)`, in its own concurrency group. It runs `buil
 - **Spinner:** `?different` reads "Loading builds" in every pair (the calibration, as in `022ak`). `?insert`: if a pair is silent, the item's own path (a spinner that appears with its label) is not spoken there, a finding for a lane-I specification of the spinner, not for this suite's test, which writes into a region already present (`022bc`).
 
 **The scorecard:** no row moves (a harness change).
+
+**Landed** 2026-12-05. The re-check's two Lows, applied by the design lead: R1, W2's character is written in the code as the escape `\u00a0` (a backslash, `u00a0`); a raw U+00A0 between backticks in these notes renders as a plain space. R2, **a pair is calibrated only when W0 missed the repeat in every one of its runs and `?different` read its count in every one of its runs; a split W0 is not calibrated**, and no candidate or `022af` evidence comes from that pair.
