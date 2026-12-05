@@ -2,6 +2,7 @@ import { execSync } from "node:child_process";
 import adapter from "@sveltejs/adapter-static";
 import { sveltekit } from "@sveltejs/kit/vite";
 import tailwindcss from "@tailwindcss/vite";
+import { Features } from "lightningcss";
 import { defineConfig } from "vite";
 import { registryWatch } from "./scripts/registry-watch.ts";
 import { redirects } from "./scripts/site/redirects-plugin.ts";
@@ -48,6 +49,10 @@ const builtAt = git("log -1 --format=%cI");
 if (builtAt) process.env.VITE_BUILT_AT = builtAt;
 
 export default defineConfig({
+  // 029 decision 8: keep light-dark() as written. Lowered, a pair inside a
+  // custom property is fixed where it is declared, and data-scheme does
+  // nothing. Browsers without light-dark() take the theme's own fallback.
+  css: { lightningcss: { exclude: Features.LightDark } },
   plugins: [
     registryWatch(),
     // 020 decision 10: the host's _redirects, answered in dev and preview.

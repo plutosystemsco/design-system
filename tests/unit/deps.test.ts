@@ -338,3 +338,22 @@ describe("022: the screen-reader suite's packages", () => {
     },
   );
 });
+
+// 029 decision 8: Lightning CSS, named so vite.config.ts can exclude its
+// light-dark() lowering. The version Vite 8.3.5 already resolves; dev-only,
+// exact. It ships in no item.
+const PACKAGES_029: [name: string, version: string, specifier: string][] = [
+  ["lightningcss", "1.33.0", "1.33.0"],
+];
+PACKAGES.push(...PACKAGES_029);
+
+describe("029: the site's CSS minifier, named", () => {
+  test.each(PACKAGES_029)(
+    "%s: bun.lock resolves %s; package.json says %s, exact, in devDependencies",
+    (name, version, spec) => {
+      expect(pkg.devDependencies[name]).toBe(spec);
+      expect(lock.workspaces[""].devDependencies[name]).toBe(spec);
+      expect(lock.packages[name][0]).toBe(`${name}@${version}`);
+    },
+  );
+});
