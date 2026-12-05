@@ -47,7 +47,50 @@ export const RULE_IDS: RuleId[] = [
   "B1",
 ];
 
-export type Fault = { rule: RuleId; message: string };
+/**
+ * A rule's fault. 022bf decision 6: the four presence rules (L1, F1, O1 and
+ * B1) say the text they looked for, as `text` (`022af` decision 6's field),
+ * on every fault they return, their X0s too; B1 also says `then`, the text
+ * that must come after. `Sr.judge()` adds `window`, the window the rule
+ * judged, and with it `without` and `dom`, when the array the rule was
+ * given is one `Sr` returned (`judgedOf`).
+ */
+export type Fault = {
+  rule: RuleId;
+  message: string;
+  text?: Spoken;
+  then?: Spoken;
+  window?: string;
+  without?: string[];
+  dom?: { fact: string; holds: boolean }[];
+};
+
+/**
+ * 022bf decision 6: the array a presence rule judged, kept on each of its
+ * faults as a property that is not enumerable, so it never goes into JSON
+ * and no comparison of faults sees it.
+ */
+const JUDGED = "judged";
+
+/** The window a presence rule judged, if the fault came from one. */
+export function judgedOf(f: Fault): readonly string[] | undefined {
+  return (f as { [JUDGED]?: readonly string[] })[JUDGED];
+}
+
+/** Mark a presence rule's faults with what it judged and looked for. */
+function presence(
+  faults: Fault[],
+  window: readonly string[],
+  text: Spoken,
+  then?: Spoken,
+): Fault[] {
+  for (const f of faults) {
+    f.text = text;
+    if (then !== undefined) f.then = then;
+    Object.defineProperty(f, JUDGED, { value: window, enumerable: false });
+  }
+  return faults;
+}
 
 /** The before window: captured for 2 s after the page is ready, before the action. */
 export const BEFORE_MS = 2000;
@@ -154,10 +197,15 @@ const fault = (rule: RuleId, message: string): Fault[] => [{ rule, message }];
 
 /** L1. The message, in any of its spoken forms, is spoken whole (after). */
 export function L1(after: string[], message: Spoken): Fault[] {
-  if (!nonEmpty(after)) return x0("L1: the after window is empty");
+  if (!nonEmpty(after))
+    return presence(x0("L1: the after window is empty"), after, message);
   return spokenWhole(after, message)
     ? []
-    : fault("L1", `${shown(message)} was not spoken whole`);
+    : presence(
+        fault("L1", `${shown(message)} was not spoken whole`),
+        after,
+        message,
+      );
 }
 
 /** L2. No form of the message is spoken before the action (before), while L1 holds. */
@@ -273,18 +321,28 @@ export function L4(
 
 /** F1. The focus target's accessible name (for a heading, its text) is spoken whole. */
 export function F1(after: string[], name: Spoken): Fault[] {
-  if (!nonEmpty(after)) return x0("F1: the after window is empty");
+  if (!nonEmpty(after))
+    return presence(x0("F1: the after window is empty"), after, name);
   return spokenWhole(after, name)
     ? []
-    : fault("F1", `the focus target ${shown(name)} was not spoken whole`);
+    : presence(
+        fault("F1", `the focus target ${shown(name)} was not spoken whole`),
+        after,
+        name,
+      );
 }
 
 /** O1. The overlay's name is spoken whole: a dialog's title, a menu's first item. */
 export function O1(after: string[], name: string): Fault[] {
-  if (!nonEmpty(after)) return x0("O1: the after window is empty");
+  if (!nonEmpty(after))
+    return presence(x0("O1: the after window is empty"), after, name);
   return spokenWhole(after, name)
     ? []
-    : fault("O1", `the overlay's name "${name}" was not spoken whole`);
+    : presence(
+        fault("O1", `the overlay's name "${name}" was not spoken whole`),
+        after,
+        name,
+      );
 }
 
 /**
@@ -654,6 +712,11 @@ export function U1(window: string[], phrase: Spoken): Fault[] {
  * list of spoken forms; `then` is read where its first form is spoken.
  */
 export function B1(window: string[], first: Spoken, then: Spoken): Fault[] {
+  return presence(order(window, first, then), window, first, then);
+}
+
+/** B1's judgement, before its faults are marked. */
+function order(window: string[], first: Spoken, then: Spoken): Fault[] {
   if (!nonEmpty(window)) return x0("B1: the window is empty");
   const found = formsOf(then)
     .map((form) => ({ form, at: spokenAt(window, form) }))

@@ -9,7 +9,7 @@
  */
 import type { Page } from "@playwright/test";
 import { declared, focusArrives, test } from "./fixtures.ts";
-import { F1, L1, L2, L3, normalise } from "./rules.ts";
+import { F1, L1, L2, L3 } from "./rules.ts";
 
 /** The pagination's parts a test may hear (027 decision 11). */
 export const PARTS = ["status", "pages"];
@@ -57,14 +57,10 @@ test(
     // "Page 12". 022q decision 6: the status's text is taken out of each
     // phrase, not the phrase, since NVDA may speak it and the focus
     // announcement as one ("Page 12 of 12. list, with 6 items, Page, 12,
-    // button, current page").
-    const status = normalise("Page 12 of 12");
-    await sr.judge(
-      F1(
-        after.map((p) => normalise(p).replaceAll(status, " ")),
-        "Page 12",
-      ),
-    );
+    // button, current page"). 022bf decision 6: `sr.without()` takes it
+    // out as before, and keeps the window's name, so the same text is
+    // taken out of each caption.
+    await sr.judge(F1(sr.without(after, "Page 12 of 12"), "Page 12"));
   },
 );
 
