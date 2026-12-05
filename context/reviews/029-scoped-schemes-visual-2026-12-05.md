@@ -1,7 +1,7 @@
 # Visual review of 029 — Scoped schemes
 
 - **Date:** 2026-12-05
-- **Status:** first reading. Does not land yet: two majors, both about evidence. No blocker.
+- **Status:** re-checked 2026-12-05 on the recapture: **lands** (no blocker, no major; one new minor and five polish items queued). The first reading's verdict, below, stands as history.
 - **Reviewer:** a visual reviewer. I wrote neither the specification nor the change.
 - **Reviewed:** the screenshots of both steps.
   - The lane-T step: [`029-scoped-schemes-lane-t-visual-2026-12-04/`](029-scoped-schemes-lane-t-visual-2026-12-04/), first 900 px, home, `button`, the theme page, `alert`, `read-token` and `/start/light-and-dark/`, with a dark system and a stored light choice for `button` and `read-token`.
@@ -155,3 +155,68 @@ Does not land yet.
 ## Counts
 
 0 blocker, 2 major (1, 2), 3 minor (3, 4, 5), 4 polish (6, 7, 8, 9).
+
+## Re-check (2026-12-05)
+
+- **Reviewed:** the recapture in [`029-scoped-schemes-step-2-visual-2026-12-05/recapture/`](029-scoped-schemes-step-2-visual-2026-12-05/recapture/), on the branch at `24e0f34`. It holds:
+  - full height in 8,000 px tiles, with the sticky bar hidden;
+  - `before/` (`bd96698`) and `after/`, 1440 and 390, light and dark, for the page set (home, `/components/` scrolled through, Type, Colour, Button, Dialog), the touched pages (`alert`, `read-token`, the theme page, the three start pages) and the test view (after only);
+  - a dark system with a stored light choice for Button, `read-token`, the theme page and a `?theme=light` frame;
+  - `focus/`, 20 shots;
+  - `firefox/` and `webkit/`, at 1440.
+- **Method:** as before. I converted the WebP files to PNG in the scratchpad and diffed every pair by script. I read the changed regions side by side and sampled colours.
+
+### The first reading's findings
+
+1. **Major 1, coverage: closed.**
+   - Button, Dialog, Type and the home page differ from `bd96698` only by the footer's commit hash (268 to 271 pixels), at both widths and in both schemes.
+   - `/components/`, scrolled through, now shows every changed card: Kuiper theme (63 tokens), `alert` and `error-summary` on the solid tints, and `read-token` with its new label.
+   - Foundations › Colour at 390 shows the Status table. It stacks each role as a card, and the tint rows read whole ("The ground of a destructive alert: …", two lines). Nothing scrolls sideways.
+   - The alert page's only other changes are decision 10's guidance: the inset bullet and the four ratios.
+   - The three start pages change only by their new prose and, on Install, two new panels.
+   - With a dark system and a stored light choice, the theme page (all nine tiles), `read-token` and Button are **pixel-identical** to the light-system shots. The `?theme=light` frame is identical to the base's (0 pixels).
+   - The new example, shot in its page with the bar hidden, reads whole at 390.
+   - The test view's second nest (light, dark, light) is captured whole and reads right on both pages.
+   - The two wrong lines in the landing notes are corrected.
+2. **Major 2, focus inside a scope: closed.** Each focused button and input shows its own scope's ring, sampled against the ground beside it:
+
+   | Level | Ring | Ground | Ratio |
+   |---|---|---|---|
+   | Dark card, on a light ground | `#93b0ff` | `#221f19` | 7.74 |
+   | Dark, the first level | `#93b0ff` | `#16140f` | 8.67 |
+   | Light card, on a dark ground | `#2d48d4` | `#ffffff` | 7.03 |
+   | Light, inside dark | `#2d48d4` | `#f3f0e8` | 6.17 |
+   | Dark, three deep | `#93b0ff` | `#16140f` | 8.67 |
+
+   Every ring is the same on a light page and a dark one. Each clears 2.4.11 and 1.4.11's 3:1 by a wide margin. The ring keeps its offset gap of the scope's ground, so it never merges with the button's fill. T10's new ring reading is in `scoped-schemes.spec.ts`, and the landing notes give its mutation.
+3. **Minor 3: fixed.** `readToken("mark-1")` stays whole in all five samples at 390, in the page and in both schemes.
+4. **Minor 4: fixed.** The `read-token` card reads "Inside a dark part", clear of the picture's edge, in both schemes.
+5. **Minor 5: fixed.** The landing notes now say "A palette addition", with the owner's written yes (Q2, 2026-11-15).
+6. **Polish 6 to 9:** open, with the builder's agreement, and queued for lane S (the notes say how). I agree with the builder's reading of 8: an example's `intro` is plain text, so the fix belongs with the site-wide intro markup.
+
+### Criterion 20, three engines
+
+Firefox and WebKit paint what Chromium paints. In the test view, every sampled colour matches across the three engines, at all four levels, on both pages: ground, primary, both tints, code ground, ink, and dark and light inside ink. The new example, alert's tints and the `read-token` canvas (brand dots and `#2d48d4` on the page, paper dots and `#f3f0e8` in the dark part) look the same in all three. The design lead's own checkpoint look is recorded by the builder as passed. That record is theirs, not this review's.
+
+### New findings
+
+**R1. Minor. Short `data-scheme` code chips break at their hyphen at 390** (`/start/light-and-dark/`, "The head script" and "A part of the page"; `/start/theme/`, "Variables"; light and dark).
+- Three chips added by this change wrap as `data-` / `scheme="dark"`, once per section.
+- This is the same row-16 fault as minor 3, in the new start-page prose. At 1440 they stay whole.
+- *Fix:* `whitespace-nowrap` on those chips, as minor 3 was fixed. Or, for the polish batch, one site rule that keeps an inline code chip of 24 characters or fewer on one line.
+
+**R2. Polish. The new `vite.config.ts` panel hides its key line at 390** (`/start/install/`, light and dark).
+- The panel cuts `css: { lightningcss: { exclude: Features…` at its edge, with no sign that the line continues. The section exists to show `Features.LightDark`.
+- Cut panels are a known, earlier pattern (row 16 (ii)). This is a new instance, on the line that matters. At 1440 the panel fits.
+- *Fix:* write the snippet's object across lines so each line fits 358 px, for example `css: {` / `lightningcss: {` / `exclude: Features.LightDark,`.
+
+Nothing else new is visible. No blocker or major arises from the recapture.
+
+### Verdict after the re-check
+
+**Lands.** Both majors are closed by the recapture and the new ring check. Minors 3 to 5 are fixed. The build reads as the specification designs it in three engines, in every scope and in both directions. Every colour, edge and ring I sampled passes WCAG 2.2. The identity gate is met: the palette addition carries the owner's written yes (Q2), and nothing else of the identity moves. R1 and R2 join polish 6 to 9 in the 0.13.0 polish batch (gate G7). R1 is a one-class fix worth making before the tag.
+
+### Counts after the re-check
+
+- Open from the first reading: 0 blocker, 0 major, 0 minor, 4 polish (6, 7, 8, 9).
+- New: 1 minor (R1), 1 polish (R2).
