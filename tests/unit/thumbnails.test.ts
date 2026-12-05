@@ -76,6 +76,41 @@ describe("018 decision 13: the thumbnails", () => {
     expect(wrong).toEqual([]);
   });
 
+  // 031a's visual review, M1 and M2: each picture's crop, as the script
+  // recorded it. An open overlay starts at its left edge, so its title and
+  // its lines keep their start; and no crop cuts a word or a control.
+  describe("031a: the crops", () => {
+    type Crop = {
+      scale: number;
+      scaleAt300: number;
+      overlay: boolean;
+      leading: boolean;
+      cut: string[];
+    };
+    const crops = (): Record<string, Crop> => {
+      const f = path.join(THUMBNAILS, "crops.json");
+      return existsSync(f) ? JSON.parse(readFileSync(f, "utf8")) : {};
+    };
+
+    test("every picture's crop is recorded", () => {
+      expect(Object.keys(crops())).toHaveLength(164);
+    });
+
+    test("no open overlay is cut on its leading edge", () => {
+      const cut = Object.entries(crops())
+        .filter(([, c]) => c.overlay && c.leading)
+        .map(([n]) => n);
+      expect(cut).toEqual([]);
+    });
+
+    test("no picture cuts a word or a control at its edge", () => {
+      const cut = Object.entries(crops())
+        .filter(([, c]) => c.cut.length)
+        .map(([n, c]) => `${n}: ${c.cut.join(", ")}`);
+      expect(cut).toEqual([]);
+    });
+  });
+
   // 018 checkpoint 2: the picture's smallest text, as the tile shows it.
   // 031a test 9: measured at card B's stage at 1440, 275 px for 480.
   test("no picture sets text below 9 px at its shown size, 275 px wide", () => {

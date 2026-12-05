@@ -157,14 +157,31 @@ export type ThumbState =
         hover?: boolean;
         /** Keep the overlay's top where it cannot fit whole: a sheet's content is at its top. */
         top?: boolean;
+        /**
+         * The page's width while it is photographed, where the overlay at
+         * the 1,000 px page is wider than the picture can hold whole at the
+         * 9 px floor (031a's visual review, M1).
+         */
+        width?: number;
       };
     }
-  | { face: string };
+  | { face: string }
+  /**
+   * A view photographed on a narrower page, where its first screen at 800
+   * px lies past what the picture can hold at the 9 px floor (031a's
+   * visual review, M2).
+   */
+  | { page: { width: number; height: number } };
 
 export const THUMB_STATE: Record<string, ThumbState> = {
+  // At 800 px the chat's empty state sits past a 9 px crop; at a phone's
+  // width it, the header and the composer share the first screen.
+  chat: { page: { width: 360, height: 640 } },
   dialog: { open: { trigger: "button", capture: '[role="dialog"]' } },
   "alert-dialog": {
-    open: { trigger: "button", capture: '[role="alertdialog"]' },
+    // Below sm the dialog is 320 px wide and its actions stack, so the
+    // picture holds it whole, its title's start and its actions both.
+    open: { trigger: "button", capture: '[role="alertdialog"]', width: 600 },
   },
   sheet: { open: { trigger: "button", capture: '[role="dialog"]', top: true } },
   popover: {
