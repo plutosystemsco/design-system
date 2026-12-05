@@ -697,3 +697,75 @@ describe("L24, the one style write", () => {
       ).toEqual(["style property"]);
   });
 });
+
+// 028 decision 12, test 2: a system colour only under forced colours, and
+// only one of decision 2's six.
+describe("L25: a system colour only under forced colours, and only from the role list", () => {
+  const FILE = "src/lib/registry/ui/switch/switch.svelte";
+  const rulesOf = (cls: string) =>
+    lintText(`<div class="${cls}"></div>`, FILE, rules).map((v) => v.rule);
+
+  test.each([
+    "forced-colors:bg-[Highlight]",
+    "forced-colors:data-unchecked:bg-[ButtonText]",
+    "forced-colors:disabled:text-[GrayText]",
+    "forced-colors:data-[state=on]:text-[Canvas]",
+    "forced-colors:aria-[current=page]:border-s-[Highlight]",
+    "forced-colors:data-[state=on]:[--ring:CanvasText]",
+    "forced-colors:[&::-moz-meter-bar]:bg-[CanvasText]",
+    "forced-colors:data-checked:text-[HighlightText]",
+  ])("passes %s", (cls) => {
+    expect(rulesOf(cls)).toEqual([]);
+  });
+
+  test.each([
+    "bg-[Canvas]",
+    "hover:text-[CanvasText]",
+    "forced-colors:bg-[SelectedItem]",
+    "forced-colors:text-[WindowText]",
+    "forced-colors:bg-[Mark]",
+    "bg-[highlight]",
+    "[--ring:CanvasText]",
+    "forced-colors:[--ring:ButtonFace]",
+  ])("fails %s", (cls) => {
+    expect(rulesOf(cls)).toEqual(["system colour"]);
+  });
+
+  test("a word that names a system colour in a variant is not a colour", () => {
+    expect(rulesOf("group-data-[slot=field]:opacity-50")).toEqual([]);
+    expect(rulesOf("has-[[data-slot=menu]]:gap-2")).toEqual([]);
+  });
+});
+
+// 028 decision 12, test 3; the design lead's ruling at the build's
+// checkpoint (028's Landing notes): option A's state fill takes
+// `forced-color-adjust-none` under forced colours and its state only.
+describe("L26: no forced-color-adjust-none in an item", () => {
+  const FILE = "src/lib/registry/ui/progress/progress.svelte";
+  const rulesOf = (cls: string) =>
+    lintText(`<div class="${cls}"></div>`, FILE, rules).map((v) => v.rule);
+
+  test.each([
+    "forced-color-adjust-none",
+    "md:forced-color-adjust-none",
+    "forced-colors:forced-color-adjust-none",
+    "[forced-color-adjust:none]",
+  ])("fails %s in an item file", (cls) => {
+    expect(rulesOf(cls)).toEqual(["forced-color-adjust-none"]);
+  });
+
+  test("passes under forced colours on a state, option A's inverted pair", () => {
+    expect(
+      rulesOf("forced-colors:data-[state=on]:forced-color-adjust-none"),
+    ).toEqual([]);
+    expect(
+      rulesOf("forced-colors:data-active:forced-color-adjust-none"),
+    ).toEqual([]);
+  });
+
+  test("the site's swatches keep theirs: no site file is linted", () => {
+    const site = "src/lib/site/foundations/swatch.svelte";
+    expect(readFileSync(site, "utf8")).toContain("forced-color-adjust-none");
+    expect(itemFiles()).not.toContain(site);
+  });
+});

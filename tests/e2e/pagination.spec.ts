@@ -8,6 +8,7 @@
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "../test.ts";
 import { adaptsIn, notIn } from "./engines.ts";
+import { FORCED_WEBKIT_GAP } from "../status/interactive.ts";
 import { contrastRatio } from "../../scripts/contrast.ts";
 import { settled } from "./pages.ts";
 import {
@@ -617,10 +618,8 @@ test.describe(
       "24. forced colours keep the current page",
       tag("forced-colors"),
       async ({ page }, info) => {
-        notIn(
-          "webkit",
-          "forced colours: Playwright's WebKit does not emulate forcedColors",
-        );
+        // 028 decision 15: WebKit repaints nothing; its `no-user` gap.
+        notIn("webkit", FORCED_WEBKIT_GAP.reason);
         await page.emulateMedia({ forcedColors: "active" });
         await openExample(page, info, ITEM, "links");
         const current = link(nav(page), "Page 5");

@@ -8,6 +8,7 @@ import AxeBuilder from "@axe-core/playwright";
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "../test.ts";
 import { notIn } from "./engines.ts";
+import { FORCED_WEBKIT_GAP } from "../status/interactive.ts";
 import { contrastRatio } from "../../scripts/contrast.ts";
 import { open, VIEW_READY } from "./pages.ts";
 
@@ -1254,13 +1255,10 @@ test.describe("026: forced colours", () => {
     "68. forced colours draw the edge, and the icons differ",
     tag("forced-colors"),
     async ({ page }) => {
-      // The change review, finding 7: Playwright's WebKit does not emulate
-      // forced colours, so every border stays transparent there. A harness
-      // limit, not a fault: counted in ENGINE_ONLY, not in the ledger.
-      notIn(
-        "webkit",
-        "forced colours: Playwright's WebKit does not emulate forcedColors",
-      );
+      // The change review, finding 7: WebKit emulates the media query but
+      // repaints nothing, so every border stays transparent there. No Safari
+      // platform has the mode: 028's `no-user` gap, counted in ENGINE_ONLY.
+      notIn("webkit", FORCED_WEBKIT_GAP.reason);
       await open(page, PAGE);
       const rows = await example(page, "kinds")
         .locator('[data-slot="toast"]')
