@@ -51,7 +51,8 @@ test.describe("021 T16: the site shows the files", () => {
     const roles = Object.entries(light.role).filter(
       ([name]) => !name.startsWith("$"),
     );
-    expect(roles).toHaveLength(61);
+    // 029 decision 10 adds the two tint roles.
+    expect(roles).toHaveLength(63);
     const jobs = await page
       .locator("tr[data-token-row]")
       .evaluateAll((rows) =>
@@ -116,12 +117,18 @@ test.describe("021 T17: an app without Tailwind gets the colours", () => {
               .trim(),
           [selector, property],
         );
-      expect(await read("html", "--background")).toBe("#f3f0e8");
-      expect(await read("#dark", "--background")).toBe("#16140f");
-      expect(await read("html", "color-scheme")).toBe("light");
+      // 029 decision 14: each colour is a pair, resolved where it is
+      // painted; the root follows the system, here light; .dark is a scope,
+      // which paints its own ground.
+      expect(await read("html", "--background")).toBe(
+        "light-dark(#f3f0e8, #16140f)",
+      );
+      expect(await read("html", "color-scheme")).toBe("light dark");
       expect(await read("#dark", "color-scheme")).toBe("dark");
-      // 021 decision 11: --shadow-elevation is repeated in .dark, so a dark
-      // subtree in a light page draws the dark hairline.
+      expect(await read("#dark", "background-color")).toBe("rgb(22, 20, 15)");
+      expect(await read("#light-box", "color")).toBe("rgb(0, 0, 0)");
+      // The elevation's hairline holds a pair, so a dark subtree in a light
+      // page draws the dark hairline with nothing repeated.
       const shadow = (selector: string) => read(selector, "box-shadow");
       expect(await shadow("#nested")).toContain("rgb(122, 115, 102)");
       expect(await shadow("#nested")).not.toContain("rgb(133, 126, 112)");

@@ -244,7 +244,7 @@ export const UNCHANGED = {
     ["THEME_KEY", "`kuiper-theme`"],
     [
       "THEME_SCRIPT",
-      "the head script, which carries the old key over and writes `data-scheme` (029)",
+      "the head script, which carries the old key over and writes `data-scheme`",
     ],
     ["FIELD_CONTEXT_KEY", "`kuiper:field`"],
     ["FIELD_SET_CONTEXT_KEY", "`kuiper:field-set`"],
