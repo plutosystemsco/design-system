@@ -8,6 +8,7 @@ import { scheme } from "./scheme.ts";
 import {
   activate,
   componentPath,
+  cssColour,
   GROUND,
   hexToRgb,
   open,
@@ -118,15 +119,12 @@ test("alert: the framed alert takes the other theme's card", async ({
   await pick(page, frame, other(start));
   await expectFramed(frame, other(start));
   const doc = frame.frameLocator("iframe");
-  const [bg, card] = await doc
+  const bg = await doc
     .locator('[data-slot="alert"]')
     .first()
-    .evaluate((el) => [
-      getComputedStyle(el).backgroundColor,
-      getComputedStyle(document.documentElement)
-        .getPropertyValue("--card")
-        .trim(),
-    ]);
+    .evaluate((el) => getComputedStyle(el).backgroundColor);
+  // 022ar: the frame document's own --card, resolved on its root.
+  const card = await cssColour(doc.locator(":root"), "--card");
   expect(bg).toBe(hexToRgb(card));
 });
 
@@ -142,15 +140,14 @@ test("dropdown-menu: the open menu in a frame takes the frame's theme and stays 
   await doc.getByTestId("menu-account").click();
   const menu = doc.locator('[data-slot="dropdown-menu-content"]');
   await menu.waitFor();
-  const [bg, popover, bottom, height] = await menu.evaluate((el) => [
+  const [bg, bottom, height] = await menu.evaluate((el) => [
     getComputedStyle(el).backgroundColor,
-    getComputedStyle(document.documentElement)
-      .getPropertyValue("--popover")
-      .trim(),
     el.getBoundingClientRect().bottom,
     window.innerHeight,
   ]);
-  expect(bg).toBe(hexToRgb(popover as string));
+  // 022ar: the frame document's own --popover, resolved on its root.
+  const popover = await cssColour(doc.locator(":root"), "--popover");
+  expect(bg).toBe(hexToRgb(popover));
   expect(bottom as number).toBeLessThanOrEqual(height as number);
 });
 

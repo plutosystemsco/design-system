@@ -12,7 +12,7 @@ import { DOORS } from "../../src/lib/site/doors.ts";
 import { navOrder, type SitePage } from "../../src/lib/site/sitemap.ts";
 import {
   clipboard,
-  cssVar,
+  cssColour,
   hexToRgb,
   readClipboard,
   open,
@@ -60,7 +60,7 @@ test.describe("018 criterion 3: the left nav, from lg", () => {
             visible: n.getBoundingClientRect().width > 0,
           };
         });
-        const fg = hexToRgb(await cssVar(page, "--foreground"));
+        const fg = hexToRgb(await cssColour(page, "--foreground"));
         const want = navOrder(p.door).map((q) => q.path);
         const ok =
           JSON.stringify(got.links) === JSON.stringify(want) &&

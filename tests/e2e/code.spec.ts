@@ -15,7 +15,7 @@ import { adaptsIn } from "./engines.ts";
 import { scheme } from "./scheme.ts";
 import {
   activate,
-  cssVar,
+  cssColour,
   hexToRgb,
   open,
   openView,
@@ -75,7 +75,6 @@ async function expectHairline(locator: Locator, what: string): Promise<void> {
   const sides = await locator.evaluate((el) => {
     const s = getComputedStyle(el);
     return {
-      border: s.getPropertyValue("--border").trim(),
       sides: (["top", "right", "bottom", "left"] as const).map((side) => [
         s.getPropertyValue(`border-${side}-style`),
         s.getPropertyValue(`border-${side}-width`),
@@ -83,11 +82,13 @@ async function expectHairline(locator: Locator, what: string): Promise<void> {
       ]),
     };
   });
+  // 022ar: the element's own --border, resolved on it.
+  const border = await cssColour(locator, "--border");
   expect(sides.sides, what).toHaveLength(4);
   for (const [style, width, colour] of sides.sides) {
     expect(style, what).toBe("solid");
     expect(width, what).toBe("1px");
-    expect(holdsColour(colour!, sides.border), `${what}: ${colour}`).toBe(true);
+    expect(holdsColour(colour!, border), `${what}: ${colour}`).toBe(true);
   }
 }
 
@@ -329,7 +330,7 @@ test.describe("the code block", () => {
     });
     expect(ground).toEqual([
       "code-block",
-      hexToRgb(await cssVar(page, "--syntax-ground")),
+      hexToRgb(await cssColour(page, "--syntax-ground")),
     ]);
     // An assignment's `=` is a body token: it never carries a class.
     const operators = block.locator(
@@ -360,7 +361,7 @@ test.describe("the code block", () => {
       expect(await scrollbarWidth(pre)).toBe("thin");
       // 014 decision 5: the track is the code ground.
       expect(await computed(pre, "scrollbar-color")).toBe(
-        `${hexToRgb(await cssVar(page, "--input"))} ${hexToRgb(await cssVar(page, "--syntax-ground"))}`,
+        `${hexToRgb(await cssColour(page, "--input"))} ${hexToRgb(await cssColour(page, "--syntax-ground"))}`,
       );
       const scroll = await pre.evaluate((el) => [
         el.scrollWidth,
@@ -372,7 +373,7 @@ test.describe("the code block", () => {
       ).toBeGreaterThan(scroll[1]);
 
       await pre.focus();
-      const ring = hexToRgb(await cssVar(page, "--ring"));
+      const ring = hexToRgb(await cssColour(page, "--ring"));
       const root = await block.evaluate((el) => {
         const s = getComputedStyle(el);
         return [s.outlineStyle, s.outlineWidth, s.outlineColor];
@@ -417,13 +418,13 @@ test.describe("the code block", () => {
       expect(
         holdsColour(
           await computed(pre, "border-top-color"),
-          await cssVar(page, "--groove-line"),
+          await cssColour(page, "--groove-line"),
         ),
       ).toBe(true);
 
       // The three emphasised lines: the active line, one opaque step from
       // the code ground, and a 2 px marker (014 decision 2).
-      const card = hexToRgb(await cssVar(page, "--syntax-active-line"));
+      const card = hexToRgb(await cssColour(page, "--syntax-active-line"));
       for (const [variant, token] of [
         ["highlighted", "--primary"],
         ["added", "--success"],
@@ -436,7 +437,7 @@ test.describe("the code block", () => {
         expect(await computed(line, "background-color"), variant).toBe(card);
         expect(await computed(line, "border-left-width"), variant).toBe("2px");
         expect(await computed(line, "border-left-color"), variant).toBe(
-          hexToRgb(await cssVar(page, token)),
+          hexToRgb(await cssColour(page, token)),
         );
       }
       const minus = await page
@@ -935,7 +936,7 @@ test.describe("the code editor", () => {
     const editor = main(page);
     await content(page).focus();
     await expect(editor).toHaveClass(/cm-focused/);
-    const ring = hexToRgb(await cssVar(page, "--ring"));
+    const ring = hexToRgb(await cssColour(page, "--ring"));
     const outline = await editor.evaluate((el) => {
       const s = getComputedStyle(el);
       return [s.outlineStyle, s.outlineWidth, s.outlineColor, s.outlineOffset];
@@ -959,18 +960,18 @@ test.describe("the code editor", () => {
     expect(await computed(root, "overflow-x")).toBe("visible");
 
     // 014 decision 1: the root and the editor on the code ground.
-    const codeGround = hexToRgb(await cssVar(page, "--syntax-ground"));
+    const codeGround = hexToRgb(await cssColour(page, "--syntax-ground"));
     expect(await computed(root, "background-color")).toBe(codeGround);
     expect(await computed(editor, "background-color")).toBe(codeGround);
     expect(await computed(editor.locator(".cm-gutters"), "color")).toBe(
-      hexToRgb(await cssVar(page, "--muted-foreground")),
+      hexToRgb(await cssColour(page, "--muted-foreground")),
     );
     expect(
       await computed(
         editor.locator(".cm-activeLine").first(),
         "background-color",
       ),
-    ).toBe(hexToRgb(await cssVar(page, "--syntax-active-line")));
+    ).toBe(hexToRgb(await cssColour(page, "--syntax-active-line")));
     const scroller = editor.locator(".cm-scroller");
     expect(await computed(scroller, "font-family")).toContain("JetBrains Mono");
     expect(await computed(scroller, "font-size")).toBe("13.5px");
@@ -981,7 +982,7 @@ test.describe("the code editor", () => {
     );
     expect(await scrollbarWidth(scroller)).toBe("thin");
     expect(await computed(scroller, "scrollbar-color")).toBe(
-      `${hexToRgb(await cssVar(page, "--input"))} ${codeGround}`,
+      `${hexToRgb(await cssColour(page, "--input"))} ${codeGround}`,
     );
     // 013 decision 16: the text and the caret are the code's own ink.
     const ink = await resolvedColour(page, "--code-text");
@@ -1728,13 +1729,13 @@ test.describe("the popover", () => {
       .map((l) => l.trim())
       .filter((l) => !/\) 0px 0px 0px 0px$/.test(l));
     expect(layers).toHaveLength(2);
-    const line = await cssVar(page, "--elevation-line");
+    const line = await cssColour(page, "--elevation-line");
     expect(holdsColour(layers[0], line), `first layer ${layers[0]}`).toBe(true);
     expect(layers[0]).toMatch(/\b0px 0px 0px 1px$/);
     expect(layers[1]).toMatch(/\b0px 12px 32px 0px$/);
     if (scheme(info) === "light") {
       expect(
-        holdsColour(layers[1], await cssVar(page, "--elevation-shadow")),
+        holdsColour(layers[1], await cssColour(page, "--elevation-shadow")),
         `second layer ${layers[1]}`,
       ).toBe(true);
     } else {
@@ -1798,7 +1799,7 @@ test.describe("the accordion", () => {
         expect(
           holdsColour(
             await computed(item, "border-top-color"),
-            await cssVar(page, "--groove-line"),
+            await cssColour(page, "--groove-line"),
           ),
         ).toBe(true);
       }
@@ -1812,8 +1813,8 @@ test.describe("the toggles", () => {
   test("T1. pressed state: a pressed toggle and the checked group item are inverted; an unpressed toggle is transparent; the group's role is group", async ({
     page,
   }) => {
-    const foreground = () => cssVar(page, "--foreground").then(hexToRgb);
-    const background = () => cssVar(page, "--background").then(hexToRgb);
+    const foreground = () => cssColour(page, "--foreground").then(hexToRgb);
+    const background = () => cssColour(page, "--background").then(hexToRgb);
 
     await open(page, componentPath("toggle"));
     const pressed = page.getByTestId("toggle-pressed");
@@ -1886,7 +1887,7 @@ test.describe("the chart", () => {
     const rect = bars.locator("svg rect.lc-bar").first();
     await expect(rect).toBeAttached();
     expect(await computed(rect, "fill")).toBe(
-      hexToRgb(await cssVar(page, "--chart-1")),
+      hexToRgb(await cssColour(page, "--chart-1")),
     );
     expect(await computed(rect, "stroke-width")).toBe("0px");
     const line = page
@@ -1895,7 +1896,7 @@ test.describe("the chart", () => {
       .first();
     await expect(line).toBeAttached();
     expect(await computed(line, "stroke")).toBe(
-      hexToRgb(await cssVar(page, "--chart-2")),
+      hexToRgb(await cssColour(page, "--chart-2")),
     );
     expect(await page.locator('[data-slot^="chart"][style]').count()).toBe(0);
 
@@ -1916,12 +1917,12 @@ test.describe("the chart", () => {
     const band = bars.locator("svg rect.lc-highlight-area").first();
     await expect(band).toBeAttached();
     expect(await computed(band, "fill")).toBe(
-      hexToRgb(await cssVar(page, "--muted")),
+      hexToRgb(await cssColour(page, "--muted")),
     );
     expect(
       holdsColour(
         await computed(panel, "box-shadow"),
-        await cssVar(page, "--elevation-line"),
+        await cssColour(page, "--elevation-line"),
       ),
     ).toBe(true);
     expect(await panel.locator("[style]").count()).toBe(0);
@@ -1969,8 +1970,8 @@ test.describe("the meter", () => {
       "4.81 billion instructions of 30 billion",
     );
     expect(await computed(meter, "appearance")).toBe("none");
-    const muted = hexToRgb(await cssVar(page, "--muted"));
-    const primary = hexToRgb(await cssVar(page, "--primary"));
+    const muted = hexToRgb(await cssColour(page, "--muted"));
+    const primary = hexToRgb(await cssColour(page, "--primary"));
     expect(await computed(meter, "background-color")).toBe(muted);
     const box = await meter.boundingBox();
     expect(box && Math.abs(box.height - 8) <= 0.5, `${box?.height}`).toBe(true);
@@ -2081,11 +2082,8 @@ test.describe("the code ground and its edge (014)", () => {
  */
 test.describe("inline code (014)", () => {
   const THEME_PAGE = componentPath("kuiper-theme");
-  const own = (locator: Locator, name: string) =>
-    locator.evaluate(
-      (el, n) => getComputedStyle(el).getPropertyValue(n).trim(),
-      name,
-    );
+  /** A colour token resolved on the element itself (022ar). */
+  const own = (locator: Locator, name: string) => cssColour(locator, name);
 
   test("I1. the chip: ground, hairline, code colour, 4 px side padding and none above, the case radius, cloned on a wrap", async ({
     page,
@@ -2207,7 +2205,7 @@ test.describe("inline code (014)", () => {
     expect(await computed(kbd, "background-color")).toBe(CODE_GROUND[theme]);
     expect(await computed(kbd, "border-top-width")).toBe("1px");
     expect(await computed(kbd, "color")).toBe(
-      hexToRgb(await cssVar(page, "--muted-foreground")),
+      hexToRgb(await cssColour(page, "--muted-foreground")),
     );
   });
 
