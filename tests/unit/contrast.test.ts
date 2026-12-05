@@ -1531,3 +1531,29 @@ describe("the brand yellow (016)", () => {
     expect(contrastRatio("#F19E20", hex("light", "background"))).toBe(1.91);
   });
 });
+
+/**
+ * 029 T8: alert's solid tints carry their text. The two pairs join the text
+ * pairs, and measure 5.10, 5.09 (light) and 5.21, 5.19 (dark).
+ */
+describe("029 T8: the solid tints", () => {
+  test("[destructive, destructive-tint] and [success, success-tint] are text pairs", () => {
+    const pairs = tokens.contrast.text.map((p) => p.join(" on "));
+    expect(pairs).toContain("destructive on destructive-tint");
+    expect(pairs).toContain("success on success-tint");
+  });
+
+  test.each([
+    ["light", "destructive", 5.1],
+    ["light", "success", 5.09],
+    ["dark", "destructive", 5.21],
+    ["dark", "success", 5.19],
+  ] as const)("%s %s on its tint is %d", (theme, role, ratio) => {
+    const row = contrastTable(tokens, theme).find(
+      (r) => r.label === `${role} on ${role}-tint`,
+    );
+    expect(row?.ratio).toBe(ratio);
+    expect(row?.result).toBe("pass");
+  });
+});
+

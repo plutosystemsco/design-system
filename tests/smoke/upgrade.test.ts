@@ -320,3 +320,174 @@ describe("020 test 13: the alias installs the theme", () => {
     expect(viaAlias.css).toContain("@keyframes kuiper-enter");
   });
 });
+
+/**
+ * 029 T17: an app installed at v0.11.0 (v0.12.0 was never published,
+ * `020d`), set up per the guide's step 2, then `add kuiper-theme theme alert
+ * read-token` from /r. Its source keeps no stale hex, the three legacy rules
+ * hold pairs, a second add changes nothing, and its production build keeps
+ * the pairs. Mutation: the same app built without step 2's line lowers them.
+ */
+describe("029 T17: an upgraded app, built for production", () => {
+  const PARTS = ["theme", "alert", "read-token"];
+  const VITE_LINE = `css: { lightningcss: { exclude: Features.LightDark } },`;
+  const FALLBACK = "@supports not (color: light-dark(#000, #fff))";
+  const LEGACY = [
+    ".dark .surface-ink",
+    '.dark [data-mode="expressive"], [data-mode="expressive"].dark',
+    '.dark [data-mode="productive"], [data-mode="productive"].dark',
+  ];
+  let r: {
+    add: Result;
+    second: Result;
+    css: string;
+    again: string;
+    build: Result;
+    built: string;
+    lowered: string;
+    loweredBuild: Result;
+    flag: string;
+  };
+
+  /** Guide step 2: lightningcss as a devDependency, and the one line. */
+  async function stepTwo(app: string, exclude: boolean): Promise<void> {
+    const added = await run(
+      [process.execPath, "add", "-d", "lightningcss@1.33.0"],
+      app,
+    );
+    if (added.code !== 0) throw new Error(`bun add failed:\n${added.output}`);
+    const file = path.join(app, "vite.config.ts");
+    let config = readFileSync(file, "utf8");
+    config = `import { Features } from "lightningcss";\n${config}`;
+    if (exclude)
+      config = config.replace(
+        "export default defineConfig({",
+        `export default defineConfig({\n  ${VITE_LINE}`,
+      );
+    writeFileSync(file, config);
+  }
+
+  async function upgraded(name: string, exclude: boolean) {
+    const app = await freshApp(name);
+    const old = await add(app, OLD_R(), ["pluto-theme", ...PARTS]);
+    if (old.code !== 0) throw new Error(`v0.11.0 add failed:\n${old.output}`);
+    await stepTwo(app, exclude);
+    const updated = await add(app, NEW_R(), ["kuiper-theme", ...PARTS]);
+    return { app, updated };
+  }
+
+  beforeAll(async () => {
+    const [kept, lowered] = await Promise.all([
+      upgraded("scheme-kept", true),
+      upgraded("scheme-lowered", false),
+    ]);
+    const css = appCss(kept.app);
+    const second = await add(kept.app, NEW_R(), ["kuiper-theme", ...PARTS]);
+    const again = appCss(kept.app);
+    const [build, loweredBuild] = await Promise.all([
+      run(bin(kept.app, "vite", "build"), kept.app),
+      run(bin(lowered.app, "vite", "build"), lowered.app),
+    ]);
+    const flag = await run(
+      [
+        process.execPath,
+        "-e",
+        'import { Features } from "lightningcss"; console.log(Features.LightDark);',
+      ],
+      kept.app,
+    );
+    r = {
+      add: kept.updated,
+      second,
+      css,
+      again,
+      build,
+      built: builtCss(kept.app),
+      lowered: builtCss(lowered.app),
+      loweredBuild,
+      flag: flag.output.trim(),
+    };
+  }, 290_000);
+
+  test("the add and the second add exit 0, and the second leaves app.css byte-identical", () => {
+    expect(r.add.code, r.add.output).toBe(0);
+    expect(r.second.code, r.second.output).toBe(0);
+    expect(r.again).toBe(r.css);
+  });
+
+  test("outside the fallback, no variable the 0.13.0 item declares holds a bare hex that differs from :root's", () => {
+    const top = blocks(r.css);
+    const root = declarations(top.find((b) => b.prelude === ":root")!.body);
+    // The names the 0.13.0 item declares; v0.11.0's four dead --syntax-*
+    // names stay in an upgraded app, and nothing reads them (guide step 5).
+    const theme = (
+      JSON.parse(readFileSync(path.join(REPO, "registry.json"), "utf8"))
+        .items as { name: string; cssVars: { light: object }; css: object }[]
+    ).find((i) => i.name === "kuiper-theme")!;
+    const declared = new Set([
+      ...Object.keys(theme.cssVars.light).map((k) => `--${k}`),
+      ...Object.keys((theme.css as Record<string, object>)[":root"]),
+    ]);
+    const wrong: string[] = [];
+    for (const block of top) {
+      if (block.prelude.startsWith("@")) continue;
+      for (const [name, value] of declarations(block.body)) {
+        if (!declared.has(name) || name === "--ink-ground") continue;
+        const v = value.trim().toLowerCase();
+        if (/^#[0-9a-f]{3,8}$/.test(v) && v !== root.get(name)!.trim().toLowerCase())
+          wrong.push(`${block.prelude} ${name}: ${value}`);
+      }
+    }
+    expect(wrong).toEqual([]);
+    expect(top.filter((b) => b.prelude === FALLBACK)).toHaveLength(1);
+  });
+
+  test("the three legacy rules hold pairs; @theme inline holds --color-<name> for every colour, the tints included; no @property", () => {
+    const top = blocks(r.css);
+    for (const selector of LEGACY) {
+      const block = top.find((b) => b.prelude === selector);
+      expect(block, selector).toBeDefined();
+      for (const value of declarations(block!.body).values())
+        expect(value).toContain("light-dark(");
+    }
+    const theme = top.find((b) => b.prelude === "@theme inline")!;
+    const themed = declarations(theme.body);
+    const root = declarations(top.find((b) => b.prelude === ":root")!.body);
+    const colours = [...root.keys()].filter((n) =>
+      /^light-dark\(|^#/.test(root.get(n)!.trim()),
+    );
+    expect(colours.length).toBeGreaterThan(60);
+    const missing = colours
+      .filter((n) => !/^--(field|glass|surface|ink-ground|_)/.test(n))
+      .filter((n) => themed.get(`--color-${n.slice(2)}`) !== `var(${n})`);
+    expect(missing).toEqual([]);
+    for (const name of ["destructive-tint", "success-tint"])
+      expect(themed.get(`--color-${name}`)).toBe(`var(--${name})`);
+    expect(r.css).not.toContain("@property");
+  });
+
+  test("the app builds, its :root keeps light-dark(, no declaration holds --lightningcss-light, and the fallback is there", () => {
+    expect(r.build.code, r.build.output).toBe(0);
+    expect(r.built).toMatch(/--background:\s*light-dark\(/);
+    expect(r.built).not.toContain("--lightningcss-light");
+    expect(r.built).toMatch(
+      /@supports not \(color:\s*light-dark\(#000,\s*#fff\)\)/,
+    );
+  });
+
+  test.todo(
+    "029 step 2 (lane I): the built CSS holds .bg-destructive-tint, once alert paints it",
+    () => {
+      expect(r.built).toContain(".bg-destructive-tint");
+    },
+  );
+
+  test("the app's own Features.LightDark is 1048576, the value Vite's copy reads", () => {
+    expect(r.flag).toBe("1048576");
+  });
+
+  test("mutation: the same app without step 2's line holds --lightningcss-light in --background", () => {
+    expect(r.loweredBuild.code, r.loweredBuild.output).toBe(0);
+    expect(r.lowered).toMatch(/--background:\s*var\(--lightningcss-light/);
+  });
+});

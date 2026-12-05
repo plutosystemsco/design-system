@@ -520,3 +520,55 @@ describe("021 T6: groups are described", () => {
     expect(n).toBe(18);
   });
 });
+
+/**
+ * 029 T8 and decision 10: alert's tints are tokens, solid. Four primitives,
+ * each its text role composited over the card's primitive at the scheme's
+ * alpha, recorded in its extension; two roles per scheme that alias them,
+ * with the same words in both files.
+ */
+describe("029 T8: the tints are tokens", () => {
+  const base = read(BASE);
+  const primitive = base.primitive as Record<string, Json>;
+  const TINTS = {
+    "red-tint": ["#F9E9EA", "red-text", "raised", 0.1],
+    "green-tint": ["#E6F1EE", "green-text", "raised", 0.1],
+    "red-tint-lifted": ["#4E3631", "red-lifted", "ink-raised", 0.2],
+    "green-tint-lifted": ["#2E4032", "green-lifted", "ink-raised", 0.2],
+  } as const;
+
+  test.each(Object.entries(TINTS))(
+    "primitive.%s is its composite, recorded from 0.13.0",
+    async (name, [hex, of, over, alpha]) => {
+      const { compositeTenths } = await import("../../scripts/contrast.ts");
+      const token = primitive[name];
+      expect(isObject(token)).toBe(true);
+      expect((token.$value as Json).hex).toBe(hex);
+      expect(typeof token.$description).toBe("string");
+      const own = (token.$extensions as Json)[VENDOR] as Json;
+      expect(own).toEqual({ since: "0.13.0", composite: { of, over, alpha } });
+      const hexOf = (p: string) =>
+        ((primitive[p] as Json).$value as Json).hex as string;
+      expect(compositeTenths(hexOf(of), hexOf(over), alpha)).toBe(hex);
+    },
+  );
+
+  test("role.destructive-tint and role.success-tint alias them in both schemes, with the same words", () => {
+    const light = read(SCHEME_FILE("light")).role as Record<string, Json>;
+    const dark = read(SCHEME_FILE("dark")).role as Record<string, Json>;
+    expect(light["destructive-tint"].$value).toBe("{primitive.red-tint}");
+    expect(light["success-tint"].$value).toBe("{primitive.green-tint}");
+    expect(dark["destructive-tint"].$value).toBe(
+      "{primitive.red-tint-lifted}",
+    );
+    expect(dark["success-tint"].$value).toBe("{primitive.green-tint-lifted}");
+    for (const role of ["destructive-tint", "success-tint"]) {
+      expect(light[role].$description).toBeTruthy();
+      expect(dark[role].$description).toBe(light[role].$description);
+      expect((light[role].$extensions as Json)[VENDOR]).toEqual({
+        cssVariable: `--${role}`,
+        since: "0.13.0",
+      });
+    }
+  });
+});

@@ -702,3 +702,42 @@ test.describe("024c: component headers hold still", () => {
     expect(component).toBeGreaterThan(70);
   });
 });
+
+/**
+ * 029 T23, decision 8: the site's production build keeps every pair. Vite 8
+ * minifies CSS with Lightning CSS, which lowers `light-dark()` for its
+ * default targets into a form fixed where it is declared; the site excludes
+ * that one lowering. Mutation: without the exclusion this fails.
+ */
+test.describe("029 T23: the site's build keeps the pairs", () => {
+  const themeSheet = () => {
+    const dir = path.join(BUILD, "_app", "immutable", "assets");
+    const sheets = readdirSync(dir)
+      .filter((f) => f.endsWith(".css"))
+      .map((f) => readFileSync(path.join(dir, f), "utf8"))
+      .filter((css) => /--surface-background:/.test(css));
+    expect(sheets).toHaveLength(1);
+    return sheets[0]!;
+  };
+
+  test("the theme's :root colour declarations hold light-dark(, and none holds --lightningcss-light", () => {
+    const css = themeSheet();
+    const root = /:root\{([^}]*)\}/.exec(css)?.[1] ?? "";
+    expect(root).toMatch(/--background:light-dark\(/);
+    expect(root).toMatch(/--foreground:light-dark\(/);
+    expect(css).not.toContain("--lightningcss-light");
+    expect(css).not.toContain("--lightningcss-dark");
+    expect(css).toContain("@supports not (color:light-dark(#000,#fff))");
+  });
+
+  test("vite.config.ts excludes Features.LightDark, and lightningcss is a pinned devDependency", () => {
+    const config = readFileSync("vite.config.ts", "utf8");
+    expect(config).toMatch(/import \{ Features \} from "lightningcss"/);
+    expect(config).toMatch(/lightningcss: \{ exclude: Features\.LightDark \}/);
+    const pkg = JSON.parse(readFileSync("package.json", "utf8"));
+    expect(pkg.devDependencies.lightningcss).toBe("1.33.0");
+    expect(readFileSync("bun.lock", "utf8")).toContain(
+      '"lightningcss": ["lightningcss@1.33.0"',
+    );
+  });
+});

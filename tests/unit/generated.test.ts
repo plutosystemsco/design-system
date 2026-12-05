@@ -4,6 +4,7 @@ import path from "node:path";
 import { siteItemsModule } from "../../scripts/build-registry.ts";
 import { generateTokenOutputs } from "../../scripts/build-tokens.ts";
 import { classTokens } from "../../scripts/lint-literals.ts";
+import postcss from "postcss";
 import { blocks, topLevelMap } from "../helpers/css.ts";
 
 type CssTree = { [key: string]: string | CssTree };
@@ -73,13 +74,33 @@ describe("kuiper-theme's css", () => {
     return out;
   }
 
+  // 029 T6: 001's check, sharpened. A selector list is read as the CLI
+  // reads it, with PostCSS's list.comma, so a comma inside `:is()` or
+  // `:not()` splits nothing, and an item is matched whole.
+  const atRuleOffenders = (tree: CssTree) =>
+    nestedSelectors(tree, false, []).filter((s) =>
+      postcss.list
+        .comma(s)
+        .some((part) => [".dark", ":root"].includes(part.trim())),
+    );
+
   test("no rule nested in an at-rule uses :root or .dark", () => {
     const selectors = nestedSelectors(theme().css!, false, []);
     expect(selectors.length).toBeGreaterThan(0);
-    const offending = selectors.filter((s) =>
-      s.split(",").some((part) => [".dark", ":root"].includes(part.trim())),
-    );
-    expect(offending).toEqual([]);
+    expect(atRuleOffenders(theme().css!)).toEqual([]);
+  });
+
+  test("029 T6, by mutation: a fallback selector `html:root, .dark` is caught, and `:is(.dark, …)` is not", () => {
+    const css = structuredClone(theme().css!);
+    const fallback = "@supports not (color: light-dark(#000, #fff))";
+    expect(css[fallback]).toBeDefined();
+    (css[fallback] as CssTree)["html:root, .dark"] = { "--x": "#000000" };
+    expect(atRuleOffenders(css)).toEqual(["html:root, .dark"]);
+    expect(
+      atRuleOffenders({
+        "@media x": { "html:not([data-scheme], .dark)": { "--x": "#000000" } },
+      }),
+    ).toEqual([]);
   });
 
   // 001 criterion 5's two selectors, and 006 decision 4's third: the
@@ -105,7 +126,9 @@ describe("kuiper-theme's css", () => {
       .filter((b) => b.prelude.startsWith("@"))
       .flatMap((b) => b.children.map((c) => c.prelude));
     const offending = nested.filter((s) =>
-      s.split(",").some((part) => [".dark", ":root"].includes(part.trim())),
+      postcss.list
+        .comma(s)
+        .some((part) => [".dark", ":root"].includes(part.trim())),
     );
     expect(offending).toEqual([]);
   });

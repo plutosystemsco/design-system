@@ -288,3 +288,87 @@ test.describe("020: the head script carries an old choice over", () => {
     );
   });
 });
+
+/**
+ * 029 T15, decision 5: the head script and the store write the scheme in
+ * force as `data-scheme` on <html>, always, and the alias class while it
+ * lives. Modules stopped first (020 test 9's method), so the head script
+ * alone is read; then with modules on.
+ */
+test.describe("029 T15: the head script and the store write data-scheme", () => {
+  const html = (page: Page) =>
+    page.evaluate(() => ({
+      scheme: document.documentElement.getAttribute("data-scheme"),
+      dark: document.documentElement.classList.contains("dark"),
+      body: getComputedStyle(document.body).backgroundColor,
+    }));
+  const CASES: [label: string, stored: ThemeName | null, system: ThemeName][] =
+    [
+      ["a stored light on a dark system", "light", "dark"],
+      ["a stored dark on a light system", "dark", "light"],
+      ["no choice on a light system", null, "light"],
+      ["no choice on a dark system", null, "dark"],
+    ];
+
+  for (const [label, stored, system] of CASES)
+    test(`the head script alone: ${label}`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: system });
+      await page.route("**/_app/**", (r) => r.abort());
+      await page.goto("/");
+      await page.evaluate((s) => {
+        localStorage.clear();
+        if (s) localStorage.setItem("kuiper-theme", s);
+      }, stored);
+      await page.reload();
+      const want = stored ?? system;
+      expect(await html(page)).toEqual({
+        scheme: want,
+        dark: want === "dark",
+        body: GROUND[want],
+      });
+    });
+
+  test("with modules on, a toggle writes both, and a change of the system writes both while no choice is stored", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme: "light" });
+    await page.goto("/");
+    await page.evaluate(() => localStorage.clear());
+    await open(page, "/components/theme/");
+    expect(await html(page)).toMatchObject({ scheme: "light", dark: false });
+    await page.emulateMedia({ colorScheme: "dark" });
+    await expect(page.locator("html")).toHaveAttribute("data-scheme", "dark");
+    expect(await html(page)).toMatchObject({ scheme: "dark", dark: true });
+    await page.emulateMedia({ colorScheme: "light" });
+    await expect(page.locator("html")).toHaveAttribute("data-scheme", "light");
+    await page
+      .getByTestId("keyboard-fixture")
+      .getByRole("button", { name: "Dark theme" })
+      .click();
+    await expect(page.locator("html")).toHaveAttribute("data-scheme", "dark");
+    expect(await html(page)).toMatchObject({ scheme: "dark", dark: true });
+  });
+});
+
+/**
+ * 029 T16, decision 1: `:root` is `color-scheme: light dark`, so with scripts
+ * off a page follows the reader's system.
+ */
+test.describe("029 T16: scripts off follow the system", () => {
+  for (const system of ["light", "dark"] as const)
+    test(`a ${system} system gives the ${system} ground`, async ({
+      browser,
+    }) => {
+      const context = await browser.newContext({
+        javaScriptEnabled: false,
+        colorScheme: system,
+      });
+      const page = await context.newPage();
+      await page.goto("/");
+      await expect(page.locator("body")).toHaveCSS(
+        "background-color",
+        GROUND[system],
+      );
+      await context.close();
+    });
+});
