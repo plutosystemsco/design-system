@@ -898,12 +898,10 @@ test.describe("028: forced colours, drawn", () => {
           }
         }
         await scratch.close();
-        test
-          .info()
-          .annotations.push({
-            type: "focusables",
-            description: String(focusables),
-          });
+        test.info().annotations.push({
+          type: "focusables",
+          description: String(focusables),
+        });
         expect(faults, `${c.item}: ${faults.length} fault(s)`).toEqual([]);
       },
     );
