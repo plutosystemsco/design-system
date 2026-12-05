@@ -38,7 +38,7 @@ const NEUTRAL = [
 const hex = (theme: Theme, role: string) =>
   resolveColor(tokens, theme, role).slice(0, 7);
 
-describe.each(THEMES)("031a test 3: the %s sunken ground", (theme) => {
+describe.each([...THEMES])("031a test 3: the %s sunken ground", (theme) => {
   test.each(NEUTRAL)(
     `is at least ΔE ${FLOOR} from %s (a regression guard)`,
     async (ground) => {

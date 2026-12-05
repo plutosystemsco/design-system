@@ -1,5 +1,5 @@
+import { themeRows } from "#lib/site/foundations/contrast-rows.server";
 import {
-  contrastTable,
   fieldRows,
   glassFallbackRows,
   glassRingRows,
@@ -21,9 +21,10 @@ export async function load() {
       light: resolveColor(tokens, "light", name),
       dark: resolveColor(tokens, "dark", name),
     })),
+    // Each theme's pairs, then its restricted pairs (031a decision 1a).
     contrast: {
-      light: contrastTable(tokens, "light"),
-      dark: contrastTable(tokens, "dark"),
+      light: themeRows(tokens, "light"),
+      dark: themeRows(tokens, "dark"),
     },
     scrim: scrimRows(tokens),
     elevation: tokens.elevation,

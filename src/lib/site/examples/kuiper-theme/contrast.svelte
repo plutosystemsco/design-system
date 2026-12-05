@@ -24,7 +24,8 @@
   >
     <table class="w-full border-collapse text-left text-sm">
       <caption class="mb-2 text-left text-sm text-muted-foreground">
-        {caption}, {rows.length} pairs
+        {caption}, {rows.filter((r) => r.result !== "restricted").length} pairs, then
+        {rows.filter((r) => r.result === "restricted").length} restricted
       </caption>
       <thead>
         <tr class="border-b border-border">

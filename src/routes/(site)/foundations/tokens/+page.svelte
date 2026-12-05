@@ -4,6 +4,7 @@
   import Swatch from "#lib/site/foundations/swatch.svelte";
   import Table from "#lib/site/foundations/table.svelte";
   import Leaf from "#lib/site/page/leaf.svelte";
+  import Snippet from "#lib/site/page/snippet.svelte";
   import { GITHUB_REGISTRY, SITE_ORIGIN, SITE_REGISTRY } from "#lib/site/site";
   import { sitePage } from "#lib/site/sitemap";
   import type { PageProps } from "./$types";
@@ -23,6 +24,7 @@
   summary={page.summary}
   sections={[
     { id: "roles", title: "Theme roles" },
+    { id: "well", title: "A well" },
     { id: "primitives", title: "Primitives" },
     { id: "anywhere", title: "Use the tokens anywhere" },
   ]}
@@ -64,6 +66,37 @@
         </tr>
       {/each}
     </Table>
+  </section>
+
+  <section
+    aria-labelledby="well"
+    class="mt-16 grid grid-cols-[minmax(0,1fr)] gap-4"
+  >
+    <h2 id="well" class="text-2xl font-semibold tracking-section">A well</h2>
+    <p>
+      <a href="#sunken" class={link}><code>sunken</code></a> is the ground below
+      the page, for a well or an inset region. With Tailwind, paint it with the
+      theme's <code>surface-sunken</code> utility, not <code>bg-sunken</code>:
+      it gives back the theme's text roles, which a colour field changes, then
+      paints the ground. Without Tailwind, give a well these declarations, in
+      this order:
+    </p>
+    <Snippet
+      step="well"
+      code={data.well.code}
+      lines={data.well.lines}
+      label="surface-sunken's declarations"
+      language="css"
+    />
+    <p>
+      In a well, set text in <code>foreground</code>,
+      <code>muted-foreground</code> or <code>primary</code>. Set status
+      messages, controls, badges and charts on a <code>surface-plain</code> card
+      inside the well: on <code>sunken</code> their colours fall below their
+      minimums in light. The restricted pairs are listed under
+      <a href="/foundations/colour/#contrast" class={link}>Colour › Contrast</a
+      >.
+    </p>
   </section>
 
   <section aria-labelledby="primitives" class="mt-16">
