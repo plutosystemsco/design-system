@@ -398,6 +398,7 @@ export const CASES: Case[] = [
   {
     item: "input-group",
     path: "/components/input-group/",
+    bare: [slot("input-group-control")],
     statics: [
       {
         on: `${slot("input-group")}:has([aria-invalid="true"])`,
@@ -450,6 +451,13 @@ export const CASES: Case[] = [
         prop: "color",
         is: "GrayText",
         form: "disabled",
+      },
+      // The visual review, finding 5: the caret follows the select's text.
+      {
+        name: "disabled: a GrayText caret",
+        at: `${slot("native-select-wrapper")}:has(select:disabled) ${slot("native-select-icon")}`,
+        prop: "color",
+        is: "GrayText",
       },
     ],
   },
@@ -639,10 +647,28 @@ export const CASES: Case[] = [
   {
     item: "input-otp",
     path: "/components/input-otp/",
+    // The visual review's blocker: the real input's digits must not paint.
+    unpainted: [slot("input-otp-input")],
+    // Its finding 15: the ring ends at the last slot.
+    ringFits: [{ ring: slot("input-otp"), content: "[data-pin-input-root]" }],
     statics: [
       {
         on: `${slot("input-otp")}:has(input[aria-invalid="true"]) ${slot("input-otp-slot")}`,
         peer: `${slot("input-otp")}:not(:has(input[aria-invalid="true"])):not(:has(:disabled)) ${slot("input-otp-slot")}`,
+      },
+      // Its finding 6: where the next digit goes differs in shape, not only
+      // by Highlight beside CanvasText.
+      {
+        on: `${slot("input-otp-slot")}[data-active="true"]`,
+        // The first slot of the other group: the active one is a first slot
+        // too, so both carry the group's start edge.
+        peer: `${slot("input-otp")}:has([data-active="true"]) ${slot("input-otp-slot")}[data-active="false"]:first-child`,
+        shape: true,
+        before: [
+          {
+            focus: `${slot("input-otp")}:not(:has(:disabled)):not(:has([aria-invalid="true"])) input`,
+          },
+        ],
       },
     ],
     roles: [
@@ -693,6 +719,7 @@ export const CASES: Case[] = [
   {
     item: "search-field",
     path: "/components/search-field/",
+    bare: [slot("input-group-control")],
     noState:
       "its examples hold no invalid field; a disabled one is read by E, and input-group's case holds the rules",
   },
@@ -932,6 +959,7 @@ export const CASES: Case[] = [
     item: "sign-in",
     path: "/view/sign-in/",
     scope: BODY,
+    bare: [slot("input-group-control")],
     before: [{ click: 'button[type="submit"]' }],
     statics: [
       {
@@ -950,6 +978,7 @@ export const CASES: Case[] = [
     item: "sign-up",
     path: "/view/sign-up/",
     scope: BODY,
+    bare: [slot("input-group-control")],
     before: [{ click: 'button[type="submit"]' }],
     statics: [
       {

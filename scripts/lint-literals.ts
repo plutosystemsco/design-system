@@ -44,9 +44,11 @@
  * 028 decision 12 adds L25 and L26, read over whole class tokens (an
  * arbitrary variant's `=` kept): L25, a system colour (any keyword of CSS
  * Color 4's list, the deprecated ones included) fails unless the class sits
- * under `forced-colors:` and names one of `028` decision 2's six; L26,
- * `forced-color-adjust-none` fails unless it sits under `forced-colors:` and
- * a state (`028`'s checkpoint ruling: option A's inverted state fill).
+ * under `forced-colors:` and names one of `028` decision 2's six; L26, the
+ * class that opts an element out of the forced palette fails unless it sits
+ * under `forced-colors:` and a state variant (`028` decision 12, as amended:
+ * option A's inverted state fill). A breakpoint, a pseudo-element or hover
+ * is not a state.
  * The CSS-variable form `-(--token)` is always allowed: its value is a token.
  */
 import { existsSync, readFileSync } from "node:fs";
@@ -758,13 +760,28 @@ export const ROLE_COLOURS = new Set([
   "graytext",
   "canvas",
 ]);
+/**
+ * 028: hover, focus and the like, which hold no state an item draws: the
+ * mode forces their colours on any element it does not opt out.
+ */
+export const INTERACTION =
+  /^(?:group-|peer-)?(?:hover|active|focus|focus-visible|focus-within|visited)(?:\/[\w-]+)?$/;
+/** 028: variants that hold no state: breakpoints, pseudo-elements, structure, media. */
+export const NOT_STATE =
+  /^(?:sm|md|lg|xl|2xl|max-.+|min-.+|@.+|before|after|placeholder|file|marker|selection|first-line|first-letter|backdrop|\*|\*\*|\[&.+\]|first|last|only|odd|even|not-first|not-last|motion-safe|motion-reduce|print|supports-.+|starting|rtl|ltr|in-data-numbered|forced-colors|dark)$/;
+/** 028: a variant that names a state, such as `data-[state=on]` or `disabled`. */
+export function isStateVariant(variant: string): boolean {
+  return !INTERACTION.test(variant) && !NOT_STATE.test(variant);
+}
 /** A class token whole: an arbitrary variant's `=` and `,` kept. */
 const WHOLE_TOKEN = /[^\s"'`{}<>;]+/g;
 
 /**
- * The system colours a class names, lower-cased: in its arbitrary value
- * (`bg-[…]`) or arbitrary property (`[--x:…]`). A word is whole with its
- * hyphens, so `transition-[background-color]` names none.
+ * The system colours a class names, lower-cased: in its arbitrary value or
+ * its arbitrary property. A word is whole with its hyphens, so a transition
+ * listing background-color names none. (Written without class syntax:
+ * Tailwind reads this file, and would add the rules a comment names to the
+ * site's stylesheet.)
  */
 export function systemColoursIn(token: string): string[] {
   const { utility } = splitClass(token.replace(/:$/, ""));
@@ -774,17 +791,24 @@ export function systemColoursIn(token: string): string[] {
     .filter((w) => SYSTEM_COLOURS.has(w));
 }
 
-/** L25 and L26 for one whole class token, or undefined. */
+/**
+ * L26's class, and its rule's name. Joined, so Tailwind, which reads this
+ * file, finds no class here to add to the site's stylesheet.
+ */
+const ADJUST_NONE = ["forced-color-adjust", "none"].join("-");
+
+/**
+ * L25 and L26 for one whole class token, or undefined. L26 passes the
+ * opt-out only under the mode and a state (028 decision 12, as amended).
+ */
 function forcedRule(token: string): string | undefined {
   const { variants, utility } = splitClass(token.replace(/:$/, ""));
   const forced = variants.includes("forced-colors");
   if (
-    utility === "forced-color-adjust-none" ||
+    utility === ADJUST_NONE ||
     /^\[forced-color-adjust:\s*none\]$/.test(utility)
   )
-    return forced && variants.length > 1
-      ? undefined
-      : "forced-color-adjust-none";
+    return forced && variants.some(isStateVariant) ? undefined : ADJUST_NONE;
   const system = systemColoursIn(token);
   if (!system.length) return undefined;
   return forced && system.every((w) => ROLE_COLOURS.has(w))

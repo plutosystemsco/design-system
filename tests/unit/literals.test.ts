@@ -750,6 +750,11 @@ describe("L26: no forced-color-adjust-none in an item", () => {
     "md:forced-color-adjust-none",
     "forced-colors:forced-color-adjust-none",
     "[forced-color-adjust:none]",
+    // The change review's finding 3: a second variant that is not a state.
+    "forced-colors:md:forced-color-adjust-none",
+    "forced-colors:hover:forced-color-adjust-none",
+    "forced-colors:before:forced-color-adjust-none",
+    "md:forced-colors:forced-color-adjust-none",
   ])("fails %s in an item file", (cls) => {
     expect(rulesOf(cls)).toEqual(["forced-color-adjust-none"]);
   });

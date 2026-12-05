@@ -415,6 +415,7 @@ async function assertStatics(
   const faults: string[] = [];
   for (const [k, s] of (c.statics ?? []).entries()) {
     if (s.width && s.width !== width) continue;
+    await steps(page, s.before ?? []);
     const ons = page.locator(scopeOf(c)).locator(s.on).locator("visible=true");
     const count = await ons.count();
     const peer = inScope(page, c, s.peer);
@@ -447,14 +448,12 @@ async function assertStatics(
           col !== p.colours[j] &&
           (col === o.sys.Highlight || p.colours[j] === p.sys.Highlight),
       );
-      if (
+      const sameShape =
         o.widths === p.widths &&
         o.styles === p.styles &&
         o.weight === p.weight &&
-        o.decoration === p.decoration &&
-        !bgDiffers &&
-        !edgeDiffers
-      )
+        o.decoration === p.decoration;
+      if (sameShape && (s.shape || (!bgDiffers && !edgeDiffers)))
         faults.push(
           `C: ${s.on} (#${i}) reads as its peer ${s.peer}: border ${o.widths} ${o.styles}, weight ${o.weight}, decoration ${o.decoration}, ground ${o.bg} against ${p.bg}`,
         );
@@ -566,6 +565,105 @@ async function assertFills(
   return faults;
 }
 
+/** D3. A composite's reset of a composed control's edge holds under the mode. */
+async function assertBare(page: Page, c: Case): Promise<string[]> {
+  const faults: string[] = [];
+  for (const sel of c.bare ?? []) {
+    const all = page.locator(scopeOf(c)).locator(sel).locator("visible=true");
+    const n = await all.count();
+    for (let i = 0; i < n; i++) {
+      const r = await all.nth(i).evaluate(READ_EDGE);
+      if (r.widths.some((w) => w > 0))
+        faults.push(
+          `D3: ${sel} #${i}: its composite resets its edge, but it draws ${r.widths.join(" ")} px`,
+        );
+    }
+  }
+  return faults;
+}
+
+/** D4. An element the item hides by design draws nothing: hiding it changes no pixel. */
+async function assertUnpainted(
+  page: Page,
+  c: Case,
+  scratch: Page,
+): Promise<string[]> {
+  const faults: string[] = [];
+  const viewport = page.viewportSize()!;
+  for (const sel of c.unpainted ?? []) {
+    const all = page.locator(scopeOf(c)).locator(sel);
+    const n = await all.count();
+    let read = 0;
+    for (let i = 0; i < n; i++) {
+      const el = all.nth(i);
+      const box = await el.boundingBox();
+      if (!box || box.width < 1) continue;
+      read++;
+      // Nothing focused: hiding a focused input would blur it, and its
+      // cells would lose their active mark between the two shots.
+      await page.evaluate(() =>
+        (document.activeElement as HTMLElement | null)?.blur(),
+      );
+      await el.scrollIntoViewIfNeeded();
+      await settle(page);
+      const clip = grow((await el.boundingBox())!, 2, viewport);
+      const shown = await shot(page, clip);
+      await el.evaluate((e) =>
+        (e as HTMLElement).style.setProperty(
+          "visibility",
+          "hidden",
+          "important",
+        ),
+      );
+      await settle(page);
+      const hidden = await shot(page, clip);
+      await el.evaluate((e) =>
+        (e as HTMLElement).style.removeProperty("visibility"),
+      );
+      const changed = await changedPixels(scratch, shown, hidden);
+      if (changed > 0)
+        faults.push(
+          `D4: ${sel} #${i} (value "${await el.inputValue().catch(() => "")}") is hidden by design, yet ${changed} pixels are its own`,
+        );
+    }
+    if (!read) faults.push(`D4: no ${sel} to read`);
+  }
+  return faults;
+}
+
+/** A2. A container that draws the ring for a child ends where its content ends. */
+async function assertRingFits(page: Page, c: Case): Promise<string[]> {
+  const faults: string[] = [];
+  for (const { ring, content } of c.ringFits ?? []) {
+    const rows = await page
+      .locator(scopeOf(c))
+      .locator(ring)
+      .evaluateAll(
+        (els, content) =>
+          els.map((e) => {
+            const r = e.getBoundingClientRect();
+            const k = e.querySelector(content)?.getBoundingClientRect();
+            return {
+              ring: [r.left, r.right],
+              content: k ? [k.left, k.right] : null,
+            };
+          }),
+        content,
+      );
+    rows.forEach((r, i) => {
+      if (!r.content) faults.push(`A2: ${ring} #${i} holds no ${content}`);
+      else if (
+        r.ring[0]! < r.content[0]! - 0.5 ||
+        r.ring[1]! > r.content[1]! + 0.5
+      )
+        faults.push(
+          `A2: ${ring} #${i} spans ${Math.round(r.ring[0]!)}–${Math.round(r.ring[1]!)} px, past its content's ${Math.round(r.content[0]!)}–${Math.round(r.content[1]!)}, so its ring does not follow the target`,
+        );
+    });
+  }
+  return faults;
+}
+
 /** D2. Each thumb lies inside its track's padding box, on and off. */
 async function assertGeometry(page: Page, c: Case): Promise<string[]> {
   if (!c.geometry) return [];
@@ -640,6 +738,15 @@ async function assertDisabled(
           if ((l as HTMLElement).checkVisibility?.() !== false) labels.add(l);
       const check = (e: Element, kind: string) => {
         const st = getComputedStyle(e);
+        // A control hidden by design (the OTP's real input, at opacity 0
+        // under the mode) draws nothing of its own; D4 holds it. Its
+        // ancestors' opacity is still read.
+        if (parseFloat(st.opacity) === 0) {
+          const o = opacity(e.parentElement);
+          if (Math.abs(o - 1) > 0.001)
+            faults.push(`E: ${kind} ${name(e)}: its ancestors' opacity ${o}`);
+          return;
+        }
         const sys = probe(e, ["GrayText", "Canvas"]);
         const o = opacity(e);
         if (Math.abs(o - 1) > 0.001)
@@ -855,6 +962,9 @@ test.describe("028: forced colours, drawn", () => {
           faults.push(...at(await assertEdges(page, c)));
           faults.push(...at(await assertGeometry(page, c)));
           faults.push(...at(await assertFills(page, c, scratch)));
+          faults.push(...at(await assertBare(page, c)));
+          faults.push(...at(await assertUnpainted(page, c, scratch)));
+          faults.push(...at(await assertRingFits(page, c)));
           faults.push(
             ...at(
               (await assertDisabled(page, scopeOf(c), c.marks ?? [])).faults,

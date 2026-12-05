@@ -42,6 +42,15 @@ export type Static = {
   peerFirst?: boolean;
   /** Only at this viewport width. */
   width?: number;
+  /**
+   * The two must differ in shape (border width or style, weight or
+   * decoration), not by an edge's colour alone: a `Highlight` edge beside a
+   * `CanvasText` one barely differs in Chromium's light palette (the visual
+   * review, finding 6).
+   */
+  shape?: boolean;
+  /** Steps that reach the state, run just before this pair is read. */
+  before?: Step[];
 };
 
 /** D: a layer above content, opened by steps; its content must draw an edge. */
@@ -106,6 +115,20 @@ export type Case = {
   layers?: Layer[];
   /** D: fill graphics whose 10% and 90% pixels must differ (027 test 48). */
   fills?: string[];
+  /**
+   * D3: composed controls whose composite resets their edge to 0. The reset
+   * must hold under the mode, against the composed item's own twins (the
+   * change review's finding 1).
+   */
+  bare?: string[];
+  /**
+   * D4: elements the item hides by design (the OTP's real input): hiding
+   * them outright changes no pixel, so no glyph of theirs is drawn (the
+   * visual review's blocker).
+   */
+  unpainted?: string[];
+  /** A2: a container that draws the ring for a child ends where its content ends. */
+  ringFits?: { ring: string; content: string }[];
   /** D2: the switch's thumb lies inside its track's padding box. */
   geometry?: { track: string; thumb: string };
   /** E: marks inside a disabled element, each drawn in `GrayText`. */

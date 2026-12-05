@@ -4,7 +4,11 @@
  * same state variant as the class it overrides. Used by
  * `forced-twins.test.ts`.
  */
-import { splitClass } from "../../scripts/lint-literals.ts";
+import {
+  INTERACTION,
+  isStateVariant,
+  splitClass,
+} from "../../scripts/lint-literals.ts";
 
 /** The properties test 8 reads (028 test 8). */
 export type Prop =
@@ -49,13 +53,6 @@ export function propOf(utility: string): Prop | null {
   return null;
 }
 
-/** Hover, focus and the like: the mode forces their colours (028's ruling at its checkpoint). */
-const INTERACTION =
-  /(?:^|-)(?:hover|active|focus|focus-visible|focus-within|visited)(?:\/[\w-]+)?$/;
-/** Variants that hold no state: breakpoints, pseudo-elements, structure, media. */
-const NOT_STATE =
-  /^(?:sm|md|lg|xl|2xl|max-.+|min-.+|@.+|before|after|placeholder|file|marker|selection|first-line|first-letter|backdrop|\*|\*\*|\[&.+\]|first|last|only|odd|even|not-first|not-last|motion-safe|motion-reduce|print|supports-.+|starting|rtl|ltr|in-data-numbered)$/;
-
 export type Token = {
   text: string;
   variants: string[];
@@ -97,9 +94,11 @@ const key = (variants: string[]) =>
     .sort()
     .join(":");
 
+// Hover, focus and the like are not read (028's ruling at its checkpoint):
+// the mode forces their colours on any element it does not opt out.
 const underState = (variants: string[]) =>
   !variants.some((v) => INTERACTION.test(v)) &&
-  variants.some((v) => !NOT_STATE.test(v));
+  variants.some((v) => isStateVariant(v));
 
 /**
  * Test 8's two rules over one source file, as `<string>: <fault>` lines.
