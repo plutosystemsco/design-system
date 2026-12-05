@@ -50,7 +50,23 @@ import {
   recordSource,
   startRecording,
   STOP_MS,
+  panelText,
+  PANEL_MAX,
+  PANEL_MS,
+  PANEL_SCRIPT,
+  readPanel,
+  type Attempt,
 } from "../sr/record.ts";
+import {
+  BAND,
+  CAPTIONS,
+  CAPTIONS_BUDGET_MS,
+  CAPTIONS_DEADLINE_MS,
+  CAPTIONS_MS,
+  LEAD_IN_MS,
+  type Decode,
+  type Helper,
+} from "../sr/captions.ts";
 import { Sr } from "../sr/sr.ts";
 
 const dir = mkdtempSync(path.join(tmpdir(), "sr-record-"));
@@ -444,7 +460,8 @@ describe("022as: the fixture's body (startAttempt, finishAttempt)", () => {
     );
     expect(json.kept).toBe("failed");
     expect(json.viewport).toEqual({ width: 1440, height: 900 });
-    expect(failed.attached).toEqual([TIMES]);
+    // 022bf: and its captions.json, which says why none were read.
+    expect(failed.attached).toEqual([TIMES, CAPTIONS]);
     // The fake writes no file, so the clip is named as missing.
     expect(json.clip).toBeNull();
   });
@@ -614,12 +631,19 @@ describe("022as: the fixture's body (startAttempt, finishAttempt)", () => {
     // stop at its slowest, and the keep must fit in it together. 022ba,
     // from the review's finding 4: the start reads `ps` once for each
     // leftover pid file and once for its own ffmpeg (R1), so one leftover
-    // costs two reads: 60 s. Each further leftover adds `PS_MS`; six fit.
+    // costs two reads: 60 s. 022bf, the change review's Low 4: a kept
+    // attempt's captions add `CAPTIONS_MS`, so one leftover costs 80 s;
+    // one further leftover fits (85 s), and a second reaches the slot's end.
     const rest =
-      FIRST_FRAME_MS + STOP_MS.quit + STOP_MS.term + STOP_MS.kill + KEEP_MS;
-    expect(PS_MS * 2 + rest).toBe(60_000);
-    expect(PS_MS * (1 + 6) + rest).toBeLessThan(ATTEMPT_MS);
-    expect(PS_MS * (1 + 8) + rest).toBeGreaterThan(ATTEMPT_MS);
+      FIRST_FRAME_MS +
+      STOP_MS.quit +
+      STOP_MS.term +
+      STOP_MS.kill +
+      KEEP_MS +
+      CAPTIONS_MS;
+    expect(PS_MS * 2 + rest).toBe(80_000);
+    expect(PS_MS * (2 + 1) + rest).toBeLessThan(ATTEMPT_MS);
+    expect(PS_MS * (2 + 2) + rest).toBeGreaterThanOrEqual(ATTEMPT_MS);
   });
 
   test("022av R5: a breaker held by the worker leaves no file, and a new worker records afresh", async () => {
@@ -1031,4 +1055,482 @@ describe("022as: the real binary, on ffmpeg's test pattern", () => {
     },
     15_000,
   );
+});
+
+describe("022bf 1.6: the captions of a kept attempt", () => {
+  const { width, height } = BAND;
+  /** A band with `n` pixels lit from `from`: a caption. */
+  const lit = (from: number, n = 400) => {
+    const f = new Uint8Array(width * height);
+    for (let i = 0; i < n; i++) f[(from + i * 3) % f.length] = 255;
+    return f;
+  };
+  /** A decode that gives the lead-in's caption, then two in the window. */
+  const decode =
+    (calls: string[] = [], waitMs = 0): Decode =>
+    async (_clip, startMs, endMs, timeoutMs) => {
+      calls.push(`${startMs}-${endMs} within ${timeoutMs}`);
+      if (waitMs) await new Promise((r) => setTimeout(r, waitMs));
+      const firstMs = Math.max(startMs - LEAD_IN_MS, 0) - startMs;
+      return {
+        firstMs,
+        frames: [
+          ...Array(15).fill(lit(0)),
+          ...Array(10).fill(lit(1000)),
+          ...Array(10).fill(lit(5000)),
+        ],
+      };
+    };
+  /** A fake helper: every frame reads "Page 12", by revision 3. */
+  const helper = (body = `printf '%s\\t3\\tPage 12\\n' "$p"`): Helper => ({
+    bin: fake(
+      `helper-${Math.random().toString(16).slice(2)}.sh`,
+      `for p in "$@"; do ${body}; done`,
+    ),
+    record: { image: "macos-26 test", binary: "f".repeat(64) },
+  });
+  const opts = (
+    lines: string[],
+    captions: AttemptOptions["captions"],
+    more: Partial<AttemptOptions> = {},
+  ): AttemptOptions => ({
+    mode: "failed",
+    source: "screen",
+    audio: false,
+    ffmpeg: FRAMES,
+    firstFrameMs: 300,
+    stopMs: { quit: 300, term: 500, kill: 500 },
+    log: (l) => lines.push(l),
+    captions,
+    ...more,
+  });
+  /** Start an attempt, give it one window and a clip, and finish it. */
+  const run = async (
+    root: string,
+    o: AttemptOptions,
+    more: Partial<AttemptInfo> = {},
+    before: (a: Attempt) => void = () => undefined,
+  ) => {
+    const info = attemptInfo(root, { status: "failed", ...more });
+    const a = (await startAttempt(info, o))!;
+    const zero = a.recording.firstFrameAt ?? a.recording.spawnedAt;
+    a.times.push({
+      name: "after",
+      start: zero + 1000,
+      end: zero + 7000,
+      focusNames: ["Next page", "Invoice pages"],
+    });
+    writeFileSync(a.out, "a clip");
+    before(a);
+    await finishAttempt(a, info, o);
+    const file = path.join(path.dirname(a.out), CAPTIONS);
+    return {
+      info,
+      a,
+      file,
+      json: existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : null,
+    };
+  };
+  const state = (root: string) =>
+    JSON.parse(
+      readFileSync(
+        path.join(root, "test-results", ".sr-record", "shard.json"),
+        "utf8",
+      ),
+    );
+
+  test("a kept attempt writes captions.json and its frames, and attaches the JSON", async () => {
+    const root = mkdtempSync(path.join(dir, "cap-kept-"));
+    const lines: string[] = [];
+    const calls: string[] = [];
+    const { info, a, json } = await run(
+      root,
+      opts(lines, { helper: helper(), decode: decode(calls) }),
+    );
+    expect(info.attached).toEqual([TIMES, CAPTIONS]);
+    expect(calls).toEqual([
+      expect.stringMatching(/^1000-7000 within (19\d{3}|20000)$/),
+    ]);
+    expect(json.notRead).toBeNull();
+    expect(json.engine).toMatchObject({
+      name: "Vision",
+      revision: 3,
+      level: "accurate",
+      languages: ["en-US"],
+      correction: false,
+      image: "macos-26 test",
+      binary: "f".repeat(64),
+    });
+    expect(json.band).toEqual({ ...BAND, display: "1024x768" });
+    expect(json).toMatchObject({
+      fps: 30,
+      holdFrames: 3,
+      pixelDelta: 40,
+      pixelCount: 150,
+      leadInMs: 500,
+    });
+    const [w] = json.windows;
+    expect(w).toMatchObject({
+      name: "after",
+      startMs: 1000,
+      endMs: 7000,
+      focusNames: ["Next page", "Invoice pages"],
+    });
+    expect(w.opening).toMatchObject({
+      atMs: -500,
+      text: "Page 12",
+      ink: true,
+      sameAs: null,
+      frame: "captions/after-opening.png",
+    });
+    expect(w.captions.map((c: { atMs: number }) => c.atMs)).toEqual([0, 333]);
+    expect(w.captions[1].frame).toBe("captions/after-00333.png");
+    for (const f of [
+      w.opening.frame,
+      ...w.captions.map((c: { frame: string }) => c.frame),
+    ])
+      expect(existsSync(path.join(path.dirname(a.out), f))).toBe(true);
+    expect(lines.filter((l) => l.startsWith("[sr:captions]"))).toEqual([
+      expect.stringMatching(
+        /^\[sr:captions\] status\.sr\.ts › a test, attempt 1: 1 window, 3 captions, [\d.]+ s; the shard's reading [\d.]+ of 120 s, the step at [\d.]+ minutes$/,
+      ),
+    ]);
+  });
+
+  test("a deleted attempt reads nothing", async () => {
+    const root = mkdtempSync(path.join(dir, "cap-deleted-"));
+    const calls: string[] = [];
+    const { info, json } = await run(
+      root,
+      opts([], { helper: helper(), decode: decode(calls) }),
+      { status: "passed" },
+    );
+    expect(json).toBeNull();
+    expect(calls).toEqual([]);
+    expect(info.attached).toEqual([]);
+  });
+
+  test("each failure writes notRead with its reason, prints one line, and throws nothing", async () => {
+    const cases: [
+      string,
+      AttemptOptions["captions"],
+      (a: Attempt) => void,
+      string,
+    ][] = [
+      [
+        "no clip",
+        { helper: helper(), decode: decode() },
+        (a) => rmSync(a.out),
+        "no clip",
+      ],
+      [
+        "display",
+        { helper: helper(), decode: decode() },
+        (a) => {
+          a.recording.display = { width: 1280, height: 800 };
+        },
+        "another display (1280x800)",
+      ],
+      [
+        "no helper",
+        { helper: null, decode: decode() },
+        () => undefined,
+        "no helper",
+      ],
+      [
+        "revision",
+        {
+          helper: helper(
+            `echo "Vision's VNRecognizeTextRequestRevision3 is not supported" >&2; exit 3`,
+          ),
+          decode: decode(),
+        },
+        () => undefined,
+        "Vision revision 3 missing",
+      ],
+      [
+        "bound",
+        { helper: helper(), decode: decode([], 600), attemptMs: 300 },
+        () => undefined,
+        "the attempt's bound (0.3 s)",
+      ],
+      [
+        "budget",
+        { helper: helper(), decode: decode(), budgetMs: 20_000 },
+        () => undefined,
+        "the shard's budget (20 s)",
+      ],
+      [
+        "deadline",
+        { helper: helper(), decode: decode(), deadlineMs: 1 },
+        () => undefined,
+        "the shard's deadline (0 minutes)",
+      ],
+    ];
+    for (const [name, captions, before, reason] of cases) {
+      const root = mkdtempSync(
+        path.join(dir, `cap-${name.replace(" ", "-")}-`),
+      );
+      const lines: string[] = [];
+      const { json, info } = await run(root, opts(lines, captions), {}, before);
+      expect({ name, notRead: json?.notRead }).toEqual({
+        name,
+        notRead: reason,
+      });
+      expect(info.attached).toContain(CAPTIONS);
+      const said = lines.filter((l) => l.startsWith("[sr:captions]"));
+      expect({ name, said }).toEqual({
+        name,
+        said: [expect.stringContaining(reason)],
+      });
+    }
+  }, 20_000);
+
+  test("the budget and the step's start hold across a worker restart in CI's shared state", async () => {
+    const root = mkdtempSync(path.join(dir, "cap-shared-"));
+    const first = await run(
+      root,
+      opts([], {
+        helper: helper(),
+        decode: decode([], 200),
+        budgetMs: 40_000,
+      }),
+    );
+    expect(first.json.notRead).toBeNull();
+    const s = state(root);
+    expect(s.captionsMs).toBeGreaterThanOrEqual(200);
+    expect(typeof s.stepStart).toBe("number");
+    // A new worker: the state is the file, not the module.
+    const child = Bun.spawnSync(
+      [
+        process.execPath,
+        "-e",
+        `import { shardCaptions } from ${JSON.stringify(path.resolve("tests/sr/record.ts"))};
+         console.log(JSON.stringify(shardCaptions(${JSON.stringify(path.join(root, "test-results"))})));`,
+      ],
+      { stdout: "pipe", stderr: "pipe" },
+    );
+    expect(child.stderr.toString()).toBe("");
+    expect(JSON.parse(child.stdout.toString())).toEqual({
+      captionsMs: s.captionsMs,
+      stepStart: s.stepStart,
+      panelReads: 0,
+    });
+    // Spent past all but the reserve, the next attempt is refused.
+    writeFileSync(
+      path.join(root, "test-results", ".sr-record", "shard.json"),
+      JSON.stringify({ ...s, captionsMs: 20_001 }),
+    );
+    const second = await run(
+      mkdtempSync(path.join(root, "r-")),
+      opts([], { helper: helper(), decode: decode(), budgetMs: 40_000 }),
+      { project: first.info.project, retry: 1 },
+    );
+    expect(second.json.notRead).toBe("the shard's budget (40 s)");
+    expect(state(root).stepStart).toBe(s.stepStart);
+  });
+
+  test("the last CAPTIONS_MS of the budget is refused to unheld windows", async () => {
+    for (const [spent, refused] of [
+      [90_000, false],
+      [100_000, true],
+    ] as const) {
+      const root = mkdtempSync(path.join(dir, `cap-reserve-${spent}-`));
+      mkdirSync(path.join(root, "test-results", ".sr-record"), {
+        recursive: true,
+      });
+      writeFileSync(
+        path.join(root, "test-results", ".sr-record", "shard.json"),
+        JSON.stringify({ captionsMs: spent }),
+      );
+      const calls: string[] = [];
+      const { json } = await run(
+        root,
+        opts([], { helper: helper(), decode: decode(calls) }),
+      );
+      expect({ spent, notRead: json.notRead }).toEqual({
+        spent,
+        notRead: refused ? "the shard's budget (120 s)" : null,
+      });
+      // What is left of the budget past its reserve bounds the reading.
+      if (!refused)
+        expect(calls).toEqual([
+          expect.stringMatching(/^1000-7000 within (9\d{3}|10000)$/),
+        ]);
+    }
+    expect(CAPTIONS_BUDGET_MS).toBe(120_000);
+    expect(CAPTIONS_MS).toBe(20_000);
+    expect(CAPTIONS_DEADLINE_MS).toBe(34 * 60_000);
+  });
+
+  test("reading time adds to captionsMs, not overheadMs; a 0.6 s keep still adds to overheadMs", async () => {
+    const root = mkdtempSync(path.join(dir, "cap-time-"));
+    await run(root, opts([], { helper: helper(), decode: decode([], 700) }), {
+      attach: async () => {
+        await new Promise((r) => setTimeout(r, 600));
+      },
+    });
+    const s = state(root);
+    expect(s.captionsMs).toBeGreaterThanOrEqual(700);
+    expect(s.overheadMs).toBeGreaterThanOrEqual(600);
+    // The keep's 0.6 s (and the attach of captions.json), not the reading's 0.7 s.
+    expect(s.overheadMs).toBeLessThan(600 + 700);
+  });
+
+  test("the slot's sum: two ps reads, the first frame, the stop, the keep and CAPTIONS_MS make 80 s, under ATTEMPT_MS, with no compile", () => {
+    const sum =
+      PS_MS * 2 +
+      FIRST_FRAME_MS +
+      STOP_MS.quit +
+      STOP_MS.term +
+      STOP_MS.kill +
+      KEEP_MS +
+      CAPTIONS_MS;
+    expect(sum).toBe(80_000);
+    expect(sum).toBeLessThan(ATTEMPT_MS);
+    // No compile: the fixture only finds the helper ocr-build.ts left.
+    for (const f of [
+      "tests/sr/record.ts",
+      "tests/sr/captions.ts",
+      "tests/sr/fixtures.ts",
+    ])
+      expect(readFileSync(f, "utf8")).not.toMatch(
+        /from "\.\/ocr-build|["'`]clang["'`]/,
+      );
+  });
+});
+
+describe("022bf 1.13: the panel's text, through System Events, on a probe run", () => {
+  test("text is returned, cut at 4,000 characters; an error is recorded; never thrown", async () => {
+    expect(PANEL_MAX).toBe(4000);
+    expect(await panelText(async () => "Page 12, current page")).toEqual({
+      text: "Page 12, current page",
+    });
+    const long = await panelText(async () => "x".repeat(5000));
+    expect("text" in long && long.text.length).toBe(4000);
+    expect(
+      await panelText(async () => {
+        throw new Error("System Events got an error: Not authorized");
+      }),
+    ).toEqual({ error: "System Events got an error: Not authorized" });
+  });
+
+  test("a runner that never answers ends at 5 s", async () => {
+    expect(PANEL_MS).toBe(5000);
+    const t0 = Date.now();
+    const r = await panelText(() => new Promise<string>(() => undefined));
+    expect(Date.now() - t0).toBeGreaterThanOrEqual(4950);
+    expect(Date.now() - t0).toBeLessThan(6000);
+    expect(r).toEqual({ error: "no answer within 5 s" });
+  }, 10_000);
+
+  test("the script asks System Events for VoiceOver's windows: names, values and descriptions", () => {
+    expect(PANEL_SCRIPT).toContain('tell application "System Events"');
+    expect(PANEL_SCRIPT).toContain('process "VoiceOver"');
+    expect(PANEL_SCRIPT).toContain("entire contents");
+    expect(PANEL_SCRIPT).toContain("value of");
+    expect(PANEL_SCRIPT).toContain("description of");
+  });
+
+  const attemptAt = (root: string) => ({
+    a: {
+      recording: {
+        firstFrameAt: Date.now() - 2000,
+        spawnedAt: Date.now() - 2500,
+      },
+      panelText: undefined,
+    } as unknown as Attempt,
+    dir: path.join(root, "test-results"),
+  });
+  const ask = (
+    a: Attempt | null,
+    outputDir: string,
+    o: Partial<Parameters<typeof readPanel>[2]> = {},
+  ) =>
+    readPanel(a, outputDir, {
+      probe: true,
+      reader: "voiceover",
+      dry: false,
+      shared: true,
+      run: async () => "Page 12, current page",
+      ...o,
+    });
+
+  test("only on a probe run, under VoiceOver, not dry, with a recording", async () => {
+    for (const o of [
+      { probe: false },
+      { reader: "nvda" },
+      { dry: true },
+    ] as const) {
+      const root = mkdtempSync(path.join(dir, "panel-no-"));
+      const { a, dir: out } = attemptAt(root);
+      await ask(a, out, o);
+      expect(a.panelText).toBeUndefined();
+    }
+    const root = mkdtempSync(path.join(dir, "panel-none-"));
+    expect(await ask(null, path.join(root, "test-results"))).toBeUndefined();
+  });
+
+  test("on the shard's first three recorded attempts, across a worker restart; recording.json carries panelText with atMs", async () => {
+    const root = mkdtempSync(path.join(dir, "panel-three-"));
+    const out = path.join(root, "test-results");
+    const got: (object | undefined)[] = [];
+    for (let i = 0; i < 2; i++) {
+      const { a } = attemptAt(root);
+      await ask(a, out);
+      got.push(a.panelText);
+    }
+    // A new worker reads the count from the shard's file.
+    const child = Bun.spawnSync(
+      [
+        process.execPath,
+        "-e",
+        `import { readPanel } from ${JSON.stringify(path.resolve("tests/sr/record.ts"))};
+         const out = [];
+         for (let i = 0; i < 2; i++) {
+           const a = { recording: { firstFrameAt: Date.now(), spawnedAt: Date.now() } };
+           await readPanel(a, ${JSON.stringify(out)}, { probe: true, reader: "voiceover", dry: false, shared: true, run: async () => "text" });
+           out.push(a.panelText ?? null);
+         }
+         console.log(JSON.stringify(out));`,
+      ],
+      { stdout: "pipe", stderr: "pipe" },
+    );
+    expect(child.stderr.toString()).toBe("");
+    const later = JSON.parse(child.stdout.toString());
+    expect(got.every((g) => g !== undefined)).toBe(true);
+    expect(later[0]).not.toBeNull();
+    expect(later[1]).toBeNull();
+    const p = got[0] as { atMs: number; text: string };
+    expect(p.text).toBe("Page 12, current page");
+    expect(p.atMs).toBeGreaterThanOrEqual(2000);
+    expect(p.atMs).toBeLessThan(3000);
+    const json = recordingJson({
+      kept: "all",
+      recording: {
+        spawnedAt: 0,
+        firstFrameAt: 100,
+        display: { width: 1024, height: 768 },
+        notes: [],
+      },
+      stopped: { by: "q", code: 0, signal: null },
+      viewport: null,
+      captionPanel: null,
+      windows: [],
+      panelText: { atMs: 2100, text: "Page 12" },
+    }) as { panelText?: unknown };
+    expect(json.panelText).toEqual({ atMs: 2100, text: "Page 12" });
+  });
+
+  test("a push run's recording.json has no panelText", () => {
+    const json = recordingJson({
+      kept: "failed",
+      recording: { spawnedAt: 0, firstFrameAt: 100, display: null, notes: [] },
+      stopped: { by: "q", code: 0, signal: null },
+      viewport: null,
+      captionPanel: null,
+      windows: [],
+    });
+    expect("panelText" in json).toBe(false);
+  });
 });

@@ -13,7 +13,11 @@
  *   and its `recording.json` for a failed attempt, a retry, or every
  *   attempt on a probe run;
  * - 022aw: `startRetry`, an automatic fixture through which guidepup's
- *   start of VoiceOver is retried once when osascript timed out.
+ *   start of VoiceOver is retried once when osascript timed out;
+ * - 022bf: a kept attempt's captions read from its clip (`captions.ts`, in
+ *   `recording`'s teardown), each recorded window's focus names (`sr`),
+ *   and, on a probe run, the caption panel's text asked of System Events
+ *   once (`sr`'s teardown). None changes a verdict.
  *
  * Every test declares `item`, `rules` and `hears` statically, through
  * `declared()` in its details. None is added at run time.
@@ -34,11 +38,13 @@ import { LEDGER } from "../fault-ledger.ts";
 import { ledgerFixture, type LedgerLine } from "../ledger.ts";
 import { mutationLines, PAIRS, type Expected } from "./mutations/derive.ts";
 import { reader } from "./reader.ts";
+import { probeSet } from "./probe.ts";
 import {
   ATTEMPT_MS,
   breakerShared,
   captionPanel,
   finishAttempt,
+  readPanel,
   recordMode,
   recordSource,
   startAttempt,
@@ -151,6 +157,8 @@ if (READER === "orca") {
  */
 const RECORD = recordMode(process.env, READER);
 const SOURCE = RECORD === "off" ? "screen" : recordSource(process.env);
+/** 022bf decision 1: a probe run asks System Events for the panel's text. */
+const PROBE = probeSet(process.env) !== null;
 
 /** 022aw: what the start's one retry left for `sr` to record, if it ran. */
 type StartRetry = { note: string | null };
@@ -254,6 +262,9 @@ export const test = screenReaderTest.extend<{
       reader: READER,
       dry: DRY,
       start: screenReaderStartOptions,
+      // 022bf decision 6: a recorded attempt's windows say what was
+      // focused as each opened (read under VoiceOver only, never dry).
+      focusNames: recording !== null,
     });
     // 022aw: a start retried once keeps its first error beside the windows.
     if (startRetry.note) sr.windows["start: retry"] = [startRetry.note];
@@ -265,6 +276,15 @@ export const test = screenReaderTest.extend<{
         recording.captionPanel = await captionPanel();
     }
     await use(sr);
+    // 022bf decision 1: on a probe run, the panel's text through System
+    // Events, once the test body is done and while VoiceOver still runs,
+    // on the shard's first three recorded attempts. Bounded; never throws.
+    await readPanel(recording, info.project.outputDir, {
+      probe: PROBE,
+      reader: READER,
+      dry: DRY,
+      shared: breakerShared(process.env),
+    });
     await info.attach("phrases.json", {
       body: JSON.stringify(
         { reader: READER, browser: info.project.name, windows: sr.windows },

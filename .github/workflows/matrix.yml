@@ -282,6 +282,16 @@ jobs:
           tar -xf site.tar
           test -f build/index.html
           test -f .svelte-kit/output/server/manifest.js
+      # 022bf decision 3: VoiceOver's caption reader, our own Vision helper
+      # (tests/sr/ocr.m), compiled with the image's clang into
+      # node_modules/.cache/sr-ocr/, before the tests, so no compile sits in
+      # a test's slot. Its ocr.json records the image, macOS, clang, the SDK
+      # and the helper's SHA-256. It fails if Vision's revision 3 is
+      # missing, and a failure fails no job: each kept attempt's
+      # captions.json then says why it was not read.
+      - run: bun tests/sr/ocr-build.ts
+        timeout-minutes: 2
+        continue-on-error: true
       - run: bun run test:sr --project=${{ matrix.browser }} --shard=${{ matrix.shard }}/5 --global-timeout=2400000
         env:
           CI: "true"
@@ -298,6 +308,8 @@ jobs:
           SR_RECORD: ${{ (!inputs.record || inputs.record == 'auto') && (inputs.probe && inputs.probe != 'none' && 'all' || 'failed') || inputs.record }}
           PLAYWRIGHT_BLOB_OUTPUT_NAME: report-voiceover-${{ matrix.browser }}-${{ matrix.shard }}.zip
       # 022as: the clips stay out of this artifact, which report downloads.
+      # 022bf: so do the caption frames; captions.json reaches report as an
+      # attachment, through the blob.
       - if: ${{ always() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -306,9 +318,11 @@ jobs:
             blob-report/
             test-results/
             !test-results/**/voiceover.mp4
+            !test-results/**/captions/**
             recordings/
           retention-days: 14
-      # 022as: the clips and their times, in their own artifact.
+      # 022as: the clips and their times, in their own artifact. 022bf: with
+      # each kept attempt's captions.json and its caption frames.
       - if: ${{ always() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -316,6 +330,8 @@ jobs:
           path: |
             test-results/**/voiceover.mp4
             test-results/**/recording.json
+            test-results/**/captions.json
+            test-results/**/captions/*.png
           retention-days: 14
           if-no-files-found: ignore
 

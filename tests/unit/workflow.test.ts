@@ -551,10 +551,12 @@ describe("022as: VoiceOver's tests recorded", () => {
     const sr = uploads(wf.jobs.voiceover!).find((s) =>
       String(s.with?.name).startsWith("sr-voiceover-"),
     )!;
+    // 022bf: and the caption frames (1.9 below).
     expect(paths(sr)).toEqual([
       "blob-report/",
       "test-results/",
       "!test-results/**/voiceover.mp4",
+      "!test-results/**/captions/**",
       "recordings/",
     ]);
   });
@@ -565,9 +567,12 @@ describe("022as: VoiceOver's tests recorded", () => {
     expect(video).toHaveLength(1);
     const v = video[0]!;
     expect(v.if).toBe("${{ always() }}");
+    // 022bf: with the captions and their frames (1.9 below).
     expect(paths(v)).toEqual([
       "test-results/**/voiceover.mp4",
       "test-results/**/recording.json",
+      "test-results/**/captions.json",
+      "test-results/**/captions/*.png",
     ]);
     expect(v.with?.["retention-days"]).toBe(14);
     expect(v.with?.["if-no-files-found"]).toBe("ignore");
@@ -589,6 +594,68 @@ describe("022as: VoiceOver's tests recorded", () => {
     const n = uploads(wf.jobs.nvda!);
     expect(n).toHaveLength(1);
     expect(paths(n[0]!)).toEqual(["blob-report/", "test-results/"]);
+  });
+});
+
+describe("022bf 1.9: VoiceOver's caption reader in the workflow", () => {
+  const vo = () => steps(wf.jobs.voiceover!);
+  const testAt = () => vo().findIndex((x) => (x.run ?? "").includes("test:sr"));
+  const BUILD = "bun tests/sr/ocr-build.ts";
+  const paths = (s: { with?: Record<string, unknown> }) =>
+    String(s.with?.path ?? "")
+      .split("\n")
+      .map((l) => l.trim())
+      .filter(Boolean);
+  const upload = (prefix: string) =>
+    vo().find(
+      (s) =>
+        s.uses?.startsWith("actions/upload-artifact@") &&
+        String(s.with?.name).startsWith(prefix),
+    )!;
+
+  test("the helper is built in its own step before the test step: bounded at 2 minutes, and a failure fails no job", () => {
+    const at = vo().findIndex((x) => x.run === BUILD);
+    expect(at).toBeGreaterThanOrEqual(0);
+    expect(at).toBeLessThan(testAt());
+    const s = vo()[at]!;
+    expect(s["timeout-minutes"]).toBe(2);
+    expect(s["continue-on-error"]).toBe(true);
+    // After the install, which it needs nothing from but the checkout.
+    expect(at).toBeGreaterThan(
+      vo().findIndex(
+        (x) => x.run === "bun install --frozen-lockfile --ignore-scripts",
+      ),
+    );
+    // Only the VoiceOver job builds it.
+    for (const [name, job] of all(wf))
+      if (name !== "voiceover")
+        expect(runs(job).some((r) => r.includes("ocr-build"))).toBe(false);
+  });
+
+  test("the video- upload holds captions.json and the frames; the sr- upload leaves the frames out", () => {
+    expect(paths(upload("video-voiceover-"))).toEqual([
+      "test-results/**/voiceover.mp4",
+      "test-results/**/recording.json",
+      "test-results/**/captions.json",
+      "test-results/**/captions/*.png",
+    ]);
+    expect(paths(upload("sr-voiceover-"))).toEqual([
+      "blob-report/",
+      "test-results/",
+      "!test-results/**/voiceover.mp4",
+      "!test-results/**/captions/**",
+      "recordings/",
+    ]);
+  });
+
+  test("report's downloads are unchanged, and the bootstrap's inputs match", () => {
+    const patterns = steps(wf.jobs.report!)
+      .filter((s) => s.uses?.startsWith("actions/download-artifact@"))
+      .map((s) => String(s.with?.pattern));
+    expect(patterns).toEqual(["blob-*", "sr-*"]);
+    expect(boot.on.workflow_dispatch.inputs).toEqual(
+      wf.on.workflow_dispatch.inputs,
+    );
   });
 });
 

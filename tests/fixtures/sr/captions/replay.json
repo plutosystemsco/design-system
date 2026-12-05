@@ -1,0 +1,570 @@
+{
+  "about": "022bf criteria 1.7 and 1.8: the eight replay cases of decision 11, item 6, from push run 47485634546 (the memo's r15), first attempts. Each window's captions and their times are the memo's captions.txt (a 'prev' caption is placed in the lead-in, in order); texts are as OCR read them, glyphs and all. Focus names are the review's reading of the page at the window's start. phrases and faults are the run's, faults carrying 022bf's window, text and dom.",
+  "cases": [
+    {
+      "name": "P2 VO chr r0",
+      "marked": true,
+      "file": "pagination.sr.ts",
+      "title": "P2 the end: Next onto the last page moves focus to Page 12, which is spoken",
+      "browser": "chromium",
+      "captions": {
+        "windows": [
+          {
+            "name": "after",
+            "startMs": 26801,
+            "endMs": 33480,
+            "focusNames": ["Next page", "Invoice pages"],
+            "leadIn": [],
+            "opening": {
+              "atMs": -200,
+              "holdMs": 870,
+              "text": "* You are currently on a main, inside of web content.",
+              "ink": true,
+              "sameAs": null,
+              "frame": "captions/after-opening.png"
+            },
+            "captions": [
+              {
+                "atMs": 670,
+                "holdMs": 160,
+                "text": "x Page 12, current page, button, list 6 items",
+                "ink": true,
+                "sameAs": null,
+                "frame": "captions/after-00670.png"
+              },
+              {
+                "atMs": 830,
+                "holdMs": 3300,
+                "text": "X Page 12, current page, button, list 6 items",
+                "ink": true,
+                "sameAs": null,
+                "frame": "captions/after-00830.png"
+              },
+              {
+                "atMs": 4130,
+                "holdMs": 2300,
+                "text": "X Page 12 of 12",
+                "ink": true,
+                "sameAs": null,
+                "frame": "captions/after-04130.png"
+              },
+              {
+                "atMs": 6430,
+                "holdMs": 250,
+                "text": "X You are currently on a button. To click this button, press Control-Option-Space.",
+                "ink": true,
+                "sameAs": null,
+                "frame": "captions/after-06430.png"
+              }
+            ]
+          }
+        ],
+        "notRead": null
+      },
+      "phrases": {
+        "after": [
+          "Page 12 of 12",
+          "You are currently on a button. To click this button, press Control-Option-Space."
+        ]
+      },
+      "faults": [
+        {
+          "rule": "F1",
+          "message": "the focus target \"Page 12\" was not spoken whole",
+          "text": "Page 12",
+          "window": "after",
+          "without": ["Page 12 of 12"],
+          "dom": [{ "fact": "focus on Page 12", "holds": true }]
+        }
+      ],
+      "mark": { "rule": "F1", "atMs": 670 }
+    },
+    {
+      "name": "composer VO wk r0",
+      "marked": true,
+      "file": "composer.sr.ts",
+      "title": "Stop from the button moves focus to the textarea, and its name is spoken",
+      "browser": "webkit",
+      "captions": {
+        "windows": [
+          {
+            "name": "after",
+            "startMs": 20844,
+            "endMs": 28400,
+            "focusNames": ["Stop response"],
+            "leadIn": [],
+            "opening": {
+              "atMs": -300,
+              "holdMs": 730,
+              "text": "X Estimate pi",
+              "ink": true,
+              "sameAs": null,
+              "frame": "captions/after-opening.png"
+            },
+            "captions": [
+              {
+                "atMs": 430,
+                "holdMs": 340,
+                "text": "X Message Enter to send. Shift Enter for a new line., text entry area",
+                "ink": true,
+                "sameAs": null,
+                "frame": "captions/after-00430.png"
+              },
+              {
+                "atMs": 770,
+                "holdMs": 4630,
+                "text": "X Message Enter to send, Shift Enter for a new line., text entry area",
+                "ink": true,
+                "sameAs": null,
+                "frame": "captions/after-00770.png"
+              },
+              {
+                "atMs": 5400,
+                "holdMs": 170,
+                "text": "x Stopped",
+                "ink": true,
+                "sameAs": null,
+                "frame": "captions/after-05400.png"
+              },
+              {
+                "atMs": 5570,
+                "holdMs": 1600,
+                "text": "X Stopped",
+                "ink": true,
+                "sameAs": null,
+                "frame": "captions/after-05570.png"
+              },
+              {
+                "atMs": 7170,
+                "holdMs": 390,
+                "text": "Xactions available, You are currently on a text area. To Show Writing Tools, press Control-Option-Command-Space first to bring up the action menu. Pr",
+                "ink": true,
+                "sameAs": null,
+                "frame": "captions/after-07170.png"
+              }
+            ]
+          }
+        ],
+        "notRead": null
+      },
+      "phrases": {
+        "after": [
+          "Stopped",
+          "actions available You are currently on a text area. To Show Writing Tools, press Control-Option-Command-Space first to bring up the action menu. Press Control-Option-Command-Slash to bring up the more content menu."
+        ]
+      },
+      "faults": [
+        {
+          "rule": "F1",
+          "message": "the focus target \"Message\" was not spoken whole",
+          "text": "Message",
+          "window": "after",
+          "dom": [{ "fact": "focus on the composer's textbox", "holds": true }]
+        }
+      ],
+      "mark": { "rule": "F1", "atMs": 430 }
+    },
+    {
+      "name": "P3 VO wk r0",
+      "marked": true,
+      "file": "pagination.sr.ts",
+      "title": "P3 the end, narrow: Next onto the last page moves focus to Previous page, which is spoken",
+      "browser": "webkit",
+      "captions": {
+        "windows": [
+          {
+            "name": "after",
+            "startMs": 20717,
+            "endMs": 27300,
+            "focusNames": ["Next page", "Run pages"],
+            "leadIn": [],
+            "opening": {
+              "atMs": -200,
+              "holdMs": 370,
+              "text": "* You are currently on a main, inside of web content.",
+              "ink": true,
+              "sameAs": null,
+              "frame": "captions/after-opening.png"
+            },
+            "captions": [
+              {
+                "atMs": 170,
+                "holdMs": 130,
+                "text": "x Next page, button, Run pages, navigation",
+                "ink": true,
+                "sameAs": null,
+                "frame": "captions/after-00170.png"
+              },
+              {
+                "atMs": 300,
+                "holdMs": 170,
+                "text": "x Previous page, button",
+                "ink": true,
+                "sameAs": null,
+                "frame": "captions/after-00300.png"
+              },
+              {
+                "atMs": 470,
+                "holdMs": 1400,
+                "text": "X Previous page, button",
+                "ink": true,
+                "sameAs": null,
+                "frame": "captions/after-00470.png"
+              },
+              {
+                "atMs": 1870,
+                "holdMs": 200,
+                "text": "X Page 12 of 12",
+                "ink": true,
+                "sameAs": null,
+                "frame": "captions/after-01870.png"
+              },
+              {
+                "atMs": 2070,
+                "holdMs": 2200,
+                "text": "X Page 12 of 12",
+                "ink": true,
+                "sameAs": null,
+                "frame": "captions/after-02070.png"
+              },
+              {
+                "atMs": 4270,
+                "holdMs": 200,
+                "text": "X You are currently on a button. To click this button, press Control-Option-Space.",
+                "ink": true,
+                "sameAs": null,
+                "frame": "captions/after-04270.png"
+              },
+              {
+                "atMs": 4470,
+                "holdMs": 2110,
+                "text": "X You are currently on a button. To click this button, press Control-Option-Space.",
+                "ink": true,
+                "sameAs": null,
+                "frame": "captions/after-04470.png"
+              }
+            ]
+          }
+        ],
+        "notRead": null
+      },
+      "phrases": {
+        "after": [
+          "Page 12 of 12. You are currently on a button. To click this button, press Control-Option-Space."
+        ]
+      },
+      "faults": [
+        {
+          "rule": "F1",
+          "message": "the focus target \"Previous page\" was not spoken whole",
+          "text": "Previous page",
+          "window": "after",
+          "dom": [{ "fact": "focus on Previous page", "holds": true }]
+        }
+      ],
+      "mark": { "rule": "F1", "atMs": 300 }
+    },
+    {
+      "name": "S8 VO wk r0",
+      "marked": true,
+      "file": "toast.sr.ts",
+      "title": "S8 after the title: the next page's title comes before the toast",
+      "browser": "webkit",
+      "captions": {
+        "windows": [
+          {
+            "name": "after",
+            "startMs": 23000,
+            "endMs": 29600,
+            "focusNames": ["Create project"],
+            "leadIn": [],
+            "opening": {
+              "atMs": -200,
+              "holdMs": 800,
+              "text": "* You are currently on a main, inside of web content.",
+              "ink": true,
+              "sameAs": null,
+              "frame": "captions/after-opening.png"
+            },
+            "captions": [
+              {
+                "atMs": 600,
+                "holdMs": 430,
+                "text": "X Route",
+                "ink": true,
+                "sameAs": null,
+                "frame": "captions/after-00600.png"
+              },
+              {
+                "atMs": 1030,
+                "holdMs": 370,
+                "text": "X Success: Project created.",
+                "ink": true,
+                "sameAs": null,
+                "frame": "captions/after-01030.png"
+              },
+              {
+                "atMs": 1400,
+                "holdMs": 5200,
+                "text": "X Success: Project created.",
+                "ink": true,
+                "sameAs": null,
+                "frame": "captions/after-01400.png"
+              }
+            ]
+          }
+        ],
+        "notRead": null
+      },
+      "phrases": {
+        "after": ["Success: Project created."]
+      },
+      "faults": [
+        {
+          "rule": "B1",
+          "message": "\"Route\" was not spoken whole before \"Success: Project created\"",
+          "text": "Route",
+          "then": "Success: Project created",
+          "window": "after",
+          "dom": []
+        }
+      ],
+      "mark": { "rule": "B1", "atMs": 600 }
+    },
+    {
+      "name": "the skip link VO chr r0",
+      "marked": false,
+      "file": "app-shell.sr.ts",
+      "title": "the skip link moves focus to the main region, and its heading is spoken",
+      "browser": "chromium",
+      "captions": {
+        "windows": [
+          {
+            "name": "after",
+            "startMs": 21000,
+            "endMs": 27500,
+            "focusNames": ["Skip to content"],
+            "leadIn": [],
+            "opening": {
+              "atMs": -300,
+              "holdMs": 1430,
+              "text": "X You are currently on a link. To click this link, press Control-Option-Space.",
+              "ink": true,
+              "sameAs": null,
+              "frame": "captions/after-opening.png"
+            },
+            "captions": [
+              {
+                "atMs": 1130,
+                "holdMs": 1400,
+                "text": "X main",
+                "ink": true,
+                "sameAs": null,
+                "frame": "captions/after-01130.png"
+              },
+              {
+                "atMs": 2530,
+                "holdMs": 270,
+                "text": "* You are currently on a heading level 1-",
+                "ink": true,
+                "sameAs": null,
+                "frame": "captions/after-02530.png"
+              },
+              {
+                "atMs": 2800,
+                "holdMs": 3700,
+                "text": "X You are currently on a heading level 1.",
+                "ink": true,
+                "sameAs": null,
+                "frame": "captions/after-02800.png"
+              }
+            ]
+          }
+        ],
+        "notRead": null
+      },
+      "phrases": {
+        "after": ["main. You are currently on a heading level 1."]
+      },
+      "faults": [
+        {
+          "rule": "F1",
+          "message": "the focus target \"Projects\" was not spoken whole",
+          "text": "Projects",
+          "window": "after",
+          "dom": [{ "fact": "focus on the main region", "holds": true }]
+        }
+      ],
+      "mark": null
+    },
+    {
+      "name": "S3 VO wk r0",
+      "marked": false,
+      "file": "search-field.sr.ts",
+      "title": "S3 Clear: focus returns to the field, whose name is spoken",
+      "browser": "webkit",
+      "captions": {
+        "windows": [
+          {
+            "name": "after",
+            "startMs": 30000,
+            "endMs": 36500,
+            "focusNames": ["Clear search"],
+            "leadIn": [],
+            "opening": {
+              "atMs": -500,
+              "holdMs": 7000,
+              "text": "X You are currently on a text field. To enter text in this field, type.",
+              "ink": true,
+              "sameAs": null,
+              "frame": "captions/after-opening.png"
+            },
+            "captions": []
+          }
+        ],
+        "notRead": null
+      },
+      "phrases": {
+        "after": [
+          "You are currently on a text field. To enter text in this field, type."
+        ]
+      },
+      "faults": [
+        {
+          "rule": "F1",
+          "message": "the focus target \"Search projects\" was not spoken whole",
+          "text": "Search projects",
+          "window": "after",
+          "dom": [{ "fact": "focus on the field", "holds": true }]
+        }
+      ],
+      "mark": null
+    },
+    {
+      "name": "S8 VO chr r0",
+      "marked": false,
+      "file": "toast.sr.ts",
+      "title": "S8 after the title: the next page's title comes before the toast",
+      "browser": "chromium",
+      "captions": {
+        "windows": [
+          {
+            "name": "after",
+            "startMs": 24000,
+            "endMs": 30600,
+            "focusNames": ["Create project"],
+            "leadIn": [],
+            "opening": {
+              "atMs": -200,
+              "holdMs": 730,
+              "text": "* You are currently on a main, inside of web content.",
+              "ink": true,
+              "sameAs": null,
+              "frame": "captions/after-opening.png"
+            },
+            "captions": [
+              {
+                "atMs": 530,
+                "holdMs": 140,
+                "text": "X no action available, button, main",
+                "ink": true,
+                "sameAs": null,
+                "frame": "captions/after-00530.png"
+              },
+              {
+                "atMs": 670,
+                "holdMs": 100,
+                "text": "x Route, web content",
+                "ink": true,
+                "sameAs": null,
+                "frame": "captions/after-00670.png"
+              },
+              {
+                "atMs": 770,
+                "holdMs": 2200,
+                "text": "X Route, web content",
+                "ink": true,
+                "sameAs": null,
+                "frame": "captions/after-00770.png"
+              },
+              {
+                "atMs": 2970,
+                "holdMs": 200,
+                "text": "X You are currently on web content. To enter the web area, press Control-Option-Shift-Down Arrow.",
+                "ink": true,
+                "sameAs": null,
+                "frame": "captions/after-02970.png"
+              },
+              {
+                "atMs": 3170,
+                "holdMs": 3430,
+                "text": "X You are currently on web content. To enter the web area, press Control-Option-Shift-Down Arrow.",
+                "ink": true,
+                "sameAs": null,
+                "frame": "captions/after-03170.png"
+              }
+            ]
+          }
+        ],
+        "notRead": null
+      },
+      "phrases": {
+        "after": [
+          "Route web content. You are currently on web content. To enter the web area, press Control-Option-Shift-Down Arrow."
+        ]
+      },
+      "faults": [
+        {
+          "rule": "X0",
+          "message": "B1: \"Success: Project created\" was not spoken, so nothing comes after",
+          "text": "Route",
+          "then": "Success: Project created",
+          "window": "after",
+          "dom": []
+        }
+      ],
+      "mark": null
+    },
+    {
+      "name": "the spinner VO chr r0",
+      "marked": false,
+      "file": "spinner.sr.ts",
+      "title": "a labelled spinner's status speaks its label when it changes",
+      "browser": "chromium",
+      "captions": {
+        "windows": [
+          {
+            "name": "after",
+            "startMs": 19000,
+            "endMs": 25500,
+            "focusNames": [],
+            "leadIn": [],
+            "opening": {
+              "atMs": -500,
+              "holdMs": 7000,
+              "text": "* You are currently on a main, inside of web content.",
+              "ink": true,
+              "sameAs": null,
+              "frame": "captions/after-opening.png"
+            },
+            "captions": []
+          }
+        ],
+        "notRead": null
+      },
+      "phrases": {
+        "after": ["You are currently on a main, inside of web content."]
+      },
+      "faults": [
+        {
+          "rule": "L1",
+          "message": "\"Loading runs\" was not spoken whole",
+          "text": "Loading runs",
+          "window": "after",
+          "dom": []
+        }
+      ],
+      "mark": null
+    }
+  ]
+}

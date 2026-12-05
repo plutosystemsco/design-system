@@ -10,6 +10,7 @@ export type Step = {
   name?: string;
   id?: string;
   "timeout-minutes"?: number;
+  "continue-on-error"?: boolean;
   uses?: string;
   run?: string;
   if?: string;
