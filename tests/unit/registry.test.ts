@@ -2167,9 +2167,10 @@ describe("020d: the folded 0.13.0 entry", () => {
       "`kuiper-theme`",
       ' See also the code-map `kuiper-theme` bullet under "Also since 0.11.0", below.',
     );
+    // The rename's, the DTCG source's, and 029's.
     expect(
       bulletsOf(first).filter((b) => headOf(b) === "`kuiper-theme`"),
-    ).toHaveLength(2);
+    ).toHaveLength(3);
     const docs = bulletsOf(first).filter((b) => b.startsWith("- `utils`, "));
     expect(docs).toHaveLength(1);
     expect(docs[0]).toEndWith(
