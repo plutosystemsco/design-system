@@ -1,6 +1,6 @@
 # 029 — Scoped schemes
 
-- **Status:** Ready to build after `021` and `023`: owner answers recorded, re-review approved, all applied. The specification review ([`../reviews/029-scoped-schemes-spec-2026-11-15.md`](../reviews/029-scoped-schemes-spec-2026-11-15.md)) asked for revision; its 12 findings are answered in the text. Its re-review found the specification fit to build, with five Low write-ins, R1 to R5, all applied. Each is listed under "Review". The owner answered Q1 and Q2 on 2026-11-15, each with the recommended option; the answers are in decisions 6 and 10 and under "Landing notes". **Built, both steps (2026-12-04 and 05), reviewed, findings answered, not landed**: it waits for the design lead's checkpoint look and the reviews' re-checks. See "Landing notes", "Review response".
+- **Status:** landed 2026-12-05, after its change review and visual review and their re-checks (both: lands), and the design lead's checkpoint look.
 - **Date:** 2026-11-15
 - **Author:** the spec author for `029`, for the design lead
 - **Kind:** a feature in lane T (tokens), then lane I (existing items: `alert`, `read-token`). **Interface changes:**
@@ -1152,3 +1152,5 @@ The two questions the specification put to the owner, answered on 2026-11-15, af
 **The design lead's ruling on the three LCP probes (2026-12-05):** option 1. code-editor and code-languages rise 1,010 → 1,050 ms and `/changelog/` 1,110 → 1,150 ms, recorded with the back-to-back medians above (base 1,004/1,000, 988/984, 1,064/1,064; head 1,040/1,028, 1,012/1,020, 1,120/1,120). Transfer is within budget everywhere; the cost is the scoped-schemes fallback the owner chose (Q1). The builder applies the raise in `tests/e2e/budgets.ts` before landing; the change review checks it.
 
 **The design lead's checkpoint look, criterion 20 (2026-12-05).** Read from `recapture/firefox/` and `recapture/webkit/`: the new example's five levels take their own scheme in each engine, both ways and three deep; grounds, input edges, the Save button's two blues, the "Saved" status and the `readToken` marks follow each level's scheme as in Chromium; read-token and alert render whole. The look passes. **The leaf's LCP budget:** 1,160 ms stands, the nearest legal step under Q2's 5 % margins to the ruled 1,150 ms; no median is invented to hit 1,150.
+
+**Landed** 2026-12-05. The re-checks' Lows go to `029c` (the visual R1 and R2; the change R1, T19's forced case expecting each engine's value; the change R2, the doc comment and changelog bullet naming Firefox's light value under forced colours) and to `022az` (the change R3, 028's changelog test reading comments). The scorecard: row 4, 2 → 3; rows 1–14, 37 → 38.
