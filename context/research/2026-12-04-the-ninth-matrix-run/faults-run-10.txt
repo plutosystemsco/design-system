@@ -1,0 +1,261 @@
+##### nvda_chromium_2.log
+--- tests\sr\pagination.sr.ts:71:1 › P3 the end, narrow: Next onto the last page moves focus to Previous page, which is spoken
+  [0] Error: rule faults (phrases: {"after":["Page 12 of 12. Previouspage, button"]})
+      F1: the focus target \"Previous page\" was not spoken whole
+  [1] Error: rule faults (phrases: {"after":["Page 12 of 12. Previouspage, button"]})
+      F1: the focus target \"Previous page\" was not spoken whole
+  [2] Error: rule faults (phrases: {"after":["Page 12 of 12. Previouspage, button"]})
+      F1: the focus target \"Previous page\" was not spoken whole
+##### nvda_firefox_1.log
+--- tests\sr\error-summary.sr.ts:45:1 › the insertion: the title and every message spoken whole, none twice in a row, none before
+  [0] Error: rule faults (phrases: {"before":[""],"after":["section. alert. There is a problem, heading, level 2. list. Enter a project name, 1 of 3. Enter a project name, link, same page. Enter the owner's email address, 2 of 3. Enter the owner's email address, link, same page. Choose who can see the project, 3 of 3. Choose who can see the project, link, same page"]})
+      L3: \"Enter a project name\" was read twice within phrase 1
+      L3: \"Enter the owner's email address\" was read twice within phrase 1
+      L3: \"Choose who can see the project\" was read twice within phrase 1
+  [1] Error: rule faults (phrases: {"before":[""],"after":["section. alert. There is a problem, heading, level 2. list. Enter a project name, 1 of 3. Enter a project name, link, same page. Enter the owner's email address, 2 of 3. Enter the owner's email address, link, same page. Choose who can see the project, 3 of 3. Choose who can see the project, link, same page"]})
+      L3: \"Enter a project name\" was read twice within phrase 1
+      L3: \"Enter the owner's email address\" was read twice within phrase 1
+      L3: \"Choose who can see the project\" was read twice within phrase 1
+  [2] Error: rule faults (phrases: {"before":[""],"after":["section. alert. There is a problem, heading, level 2. list. Enter a project name, 1 of 3. Enter a project name, link, same page. Enter the owner's email address, 2 of 3. Enter the owner's email address, link, same page. Choose who can see the project, 3 of 3. Choose who can see the project, link, same page"]})
+      L3: \"Enter a project name\" was read twice within phrase 1
+      L3: \"Enter the owner's email address\" was read twice within phrase 1
+      L3: \"Choose who can see the project\" was read twice within phrase 1
+--- tests\sr\error-summary.sr.ts:57:1 › the second submit, unchanged: spoken whole again, none twice in a row
+  [0] Error: rule faults (phrases: {"first":["section. alert. There is a problem, heading, level 2. list. Enter a project name, 1 of 3. Enter a project name, link, same page. Enter the owner's email address, 2 of 3. Enter the owner's email address, link, same page. Choose who can see the project, 3 of 3. Choose who can see the project, link, same page"],"second":["section. alert. There is a problem, heading, level 2. list. Enter a project name, 1 of 3. Enter a project name, link, same page. Enter the owner's email address, 2 of 3. Enter the owner's email address, link, same page. Choose who can see the project, 3 of 3. Choose who can see the project, link, same page"]})
+      L3: \"Enter a project name\" was read twice within phrase 1
+      L3: \"Enter the owner's email address\" was read twice within phrase 1
+      L3: \"Choose who can see the project\" was read twice within phrase 1
+  [1] Error: rule faults (phrases: {"first":["section. alert. There is a problem, heading, level 2. list. Enter a project name, 1 of 3. Enter a project name, link, same page. Enter the owner's email address, 2 of 3. Enter the owner's email address, link, same page. Choose who can see the project, 3 of 3. Choose who can see the project, link, same page"],"second":["section. alert. There is a problem, heading, level 2. list. Enter a project name, 1 of 3. Enter a project name, link, same page. Enter the owner's email address, 2 of 3. Enter the owner's email address, link, same page. Choose who can see the project, 3 of 3. Choose who can see the project, link, same page"]})
+      L3: \"Enter a project name\" was read twice within phrase 1
+      L3: \"Enter the owner's email address\" was read twice within phrase 1
+      L3: \"Choose who can see the project\" was read twice within phrase 1
+  [2] Error: rule faults (phrases: {"first":["section. alert. There is a problem, heading, level 2. list. Enter a project name, 1 of 3. Enter a project name, link, same page. Enter the owner's email address, 2 of 3. Enter the owner's email address, link, same page. Choose who can see the project, 3 of 3. Choose who can see the project, link, same page"],"second":["section. alert. There is a problem, heading, level 2. list. Enter a project name, 1 of 3. Enter a project name, link, same page. Enter the owner's email address, 2 of 3. Enter the owner's email address, link, same page. Choose who can see the project, 3 of 3. Choose who can see the project, link, same page"]})
+      L3: \"Enter a project name\" was read twice within phrase 1
+      L3: \"Enter the owner's email address\" was read twice within phrase 1
+      L3: \"Choose who can see the project\" was read twice within phrase 1
+##### nvda_firefox_2.log
+--- tests\sr\settings.sr.ts:42:1 › a save with an empty name: the summary's title and message spoken whole, none twice in a row
+  [0] Error: rule faults (phrases: {"focus":["Save changes, button"],"after":["section. alert. There is a problem, heading, level 2. list. Enter your name, 1 of 1. Enter your name, link, same page"]})
+      L3: \"Enter your name\" was read twice within phrase 1
+  [1] Error: rule faults (phrases: {"focus":["Save changes, button"],"after":["section. alert. There is a problem, heading, level 2. list. Enter your name, 1 of 1. Enter your name, link, same page"]})
+      L3: \"Enter your name\" was read twice within phrase 1
+  [2] Error: rule faults (phrases: {"focus":["Save changes, button"],"after":["section. alert. There is a problem, heading, level 2. list. Enter your name, 1 of 1. Enter your name, link, same page"]})
+      L3: \"Enter your name\" was read twice within phrase 1
+##### nvda_firefox_3.log
+--- tests\sr\sign-in.sr.ts:21:1 › an empty submit: the summary's title and messages spoken whole, none twice in a row
+  [0] Error: rule faults (phrases: {"focus":["Sign in, button"],"after":["section. alert. There is a problem, heading, level 2. list. Enter your email address, 1 of 2. Enter your email address, link, same page. Enter your password, 2 of 2. Enter your password, link, same page"]})
+      L3: \"Enter your email address\" was read twice within phrase 1
+      L3: \"Enter your password\" was read twice within phrase 1
+  [1] Error: rule faults (phrases: {"focus":["Sign in, button"],"after":["section. alert. There is a problem, heading, level 2. list. Enter your email address, 1 of 2. Enter your email address, link, same page. Enter your password, 2 of 2. Enter your password, link, same page"]})
+      L3: \"Enter your email address\" was read twice within phrase 1
+      L3: \"Enter your password\" was read twice within phrase 1
+  [2] Error: rule faults (phrases: {"focus":["Sign in, button"],"after":["section. alert. There is a problem, heading, level 2. list. Enter your email address, 1 of 2. Enter your email address, link, same page. Enter your password, 2 of 2. Enter your password, link, same page"]})
+      L3: \"Enter your email address\" was read twice within phrase 1
+      L3: \"Enter your password\" was read twice within phrase 1
+--- tests\sr\sign-up.sr.ts:28:1 › an empty submit: the summary's title and messages spoken whole, none twice in a row
+  [0] Error: rule faults (phrases: {"focus":["Create account, button"],"after":["section. alert. There is a problem, heading, level 2. list. Enter your email address, 1 of 2. Enter your email address, link, same page. Enter a password, 2 of 2. Enter a password, link, same page"]})
+      L3: \"Enter your email address\" was read twice within phrase 1
+      L3: \"Enter a password\" was read twice within phrase 1
+  [1] Error: rule faults (phrases: {"focus":["Create account, button"],"after":["section. alert. There is a problem, heading, level 2. list. Enter your email address, 1 of 2. Enter your email address, link, same page. Enter a password, 2 of 2. Enter a password, link, same page"]})
+      L3: \"Enter your email address\" was read twice within phrase 1
+      L3: \"Enter a password\" was read twice within phrase 1
+  [2] Error: rule faults (phrases: {"focus":["Create account, button"],"after":["section. alert. There is a problem, heading, level 2. list. Enter your email address, 1 of 2. Enter your email address, link, same page. Enter a password, 2 of 2. Enter a password, link, same page"]})
+      L3: \"Enter your email address\" was read twice within phrase 1
+      L3: \"Enter a password\" was read twice within phrase 1
+--- tests\sr\tooltip.sr.ts:27:1 › focusing the trigger speaks its name and the tooltip's text, each whole
+  [0] Error: rule faults (phrases: {"away":[""],"after":["Deploy, button"]})
+      T1: the tooltip \"Deploys main to production\" was not spoken whole
+  [1] Error: rule faults (phrases: {"away":[""],"after":["Deploy, button"]})
+      T1: the tooltip \"Deploys main to production\" was not spoken whole
+  [2] Error: rule faults (phrases: {"away":[""],"after":["Deploy, button"]})
+      T1: the tooltip \"Deploys main to production\" was not spoken whole
+##### voiceover_chromium_1.log
+--- tests/sr/app-shell.sr.ts:36:1 › the skip link moves focus to main, and its heading is spoken
+  [0] Error: rule faults (phrases: {"focus":["You are currently on a link. To click this link, press Control-Option-Space."],"focus: item text":["Skip to main content link","Skip to main content link"],"after":["main. You are currently on a heading level 1."],"after: item text":["Projects heading level 1","Projects heading level 1"]})
+      F1: the focus target \"Projects\" was not spoken whole
+  [1] Error: rule faults (phrases: {"focus":["You are currently on a link. To click this link, press Control-Option-Space."],"focus: item text":["Skip to main content link","Skip to main content link"],"after":["main. You are currently on a heading level 1."],"after: item text":["Projects heading level 1","Projects heading level 1"]})
+      F1: the focus target \"Projects\" was not spoken whole
+  [2] Error: rule faults (phrases: {"focus":["You are currently on a link. To click this link, press Control-Option-Space."],"focus: item text":["Skip to main content link","Skip to main content link"],"after":["main. You are currently on a heading level 1."],"after: item text":["Projects heading level 1","Projects heading level 1"]})
+      F1: the focus target \"Projects\" was not spoken whole
+--- tests/sr/composer.sr.ts:32:1 › Stop from the button moves focus to the textarea, and its name is spoken
+  [0] Error: rule faults (phrases: {"after":["Stopped","You are currently on a text area. Press Control-Option-Command-Slash to bring up the more content menu."],"after: item text":["Message text entry area","Message text entry area"]})
+      F1: the focus target \"Message\" was not spoken whole
+  [1] Error: rule faults (phrases: {"after":["Stopped","You are currently on a text area. Press Control-Option-Command-Slash to bring up the more content menu."],"after: item text":["Message text entry area","Message text entry area"]})
+      F1: the focus target \"Message\" was not spoken whole
+  [2] Error: rule faults (phrases: {"after":["Stopped","You are currently on a text area. Press Control-Option-Command-Slash to bring up the more content menu."],"after: item text":["Message text entry area","Message text entry area"]})
+      F1: the focus target \"Message\" was not spoken whole
+##### voiceover_chromium_2.log
+--- tests/sr/dropdown-menu.sr.ts:71:1 › Escape in the sub-menu speaks its parent item, which has focus
+  [0] Error: rule faults (phrases: {"focus":["Account menu pop up collapsed button main. You are currently on a button. To display a list of options, press Control-Option-Space."],"focus: item text":["Account menu pop up collapsed button","Account menu pop up collapsed button"],"open":["Profile menu item My account group (1 of 9)","You are currently on a menu item. To choose this menu item, press Control-Option-Space. To close this menu, press Escape."],"open: item text":["Profile menu item","Profile menu item"],"parent":["Sign out menu item (9 of 9) menu. You are currently on a menu item. To choose this menu item, press Control-Option-Space. To close this menu, press Escape."],"parent: item text":["Sign out menu item","Sign out menu item"],"sub-menu":["You are currently on a menu item. To choose this menu item, press Control-Option-Space. To close this menu, press Escape."],"sub-menu: item te
+      X0: the sub-menu did not open within 10 s of ArrowRight; focus before it was on div[data-slot=\"dropdown-menu-item\"] \"Sign out\", and after the wait on div[data-slot=\"dropdown-menu-item\"] \"Sign out\"
+      ! +     "message": "the sub-menu did not open within 10 s of ArrowRight; focus before it was on div[data-slot=\"dropdown-menu-item\"] \"Sign out\", and after the wait on div[data-slot=\"dropdown-menu-item\"] \"Sign out\"",
+  [1] Error: rule faults (phrases: {"focus":["Account menu pop up collapsed button main. You are currently on a button. To display a list of options, press Control-Option-Space."],"focus: item text":["Account menu pop up collapsed button","Account menu pop up collapsed button"],"open":["Profile menu item My account group (1 of 9). You are currently on a menu item. To choose this menu item, press Control-Option-Space. To close this menu, press Escape."],"open: item text":["Profile menu item","Profile menu item"],"parent":["Sign out menu item (9 of 9) menu. You are currently on a menu item. To choose this menu item, press Control-Option-Space. To close this menu, press Escape."],"parent: item text":["Sign out menu item","Sign out menu item"],"sub-menu":["You are currently on a menu item. To choose this menu item, press Control-Option-Space. To close this menu, press Escape."],"sub-menu: item tex
+      X0: the sub-menu did not open within 10 s of ArrowRight; focus before it was on div[data-slot=\"dropdown-menu-item\"] \"Sign out\", and after the wait on div[data-slot=\"dropdown-menu-item\"] \"Sign out\"
+      ! +     "message": "the sub-menu did not open within 10 s of ArrowRight; focus before it was on div[data-slot=\"dropdown-menu-item\"] \"Sign out\", and after the wait on div[data-slot=\"dropdown-menu-item\"] \"Sign out\"",
+  [2] Error: rule faults (phrases: {"focus":["Account menu pop up collapsed button main. You are currently on a button. To display a list of options, press Control-Option-Space."],"focus: item text":["Account menu pop up collapsed button","Account menu pop up collapsed button"],"open":["Profile menu item My account group (1 of 9). You are currently on a menu item. To choose this menu item, press Control-Option-Space. To close this menu, press Escape."],"open: item text":["Profile menu item","Profile menu item"],"parent":["Sign out menu item (9 of 9) menu. You are currently on a menu item. To choose this menu item, press Control-Option-Space. To close this menu, press Escape."],"parent: item text":["Sign out menu item","Sign out menu item"],"sub-menu":["You are currently on a menu item. To choose this menu item, press Control-Option-Space. To close this menu, press Escape."],"sub-menu: item tex
+      X0: the sub-menu did not open within 10 s of ArrowRight; focus before it was on div[data-slot=\"dropdown-menu-item\"] \"Sign out\", and after the wait on div[data-slot=\"dropdown-menu-item\"] \"Sign out\"
+      ! +     "message": "the sub-menu did not open within 10 s of ArrowRight; focus before it was on div[data-slot=\"dropdown-menu-item\"] \"Sign out\", and after the wait on div[data-slot=\"dropdown-menu-item\"] \"Sign out\"",
+--- tests/sr/error-summary.sr.ts:45:1 › the insertion: the title and every message spoken whole, none twice in a row, none before
+  [0] Error: rule faults (phrases: {"before":["Create project button main. You are currently on a button. To click this button, press Control-Option-Space."],"before: item text":["Create project button"],"after":["There is a problem and 1 more item group. There is a problem Enter a project name Enter a project name Enter the owner's email address Enter the owner's email address Choose who can see the project Choose who can see the project","You are currently on a heading level 2."],"after: item text":["There is a problem heading level 2","There is a problem heading level 2"]})
+      L3: \"There is a problem\" was read twice within phrase 1
+      L3: \"Enter a project name\" was read twice within phrase 1
+      L3: \"Enter the owner's email address\" was read twice within phrase 1
+      L3: \"Choose who can see the project\" was read twice within phrase 1
+  [1] Error: rule faults (phrases: {"before":["Create project button main. You are currently on a button. To click this button, press Control-Option-Space."],"before: item text":["Create project button"],"after":["There is a problem Enter a project name Enter a project name Enter the owner's email address Enter the owner's email address Choose who can see the project Choose who can see the project","You are currently on a heading level 2."],"after: item text":["There is a problem heading level 2","There is a problem heading level 2"]})
+      L3: \"Enter a project name\" was read twice within phrase 1
+      L3: \"Enter the owner's email address\" was read twice within phrase 1
+      L3: \"Choose who can see the project\" was read twice within phrase 1
+  [2] Error: rule faults (phrases: {"before":["Create project button main. You are currently on a button. To click this button, press Control-Option-Space."],"before: item text":["Create project button"],"after":["There is a problem and 1 more item group. There is a problem Enter a project name Enter a project name Enter the owner's email address Enter the owner's email address Choose who can see the project Choose who can see the project","You are currently on a heading level 2."],"after: item text":["There is a problem heading level 2","There is a problem heading level 2"]})
+      L3: \"There is a problem\" was read twice within phrase 1
+      L3: \"Enter a project name\" was read twice within phrase 1
+      L3: \"Enter the owner's email address\" was read twice within phrase 1
+      L3: \"Choose who can see the project\" was read twice within phrase 1
+--- tests/sr/error-summary.sr.ts:57:1 › the second submit, unchanged: spoken whole again, none twice in a row
+  [0] Error: rule faults (phrases: {"first":["There is a problem Enter a project name Enter a project name Enter the owner's email address Enter the owner's email address Choose who can see the project Choose who can see the project","You are currently on a heading level 2."],"first: item text":["There is a problem heading level 2","There is a problem heading level 2"],"second":["There is a problem and 1 more item group. There is a problem Enter a project name Enter a project name Enter the owner's email address Enter the owner's email address Choose who can see the project Choose who can see the project","You are currently on a heading level 2."],"second: item text":["There is a problem heading level 2","There is a problem heading level 2"]})
+      L3: \"There is a problem\" was read twice within phrase 1
+      L3: \"Enter a project name\" was read twice within phrase 1
+      L3: \"Enter the owner's email address\" was read twice within phrase 1
+      L3: \"Choose who can see the project\" was read twice within phrase 1
+  [1] Error: rule faults (phrases: {"first":["There is a problem Enter a project name Enter a project name Enter the owner's email address Enter the owner's email address Choose who can see the project Choose who can see the project","You are currently on a heading level 2."],"first: item text":["There is a problem heading level 2","There is a problem heading level 2"],"second":["There is a problem Enter a project name Enter a project name Enter the owner's email address Enter the owner's email address Choose who can see the project Choose who can see the project","You are currently on a heading level 2."],"second: item text":["There is a problem heading level 2","There is a problem heading level 2"]})
+      L3: \"Enter a project name\" was read twice within phrase 1
+      L3: \"Enter the owner's email address\" was read twice within phrase 1
+      L3: \"Choose who can see the project\" was read twice within phrase 1
+  [2] Error: rule faults (phrases: {"first":["There is a problem Enter a project name Enter a project name Enter the owner's email address Enter the owner's email address Choose who can see the project Choose who can see the project","You are currently on a heading level 2."],"first: item text":["There is a problem heading level 2","There is a problem heading level 2"],"second":["There is a problem and 1 more item group. There is a problem Enter a project name Enter a project name Enter the owner's email address Enter the owner's email address Choose who can see the project Choose who can see the project","You are currently on a heading level 2."],"second: item text":["There is a problem heading level 2","There is a problem heading level 2"]})
+      L3: \"There is a problem\" was read twice within phrase 1
+      L3: \"Enter a project name\" was read twice within phrase 1
+      L3: \"Enter the owner's email address\" was read twice within phrase 1
+      L3: \"Choose who can see the project\" was read twice within phrase 1
+--- tests/sr/marketing-bar.sr.ts:41:1 › the skip link moves focus to main, and its heading is spoken
+  [0] Error: rule faults (phrases: {"skip link":["link Skip to content banner. You are currently on a link. To click this link, press Control-Option-Space."],"skip link: item text":["Skip to content link","Skip to content link"],"after":["main. You are currently on a heading level 1."],"after: item text":["Marketing bar heading level 1","Marketing bar heading level 1"]})
+      F1: the focus target \"Marketing bar\" was not spoken whole
+  [1] Error: rule faults (phrases: {"skip link":["link Skip to content banner. You are currently on a link. To click this link, press Control-Option-Space."],"skip link: item text":["Skip to content link","Skip to content link"],"after":["main. You are currently on a heading level 1."],"after: item text":["Marketing bar heading level 1","Marketing bar heading level 1"]})
+      F1: the focus target \"Marketing bar\" was not spoken whole
+  [2] Error: rule faults (phrases: {"skip link":["link Skip to content banner. You are currently on a link. To click this link, press Control-Option-Space."],"skip link: item text":["Skip to content link","Skip to content link"],"after":["main. You are currently on a heading level 1."],"after: item text":["Marketing bar heading level 1","Marketing bar heading level 1"]})
+      F1: the focus target \"Marketing bar\" was not spoken whole
+--- tests/sr/page-states.sr.ts:12:1 › the loading state's status says Loading projects
+  [0] Error: rule faults (phrases: {"after":["Projects web content. You are currently on web content. To enter the web area, press Control-Option-Shift-Down Arrow."],"after: item text":["scroll area","scroll area"]})
+      L1: \"Loading projects\" was not spoken whole
+  [1] Error: rule faults (phrases: {"after":["Projects web content. You are currently on web content. To enter the web area, press Control-Option-Shift-Down Arrow."],"after: item text":["scroll area","scroll area"]})
+      L1: \"Loading projects\" was not spoken whole
+  [2] Error: rule faults (phrases: {"after":["Projects web content. You are currently on web content. To enter the web area, press Control-Option-Shift-Down Arrow."],"after: item text":["scroll area","scroll area"]})
+      L1: \"Loading projects\" was not spoken whole
+##### voiceover_chromium_3.log
+--- tests/sr/pagination.sr.ts:46:1 › P2 the end: Next onto the last page moves focus to Page 12, which is spoken
+  [0] Error: rule faults (phrases: {"after":["Page 12 of 12","You are currently on a button. To click this button, press Control-Option-Space."],"after: item text":["Page 12 current page button","Page 12 current page button"]})
+      F1: the focus target \"Page 12\" was not spoken whole
+  [1] Error: rule faults (phrases: {"after":["Page 12 of 12","You are currently on a button. To click this button, press Control-Option-Space."],"after: item text":["Page 12 current page button","Page 12 current page button"]})
+      F1: the focus target \"Page 12\" was not spoken whole
+  [2] Error: rule faults (phrases: {"after":["Page 12 of 12","You are currently on a button. To click this button, press Control-Option-Space."],"after: item text":["Page 12 current page button","Page 12 current page button"]})
+      F1: the focus target \"Page 12\" was not spoken whole
+--- tests/sr/pagination.sr.ts:71:1 › P3 the end, narrow: Next onto the last page moves focus to Previous page, which is spoken
+  [0] Error: rule faults (phrases: {"after":["Page 12 of 12. You are currently on a button. To click this button, press Control-Option-Space."],"after: item text":["Previous page button","Previous page button"]})
+      F1: the focus target \"Previous page\" was not spoken whole
+  [1] Error: rule faults (phrases: {"after":["Page 12 of 12","You are currently on a button. To click this button, press Control-Option-Space."],"after: item text":["Previous page button","Previous page button"]})
+      F1: the focus target \"Previous page\" was not spoken whole
+  [2] Error: rule faults (phrases: {"after":["Page 12 of 12. You are currently on a button. To click this button, press Control-Option-Space."],"after: item text":["Previous page button","Previous page button"]})
+      F1: the focus target \"Previous page\" was not spoken whole
+--- tests/sr/search-field.sr.ts:38:1 › S2 the count again: one more letter with the same count is spoken again
+  [0] Error: rule faults (phrases: {"first":["des. 3 results. You are currently on a text field. To enter text in this field, type."],"first: item text":["",""],"second":["i. desi"],"second: item text":["",""]})
+      L1: \"3 results\" was not spoken whole
+  [1] Error: rule faults (phrases: {"first":["es. 3 results. You are currently on a text field. To enter text in this field, type."],"first: item text":["",""],"second":["i. desi"],"second: item text":["",""]})
+      L1: \"3 results\" was not spoken whole
+  [2] Error: rule faults (phrases: {"first":["es. 3 results. You are currently on a text field. To enter text in this field, type."],"first: item text":["",""],"second":["i. desi"],"second: item text":["",""]})
+      L1: \"3 results\" was not spoken whole
+--- tests/sr/settings.sr.ts:42:1 › a save with an empty name: the summary's title and message spoken whole, none twice in a row
+  [0] Error: rule faults (phrases: {"focus":["Name edit text Profile group. Save changes button main. You are currently on a button. To click this button, press Control-Option-Space."],"focus: item text":["Save changes button","Save changes button"],"after":["There is a problem","You are currently on a heading level 2."],"after: item text":["There is a problem heading level 2","There is a problem heading level 2"]})
+      L1: \"Enter your name\" was not spoken whole
+      X0: L3: L1 does not hold
+  [1] Error: rule faults (phrases: {"focus":["Save changes button main. You are currently on a button. To click this button, press Control-Option-Space."],"focus: item text":["Save changes button","Save changes button"],"after":["There is a problem Enter your name Enter your name","You are currently on a heading level 2."],"after: item text":["There is a problem heading level 2","There is a problem heading level 2"]})
+      L3: \"Enter your name\" was read twice within phrase 1
+  [2] Error: rule faults (phrases: {"focus":["You are currently in a main.. Save changes button main. You are currently on a button. To click this button, press Control-Option-Space."],"focus: item text":["Save changes button","Save changes button"],"after":["There is a problem and 1 more item group. There is a problem Enter your name Enter your name. You are currently on a heading level 2."],"after: item text":["There is a problem heading level 2","There is a problem heading level 2"]})
+      L3: \"There is a problem\" was read twice within phrase 1
+      L3: \"Enter your name\" was read twice within phrase 1
+--- tests/sr/pagination.sr.ts:29:1 › P1 a page is said: Next on page 5 speaks Page 6 of 12, once, and not before
+  [0] Error: VoiceOver cannot be started
+      ! Error: VoiceOver cannot be started
+      ! [cause]: Error: VoiceOver cannot be started
+##### voiceover_chromium_4.log
+--- tests/sr/sign-in.sr.ts:21:1 › an empty submit: the summary's title and messages spoken whole, none twice in a row
+  [0] Error: rule faults (phrases: {"focus":["Sign in button main. You are currently on a button. To click this button, press Control-Option-Space."],"focus: item text":["Sign in button","Sign in button"],"after":["There is a problem Enter your email address Enter your email address Enter your password Enter your password","You are currently on a heading level 2."],"after: item text":["There is a problem heading level 2","There is a problem heading level 2"]})
+      L3: \"Enter your email address\" was read twice within phrase 1
+      L3: \"Enter your password\" was read twice within phrase 1
+  [1] Error: rule faults (phrases: {"focus":["Sign in button main. You are currently on a button. To click this button, press Control-Option-Space."],"focus: item text":["Sign in button","Sign in button"],"after":["There is a problem Enter your email address Enter your email address Enter your password Enter your password","You are currently on a heading level 2."],"after: item text":["There is a problem heading level 2","There is a problem heading level 2"]})
+      L3: \"Enter your email address\" was read twice within phrase 1
+      L3: \"Enter your password\" was read twice within phrase 1
+  [2] Error: rule faults (phrases: {"focus":["Sign in button main. You are currently on a button. To click this button, press Control-Option-Space."],"focus: item text":["Sign in button","Sign in button"],"after":["There is a problem Enter your email address Enter your email address Enter your password Enter your password","You are currently on a heading level 2."],"after: item text":["There is a problem heading level 2","There is a problem heading level 2"]})
+      L3: \"Enter your email address\" was read twice within phrase 1
+      L3: \"Enter your password\" was read twice within phrase 1
+--- tests/sr/sign-up.sr.ts:28:1 › an empty submit: the summary's title and messages spoken whole, none twice in a row
+  [0] Error: rule faults (phrases: {"focus":["Create account button main. You are currently on a button. To click this button, press Control-Option-Space."],"focus: item text":["Create account button","Create account button"],"after":["There is a problem Enter your email address Enter your email address Enter a password Enter a password","You are currently on a heading level 2."],"after: item text":["There is a problem heading level 2","There is a problem heading level 2"]})
+      L3: \"Enter your email address\" was read twice within phrase 1
+      L3: \"Enter a password\" was read twice within phrase 1
+  [1] Error: rule faults (phrases: {"focus":["Create account button main. You are currently on a button. To click this button, press Control-Option-Space."],"focus: item text":["Create account button","Create account button"],"after":["There is a problem Enter your email address Enter your email address","You are currently on a heading level 2."],"after: item text":["There is a problem heading level 2","There is a problem heading level 2"]})
+      L3: \"Enter your email address\" was read twice within phrase 1
+      L1: \"Enter a password\" was not spoken whole
+      X0: L3: L1 does not hold
+  [2] Error: rule faults (phrases: {"focus":["Create account button main. You are currently on a button. To click this button, press Control-Option-Space."],"focus: item text":["Create account button","Create account button"],"after":["There is a problem Enter your email address Enter your email address Enter a password Enter a password","You are currently on a heading level 2."],"after: item text":["There is a problem heading level 2","There is a problem heading level 2"]})
+      L3: \"Enter your email address\" was read twice within phrase 1
+      L3: \"Enter a password\" was read twice within phrase 1
+--- tests/sr/spinner.sr.ts:31:1 › a labelled spinner's status region speaks its label when it changes, and not before
+  [0] Error: rule faults (phrases: {"before":["You are currently on a main, inside of web content."],"before: item text":["main"],"after":["You are currently on a main, inside of web content."],"after: item text":["main","main"]})
+      L1: \"Loading runs\" was not spoken whole
+      X0: L2: L1 does not hold, so the reader's silence before proves nothing
+  [1] Error: rule faults (phrases: {"before":["You are currently on a main, inside of web content."],"before: item text":["main"],"after":["You are currently on a main, inside of web content."],"after: item text":["main","main"]})
+      L1: \"Loading runs\" was not spoken whole
+      X0: L2: L1 does not hold, so the reader's silence before proves nothing
+  [2] Error: rule faults (phrases: {"before":["You are currently on a main, inside of web content."],"before: item text":["main"],"after":["You are currently on a main, inside of web content."],"after: item text":["main","main"]})
+      L1: \"Loading runs\" was not spoken whole
+      X0: L2: L1 does not hold, so the reader's silence before proves nothing
+##### voiceover_chromium_5.log
+##### voiceover_webkit_1.log
+--- tests/sr/app-shell.sr.ts:36:1 › the skip link moves focus to main, and its heading is spoken
+  [0] Error: rule faults (phrases: {"focus":["You are currently on a link, inside of web content. To click this link, press Control-Option-Space. To exit this web area, press Control-Option-Shift-Up Arrow."],"focus: item text":["Skip to main content link","Skip to main content link"],"after":["main. You are currently on a heading level 1."],"after: item text":["Projects heading level 1","Projects heading level 1"]})
+      F1: the focus target \"Projects\" was not spoken whole
+  [1] Error: rule faults (phrases: {"focus":["You are currently on a link, inside of web content. To click this link, press Control-Option-Space. To exit this web area, press Control-Option-Shift-Up Arrow."],"focus: item text":["Skip to main content link","Skip to main content link"],"after":["main. You are currently on a heading level 1."],"after: item text":["Projects heading level 1","Projects heading level 1"]})
+      F1: the focus target \"Projects\" was not spoken whole
+  [2] Error: rule faults (phrases: {"focus":["You are currently on a link, inside of web content. To click this link, press Control-Option-Space. To exit this web area, press Control-Option-Shift-Up Arrow."],"focus: item text":["Skip to main content link","Skip to main content link"],"after":["main. You are currently on a heading level 1."],"after: item text":["Projects heading level 1","Projects heading level 1"]})
+      F1: the focus target \"Projects\" was not spoken whole
+--- tests/sr/chart.sr.ts:45:1 › from before the figure, its name, the table's caption and first header in order; no tooltip text
+  [0] Error: rule faults (phrases: {"start":["Last week, by day. group main. You are currently on a selectable text."],"start: item text":["Last week, by day.","Last week, by day."],"steps":["Visitors per weekday, last week figure","Visitors per weekday, last week. You are currently on a selectable text.","0. You are currently on a selectable text.","100. You are currently on a selectable text.","200. You are currently on a selectable text.","300. You are currently on a selectable text.","400. You are currently on a selectable text.","500. You are currently on a selectable text.","600. You are currently on a selectable text.","Mon. You are currently on a selectable text.","Tue. You are currently on a selectable text.","Wed. You are currently on a selectable text.","Thu. You are currently on a selectable text.","Fri. You are currently on a selectable text.","Sat. You are currently on a selectab
+      C1: \"Show as table\" was not spoken whole after the one before it
+      X0: C2: C1 does not hold
+--- tests/sr/composer.sr.ts:32:1 › Stop from the button moves focus to the textarea, and its name is spoken
+  [0] Error: rule faults (phrases: {"after":["Stopped","actions available You are currently on a text area. To Show Writing Tools, press Control-Option-Command-Space first to bring up the action menu. Press Control-Option-Command-Slash to bring up the more content menu."],"after: item text":["Message text entry area","Message text entry area"]})
+      F1: the focus target \"Message\" was not spoken whole
+  [1] Error: rule faults (phrases: {"after":["Stopped","actions available You are currently on a text area. To Show Writing Tools, press Control-Option-Command-Space first to bring up the action menu. Press Control-Option-Command-Slash to bring up the more content menu."],"after: item text":["Message text entry area","Message text entry area"]})
+      F1: the focus target \"Message\" was not spoken whole
+  [2] Error: rule faults (phrases: {"after":["Stopped","actions available You are currently on a text area. To Show Writing Tools, press Control-Option-Command-Space first to bring up the action menu. Press Control-Option-Command-Slash to bring up the more content menu."],"after: item text":["Message text entry area","Message text entry area"]})
+      F1: the focus target \"Message\" was not spoken whole
+##### voiceover_webkit_2.log
+--- tests/sr/marketing-bar.sr.ts:41:1 › the skip link moves focus to main, and its heading is spoken
+  [0] Error: rule faults (phrases: {"skip link":["You are currently on a banner, inside of web content."],"skip link: item text":["banner","banner"],"after":["main. You are currently on a heading level 1."],"after: item text":["Marketing bar heading level 1","Marketing bar heading level 1"]})
+      F1: the focus target \"Marketing bar\" was not spoken whole
+  [1] Error: rule faults (phrases: {"skip link":["You are currently on a banner, inside of web content."],"skip link: item text":["banner","banner"],"after":["main. You are currently on a heading level 1."],"after: item text":["Marketing bar heading level 1","Marketing bar heading level 1"]})
+      F1: the focus target \"Marketing bar\" was not spoken whole
+  [2] Error: rule faults (phrases: {"skip link":["You are currently on a banner, inside of web content."],"skip link: item text":["banner","banner"],"after":["main. You are currently on a heading level 1."],"after: item text":["Marketing bar heading level 1","Marketing bar heading level 1"]})
+      F1: the focus target \"Marketing bar\" was not spoken whole
+--- tests/sr/page-states.sr.ts:12:1 › the loading state's status says Loading projects ─
+  [0] Error: rule faults (phrases: {"after":["Projects web content. You are currently on web content. To enter the web area, press Control-Option-Shift-Down Arrow."],"after: item text":["scroll area","scroll area"]})
+      L1: \"Loading projects\" was not spoken whole
+  [1] Error: rule faults (phrases: {"after":["Projects web content. You are currently on web content. To enter the web area, press Control-Option-Shift-Down Arrow."],"after: item text":["scroll area","scroll area"]})
+      L1: \"Loading projects\" was not spoken whole
+  [2] Error: rule faults (phrases: {"after":["Projects web content. You are currently on web content. To enter the web area, press Control-Option-Shift-Down Arrow."],"after: item text":["scroll area","scroll area"]})
+      L1: \"Loading projects\" was not spoken whole
+##### voiceover_webkit_5.log
+--- tests/sr/toast.sr.ts:163:1 › S8 after the title: the next page's title comes before the toast
+  [0] Error: rule faults (phrases: {"after":["no action available button main. Route. You are currently in a main."],"after: item text":["main","main"]})
+      X0: B1: \"Success: Project created\" was not spoken, so nothing comes after
+  [1] Error: rule faults (phrases: {"after":["Route","You are currently in a main."],"after: item text":["main","main"]})
+      X0: B1: \"Success: Project created\" was not spoken, so nothing comes after
+  [2] Error: rule faults (phrases: {"after":["Route","You are currently in a main."],"after: item text":["main","main"]})
+      X0: B1: \"Success: Project created\" was not spoken, so nothing comes after
+--- tests/sr/toast.sr.ts:197:1 › S10 both channels: the error and the success are each spoken whole
+  [0] Error: rule faults (phrases: {"after":["Error: Couldn't save Record B.","You are currently on a button. To click this button, press Control-Option-Space."],"after: item text":["Save two records button","Save two records button"]})
+      L1: \"Success: Record A saved\" was not spoken whole
+  [1] Error: rule faults (phrases: {"after":["Success: Record A saved.","You are currently on a button. To click this button, press Control-Option-Space."],"after: item text":["Save two records button","Save two records button"]})
+      L1: \"Error: Couldn't save Record B\" was not spoken whole
+  [2] Error: rule faults (phrases: {"after":["Success: Record A saved.","You are currently on a button. To click this button, press Control-Option-Space."],"after: item text":["Save two records button","Save two records button"]})
+      L1: \"Error: Couldn't save Record B\" was not spoken whole
+--- tests/sr/toast.sr.ts:110:1 › S6 Escape: once the success toast is gone, F8, Tab, Escape returns to the trigger, which is spoken
+  [0] Error: rule faults (phrases: {"raise":["Success: Project saved.. Message deleted. Press F8, or go to Notifications, to reach Undo.","You are currently on a button. To click this button, press Control-Option-Space."],"raise: item text":["Raise two button","Raise two button"],"into":["Notifications region Newest first group","You are currently on a group."],"into: item text":["Newest first group","Newest first group"],"escape":["You are currently on a group."],"escape: item text":["Newest first group","Newest first group"]})
+      F1: the focus target \"Raise two\" was not spoken whole

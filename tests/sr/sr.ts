@@ -65,6 +65,15 @@ function lastDistinct(list: readonly string[], n: number): string[] {
 /** guidepup's `ERR_VOICE_OVER_NOT_RUNNING` (`macOS/errors.js`), not exported. */
 const NOT_RUNNING = "VoiceOver not running";
 
+/**
+ * 022ao: the error `@guidepup/playwright` 0.21.0's NVDA helper throws when
+ * ten Alt+Escape switches never bring the browser's window to the front
+ * (`navigateNVDAtoWebContent.js:42`), matched whole. Its two quoted parts
+ * are the browser's name ("Nightly" for Firefox) and the page's title.
+ */
+export const UNFOCUSED =
+  /^Unable to focus the application window with name ".*" or title ".*" after 10 attempts\.$/;
+
 /** How one bounded call ended: in time, or with why it did not. */
 type Ended = { ok: true } | { ok: false; why: string };
 
@@ -221,6 +230,9 @@ export class Sr {
    * throws "VoiceOver not running", fails as X0 naming it, within
    * `HELPER_MS`, not at the test's timeout. Under VoiceOver it is first
    * retried once after a restart of VoiceOver.
+   *
+   * 022ao: under NVDA, a helper that throws `UNFOCUSED` is retried once,
+   * the cover still laid, and fails as X0 only if the retry does not end.
    */
   async open(path: string, ready = READY): Promise<void> {
     await this.page.goto(path);
@@ -259,7 +271,9 @@ export class Sr {
   /**
    * 022ad: guidepup's helper, bounded by `HELPER_MS`. Resolves null once it
    * ends, or the X0's message if it does not. A stall and a throw of "VoiceOver
-   * not running" count as not ending; any other error is thrown on, as before.
+   * not running" count as not ending; so does, under NVDA only, a throw of
+   * `UNFOCUSED`, which gets one retry (`refocus()`, 022ao). Any other error
+   * is thrown on, as before.
    *
    * Under VoiceOver, with the fixture's start options, a helper that does
    * not end gets one restart: `stop()`, whose stopping flag makes the
@@ -277,17 +291,26 @@ export class Sr {
   private async toWebContent(): Promise<string | null> {
     const ms = this.options.helperMs ?? HELPER_MS;
     const secs = (t0: number) => `${((Date.now() - t0) / 1000).toFixed(1)} s`;
+    const nvda = this.options.reader === "nvda";
+    let unfocused = false;
     const once = () => {
       const run = this.reader.navigateToWebContent();
       const settled = run.then(
         () => undefined,
         () => undefined,
       );
-      const ended = bounded(run, ms, (e, s) =>
-        e instanceof Error && e.message === NOT_RUNNING
-          ? `threw "${NOT_RUNNING}" after ${s}`
-          : null,
-      );
+      unfocused = false;
+      const ended = bounded(run, ms, (e, s) => {
+        if (!(e instanceof Error)) return null;
+        if (e.message === NOT_RUNNING)
+          return `threw "${NOT_RUNNING}" after ${s}`;
+        // 022ao: NVDA's window switch, matched whole; under NVDA only.
+        if (nvda && UNFOCUSED.test(e.message)) {
+          unfocused = true;
+          return `threw ${JSON.stringify(e.message)} after ${s}`;
+        }
+        return null;
+      });
       return { ended, settled };
     };
     let t0 = Date.now();
@@ -296,6 +319,7 @@ export class Sr {
     if (one.ok) return null;
     const times = [`stall ${secs(t0)}`];
     const stalled = `open: navigateToWebContent() ${one.why}`;
+    if (nvda && unfocused) return this.refocus(stalled, secs(t0), once);
     if (this.options.reader !== "voiceover" || !this.options.start)
       return stalled;
     const said = await this.stallEvidence();
@@ -331,11 +355,54 @@ export class Sr {
   }
 
   /**
+   * 022ao: under NVDA, guidepup's helper threw `UNFOCUSED` (the landing run
+   * and run 9, NVDA with Firefox: three attempts lost before a window, and
+   * each test's next attempt got past it). What NVDA said while it switched
+   * windows is kept as `open: unfocused`; the page is brought to the front,
+   * and the helper runs once more, bounded as before. NVDA is not restarted.
+   * A retry that ends lets the test go on; one that throws `UNFOCUSED`
+   * again, or stalls, is the X0; any other error is thrown on. The outcome
+   * is the window `open: retry` and a `[sr]` line, with both helpers' times.
+   */
+  private async refocus(
+    first: string,
+    took: string,
+    once: () => { ended: Promise<Ended> },
+  ): Promise<string | null> {
+    const said = await this.stallEvidence(
+      "open: unfocused",
+      "NVDA",
+      "before the retry",
+    );
+    const report = (outcome: string, times: string) => {
+      const note = `${outcome} (${times})`;
+      this.windows["open: retry"] = [note];
+      console.log(`[sr] ${this.info.title}: ${note}`);
+    };
+    await this.page.bringToFront();
+    const t0 = Date.now();
+    const two = await once().ended;
+    const times = `first ${took}, retry ${((Date.now() - t0) / 1000).toFixed(1)} s`;
+    if (two.ok) {
+      report(`${first}; retried once, and the helper ended${said}`, times);
+      return null;
+    }
+    const x0 = `${first}, and again on its one retry: ${two.why}${said}`;
+    report(x0, times);
+    return x0;
+  }
+
+  /**
    * 022ad, finding 1: what VoiceOver said while the helper stalled, read
    * before `stop()` drops it, each log bounded by `LOG_MS`. Records the
    * window `open: stalled` and its item text; returns the X0's clause.
+   * 022ao: the same read, named for NVDA, before its helper's retry.
    */
-  private async stallEvidence(): Promise<string> {
+  private async stallEvidence(
+    window = "open: stalled",
+    who = "VoiceOver",
+    when = "in the stall",
+  ): Promise<string> {
     const ms = this.options.logMs ?? LOG_MS;
     const read = async (
       log: () => Promise<string[]>,
@@ -352,16 +419,14 @@ export class Sr {
     };
     const phrases = await read(() => this.reader.spokenPhraseLog());
     const items = await read(() => this.reader.itemTextLog());
-    this.windows["open: stalled"] = Array.isArray(phrases) ? phrases : [];
-    this.windows["open: stalled: item text"] = Array.isArray(items)
-      ? items
-      : [];
+    this.windows[window] = Array.isArray(phrases) ? phrases : [];
+    this.windows[`${window}: item text`] = Array.isArray(items) ? items : [];
     if (!Array.isArray(phrases))
       return `; guidepup's spoken-phrase log ${phrases}`;
     const last = phrases.at(-1);
     return last === undefined
-      ? "; VoiceOver said nothing in the stall"
-      : `; VoiceOver last said ${JSON.stringify(last)} in the stall`;
+      ? `; ${who} said nothing ${when}`
+      : `; ${who} last said ${JSON.stringify(last)} ${when}`;
   }
 
   /** 022ad: stop VoiceOver, let the stalled helper end, and start it again. */
@@ -589,8 +654,12 @@ export class Sr {
    */
   back: string[] = [];
 
-  /** 022q decision 2: NVDA's walk starts in browse mode, by a key NVDA keeps. */
-  private async browseMode(name: string): Promise<void> {
+  /**
+   * 022q decision 2: NVDA's walk starts in browse mode, by a key NVDA keeps.
+   * 022ag: public, so a probe's walk (`probe-019f.probe.ts`, K5) starts as
+   * an overlay's does. Under any other reader it does nothing.
+   */
+  async browseMode(name: string): Promise<void> {
     if (this.options.reader !== "nvda") return;
     const toggle = async () => {
       await this.reader.clearSpokenPhraseLog();

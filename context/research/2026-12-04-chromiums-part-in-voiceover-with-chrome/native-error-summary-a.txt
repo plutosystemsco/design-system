@@ -1,0 +1,63 @@
+chromium 156.0.8078.4
+
+== native tree: at load
+AXChildren=[:2] AXRoleDescription='HTML content' AXTitle='019f probe A, the list (today's markup)'
+  AXSubrole=AXLandmarkMain AXChildren=[:3, :5] AXRoleDescription='main'
+    AXChildren=[:4] AXRoleDescription='heading' AXTitle='Create a project' AXValue=1
+      AXChildren=[] AXRoleDescription='text' AXValue='Create a project'
+    AXChildren=[:6, :7, :9, :10, :12, :13, :18] AXDOMIdentifier='form' AXRoleDescription='form'
+      AXSubrole=AXEmptyGroup AXChildren=[] AXDOMIdentifier='slot' AXRoleDescription='group'
+      AXChildren=[:8] AXRoleDescription='group'
+        AXChildren=[] AXRoleDescription='text' AXValue='Project name'
+      AXChildren=[] AXDOMIdentifier='name' AXRoleDescription='text field' AXTitle='Project name'
+      AXChildren=[:11] AXRoleDescription='group'
+        AXChildren=[] AXRoleDescription='text' AXValue='Owner email'
+      AXChildren=[] AXDOMIdentifier='email' AXRoleDescription='email' AXTitle='Owner email'
+      AXSubrole=AXFieldset AXChildren=[:14, :16, :17] AXDescription='Who can see the project' AXRoleDescription='group' AXTitle='Who can see the project'
+        AXChildren=[:15] AXRoleDescription='group'
+          AXChildren=[] AXRoleDescription='text' AXValue='Who can see the project'
+        AXChildren=[] AXDOMIdentifier='vis-me' AXRoleDescription='radio button' AXTitle='Only me' AXValue=0
+        AXChildren=[] AXRoleDescription='radio button' AXTitle='My team' AXValue=0
+      AXChildren=[] AXRoleDescription='button' AXTitle='Create project'
+
+== events during: submit
+AXFocusedUIElementChanged on 
+AXExpandedChanged on 
+AXTitleChanged on AXEvent focus on node id=15 from user action_request_id=-1AXEvent clicked on node id=36 from user action_request_id=-1AXEvent blur on node id=36 from user action_request_id=-1AXEvent focus on node id=48 from user action_request_id=-1
+AXLiveRegionCreated on AXGroup AXSubrole=
+AXApplicationAlert
+AXLiveRegionChanged on AXGroup AXSubrole=AXApplicationAlert
+
+== native tree: after the steps
+AXChildren=[:2] AXRoleDescription='HTML content' AXTitle='019f probe A, the list (today's markup)'
+  AXSubrole=AXLandmarkMain AXChildren=[:3, :5] AXRoleDescription='main'
+    AXChildren=[:4] AXRoleDescription='heading' AXTitle='Create a project' AXValue=1
+      AXChildren=[] AXRoleDescription='text' AXValue='Create a project'
+    AXChildren=[:6, :21, :23, :24, :26, :27, :32] AXDOMIdentifier='form' AXRoleDescription='form'
+      AXChildren=[:7] AXDOMIdentifier='slot' AXRoleDescription='group'
+        AXChildren=[:8] AXDOMIdentifier='summary' AXRoleDescription='group'
+          AXSubrole=AXApplicationAlert AXARIALive='assertive' AXChildren=[:9, :11] AXRoleDescription='alert'
+            AXChildren=[:10] AXDOMIdentifier='summary-title-1' AXRoleDescription='heading' AXTitle='There is a problem' AXValue=2
+              AXChildren=[] AXRoleDescription='text' AXValue='There is a problem'
+            AXSubrole=AXContentList AXChildren=[:12, :15, :18] AXRoleDescription='content list'
+              AXChildren=[:13] AXRoleDescription='group'
+                AXChildren=[:14] AXDescription='Enter a project name' AXRoleDescription='link' AXTitle='Enter a project name'
+                  AXChildren=[] AXRoleDescription='text' AXValue='Enter a project name'
+              AXChildren=[:16] AXRoleDescription='group'
+                AXChildren=[:17] AXDescription='Enter the owner's email address' AXRoleDescription='link' AXTitle='Enter the owner's email address'
+                  AXChildren=[] AXRoleDescription='text' AXValue='Enter the owner's email address'
+              AXChildren=[:19] AXRoleDescription='group'
+                AXChildren=[:20] AXDescription='Choose who can see the project' AXRoleDescription='link' AXTitle='Choose who can see the project'
+                  AXChildren=[] AXRoleDescription='text' AXValue='Choose who can see the project'
+      AXChildren=[:22] AXRoleDescription='group'
+        AXChildren=[] AXRoleDescription='text' AXValue='Project name'
+      AXChildren=[] AXDOMIdentifier='name' AXRoleDescription='text field' AXTitle='Project name'
+      AXChildren=[:25] AXRoleDescription='group'
+        AXChildren=[] AXRoleDescription='text' AXValue='Owner email'
+      AXChildren=[] AXDOMIdentifier='email' AXRoleDescription='email' AXTitle='Owner email'
+      AXSubrole=AXFieldset AXChildren=[:28, :30, :31] AXDescription='Who can see the project' AXRoleDescription='group' AXTitle='Who can see the project'
+        AXChildren=[:29] AXRoleDescription='group'
+          AXChildren=[] AXRoleDescription='text' AXValue='Who can see the project'
+        AXChildren=[] AXDOMIdentifier='vis-me' AXRoleDescription='radio button' AXTitle='Only me' AXValue=0
+        AXChildren=[] AXRoleDescription='radio button' AXTitle='My team' AXValue=0
+      AXChildren=[] AXRoleDescription='button' AXTitle='Create project'

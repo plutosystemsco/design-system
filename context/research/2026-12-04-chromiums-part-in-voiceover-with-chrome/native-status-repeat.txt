@@ -1,0 +1,44 @@
+chromium 156.0.8078.4
+
+== native tree: at load
+AXTitle='022ap probe: a status region told the same text twice'
+      AXTitle='Status, the same text twice' AXValue=1
+      AXValue='Status, the same text twice'
+    AXTitle='Save'
+    AXARIALive='polite' AXARIARelevant='additions text' AXDOMIdentifier='s'
+    AXARIALive='polite' AXARIARelevant='additions text removals' AXDOMIdentifier='r'
+
+== events during: s = 3 results
+AXFocusedUIElementChanged on 
+AXExpandedChanged on 
+AXTitleChanged on 
+AXLiveRegionChanged on AXGroup AXSubrole=AXApplicationStatus
+
+== events during: s emptied
+AXExpandedChanged on 
+
+== events during: s = 3 results again
+AXExpandedChanged on 
+AXLiveRegionChanged on AXGroup AXSubrole=AXApplicationStatus
+
+== events during: r = 3 results
+AXExpandedChanged on 
+AXLiveRegionChanged on AXGroup AXSubrole=AXApplicationStatus
+
+== events during: r emptied
+AXExpandedChanged on 
+AXLiveRegionChanged on AXGroup AXSubrole=AXApplicationStatus
+
+== events during: r = 3 results again
+AXExpandedChanged on 
+AXLiveRegionChanged on AXGroup AXSubrole=AXApplicationStatus
+
+== native tree: after the steps
+AXTitle='022ap probe: a status region told the same text twice'
+      AXTitle='Status, the same text twice' AXValue=1
+      AXValue='Status, the same text twice'
+    AXTitle='Save'
+    AXARIALive='polite' AXARIARelevant='additions text' AXDOMIdentifier='s'
+      AXARIARelevant='additions text' AXValue='3 results'
+    AXARIALive='polite' AXARIARelevant='additions text removals' AXDOMIdentifier='r'
+      AXARIARelevant='additions text' AXValue='3 results'

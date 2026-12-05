@@ -1,0 +1,7 @@
+  ✓  1 [webkit] › tests/sr/zz-022au-probe.sr.ts:90:1 › client-side navigation (1.5s)
+  ✓  2 [webkit] › tests/sr/zz-022au-probe.sr.ts:124:1 › full page load (889ms)
+  ✓  3 [chromium] › tests/sr/zz-022au-probe.sr.ts:90:1 › client-side navigation (699ms)
+  ✓  4 [chromium] › tests/sr/zz-022au-probe.sr.ts:124:1 › full page load (666ms)
+  ✓  5 [firefox] › tests/sr/zz-022au-probe.sr.ts:90:1 › client-side navigation (1.9s)
+  ✓  6 [firefox] › tests/sr/zz-022au-probe.sr.ts:124:1 › full page load (1.4s)
+  6 passed (12.5s)

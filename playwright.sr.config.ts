@@ -1,5 +1,6 @@
 import { withGuidepup } from "@guidepup/playwright";
 import { defineConfig, devices } from "@playwright/test";
+import { probeMatch, probeSet, SUITE_MATCH } from "./tests/sr/probe.ts";
 import { reader } from "./tests/sr/reader.ts";
 import { WAIT_MS } from "./tests/sr/sr.ts";
 import { BASE_URL, server } from "./tests/server.ts";
@@ -18,8 +19,15 @@ import { BASE_URL, server } from "./tests/server.ts";
  * `SR_DRY=1`, local only, drives every step with no reader: phrases are
  * empty and nothing is judged. It proves a test's pages, locators and
  * actions, and nothing about speech.
+ *
+ * 022ag: `SR_PROBE=<set>` (a `matrix` dispatch's `probe` input) loads only
+ * that set's `probe-<set>.probe.ts`, each test three times with no retries,
+ * so timing noise shows as a split; and no web server, since the probe
+ * pages are routed (`tests/sr/probe.ts`). Unset, empty or `none`, nothing
+ * changes: the suite's `.sr.ts` files alone, so a normal run loads no probe.
  */
 const CI = !!process.env.CI;
+const PROBE = probeSet();
 
 const VIEWPORT = { width: 1440, height: 900 };
 
@@ -31,18 +39,19 @@ const dry = <T extends { use?: object }>(p: T): T =>
 const config = withGuidepup({
   testDir: "tests/sr",
   // The suffix keeps Bun's own test runner from collecting these files.
-  testMatch: /\.sr\.ts$/,
+  testMatch: PROBE ? probeMatch(PROBE) : SUITE_MATCH,
   tag: `@reader-${reader()}`,
   timeout: 5 * 60_000,
   // 032c: a committed `.only` fails a CI run, never narrows it.
   forbidOnly: CI,
   // 022 decision 18: speech timing on shared runners. A retried pass is
   // listed as flaky; on a release run it is ledgered (Q2).
-  retries: CI ? 2 : 0,
+  retries: PROBE ? 0 : CI ? 2 : 0,
+  ...(PROBE ? { repeatEach: 3 } : {}),
   // 022l: `list` prints each test and its time as it ends, so even a
   // cancelled shard's log shows its pace.
   reporter: CI ? [["blob"], ["list"]] : "list",
-  webServer: server(),
+  ...(PROBE ? {} : { webServer: server() }),
   // 022aa: a locator action or a navigation that never ends fails with its
   // bound, not at the test's timeout. The suite's own waits take theirs
   // from `appears()`, which records why.

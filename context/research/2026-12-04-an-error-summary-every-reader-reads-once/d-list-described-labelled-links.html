@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>019f probe D, C with each link named by aria-label</title>
+<!--
+  019f probe page d-list-described-labelled-links.html. C, plus each link named by aria-label with its visible text hidden from the tree: no text child under the link.
+  Research: ../2026-12-04-an-error-summary-every-reader-reads-once.md
+  Bare HTML, no framework, no Kuiper code. It copies the item's structure,
+  not its source: the root (tabindex -1, no role) holds a content node with
+  role="alert"; a submit inserts both in one task and then focuses the root
+  (019 decision 1). Each later submit replaces only the content node, as
+  022t's {#key attempt} does.
+  Query: ?message adds the form-level message paragraph; ?nofocus skips the
+  focus move (a diagnostic of the alert alone).
+-->
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 2rem; max-width: 40rem; }
+  .summary { border: 2px solid #a00; padding: 1rem; margin-bottom: 1.5rem; }
+  .summary:focus-visible { outline: 3px solid #000; outline-offset: 2px; }
+  .summary h2 { font-size: 1.125rem; margin: 0 0 .5rem; }
+  .summary ul { margin: 0; padding: 0; list-style: none; display: grid; gap: .25rem; }
+  .summary .links { display: grid; justify-items: start; gap: .25rem; }
+  .summary p { margin: 0 0 .5rem; }
+  label, legend { display: block; margin-top: 1rem; }
+  fieldset { border: 0; padding: 0; margin: 0; }
+  button { margin-top: 1.5rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Create a project</h1>
+  <form id="form" novalidate>
+    <div id="slot"></div>
+    <label for="name">Project name</label>
+    <input id="name" name="name">
+    <label for="email">Owner email</label>
+    <input id="email" name="email" type="email">
+    <fieldset>
+      <legend>Who can see the project</legend>
+      <label><input type="radio" name="vis" id="vis-me" value="me"> Only me</label>
+      <label><input type="radio" name="vis" value="team"> My team</label>
+    </fieldset>
+    <button type="submit">Create project</button>
+  </form>
+</main>
+<script>
+  const params = new URLSearchParams(location.search);
+  const WITH_MESSAGE = params.has("message");
+  const MOVE_FOCUS = !params.has("nofocus");
+  const TITLE = "There is a problem";
+  const MESSAGE = "We could not create your project. Try again.";
+  const ERRORS = [
+    { id: "name", message: "Enter a project name" },
+    { id: "email", message: "Enter the owner's email address" },
+    { id: "vis-me", message: "Choose who can see the project" },
+  ];
+  const ALERT_DESCRIBED = true;
+  const ROOT_NAMED = false;
+  let attempt = 0;
+
+  function el(tag, attrs = {}, children = []) {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+    for (const c of children) n.append(c);
+    return n;
+  }
+
+  // A link focuses its field and adds no hash, as the item's focusField does
+  // (without its scrolling rules, which are not under study here).
+  function link(e, labelled = false) {
+    const a = el("a", { href: "#" + e.id });
+    if (labelled) {
+      a.setAttribute("aria-label", e.message);
+      a.append(el("span", { "aria-hidden": "true" }, [e.message]));
+    } else {
+      a.append(e.message);
+    }
+    a.addEventListener("click", (ev) => {
+      const field = document.getElementById(e.id);
+      if (!field) return;
+      ev.preventDefault();
+      field.focus();
+    });
+    return a;
+  }
+
+  function content() {
+    const c = el("div", { role: "alert", "data-slot": "content" });
+    const h = el("h2", { id: "summary-title-" + attempt }, [TITLE]);
+    c.append(h);
+    const body = el("div");
+    const describedBy = [h.id];
+    if (WITH_MESSAGE) {
+      const m = el("p", { id: "summary-message-" + attempt }, [MESSAGE]);
+      body.append(m);
+      describedBy.push(m.id);
+    }
+    if (ERRORS.length) {
+      const ul = el("ul");
+      for (const e of ERRORS) {
+        const a = link(e, true);
+        ul.append(el("li", {}, [a]));
+      }
+      body.append(ul);
+    }
+    c.append(body);
+    if (ALERT_DESCRIBED) c.setAttribute("aria-describedby", describedBy.join(" "));
+    return c;
+  }
+
+  document.getElementById("form").addEventListener("submit", (ev) => {
+    ev.preventDefault();
+    attempt += 1;
+    let root = document.getElementById("summary");
+    if (!root) {
+      root = el("div", { id: "summary", class: "summary", tabindex: "-1", "data-slot": "root" });
+      if (ROOT_NAMED) {
+        root.setAttribute("role", "group");
+        root.setAttribute("aria-label", "Error summary");
+      }
+      root.append(content());
+      document.getElementById("slot").append(root);
+    } else {
+      root.querySelector('[data-slot="content"]').replaceWith(content());
+    }
+    if (MOVE_FOCUS) root.focus();
+  });
+
+  document.body.setAttribute("data-view-ready", "");
+</script>
+</body>
+</html>

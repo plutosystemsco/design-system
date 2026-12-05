@@ -5,7 +5,7 @@
 # trigger and runs nothing by itself. When the release branch merges into
 # `main`, the full matrix.yml replaces it.
 name: matrix
-run-name: ${{ inputs.mutate && format('matrix (mutation {0})', inputs.set) || 'matrix' }}
+run-name: ${{ inputs.mutate && format('matrix (mutation {0})', inputs.set) || inputs.probe && inputs.probe != 'none' && format('matrix (probe {0})', inputs.probe) || 'matrix' }}
 
 on:
   workflow_dispatch:
@@ -19,6 +19,11 @@ on:
         type: choice
         options: [main, double-read]
         default: main
+      probe:
+        description: "Run a probe set from tests/sr/probe.ts under the readers, and judge nothing"
+        type: choice
+        options: [none, "019f"]
+        default: none
 
 permissions:
   contents: read
