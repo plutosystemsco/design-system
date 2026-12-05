@@ -15,7 +15,7 @@ Read `context/constitution.md` first. It governs this file. Then read `context/R
 - **Up to five agents run at once** (the owner, 2026-11-15). Each build runs in its own git worktree, and the worktree is removed (with its branch, once merged) when the agent is done. At most one build runs per lane (`context/roadmap.md` §2, "Lanes"), and ledger files land one build at a time. Research, spec writing and review fill the other places.
 - **Re-run the benchmark scorecard after each specification lands** (`context/research/benchmark-scorecard.md`). The change review cites its movement, and the roadmap is re-ranked from it.
 - **Source, not a package.** An app owns what it installs.
-- **Tokens are the one source** of every colour and size.
+- **Tokens are the one source** of every colour and size. Under forced colours, an item may name `028`'s six system colours, which are the user's palette (constitution §4.3).
 - **bun** for JavaScript; every dependency pinned by `bun.lock`.
 - **Prior art is studied, never copied.**
 - **Commit or push only when asked.** The standing ask (the owner, 2026-12-04): push the release branch after each reviewed landing, so the `matrix` run is its evidence. Never push a tag.
