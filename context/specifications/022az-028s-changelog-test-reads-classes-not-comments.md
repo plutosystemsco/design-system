@@ -1,6 +1,6 @@
 # 022az — 028's changelog test reads classes, not comments
 
-- **Status:** built 2026-12-05; waits for its change review. Lane E.
+- **Status:** landed 2026-12-05, after its change review (lands). Lane E.
 - **Date:** 2026-12-05
 - **Author:** a lane-E builder
 - **Kind:** small change (`context/README.md`: a fix with no interface change, no new token or dependency). It changes how `028`'s tests find the items `028` changed (`tests/e2e/forced/cases.ts`), and adds a unit test. No item changes. No research memo of its own and no spec review. Its check is seen failing first, and the built change is reviewed by someone who did not write it (constitution §5).
@@ -44,3 +44,5 @@ Built in a lane-E worktree on `022ay`, macOS, Bun 1.4.4, Playwright 1.64.1.
 **What the next push run must show.** Nothing in the speech jobs: this test runs in `checks`. There, "028: the changelog" passes with the same 27 items.
 
 **The scorecard:** no row moves (test and harness changes). `bun scripts/bench/kuiper.ts` on this tree reads 90 specifications and 109 reviews in its governance counts; the change review cites the movement once these four land.
+
+**The change review** ([`../reviews/022at-022av-022ay-022az-pr-2026-12-05.md`](../reviews/022at-022av-022ay-022az-pr-2026-12-05.md)): lands. Its Lows for this change go to `022ba`.

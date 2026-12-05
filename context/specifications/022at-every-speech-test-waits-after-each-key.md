@@ -1,6 +1,6 @@
 # 022at — Every speech test waits after each key
 
-- **Status:** built 2026-12-05; waits for its change review. Lane E.
+- **Status:** landed 2026-12-05, after its change review (lands). Lane E.
 - **Date:** 2026-12-05
 - **Author:** a lane-E builder
 - **Kind:** small change (`context/README.md`: a fix with no interface change, no new token or dependency). It changes two speech tests (toast S6, pagination P3), the dropdown test's one wait, a harness helper, and the static check. No item changes. No research memo of its own and no spec review. Its check is seen failing first, and the built change is reviewed by someone who did not write it (constitution §5).
@@ -73,3 +73,5 @@ Built in a lane-E worktree on `ab13ff4` (`release/0.13.0`), macOS, Bun 1.4.4, Pl
 - NVDA: no change in outcome.
 
 **The scorecard:** no row moves (a test change).
+
+**The change review** ([`../reviews/022at-022av-022ay-022az-pr-2026-12-05.md`](../reviews/022at-022av-022ay-022az-pr-2026-12-05.md)): lands. Its Lows for this change go to `022ba`.

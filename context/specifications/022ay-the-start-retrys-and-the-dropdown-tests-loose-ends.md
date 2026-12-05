@@ -1,6 +1,6 @@
 # 022ay — The start retry's and the dropdown test's loose ends
 
-- **Status:** built 2026-12-05; waits for its change review. Lane E.
+- **Status:** landed 2026-12-05, after its change review (lands). Lane E.
 - **Date:** 2026-12-05
 - **Author:** a lane-E builder
 - **Kind:** small change (`context/README.md`: a fix with no interface change, no new token or dependency). It changes the start retry's bound and matcher (`tests/sr/sr.ts`), one line of `tests/sr/fixtures.ts`, the dropdown speech test's record before ArrowRight, and their unit tests. No item changes. No research memo of its own and no spec review. Its check is seen failing first, and the built change is reviewed by someone who did not write it (constitution §5).
@@ -54,3 +54,5 @@ Built in a lane-E worktree on `022av`, macOS, Bun 1.4.4, Node 22.14.0, Playwrigh
 - NVDA: unchanged.
 
 **The scorecard:** no row moves (a harness and test change).
+
+**The change review** ([`../reviews/022at-022av-022ay-022az-pr-2026-12-05.md`](../reviews/022at-022av-022ay-022az-pr-2026-12-05.md)): lands. Its Lows for this change go to `022ba`.
