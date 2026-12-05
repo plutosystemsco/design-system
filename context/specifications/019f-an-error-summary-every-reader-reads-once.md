@@ -1,6 +1,6 @@
 # 019f — An error summary every reader reads once
 
-- **Status:** landed 2026-12-05 (both landings); awaits the speech run (run B) for criteria 13 to 15 and `019c`'s close.
+- **Status:** landed 2026-12-05 (both landings); run B (47540849215) met criteria 13 to 15; `019c` closed.
 - **Date:** 2026-12-05
 - **Author:** the design lead
 - **Kind:** specification, lane I. An additive interface change to one item, `error-summary`: a new optional prop, `label`; the root becomes a group named by it; the alert gains a description. Five components in three blocks (`sign-in`, `sign-up`, `settings`) install the item and change with it, with no change to their own source. The item's page, its changelog bullet and the 0.13.0 upgrade step change. No token and no dependency changes. A specification, not a small change: it adds a prop, and it changes what an app's tests find by role and name on the root.
@@ -535,3 +535,11 @@ As criteria 13 to 15 state, in each pair: the new test passes in all four; the f
 - **B4:** the Status line is the design lead's to set at merge. Nothing in these notes says landing B has landed.
 
 **Run A** (47534964670, on a8f8a1b, 2026-12-05): as decision 13 and criterion 12 predicted. Under NVDA with Chrome and with Firefox, the refused sign-in's window reads "Signing in.... busy. section. alert, That email address and password do not match an account…" with no title, the phrase run 10 recorded; the test fails L1 on the title with its follow-on X0. **Landing B merged** 2026-12-05, after B1, B2 and B4 were fixed (61aaade). Its push run is run B.
+
+**Run B** (47540849215, on 0e4acb0, 2026-12-05; [memo](../research/2026-12-05-019f-run-b.md)): criteria 13 to 15 are met.
+
+- **Criterion 13.** Every cell holds, each pass on its first attempt. The refused sign-in passes in all four pairs. The five older summary tests pass under N-chr, N-ff and VO wk, and fail under VO chr in criterion 14's shape. The three link tests pass in all four. NVDA's insertion, in both browsers: "Error summary, grouping. alert, There is a problem. Enter a project name, link, same page. Enter the owner's email address, link, same page. Choose who can see the project, link, same page". The refused sign-in, in both: "Signing in.... busy. Error summary, grouping. alert, There is a problem That email address and password do not match an account. Check them and try again."
+- **Criterion 14.** 14 of 15 VO chr attempts hold exactly one L3 per message and nothing else. One is excused under decision 8: sign-in's empty submit, retry 2, "There is a problem Enter your email address Enter your email address", then "You are currently on a group."; L3 on the email, L1 and its X0 "L3: L1 does not hold" on "Enter your password". All four bounds hold: only that message's L1 and X0, nothing on the title; the last message lost, one heard; one such attempt in the test; 1 lost-message window of 19. The clip shows VoiceOver did not say it. Run A, for the record: the title faulted in 5 of the five tests' 15 VO chr attempts, and 3 windows lost messages, each unsaid on its clip.
+- **Criterion 15.** 32 VO chr windows read (19 summary windows): 0 title faults, 0 group phrases. "Error summary group" logged in 5 of the 19. The clips of the 15 failing attempts caption "Error summary, group" in 18 of 18 summary windows and the group phrase in 0; run A's caption the group phrase in 18 of 18. **`019c` is closed.**
+- **No follow-up landing.** The ids hold across the second submit, so decision 2's fallback is not needed. The changelog bullet's NVDA claims are heard, so decision 16 needs no amendment.
+- **What remains** is decision 8's: VO chr's message double, shown in VoiceOver's caption panel 18 of 18 times. It waits for `022af` and a reader line naming `chromium` (`022bj`). The five tests stay red under VO chr until then.
