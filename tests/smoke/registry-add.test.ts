@@ -29,6 +29,11 @@ import {
   waitFor200,
   type Result,
 } from "./process.ts";
+import {
+  classesGained,
+  derivedThemeLines,
+  type CssVars,
+} from "./theme-lines.ts";
 
 const REPO = process.cwd();
 const scratch = mkdtempSync(path.join(tmpdir(), "kuiper-smoke-"));
@@ -62,6 +67,21 @@ const FONT_PACKAGES = [
   "@fontsource-variable/ibm-plex-sans",
   "@fontsource-variable/jetbrains-mono",
 ];
+// 022bg's review, finding 2: role names whose derived line would make
+// Tailwind classes, each of a theme key Tailwind reads.
+const GHOSTS = [
+  "text-ghost",
+  "fill-ghost",
+  "stroke-ghost",
+  "opacity-ghost",
+  "size-ghost",
+  "ring-color-ghost",
+  "border-color-ghost",
+  "background-color-ghost",
+  "accent-color-ghost",
+  "gap-ghost",
+  "z-index-ghost",
+];
 const COLOURS = Object.keys(readTokens().themes.light).map(
   (name) => `--${name}`,
 );
@@ -74,6 +94,7 @@ type Run = {
   cssAfterSecond: string;
   build: Result;
   check: Result;
+  themeVars: CssVars;
 };
 
 describe.each([
@@ -126,7 +147,19 @@ describe.each([
       ),
       app,
     );
-    r = { app, first, cssAfterFirst, second, cssAfterSecond, build, check };
+    const item = await fetch(
+      `http://localhost:${port}/r/styles/maia/kuiper-theme.json`,
+    ).then((res) => res.json() as Promise<{ cssVars: CssVars }>);
+    r = {
+      app,
+      first,
+      cssAfterFirst,
+      second,
+      cssAfterSecond,
+      build,
+      check,
+      themeVars: item.cssVars,
+    };
   }, 280_000);
 
   test("1. the first add exits 0 under Bun", () => {
@@ -153,29 +186,86 @@ describe.each([
     }
   });
 
-  // 004 decision 5's by-product: the CLI's theme updater derives an inline
-  // theme variable from every cssVars key, so the app's @theme inline gains
-  // one line `--code-<slot>: var(--code-<slot>)` per slot beside our
-  // `--color-code-<slot>`. They are harmless (the unlayered :root wins, and
-  // `--code-` is no Tailwind namespace) and expected: exactly those 16 (013
-  // decision 12), and nothing else beyond our own block.
-  test("4. :root, .dark and @theme inline equal our src/app.css, but for the 16 derived code lines", () => {
+  // 004 decision 5's by-product, grown by 029: the CLI's theme updater
+  // derives a line `--<key>: var(--<key>)` into the app's @theme inline for
+  // every cssVars key whose value it does not read as a colour. That was the
+  // 16 code slots (013 decision 12); since 029's light-dark() pairs it is every
+  // paired role too (022bg). In a document they take no effect: Tailwind puts
+  // them in @layer theme, where the unlayered :root wins, and they make no
+  // Tailwind class. In a shadow root that loads the stylesheet they make every
+  // derived role invalid, which 029d fixes in the theme item. So the allowance
+  // is computed from the item, and each line is checked for the ways a derived
+  // line could be wrong (`theme-lines.ts`).
+  test("4. :root, .dark and @theme inline equal our src/app.css, but for the CLI's derived lines, each right", async () => {
     const ours = readFileSync(path.join(REPO, "src", "app.css"), "utf8");
+    const lines = derivedThemeLines(r.cssAfterFirst, ours, r.themeVars);
+    expect(lines.problems).toEqual([]);
+    expect(lines.derived).toContain("--accent");
+    expect(lines.derived).toContain("--code-keyword");
+    expect(await classesGained(r.app, r.cssAfterFirst, lines.derived)).toEqual(
+      [],
+    );
     let equal = 0;
     for (const prelude of [":root", ".dark", "@theme inline"]) {
       const theirs = Object.fromEntries(topLevelMap(r.cssAfterFirst, prelude));
-      if (prelude === "@theme inline") {
-        const derived = Object.entries(theirs).filter(([name]) =>
-          name.startsWith("--code-"),
-        );
-        expect(derived).toHaveLength(16);
-        for (const [name, value] of derived) expect(value).toBe(`var(${name})`);
-        for (const [name] of derived) delete theirs[name];
-      }
+      if (prelude === "@theme inline")
+        for (const name of lines.derived) delete theirs[name];
       expect(theirs).toEqual(Object.fromEntries(topLevelMap(ours, prelude)));
       equal++;
     }
     expect(equal).toBe(3);
+
+    // The check refuses a wrong line: each of these breaks one role.
+    const problems = (css: string) =>
+      derivedThemeLines(css, ours, r.themeVars).problems.join("\n");
+    const line = "--accent: var(--accent);";
+    const pair = /--accent: (light-dark\([^;]*\));/;
+    const ringPair = /([\s;{])--ring: light-dark\([^;]*\);/;
+    expect(r.cssAfterFirst).toContain(line);
+    expect(r.cssAfterFirst).toMatch(pair);
+    expect(r.cssAfterFirst).toMatch(ringPair);
+    expect(problems(r.cssAfterFirst.replace(line, ""))).toContain(
+      "--accent: missing",
+    );
+    expect(
+      problems(r.cssAfterFirst.replace(line, "--accent: var(--ring);")),
+    ).toContain("--accent: not var(--accent)");
+    expect(
+      problems(r.cssAfterFirst.replace(pair, "--accent: var(--accent);")),
+    ).toContain("--accent: a true cycle on :root");
+    expect(
+      problems(
+        r.cssAfterFirst
+          .replace(pair, "--accent: var(--ring, #000);")
+          .replace(ringPair, "$1--ring: var(--accent);"),
+      ),
+    ).toContain(
+      "--accent: a true cycle on :root (--accent → --ring → --accent)",
+    );
+    expect(problems(r.cssAfterFirst.replace(pair, ""))).toContain(
+      "--accent: no unlayered :root declaration",
+    );
+    expect(
+      problems(r.cssAfterFirst.replace(line, `${line} --ghost: var(--ghost);`)),
+    ).toContain("--ghost: not implied by the item");
+    // A role named like a Tailwind theme key: its line is right in form, and
+    // the class list refuses it.
+    const ghost = "light-dark(#000, #fff)";
+    for (const name of GHOSTS) {
+      const css = r.cssAfterFirst
+        .replace(line, `${line} --${name}: var(--${name});`)
+        .replace(pair, `--accent: $1; --${name}: ${ghost};`);
+      const vars = {
+        ...r.themeVars,
+        light: { ...r.themeVars.light, [name]: ghost },
+      };
+      const mutated = derivedThemeLines(css, ours, vars);
+      expect(mutated.problems).toEqual([]);
+      const gained = await classesGained(r.app, css, mutated.derived);
+      expect(gained, name).not.toEqual([]);
+      if (name === "border-color-ghost")
+        expect(gained).toContain("border-ghost");
+    }
   });
 
   test("5. the font imports and base rules", () => {
