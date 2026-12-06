@@ -164,11 +164,16 @@ describe("015: install from the site, then offline", () => {
 });
 
 // 017 criterion 12: the install guide's own blocks, run. The page's code is
-// read from its built Markdown twin, in order. Four substitutions, and no
-// more: the locked CLI for `bunx --bun shadcn-svelte@1.7.1`, a local server
-// for SITE_ORIGIN, a scratch copy of kit3 for the app-creation step, and the
-// page's two file blocks written where `init` would write them. A second run
-// on kit2 applies the page's SvelteKit 2 sentence as well.
+// read from its built Markdown twin, in order, and each block is matched to
+// its entry in the guide's data, which marks it a command or a file (022bi).
+// Only commands are run. Five substitutions, and no more: the locked CLI for
+// `bunx --bun shadcn-svelte@1.7.1`, a local server for SITE_ORIGIN, a scratch
+// copy of kit3 for the app-creation step, the page's three file blocks
+// written where they belong (the imports block into package.json,
+// components.json where `init` would write it, and vite.config.ts with the
+// app's own imports the block does not show), and kit3's adapter in that
+// file's plugin, as its fixture names it. A second run on kit2 applies the
+// page's SvelteKit 2 sentence as well.
 describe("017 criterion 12: the install guide is true", () => {
   const CLI_SHOWN = "bunx --bun shadcn-svelte@1.7.1";
   const CLI_LOCKED = `${process.execPath} --bun ${REPO}/node_modules/.bin/shadcn-svelte`;
@@ -177,11 +182,17 @@ describe("017 criterion 12: the install guide is true", () => {
   let guideServer: ReturnType<typeof Bun.serve> | undefined;
   type Block = { lang: string; code: string };
   let blocks: Block[] = [];
+  let data: typeof import("../../src/lib/site/start/install.ts");
   const runs: Record<
     string,
     {
-      /** What the run wrote and ran, read back: the imports block in package.json, components.json, and each command given to the shell. */
-      ran: { imports: unknown; components: string; commands: string[] };
+      /** What the run wrote and ran, read back: the imports block in package.json, components.json, vite.config.ts, and each command given to the shell. */
+      ran: {
+        imports: unknown;
+        components: string;
+        vite: string;
+        commands: string[];
+      };
       adds: Result[];
       written: string[];
       build: Result;
@@ -212,6 +223,47 @@ describe("017 criterion 12: the install guide is true", () => {
     );
   }
 
+  /** A page block's mark in the guide's data: the file it is, or none for a command. */
+  function markOf(block: Block): { file?: string } {
+    const mark = data.BLOCKS.find((b) => b.code === block.code);
+    if (!mark)
+      throw new Error(
+        `a page block the guide's data does not hold:\n${block.code}`,
+      );
+    return mark;
+  }
+
+  /** The block of the page that the data marks as this file. */
+  const fileBlock = (file: string) =>
+    blocks.find((b) => markOf(b).file === file)!;
+
+  /**
+   * The commands the run gives the shell: every command but `create`, which
+   * the scratch copy stands for, and `init`, the alternative to writing
+   * components.json, which the run writes.
+   */
+  const commands = () =>
+    blocks.filter(
+      (b) => !markOf(b).file && b.code !== data.CREATE && b.code !== data.INIT,
+    );
+
+  /**
+   * The page's vite.config.ts block as the app's whole file: the app's own
+   * imports that the block does not show, then the block, with kit3's
+   * adapter in the plugin, as its fixture names it.
+   */
+  function viteConfig(kit: "kit3" | "kit2", block: string, own: string) {
+    const shown = new Set(block.split("\n"));
+    const imports = own
+      .split("\n")
+      .filter((line) => line.startsWith("import ") && !shown.has(line));
+    const code =
+      kit === "kit3"
+        ? block.replace("sveltekit()", "sveltekit({ adapter: adapter() })")
+        : block;
+    return `${imports.join("\n")}\n${code}\n`;
+  }
+
   const sub = (code: string) =>
     code.replaceAll(CLI_SHOWN, CLI_LOCKED).replaceAll(SITE_ORIGIN, local);
 
@@ -222,7 +274,9 @@ describe("017 criterion 12: the install guide is true", () => {
       filter: (src) =>
         !/[\\/](node_modules|\.svelte-kit|build)([\\/]|$)/.test(src),
     });
-    const [, imports, components, , ...adds] = blocks;
+    const imports = fileBlock("package.json");
+    const components = fileBlock("components.json");
+    const vite = fileBlock("vite.config.ts");
     // The page's SvelteKit 2 sentence: #lib read as $lib, no imports block.
     const kit2 = (code: string) =>
       kit === "kit2" ? code.replaceAll("#lib", "$lib") : code;
@@ -247,21 +301,33 @@ describe("017 criterion 12: the install guide is true", () => {
     if (install.code !== 0)
       throw new Error(`bun install failed:\n${install.output}`);
     await run(bin(app, "svelte-kit", "sync"), app);
+    const config = path.join(app, "vite.config.ts");
+    const results: Result[] = [];
+    const given: string[] = [];
+    let before = new Set<string>();
+    // In the page's order: each command run, the vite.config.ts block written.
+    for (const b of blocks) {
+      if (b === vite) {
+        await Bun.write(
+          config,
+          viteConfig(kit, b.code, readFileSync(config, "utf8")),
+        );
+        continue;
+      }
+      if (!commands().includes(b)) continue;
+      before = new Set(files(app));
+      const command = sub(b.code);
+      given.push(command);
+      results.push(await run(["sh", "-c", command], app));
+    }
+    const written = files(app).filter((f) => !before.has(f));
     const ran = {
       imports: JSON.parse(readFileSync(path.join(app, "package.json"), "utf8"))
         .imports,
       components: readFileSync(path.join(app, "components.json"), "utf8"),
-      commands: [] as string[],
+      vite: readFileSync(config, "utf8"),
+      commands: given,
     };
-    const results: Result[] = [];
-    let before = new Set<string>();
-    for (const a of adds) {
-      before = new Set(files(app));
-      const command = sub(a.code);
-      ran.commands.push(command);
-      results.push(await run(["sh", "-c", command], app));
-    }
-    const written = files(app).filter((f) => !before.has(f));
     runs[kit] = {
       ran,
       app,
@@ -283,6 +349,7 @@ describe("017 criterion 12: the install guide is true", () => {
   }
 
   beforeAll(async () => {
+    data = await import("../../src/lib/site/start/install.ts");
     blocks = readBlocks();
     guideServer = Bun.serve({
       port: 0,
@@ -304,16 +371,38 @@ describe("017 criterion 12: the install guide is true", () => {
 
   afterAll(() => guideServer?.stop(true));
 
-  test("the page shows six blocks, in order: create, imports, components.json, init, add the theme, add the button", async () => {
-    const { ADD_BUTTON, ADD_THEME, COMPONENTS, CREATE, IMPORTS, INIT } =
-      await import("../../src/lib/site/start/install.ts");
-    expect(blocks.map((b) => b.code)).toEqual([
+  test("the page shows eight blocks, in the data's order: create, imports, components.json, init, add the theme, add lightningcss, vite.config.ts, add the button; three are files", () => {
+    const {
+      ADD_BUTTON,
+      ADD_THEME,
+      BLOCKS,
+      COMPONENTS,
+      CREATE,
+      IMPORTS,
+      INIT,
+      LIGHTNINGCSS,
+      VITE_LINE,
+    } = data;
+    expect(BLOCKS.map((b) => b.code)).toEqual([
       CREATE,
       IMPORTS,
       COMPONENTS,
       INIT,
       ADD_THEME,
+      LIGHTNINGCSS,
+      VITE_LINE,
       ADD_BUTTON,
+    ]);
+    expect(blocks.map((b) => b.code)).toEqual(BLOCKS.map((b) => b.code));
+    expect(BLOCKS.map((b) => b.file ?? "command")).toEqual([
+      "command",
+      "package.json",
+      "components.json",
+      "command",
+      "command",
+      "command",
+      "vite.config.ts",
+      "command",
     ]);
     expect(blocks.map((b) => b.lang)).toEqual([
       "bash",
@@ -322,36 +411,52 @@ describe("017 criterion 12: the install guide is true", () => {
       "bash",
       "bash",
       "bash",
+      "typescript",
+      "bash",
     ]);
   });
 
-  // The page's blocks with the four substitutions, and for kit2 the page's
+  // The page's blocks with the five substitutions, and for kit2 the page's
   // SvelteKit 2 sentence, applied here and nowhere else: what each run
-  // wrote and ran must equal them, so any fifth difference fails.
+  // wrote and ran must equal them, so any sixth difference fails. The file
+  // the run wrote as vite.config.ts is also the fixture's own: the smoke
+  // apps are built as the guide says.
   for (const kit of ["kit3", "kit2"] as const) {
-    test(`${kit}: after the named substitutions, what the run wrote and ran equals the page's blocks`, () => {
-      const [create, imports, components, init, ...adds] = blocks;
+    test(`${kit}: after the named substitutions, what the run wrote and ran equals the page's blocks, and its vite.config.ts is the fixture's`, () => {
+      const create = blocks.find((b) => b.code === data.CREATE)!;
+      const init = blocks.find((b) => b.code === data.INIT)!;
       expect(create.code).toContain("sv create");
       expect(init.code).toBe(`${CLI_SHOWN} init`);
+      const fixture = readFileSync(
+        path.join(REPO, "tests", "smoke", "fixtures", kit, "vite.config.ts"),
+        "utf8",
+      );
       const origin = (code: string) => code.replaceAll(SITE_ORIGIN, local);
+      const components = fileBlock("components.json");
       const want = {
         imports:
-          kit === "kit3" ? JSON.parse(`{${imports.code}}`).imports : undefined,
+          kit === "kit3"
+            ? JSON.parse(`{${fileBlock("package.json").code}}`).imports
+            : undefined,
         components:
           (kit === "kit3"
             ? origin(components.code)
             : origin(components.code).replaceAll("#lib", "$lib")) + "\n",
-        commands: adds.map((a) =>
+        vite: viteConfig(kit, fileBlock("vite.config.ts").code, fixture),
+        commands: commands().map((a) =>
           origin(a.code.replaceAll(CLI_SHOWN, CLI_LOCKED)),
         ),
       };
+      expect(want.commands).toHaveLength(3);
       expect(runs[kit].ran).toEqual(want);
+      expect(runs[kit].ran.vite).toBe(fixture);
     });
   }
 
   for (const kit of ["kit3", "kit2"] as const) {
-    test(`${kit}: each add exits 0, and the app's vite build and svelte-check pass with 0 errors`, () => {
+    test(`${kit}: each command exits 0, and the app's vite build and svelte-check pass with 0 errors`, () => {
       const r = runs[kit];
+      expect(r.adds).toHaveLength(3);
       for (const a of r.adds) expect(a.code, a.output).toBe(0);
       expect(r.build.code, r.build.output).toBe(0);
       expect(r.check.code, r.check.output).toBe(0);
