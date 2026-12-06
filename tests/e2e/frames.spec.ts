@@ -265,3 +265,74 @@ test.describe("029 T22: the frames write the scheme", () => {
     }
   });
 });
+
+/**
+ * 031 T10, decision 17: the frames carry the contrast. A frame reads the
+ * reader's setting as the page does and follows the bar's toggle without a
+ * reload; a frame opened with `?contrast=more` reads high contrast on a
+ * standard page; a block view copies the attribute.
+ */
+test.describe("031 T10: the frames carry the contrast", () => {
+  test("a framed example follows the bar's contrast toggle within one second", async ({
+    page,
+  }, info) => {
+    await page.emulateMedia({ contrast: "no-preference" });
+    await open(page, componentPath("button"));
+    await page.evaluate(() => localStorage.removeItem("kuiper-contrast"));
+    const start = scheme(info);
+    const frame = firstFrame(page);
+    await pick(page, frame, other(start));
+    await expectFramed(frame, other(start));
+    const html = frame.frameLocator("iframe").locator("html");
+    await expect(html).toHaveAttribute("data-contrast", "standard");
+    await page
+      .locator('[data-slot="site-bar"] [data-slot="contrast-toggle"]')
+      .click();
+    await expect(page.locator("html")).toHaveAttribute("data-contrast", "more");
+    await expect(html).toHaveAttribute("data-contrast", "more", {
+      timeout: 1000,
+    });
+    await page
+      .locator('[data-slot="site-bar"] [data-slot="contrast-toggle"]')
+      .click();
+    await expect(html).toHaveAttribute("data-contrast", "standard", {
+      timeout: 1000,
+    });
+  });
+
+  test("the theme page's More contrast frames read high contrast on a standard page", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ contrast: "no-preference" });
+    await open(page, componentPath("kuiper-theme"));
+    await expect(page.locator("html")).toHaveAttribute(
+      "data-contrast",
+      "standard",
+    );
+    const frames = page.locator('iframe[src*="contrast=more"]');
+    await expect(frames).toHaveCount(2);
+    for (const i of [0, 1]) {
+      await frames.nth(i).scrollIntoViewIfNeeded();
+      const doc = frames.nth(i).contentFrame();
+      await expect(doc.locator("html")).toHaveAttribute(
+        "data-contrast",
+        "more",
+      );
+    }
+  });
+
+  test("a block view copies data-contrast onto its frame", async ({ page }) => {
+    await page.emulateMedia({ contrast: "no-preference" });
+    await open(page, componentPath("sign-in"));
+    const view = page.locator('iframe[title$=" preview"]').first();
+    await expect(view).toHaveCount(1);
+    const html = view.contentFrame().locator("html");
+    await expect(html).toHaveAttribute("data-contrast", "standard");
+    await page
+      .locator('[data-slot="site-bar"] [data-slot="contrast-toggle"]')
+      .click();
+    await expect(html).toHaveAttribute("data-contrast", "more", {
+      timeout: 1000,
+    });
+  });
+});

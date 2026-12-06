@@ -735,6 +735,26 @@ test.describe("029 T23: the site's build keeps the pairs", () => {
     );
   });
 
+  // 031 T13: the high-contrast block survives the build: the positive
+  // @supports once, its nested @media, and every pair unlowered.
+  test("031 T13: the built CSS holds the high-contrast block, its media rule and its pairs, with light-dark( intact", () => {
+    const css = themeSheet();
+    const supports = css.match(
+      /@supports \(color:\s*light-dark\(#000,\s*#fff\)\)\{/g,
+    );
+    expect(supports).toHaveLength(1);
+    const at = css.indexOf(supports![0]);
+    const block = css.slice(at, at + 6000);
+    expect(block).toMatch(/html\[data-contrast=["]?more["]?\]/);
+    expect(block).toMatch(/@media \(prefers-contrast:\s*more\)\{/);
+    expect(block).toMatch(/--primary:light-dark\(#1d2ab8,\s*#95b2ff\)/);
+    expect(block).toMatch(/--border:light-dark\(#645d50,\s*#958e80\)/);
+    expect(block).not.toContain("--lightningcss");
+    expect(css).toMatch(
+      /html\[data-contrast=["]?more["]?\] \.glass\{[^}]*backdrop-filter:none/,
+    );
+  });
+
   test("vite.config.ts excludes Features.LightDark, and lightningcss is a pinned devDependency", () => {
     const config = readFileSync("vite.config.ts", "utf8");
     expect(config).toMatch(/import \{ Features \} from "lightningcss"/);

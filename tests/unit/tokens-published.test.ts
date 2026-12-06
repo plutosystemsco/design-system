@@ -14,11 +14,17 @@ const VERSION = JSON.parse(readFileSync("package.json", "utf8")).version;
 const VENDOR = "co.plutosystems.kuiper";
 const CURRENT = "static/r/tokens";
 const RELEASE = `static/v${VERSION}/r/tokens`;
+// 031 decision 13: the two override files and the two high-contrast
+// contexts flattened join the published set.
 const PUBLISHED = [
   "kuiper.css",
+  "kuiper.dark-more.tokens.json",
   "kuiper.dark.tokens.json",
+  "kuiper.flat-dark-more.tokens.json",
   "kuiper.flat-dark.tokens.json",
+  "kuiper.flat-light-more.tokens.json",
   "kuiper.flat-light.tokens.json",
+  "kuiper.light-more.tokens.json",
   "kuiper.light.tokens.json",
   "kuiper.removed.json",
   "kuiper.resolver.json",
@@ -29,6 +35,8 @@ const SOURCES = [
   "kuiper.tokens.json",
   "kuiper.light.tokens.json",
   "kuiper.dark.tokens.json",
+  "kuiper.light-more.tokens.json",
+  "kuiper.dark-more.tokens.json",
   "kuiper.removed.json",
 ];
 
@@ -119,17 +127,24 @@ describe("021 T9: kuiper.css is the tokens", () => {
   // values, so a scope is right in a stack without the theme item.
   const FALLBACK = "@supports not (color: light-dark(#000, #fff))";
   const SCOPE = "@layer kuiper.scope";
+  const MORE = "@supports (color: light-dark(#000, #fff))";
   const SCHEME_RULES = ["light", "dark"].map(
     (s) => `html[data-scheme="${s}"], html [data-scheme="${s}"]`,
   );
 
-  test("decision 14's seven blocks: the layer statement, :root, .dark, the two scheme rules, the scope rule in its layer, the fallback, reduced motion", () => {
+  // 031 T11: 031 decision 14 adds an eighth block, the high-contrast block,
+  // after the data-scheme rules; the fallback gains its two sets at its end.
+  test("031 decision 14's eight blocks: the layer statement, :root, .dark, the two scheme rules, the high-contrast block, the scope rule in its layer, the fallback, reduced motion", () => {
     const body = kuiper.replace(/^\/\*[\s\S]*?\*\//, "").trim();
     expect(body.startsWith(`${SCOPE};`)).toBe(true);
+    expect(kuiper).toContain(
+      'Under prefers-contrast: more, or data-contrast="more" on <html>, every',
+    );
     expect(blocks(kuiper).map((b) => b.prelude)).toEqual([
       ":root",
       ".dark",
       ...SCHEME_RULES,
+      MORE,
       SCOPE,
       FALLBACK,
       "@media (prefers-reduced-motion: reduce)",
@@ -142,6 +157,19 @@ describe("021 T9: kuiper.css is the tokens", () => {
           .body,
       ),
     );
+  });
+
+  test("031 T11: the high-contrast block is the theme's, rule by rule", () => {
+    const ours = block(kuiper, MORE);
+    const theirs = block(app, MORE);
+    expect(ours).toBeDefined();
+    expect(blocks(ours!.body).map((b) => b.prelude)).toEqual(
+      blocks(theirs!.body).map((b) => b.prelude),
+    );
+    expect(declarations(blocks(ours!.body)[0].body)).toEqual(
+      declarations(blocks(theirs!.body)[0].body),
+    );
+    expect(declarations(blocks(ours!.body)[0].body).length).toBe(32);
   });
 
   test("the scope rule, in kuiper.scope, is the theme's without the ink surface; the scheme rules are the theme's", () => {
@@ -161,17 +189,21 @@ describe("021 T9: kuiper.css is the tokens", () => {
       expect(decls(kuiper, prelude)).toEqual(decls(app, prelude));
   });
 
-  test("the fallback is the theme's dark set, light set and scripts-off root, without the ink surface and the mode", () => {
+  test("the fallback is the theme's dark set, light set, scripts-off root and 031's two high-contrast sets, without the ink surface and the mode", () => {
     const ours = blocks(block(kuiper, FALLBACK)!.body);
     const theirs = blocks(block(app, FALLBACK)!.body);
     expect(ours.map((b) => b.prelude)).toEqual([
       'html:root:is(.dark, [data-scheme="dark"]), html :is(.dark, [data-scheme="dark"])',
       'html:root, html [data-scheme="light"]',
       "html:root:not([data-scheme], .dark)",
+      'html:root[data-contrast="more"]:is(.dark, [data-scheme="dark"]), html[data-contrast="more"] :is(.dark, [data-scheme="dark"])',
+      'html:root[data-contrast="more"], html[data-contrast="more"] [data-scheme="light"]',
     ]);
+    // The theme's three sets first, then its two high-contrast sets last.
+    const matching = [...theirs.slice(0, 3), ...theirs.slice(-2)];
     ours.forEach((set, i) => {
       const own = new Map(declarations(set.body));
-      const app = new Map(declarations(theirs[i].body));
+      const app = new Map(declarations(matching[i].body));
       for (const [p, v] of own)
         expect(app.get(p), `${set.prelude} ${p}`).toBe(v);
       // The theme's set adds only the mode's copies and the ink ground.
@@ -322,7 +354,7 @@ describe("021 T9: kuiper.css is the tokens", () => {
 });
 
 describe("021 T10: the DTCG copies", () => {
-  test("both folders hold the 8 files, and are identical", () => {
+  test("both folders hold the 12 files, and are identical", () => {
     for (const dir of [CURRENT, RELEASE]) {
       expect(existsSync(dir), dir).toBe(true);
       expect(readdirSync(dir).sort(), dir).toEqual(PUBLISHED);
@@ -344,18 +376,21 @@ describe("021 T10: the DTCG copies", () => {
     const out = (await generateTokenOutputs()) as unknown as {
       published?: Record<string, string>;
     };
-    for (const scheme of ["light", "dark"]) {
-      const file = `kuiper.flat-${scheme}.tokens.json`;
+    for (const context of ["light", "dark", "light-more", "dark-more"]) {
+      const scheme = context.replace("-more", "");
+      const file = `kuiper.flat-${context}.tokens.json`;
       const text = readOr(path.join(CURRENT, file));
       expect(text, file).toBe(out.published?.[file] ?? "missing");
       const tree = JSON.parse(text);
       expect(tree.$schema).toBe(
         "https://www.designtokens.org/schemas/2025.10/format.json",
       );
-      expect(tree.$extensions?.[VENDOR]).toEqual({
-        scheme,
-        colorScheme: scheme,
-      });
+      // 031 decision 13: a high-contrast context's root is its override file's.
+      expect(tree.$extensions?.[VENDOR]).toEqual(
+        context.endsWith("-more")
+          ? { scheme, contrast: "more", colorScheme: scheme }
+          : { scheme, colorScheme: scheme },
+      );
       const lookup = (p: string) =>
         p.split(".").reduce((at, k) => at?.[k], tree);
       let aliases = 0;

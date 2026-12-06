@@ -942,3 +942,52 @@ test.describe("018 criterion 18: the Components index", () => {
     ).toBeLessThanOrEqual(0.02);
   });
 });
+
+/**
+ * 031 T10, decision 17: the bar holds `ContrastToggle` beside `ThemeToggle`
+ * at every width. From 360 px both are 48 px; below it both are 32 px, so
+ * the bar fits at 320 with both one press away.
+ */
+test.describe("031 T10: the bar's contrast toggle", () => {
+  for (const width of [320, 360, 390, 1440])
+    test(`at ${width}: no overflow; both toggles visible inside the bar at ${width < 360 ? 32 : 48} px; pressing it sets data-contrast="more"`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.emulateMedia({ contrast: "no-preference" });
+      await page.goto("/components/button/");
+      await page.evaluate(() => localStorage.removeItem("kuiper-contrast"));
+      await page.reload();
+      const bar = page.locator('[data-slot="site-bar"] .glass');
+      const theme = page.locator(
+        '[data-slot="site-bar"] [data-slot="theme-toggle"]',
+      );
+      const contrast = page.locator(
+        '[data-slot="site-bar"] [data-slot="contrast-toggle"][data-ready]',
+      );
+      await expect(contrast).toBeVisible();
+      await expect(theme).toBeVisible();
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+      ).toBe(width);
+      const panel = (await bar.boundingBox())!;
+      const size = width < 360 ? 32 : 48;
+      for (const toggle of [theme, contrast]) {
+        const box = (await toggle.boundingBox())!;
+        expect([box.width, box.height]).toEqual([size, size]);
+        expect(box.x).toBeGreaterThanOrEqual(panel.x);
+        expect(box.x + box.width).toBeLessThanOrEqual(panel.x + panel.width);
+      }
+      // The contrast toggle sits right after the theme toggle.
+      const [t, c] = [
+        (await theme.boundingBox())!,
+        (await contrast.boundingBox())!,
+      ];
+      expect(c.x).toBeGreaterThan(t.x);
+      await contrast.click();
+      await expect(page.locator("html")).toHaveAttribute(
+        "data-contrast",
+        "more",
+      );
+    });
+});

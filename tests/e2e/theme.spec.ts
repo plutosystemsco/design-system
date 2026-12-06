@@ -374,3 +374,204 @@ test.describe("029 T16: scripts off follow the system", () => {
       await context.close();
     });
 });
+
+/**
+ * 031 T7, decision 4: the contrast. The head script writes `data-contrast`
+ * on <html> always, before first paint: a stored `more` or `standard`, else
+ * the system's `prefers-contrast: more`. Modules stopped first (020 test
+ * 9's method), then with modules on, through the bar's `ContrastToggle`.
+ */
+test.describe("031 T7: the head script, the store, the toggle and the opt-out", () => {
+  type Contrast = "more" | "no-preference";
+  const attribute = (page: Page) =>
+    page.evaluate(() => document.documentElement.getAttribute("data-contrast"));
+  /** `--primary` as the page paints it, on a probe at the page's level. */
+  const primary = (page: Page) =>
+    page.evaluate(() => {
+      const probe = document.createElement("span");
+      probe.style.color = "var(--primary)";
+      document.body.append(probe);
+      const colour = getComputedStyle(probe).color;
+      probe.remove();
+      return colour;
+    });
+  const CASES: [
+    label: string,
+    stored: string | null,
+    system: Contrast,
+    want: "more" | "standard",
+  ][] = [
+    [
+      "a stored more on a system with no preference",
+      "more",
+      "no-preference",
+      "more",
+    ],
+    [
+      "a stored standard on a system that asks for more",
+      "standard",
+      "more",
+      "standard",
+    ],
+    ["no key on a system that asks for more", null, "more", "more"],
+    [
+      "no key on a system with no preference",
+      null,
+      "no-preference",
+      "standard",
+    ],
+    [
+      "a stored banana on a system that asks for more",
+      "banana",
+      "more",
+      "more",
+    ],
+  ];
+
+  for (const [label, stored, system, want] of CASES)
+    test(`the head script alone: ${label}`, async ({ page }) => {
+      await page.emulateMedia({ contrast: system });
+      await page.route(/\/_app\/.*\.js(\?|$)/, (r) => r.abort());
+      await page.goto("/");
+      await page.evaluate((s) => {
+        localStorage.clear();
+        if (s) localStorage.setItem("kuiper-contrast", s);
+      }, stored);
+      await page.reload();
+      expect(await attribute(page)).toBe(want);
+    });
+
+  test('a server-rendered data-contrast="standard" with no key, on a system that asks for more, becomes more: the reader wins', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ contrast: "more" });
+    await page.route(/\/_app\/.*\.js(\?|$)/, (r) => r.abort());
+    await page.route(
+      (url) => url.pathname === "/",
+      async (route) => {
+        const response = await route.fetch();
+        const body = (await response.text()).replace(
+          /<html\b/,
+          '<html data-contrast="standard"',
+        );
+        await route.fulfill({ response, body });
+      },
+    );
+    await page.goto("/");
+    await page.evaluate(() => localStorage.clear());
+    await page.reload();
+    expect(await attribute(page)).toBe("more");
+  });
+
+  test("a page without the theme item's script, standard in its markup, reads standard on a system that asks for more", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ contrast: "no-preference" });
+    await page.goto("/");
+    const standard = await primary(page);
+    await page.emulateMedia({ contrast: "more" });
+    await page.route(/\/_app\/.*\.js(\?|$)/, (r) => r.abort());
+    await page.route(
+      (url) => url.pathname === "/",
+      async (route) => {
+        const response = await route.fetch();
+        const body = (await response.text())
+          .replace(/<script>\(function \(\) \{[\s\S]*?<\/script>/, "")
+          .replace(/<html\b/, '<html data-contrast="standard"');
+        await route.fulfill({ response, body });
+      },
+    );
+    await page.goto("/");
+    expect(await attribute(page)).toBe("standard");
+    expect(await primary(page)).toBe(standard);
+  });
+
+  const toggle = (page: Page) =>
+    page
+      .locator('[data-slot="site-bar"]')
+      .getByRole("button", { name: "More contrast" });
+
+  test("the bar's ContrastToggle is a button named More contrast; aria-pressed follows; Enter and Space toggle it, writing the attribute and the key", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ contrast: "no-preference" });
+    await page.goto("/");
+    await page.evaluate(() => localStorage.clear());
+    await open(page, "/components/theme/");
+    const button = toggle(page);
+    await expect(button).toHaveAttribute("aria-pressed", "false");
+    const standard = await primary(page);
+    await button.focus();
+    await page.keyboard.press("Enter");
+    await expect(button).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator("html")).toHaveAttribute("data-contrast", "more");
+    expect(
+      await page.evaluate(() => localStorage.getItem("kuiper-contrast")),
+    ).toBe("more");
+    expect(await primary(page)).not.toBe(standard);
+    await page.keyboard.press("Space");
+    await expect(button).toHaveAttribute("aria-pressed", "false");
+    await expect(page.locator("html")).toHaveAttribute(
+      "data-contrast",
+      "standard",
+    );
+    expect(
+      await page.evaluate(() => localStorage.getItem("kuiper-contrast")),
+    ).toBe("standard");
+    expect(await primary(page)).toBe(standard);
+  });
+
+  test('contrast.set("standard") holds standard across a reload on a system that asks for more', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ contrast: "more" });
+    await page.goto("/");
+    await page.evaluate(() => localStorage.clear());
+    await open(page, "/components/theme/");
+    await expect(page.locator("html")).toHaveAttribute("data-contrast", "more");
+    await toggle(page).click();
+    await expect(page.locator("html")).toHaveAttribute(
+      "data-contrast",
+      "standard",
+    );
+    await page.reload();
+    expect(await attribute(page)).toBe("standard");
+    await expect(toggle(page)).toHaveAttribute("aria-pressed", "false");
+  });
+
+  test("a change of the system's contrast writes the attribute while no key is stored", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ contrast: "no-preference" });
+    await page.goto("/");
+    await page.evaluate(() => localStorage.clear());
+    await open(page, "/components/theme/");
+    await expect(page.locator("html")).toHaveAttribute(
+      "data-contrast",
+      "standard",
+    );
+    await page.emulateMedia({ contrast: "more" });
+    await expect(page.locator("html")).toHaveAttribute("data-contrast", "more");
+    await expect(toggle(page)).toHaveAttribute("aria-pressed", "true");
+  });
+
+  test("a choice made in another page follows through the storage event", async ({
+    page,
+    context,
+  }) => {
+    await page.emulateMedia({ contrast: "no-preference" });
+    await page.goto("/");
+    await page.evaluate(() => localStorage.clear());
+    await open(page, "/components/theme/");
+    const other = await context.newPage();
+    await other.emulateMedia({ contrast: "no-preference" });
+    await open(other, "/components/button/");
+    await toggle(other).click();
+    await expect(other.locator("html")).toHaveAttribute(
+      "data-contrast",
+      "more",
+    );
+    await expect(page.locator("html")).toHaveAttribute("data-contrast", "more");
+    await other.close();
+  });
+});
