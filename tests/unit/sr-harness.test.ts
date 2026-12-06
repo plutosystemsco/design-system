@@ -36,7 +36,18 @@ import {
   UNFOCUSED,
   WHERE_MS,
 } from "../sr/sr.ts";
-import { B1, F1, L1, L2, L3, normalise, O1 } from "../sr/rules.ts";
+import {
+  B1,
+  F1,
+  L1,
+  L2,
+  L3,
+  L4,
+  normalise,
+  O1,
+  U1,
+  type Fault,
+} from "../sr/rules.ts";
 import { HELD_AT_END, type ReaderLine } from "../ledger.ts";
 import { failHeld } from "../sr/sr.ts";
 import { nvdaVersion, readVersions } from "../sr/versions.ts";
@@ -1652,6 +1663,190 @@ describe("022af criterion 4: holding a reader's own fault", () => {
     expect(
       (last() as Record<string, unknown>[]).map((f) => [f.call, f.held]),
     ).toEqual([[1, undefined]]);
+  });
+});
+
+/**
+ * 022bf criteria 2.1 and 2.4: under VoiceOver, with the attempt recorded,
+ * a call whose every fault but those a reader line holds is a presence
+ * fault on a window `Sr` returned (L1, F1, O1, B1; no X0) is held for the
+ * captions, `pending`, and does not throw. Any other fault beside them,
+ * and the call throws at once, holding nothing.
+ */
+describe("022bf 2.1 and 2.4: a presence fault held for the captions", () => {
+  const LINE: ReaderLine = {
+    kind: "reader",
+    file: "error-summary.sr.ts",
+    title: "t",
+    where: { reader: "voiceover", browser: "chromium" },
+    expect: { faults: [{ rule: "L3", says: "Enter a project name" }] },
+    finding: "f",
+    culprit: "chromium",
+    reason: "r",
+    versions: { reader: "26.5", browser: "156", os: "26.5" },
+    evidence: [{ kind: "source", at: "https://example.org", on: "2026-12-01" }],
+    memo: "context/research/x.md",
+    agreedIn: "context/reviews/x.md",
+    since: "2026-12-01",
+    checked: "2026-12-01",
+    reviewBy: "2027-02-01",
+    shown: "The message is said twice.",
+  };
+  const build = (
+    said: string[],
+    more: Partial<SrOptions> = {},
+    reader: "voiceover" | "nvda" = "voiceover",
+  ) => {
+    const attached: { name: string; body: string }[] = [];
+    const info = {
+      title: "t",
+      attach: async (name: string, o: { body: string }) => {
+        attached.push({ name, body: o.body });
+      },
+    } as unknown as TestInfo;
+    const page = new FakePage();
+    const fake = new FakeReader(said, undefined, page);
+    const sr = new Sr(
+      page as unknown as Page,
+      fake as unknown as ScreenReaderPlaywright,
+      info,
+      { reader, dry: false, captions: true, ...more },
+    );
+    const last = () =>
+      JSON.parse(attached.findLast((a) => a.name === "faults.json")!.body) as {
+        rule: string;
+        pending?: string;
+        held?: boolean;
+      }[];
+    return { sr, last };
+  };
+  const pendings = (fs: { rule: string; pending?: string }[]) =>
+    fs.map((f) => [f.rule, f.pending ?? null]);
+
+  test("a call of presence faults alone is held, not thrown, and marked pending; the test goes on", async () => {
+    // Two captures a window under VoiceOver: the action's and the wait's.
+    const { sr, last } = build(["Something else", "Other", "Saved", ""]);
+    const after = await sr.after(async () => undefined);
+    sr.fact("focus on the target", true);
+    await sr.judge(
+      L1(after, "Saved"),
+      F1(after, "Name"),
+      O1(after, "Edit profile"),
+      B1(after, "Route", "Something else"),
+    );
+    expect(pendings(last())).toEqual([
+      ["L1", "captions"],
+      ["F1", "captions"],
+      ["O1", "captions"],
+      ["B1", "captions"],
+    ]);
+    // A later window runs and is judged; the held call does not make it throw.
+    const second = await sr.after(async () => undefined, "second");
+    await sr.judge(L1(second, "Saved"));
+    expect(sr.faults.filter((f) => f.pending)).toHaveLength(4);
+    expect(() => failHeld(sr)).not.toThrow();
+  });
+
+  test("a call with any X0, count-rule fault, O2, O3, T1, T2, C1 or C2 beside them throws at once and holds nothing", async () => {
+    const beside: Fault[][] = [
+      [{ rule: "X0", message: "O2: the overlay has no inside text" }],
+      [{ rule: "L2", message: '"Saved" was spoken before the action' }],
+      [{ rule: "L3", message: '"Saved" was read twice in a row' }],
+      [{ rule: "L4", message: '"Saved" was not spoken again' }],
+      [{ rule: "U1", message: '"Draft" was spoken: "Draft"' }],
+      [{ rule: "O2", message: "o2" }],
+      [{ rule: "O3", message: "o3", focus: true }],
+      [{ rule: "O3s", message: "o3s", focus: true }],
+      [{ rule: "T1", message: "t1" }],
+      [{ rule: "T2", message: "t2", focus: true }],
+      [{ rule: "C1", message: "c1" }],
+      [{ rule: "C2", message: "c2" }],
+    ];
+    for (const other of beside) {
+      const { sr, last } = build(["Something else"]);
+      const after = await sr.after(async () => undefined);
+      await expect(sr.judge(L1(after, "Saved"), other)).rejects.toThrow(
+        "rule faults",
+      );
+      expect({ other: other[0]!.rule, got: pendings(last()) }).toEqual({
+        other: other[0]!.rule,
+        got: [
+          ["L1", null],
+          [other[0]!.rule, null],
+        ],
+      });
+    }
+  });
+
+  test("an X0 of a presence rule (an empty window) is never held, and a fault on a mapped window has no window, so it is not held", async () => {
+    const empty = build([""]);
+    const quiet = await empty.sr.after(async () => undefined);
+    await expect(empty.sr.judge(L1(quiet, "Saved"))).rejects.toThrow();
+    expect(pendings(empty.last())).toEqual([["X0", null]]);
+    const mapped = build(["Something else"]);
+    const after = await mapped.sr.after(async () => undefined);
+    await expect(
+      mapped.sr.judge(
+        L1(
+          after.map((p) => p.toUpperCase()),
+          "Saved",
+        ),
+      ),
+    ).rejects.toThrow();
+    expect(pendings(mapped.last())).toEqual([["L1", null]]);
+  });
+
+  test("with no recording, under NVDA, and dry, every call is judged as today", async () => {
+    const off = build(["Something else"], { captions: false });
+    await expect(
+      off.sr.judge(L1(await off.sr.after(async () => undefined), "Saved")),
+    ).rejects.toThrow("rule faults");
+    expect(pendings(off.last())).toEqual([["L1", null]]);
+    const nvda = build(["Something else"], {}, "nvda");
+    await expect(
+      nvda.sr.judge(L1(await nvda.sr.after(async () => undefined), "Saved")),
+    ).rejects.toThrow("rule faults");
+    expect(pendings(nvda.last())).toEqual([["L1", null]]);
+    // A dry run judges no speech, as today: it neither throws nor holds.
+    const dry = build(["Something else"], { dry: true });
+    await dry.sr.judge(L1(["Something else"], "Saved"));
+    expect(pendings(dry.last())).toEqual([["L1", null]]);
+  });
+
+  test("a reader line's held fault and a pending one sit in one call, each as it decides", async () => {
+    const MSG = "Enter a project name";
+    const { sr, last } = build([`${MSG}. ${MSG}`], { line: LINE });
+    const after = await sr.after(async () => undefined);
+    await sr.judge(L1(after, "There is a problem"), L3(after, MSG));
+    expect(
+      last().map((f) => [f.rule, f.held ?? null, f.pending ?? null]),
+    ).toEqual([
+      ["L1", null, "captions"],
+      ["L3", true, null],
+    ]);
+    expect(() => failHeld(sr)).toThrow(HELD_AT_END);
+  });
+
+  test("2.4: L2, L3, L4, U1 and L2's and L3's follow-on X0s read only the log, even beside a holdable L1", async () => {
+    const cases: [string, (w: string[]) => Fault[]][] = [
+      ["L2", () => L2(["Saved"], ["Saved"], "Saved")],
+      ["L3", () => L3(["Saved", "Saved"], "Saved")],
+      ["L4", () => L4(["Other"], "Saved", true)],
+      ["U1", () => U1(["Draft"], "Draft")],
+      ["L2's X0", (w) => L2([], w, "Saved")],
+      ["L3's X0", (w) => L3(w, "Saved")],
+    ];
+    for (const [name, rule] of cases) {
+      const { sr, last } = build(["Something else"]);
+      const after = await sr.after(async () => undefined);
+      await expect(sr.judge(L1(after, "Saved"), rule(after))).rejects.toThrow(
+        "rule faults",
+      );
+      expect({ name, pending: last().filter((f) => f.pending) }).toEqual({
+        name,
+        pending: [],
+      });
+    }
   });
 });
 

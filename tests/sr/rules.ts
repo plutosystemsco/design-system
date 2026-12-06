@@ -66,6 +66,13 @@ export const RULE_IDS: RuleId[] = [
  * The change review of 2026-12-06, finding 1: `focus` marks a fault about
  * where focus is (O3's, O3s's and T2's), a DOM fact and Kuiper's, which no
  * reader line ever holds.
+ *
+ * 022bf decision 11 (landing 2): under VoiceOver, with the attempt
+ * recorded, a call of presence faults is held for the captions:
+ * `pending: "captions"`. The `recording` fixture decides each at its
+ * teardown: `resolved`, the caption that showed its text as new speech,
+ * or `unresolved`, why not. A resolved fault is a record, not a fault
+ * (`standing()`).
  */
 export type Fault = {
   rule: RuleId;
@@ -79,7 +86,37 @@ export type Fault = {
   window?: string;
   without?: string[];
   dom?: { fact: string; holds: boolean }[];
+  pending?: "captions";
+  resolved?: Resolved;
+  unresolved?: string;
 };
+
+/** 022bf decision 11: a caption as a resolution names it: when, what it read, and its frame. */
+export type Shown = { atMs: number; text: string; frame: string | null };
+
+/**
+ * 022bf decision 11: how the captions resolved a held fault: the caption
+ * that showed its text, and the opening caption it differs from; for B1,
+ * also the caption of `then`.
+ */
+export type Resolved = {
+  by: "captions";
+  caption: Shown;
+  opening: { text: string; frame: string | null };
+  then?: Shown;
+};
+
+/**
+ * 022bf decision 11: the faults that stand, a resolved fault left out. A
+ * resolved fault is a record, not a fault. `tests/ledger.ts` (`faultsOf`
+ * and the matcher), `report.ts` (`srLogs`, the mutation comparison) and
+ * `derive.ts`'s `verdict()` read faults through it.
+ */
+export function standing<T extends { resolved?: unknown }>(
+  faults: readonly T[],
+): T[] {
+  return faults.filter((f) => !f.resolved);
+}
 
 /**
  * 022bf decision 6: the array a presence rule judged, kept on each of its

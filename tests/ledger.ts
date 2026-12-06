@@ -34,7 +34,7 @@ import type { TestInfo } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { LEDGER } from "./fault-ledger.ts";
-import { sameText, type Spoken } from "./sr/rules.ts";
+import { sameText, standing, type Spoken } from "./sr/rules.ts";
 
 export type Where =
   { project: string } | { reader: "voiceover" | "nvda"; browser: string };
@@ -157,6 +157,8 @@ export type LedgerFault = {
   call?: number;
   held?: boolean;
   focus?: boolean;
+  /** 022bf decision 11: the captions' resolution; a resolved fault is a record, not a fault (`standing()`). */
+  resolved?: unknown;
 };
 
 /**
@@ -277,14 +279,16 @@ export function axeRules(message: string): string[] {
 /**
  * Why a ledgered test's failure does not match its line, or null when it
  * does. `faults` are a screen-reader test's rule faults, from its last
- * `faults.json` (022af decision 6).
+ * `faults.json` (022af decision 6), read through `standing()`: a fault
+ * the captions resolved is a record, not a fault (022bf decision 11).
  */
 export function mismatch(
   line: LedgerLine,
   errors: { message?: string }[],
-  faults: LedgerFault[] = [],
+  all: LedgerFault[] = [],
 ): string | null {
   if (!errors.length) return null; // a pass: test.fail() already turns it red
+  const faults = standing(all);
   if (isReader(line)) return readerMismatch(line, errors, faults);
   const ex = line.expect;
   if ("error" in ex) {
@@ -369,7 +373,9 @@ function readerMismatch(
 /**
  * A screen-reader test's faults, from its **last** `faults.json`
  * attachment: each `judge()` call attaches the cumulative list anew
- * (022af decision 6).
+ * (022af decision 6), and the `recording` fixture attaches it again once
+ * the captions decided its held faults (022bf decision 11). Read through
+ * `standing()`: a resolved fault is left out.
  */
 export function faultsOf(info: TestInfo): LedgerFault[] {
   const a = info.attachments.findLast((x) => x.name === "faults.json");
@@ -380,7 +386,7 @@ export function faultsOf(info: TestInfo): LedgerFault[] {
       : a.path
         ? readFileSync(a.path, "utf8")
         : "[]";
-    return JSON.parse(text);
+    return standing(JSON.parse(text) as LedgerFault[]);
   } catch {
     return [];
   }
