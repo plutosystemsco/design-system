@@ -1,6 +1,6 @@
 # 022bf — VoiceOver's captions read from its clips
 
-- **Status:** *Amended 2026-12-06 (`022bn`):* landing 1 landed 2026-12-05, and criteria 1.11 and 1.12 were met in CI (Landing notes). Decision 1 is answered **not exposed**, so landing 2 is built on OCR. Decision 8 was amended 2026-12-06 (`022bn`), re-reviewed in [`../reviews/022bn-an-f1-caption-must-begin-with-its-text-spec-review-2026-12-06.md`](../reviews/022bn-an-f1-caption-must-begin-with-its-text-spec-review-2026-12-06.md) (ready with changes, every finding answered; Landing notes, "Amendment `022bn`"). `022af` landed 2026-12-06, so landing 2 is ready to build. The first spec review ([`../reviews/022bf-voiceovers-captions-read-from-its-clips-spec-2026-12-05.md`](../reviews/022bf-voiceovers-captions-read-from-its-clips-spec-2026-12-05.md), approve with changes) raised 1 High, 5 Medium and 7 Low findings, each answered under "Review response" with the design lead's rulings (2026-12-05, roadmap §6 Q12).
+- **Status:** *Amended 2026-12-06 (`022bn`):* landing 1 landed 2026-12-05, and criteria 1.11 and 1.12 were met in CI (Landing notes). Decision 1 is answered **not exposed**, so landing 2 is built on OCR. Decision 8 was amended 2026-12-06 (`022bn`), re-reviewed in [`../reviews/022bn-an-f1-caption-must-begin-with-its-text-spec-review-2026-12-06.md`](../reviews/022bn-an-f1-caption-must-begin-with-its-text-spec-review-2026-12-06.md) (ready with changes, every finding answered; Landing notes, "Amendment `022bn`"). `022af` landed 2026-12-06, so landing 2 is ready to build. *Landing 2 built 2026-12-06* (Landing notes, "Landing 2, built 2026-12-06"), awaiting its change review. The first spec review ([`../reviews/022bf-voiceovers-captions-read-from-its-clips-spec-2026-12-05.md`](../reviews/022bf-voiceovers-captions-read-from-its-clips-spec-2026-12-05.md), approve with changes) raised 1 High, 5 Medium and 7 Low findings, each answered under "Review response" with the design lead's rulings (2026-12-05, roadmap §6 Q12).
 - **Date:** 2026-12-05
 - **Author:** the design lead
 - **Kind:** specification, lane E, in two landings: 1 (the record) and 2 (the judge). It changes what the speech suite judges under VoiceOver: landing 2 amends `022q` decision 7, which judges VoiceOver from guidepup's log alone. It adds a helper of our own, a record per attempt, marks in the `report` summary and one workflow step. A specification, not a small change: it changes a rule of judging, and it touches the harness, the rules, one speech test, the report and the workflow. No item, token or site file changes. No package is added (decision 4).
@@ -551,6 +551,7 @@ The change review ([`../reviews/022bf-voiceovers-captions-read-from-its-clips-pr
   | B1: `first`'s words before `then`'s in one caption | 1 |
   | B1: nothing from the opening to `first` holds `then` | 1 |
   | B1: an unread caption before `first` (Low 2) | 1 |
+  | 2: F1's begin rule (`022bn`; added at landing 2, decision 10) | 4 |
 
   The S9 and T3 cases use the focus names the reviewer read from the built pages (`["Delete project", "Delete pluto-sandbox?"]`, `["Remove Writing", "Filters"]`).
 - **Low 2, B1's last clause skipped unread captions: fixed.** An unread caption from the opening up to `first`'s caption now blocks ("then may be captioned before first (unread at … ms)"), as condition 5 blocks on an unread earlier caption (ruling 5). Its case failed first: it resolved at 0.60 s.
@@ -597,3 +598,85 @@ From landing 1's finding in CI (above; roadmap row `022bn`). Written by the desi
 - **Low 5 (the review's 8), the record.** The Status line is brought up to date; decision 11's "Why no Kuiper fault can pass", item 2, says the name comes first; Design's landing 2 names `captions-match.ts`'s change; this entry lists the places, and the roadmap row `022bn` points here.
 
 No owner question arises: the choices are screen-reader choices, the design lead's (roadmap §6 Q12). Landing 2 is ready to build.
+
+### Landing 2, built 2026-12-06
+
+Built by a lane-E builder in its own worktree on `e6d40fb` (`release/0.13.0`), macOS 26.5.2, Bun 1.4.4, Playwright 1.64.1. `node_modules` was installed with `bun install --frozen-lockfile`; `ffmpeg-static`'s binary matched `022i`'s SHA-256, and the helper was built with `bun tests/sr/ocr-build.ts`. No file under `src/`, `static/` or `tokens/` changed: no item, token or site page. `package.json` and `bun.lock` did not change. Awaiting its change review. **It amends `022q` decision 7**: under VoiceOver, with the attempt recorded, presence is judged from the log or, failing it, from the captions; a dated pointer sits under that decision.
+
+**What was built.**
+
+- `tests/sr/rules.ts`: `Fault` gains `pending`, `resolved` and `unresolved`; `Resolved` and `standing()`.
+- `tests/sr/captions-match.ts` (`022bn`): `LEADS`, `begins()`, condition 2's begin rule for F1 alone, after `without` and the lead words, every new caption of the window tried; `decide()`, which decides a held fault in its own window from `captions.json` and the log, for the fixture and the replay alike.
+- `tests/sr/sr.ts`: `SrOptions.captions`; `holdable()`; `judge()` holds a call of presence faults, all or nothing, after `022af`'s split, and throws only on faults neither held nor pending.
+- `tests/sr/fixtures.ts`: `recording` depends on `ledger`; `sr` passes `captions` (a recorded VoiceOver attempt, not dry), hands its held faults, DOM facts and phrases over first in its teardown (`handOver`); `recording` decides them after the keep and the captions (`settleHeld`). `readPanel()`'s call is gone.
+- `tests/sr/record.ts`: the keep rule's `held`; `finishAttempt` returns what it found (`Finished`: the captions written, and whether the breaker tripped); held windows first, with the budget's reserve (`captionsLimit`'s `held`); `handOver()` and `settleHeld()`. Decision 1 was answered not exposed, so `panelText()`, `readPanel()`, `PANEL_*`, the shard state's `panelReads` and `recording.json`'s `panelText` are removed.
+- `tests/ledger.ts` (`faultsOf` and `mismatch`), `tests/sr/mutations/derive.ts` (`verdict()`) and `scripts/ci/report.ts` (`srLogs`, the mutation comparison, `captureMarks`) read faults through `standing()`. The summary lists each resolved fault, in any attempt, as "resolved: capture", with its caption, frame and the opening caption's; `srLogs` keeps resolved faults apart, as `resolved`.
+- The rename check's allow-list (`020` test 1, under `tests/fixtures/`): the example project's name's count rises from 19 to 23, for criterion 2.3's O1 case, which quotes the dialog's title.
+
+**The builder's rulings, for the reviewer.** Each is a choice the specification left open, or a reading of its words.
+
+1. **"Held windows first" is every window up to the last held one, in time order.** Conditions 4 and 5 compare a window with every earlier window, and `sameAs` is found against the captions read before it. Reading a held window before the windows that precede it would leave both incomplete. So the windows the held faults need are read first; the windows after the last held one come only after them.
+2. **The reserve.** A held attempt may read into the budget's last `CAPTIONS_MS`, for no longer than `CAPTIONS_MS` or what is left of the budget. The windows after its last held one are read only when the whole attempt fits outside the reserve (what is left past it is at least `CAPTIONS_MS`); otherwise `notRead` names the budget. The 34-minute deadline holds for held attempts too.
+3. **A held fault is decided only in its own window, read.** `decide()` leaves it unresolved for a derived window ("the window is derived: no caption can resolve it"), no `captions.json`, a window not read ("its window was not read: <notRead>"), or a window name that names two windows. When a condition fails and the captions were not all read, the reason says so: "… (the captions were not all read: <notRead>)".
+4. **The breaker.** If the shard's breaker is tripped when the attempt finishes (by this attempt or by another worker during it), no held fault resolves: "the recording's breaker tripped during the attempt: <why>". A `finishAttempt` that threw resolves nothing: "the recording did not finish".
+5. **Condition 7 reads every DOM fact the attempt recorded.** `handOver()` gives each held fault the attempt's DOM facts at the test's end, not those of its `judge()` call, as decision 8 words it.
+6. **A held fault keeps `pending: "captions"`** beside its `resolved` or `unresolved`, so the record shows it was held.
+7. **A resolution with no record is no resolution.** If `faults.json` cannot be attached again, the test fails ("faults.json could not be attached again: …").
+8. **The failure's message** is a plain `Error`, in the judge's form: "rule faults (phrases: …): not shown by VoiceOver's captions (022bf): <rule> <text>: <why>", then the unresolved faults as JSON. `record.ts` keeps importing no Playwright.
+9. **F1's reason under the begin rule.** When a new caption holds the text only further in: "no new caption in the window begins with <text> (F1's begin rule, 022bn): one holds it further in, at <ms> ms". Otherwise the reason is as before.
+10. **`LEADS`' entries** carry the word, the caption that shows it (`seen`) and where it was seen (`at`). The unit check reads that each cited caption opens with a run of lead words holding its word.
+11. **The summary's heading** counts marks and resolved faults together. A line saying resolved faults passed on their captions is printed only when there is one, so landing 1's section reads as before.
+12. **`verdict()`** takes rule ids or faults, drops resolved faults and X0s itself; `report.ts` passes it the faults.
+13. **A later call.** A fault held from an earlier call does not make a later call throw; a later call that fails on a fault it cannot hold throws as today, naming its own faults.
+
+**Failing first (EXECUTED).** The checks were committed first (`b9793da`).
+
+- 2.2, 2.3 and the lead words (`sr-captions.test.ts`): with `decide` and `LEADS` stubbed so the file loaded, **8 of 58 failed**: landing 1's composer DOM-fact case (now resolving on the field's caption, at 0.50 s), the renamed button, the same then the field, the lead word (its "linked" sub-case resolved), the closed list, and the three 2.2 tests. Four new checks passed first, because the tree had no begin rule to misapply; each is proven by its mutation below: the status that begins with the text, the block that keeps reaching in, O1 untouched, and the guard against `judged.json`. The lead-word case also failed with the begin rule built and `LEADS` emptied (1 of 58).
+- 2.7's `standing()` (`sr-rules.test.ts`): the file could not load ("standing" not exported).
+- 2.1 and 2.4 (`sr-harness.test.ts`): **2 of 6 new failed**, the held call and the reader line beside a pending fault. The other four assert what must not be held and passed; mutations M7 and M8 prove them. One fixture was wrong at first: VoiceOver's two captures put "Saved" in the window; fixed.
+- 2.5 and the keep rule (`sr-record.test.ts`): the file could not load ("handOver" not exported).
+- 2.7's readers: **6 failed** across `ledger-reader.test.ts` (3 of 4 new; the unresolved case asserts what already held), `mutations.test.ts` (1) and `report.test.ts` (2).
+- 2.6: on the tree before landing 2 (below), both scratch tests failed.
+
+**Seen failing under its mutation (EXECUTED).** One change at a time, against the files named, on the final tree:
+
+| Mutation | Fails |
+|---|---|
+| M1: the begin rule removed (`sr-captions`, `report`) | 4: the composer DOM-fact case, the renamed button, the field after it, the lead word |
+| M2: the begin rule before `without` | 1: the status that begins with the text |
+| M3: the begin rule on condition 3 | 1: the block keeps reaching in |
+| M4: the begin rule on O1 | 1: O1 is not touched |
+| M5: only the first holding caption tried | 2: the composer DOM-fact case, the field after the button |
+| M6: a throwaway lead word, "error" | 3: the lead word, the closed list, the guard against `judged.json` |
+| M7: `judge()` holds a call whatever its faults (`sr-harness`) | 3: the X0 and count-rule cases, the presence X0 and the mapped window, 2.4 |
+| M8: an X0 holdable | 1: the presence X0 and the mapped window |
+| M9: a tripped breaker ignored (`sr-record`) | 1: the failures to read |
+| M10: the keep rule's `held` removed | 6: every held-attempt case |
+| M11: every window read past the reserve | 1: held windows first |
+| M12: the ledger's matcher not through `standing()` (`ledger-reader`, `fault-ledger`) | 2 |
+| M13: `faultsOf()` not through `standing()` | 1 |
+
+M1 is decision 10's row, added to the table under "The change review's fixes".
+
+**Decision 10's marks, recomputed (EXECUTED).** Push run 47582789563's `matrix-report` was downloaded (`gh run download 47582789563 -n matrix-report`) and its `report.json` read by `report.ts`'s `captureMarks()`: **20 marks before, 19 after**. The composer's VO chr a1 mark ("Send message, button", 0.27 s) goes; VO wk a2's moves from 0.33 s to **0.50 s** ("Message Enter to send, …"). The other 18 are unchanged.
+
+**Criterion 2.2, the composer's focus names (EXECUTED).** A throwaway dry test (deleted) opened the composer's keyboard example, sent, waited for streaming, focused the send button and ran `focusNamesIn` in the page: `["Stop response"]` in Chromium and in WebKit. The replay's fixture holds the same.
+
+**Criterion 2.6, in real Playwright (EXECUTED).** A throwaway file of two tests (deleted) replaced `screenReader` with a scripted fake VoiceOver, under `SR_READER=voiceover SR_RECORD=all SR_RECORD_SOURCE=pattern`, `--project=chromium`. Each window says "Enter a project name. Enter a project name", then "Other"; each test judges `L1(after, "Saved")`, and the first also `L3` on the message, which a throwaway reader line (deleted) holds. The clip is ffmpeg's test pattern, so a throwaway OCR helper (the real one set aside, then restored) read the frames: the opening as VoiceOver's "main" hint, the lead-in's as "Lead", and the window's as "Saved" or "Nothing new", as `SCRATCH_RESOLVE` asked (every attempt, retries only, or none). Each run used the blob reporter, `playwright merge-reports -c playwright.merge.config.ts`, and `scripts/ci/report.ts` in a scratch folder, as the `report` job does.
+
+- **Every attempt resolves, no retries:** the lined test failed with `022af`'s held-at-end error alone; its L1 resolved; `ledgered.json` `expected`; Playwright exit 0, `report.ts` exit 0. The unlined test **passed**, its clip kept as `held`. The summary listed both as "resolved: capture", at 0.00 s, with their frames.
+- **None resolves, no retries:** both tests failed with "rule faults (phrases: …): not shown by VoiceOver's captions (022bf): L1 "Saved": no new caption in the window holds "Saved"" at the recording's teardown. The ledger fixture, torn down after, saw that failure beside the held-at-end one, and the last `faults.json`: `ledger-mismatch`, "the reader line does not hold a fault: L1 ("Saved" was not spoken whole)"; `unexpected`; Playwright exit 1, `report.ts` exit 1.
+- **`--retries=2`, attempt 1 unresolved, attempt 2 resolved:** the lined test failed both attempts, attempt 2 as its line says; Playwright exit 0; `report.ts` **exit 1**, `ledgered.json` `unexpected`, the mismatch from attempt 1 (`022br`). The unlined test was flaky. The summary listed attempt 2's resolutions.
+- **The mutation:** with `recording`'s dependency on `ledger` removed, every attempt resolving: the lined test went `unexpected`, "the reader line does not hold a fault: L1": the ledger read the pending `faults.json`, before the captions decided. Playwright exit 1, `report.ts` exit 1. Restored.
+- **Before landing 2** (`e6d40fb`'s harness, the same scratch, every attempt resolving): both tests failed; the L1 threw at once; `unexpected`; Playwright exit 1, `report.ts` exit 1.
+
+**The gate, on the final tree.** `bun run check`: 2506 files, 0 errors, 0 warnings. `bun run lint`: clean. `bun test ./tests/unit`: **2707 pass, 0 fail**, 86 files (89.8 s); no file needed `--timeout 30000`. An earlier run failed only the rename check, on the count above, before it was raised. `bun scripts/site/release-check.ts --before-ci`: exit 0, its four CI-only checks skipped. `SR_DRY=1 bun run test:sr --project=chromium --project=webkit`: **180 of 180** (3.6 min), no `captions.json` or `recording.json`. Under Node, `bunx playwright test --config playwright.sr.config.ts --list`, with and without `MUTATE=true`: 270 tests in 32 files each. The pattern recording, WebKit (`SR_DRY=1 SR_RECORD=all SR_RECORD_SOURCE=pattern`): **90 of 90** (4.2 min), as in the unrecorded run; 90 `recording.json`s, all kept as `all`, and 90 `captions.json`s, none `notRead`; 597 captions, none with text; 99.6 s of reading, 1.1 s an attempt. A dry run holds nothing, so no attempt there is `held`. The scorecard, `bun scripts/bench/kuiper.ts --rev HEAD` against `--rev e6d40fb`: no count moves, so no row moves.
+
+**What the next push run must show** (criterion 2.9). No VoiceOver ran here; this is landing 2's first evidence.
+
+- **a. The six cells.** In P2 VO chr, P2 VO wk, the composer VO chr, the composer VO wk, P3 VO wk and S8 VO wk, no attempt fails on a fault its captions show. Each resolution is in its attempt's last `faults.json` (`resolved`, with its caption's and the opening caption's frames), its clip kept (`held` when the attempt passed), and listed in the summary as "resolved: capture". Push run 47582789563's captions would have resolved S10 VO chr's L1 too (its three marks); if it fails the same way, it now passes on its captions.
+- **b. The nine unsaid cells still fail, none resolved:** the app-shell and marketing-bar skip links in both pairs, S3 VO wk, S8 VO chr's X0, the spinner VO chr, and page-states in both pairs. Each failed held attempt names its reason after "not shown by VoiceOver's captions (022bf)".
+- **c. The composer's renamed button** resolves nothing: no resolution of F1 "Message" rests on "Send message, button".
+- **d. Time.** Every shard's test step ends inside 40 minutes, set beside landing 1's first run (longest 29.35). The `[sr:captions]` lines give each shard's reading against its 120 s.
+- **e. `022bj`'s five tests** are unchanged by this landing: a lost message still throws, so about one push run in four is red; re-running the failed job is the remedy (decision 11, the design lead's ruling).
+- **f. Criterion 2.10.** Within 14 days of that run, a reviewer who wrote neither this nor the build reads every resolution's frames, against `022af` decision 3's "what a clip must show" and decision 8, records each as agreed or not, and the run's memo copies the frames.
