@@ -434,3 +434,58 @@ test.describe("031 T15: the docs show it", () => {
     }
   });
 });
+
+/**
+ * 031 T15, the visual review's M1 and M2: what changes beyond the roles is
+ * named where the brand and the guide show it.
+ */
+test.describe("031 T15: the fields and the glass under more are named", () => {
+  test("Brand › Colour: each band whose fill changes under more names that fill and its legend's ratio; the lede names the fields that change", async ({
+    page,
+  }) => {
+    await page.goto("/brand/colour/");
+    for (const [i, field] of (
+      ["field-1", "field-2", "field-3", "field-4"] as const
+    ).entries()) {
+      const band = page.locator('[data-slot="colour-band"]').nth(i);
+      const text = (await band.innerText()).replace(/\s+/g, " ");
+      for (const theme of ["light", "dark"] as const) {
+        const name = tokens.more.field[theme][field];
+        if (!name) continue;
+        const fill = tokens.primitives[name]!;
+        const legend =
+          tokens.primitives[tokens.expressive.field[theme][field][1]]!;
+        expect(text, `${field} ${theme}`).toContain(
+          `More contrast, ${theme}: ${fill}, text ${legend}, ${contrastRatio(legend, fill).toFixed(2)}:1`,
+        );
+      }
+    }
+    const section = (
+      await page.locator("#more-contrast").locator("..").innerText()
+    ).replace(/\s+/g, " ");
+    expect(section).not.toContain(
+      "The fills, the canvas and graphite do not change",
+    );
+    for (const name of ["red-more", "green-more"])
+      expect(section).toContain(name);
+  });
+
+  test("/start/light-and-dark/ names the fields and the glass that change under more, from the override files", async ({
+    page,
+  }) => {
+    await page.goto("/start/light-and-dark/");
+    const rows = await page
+      .locator("[data-more-variable]")
+      .evaluateAll((els) =>
+        els.map((e) => e.getAttribute("data-more-variable")),
+      );
+    const want = [
+      ...["light", "dark"].flatMap((t) =>
+        Object.keys(tokens.more.field[t as Theme]).map((f) => `--${f}`),
+      ),
+      "--glass-tint",
+      "--glass-edge",
+    ];
+    expect([...new Set(rows)].sort()).toEqual([...new Set(want)].sort());
+  });
+});

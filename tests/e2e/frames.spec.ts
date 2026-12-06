@@ -177,6 +177,14 @@ test("theme: the example has no switch, and says why", async ({ page }) => {
   await expect(frame).toContainText(
     "This example changes the page's theme, so it shows in the page's theme. Use the theme switch in the bar to see the other.",
   );
+  // 031, the visual review's m2: ContrastToggle's example says what it changes.
+  const contrast = page.locator(
+    '[data-slot="frame"][data-example="contrast"] [data-slot="frame-note"]',
+  );
+  await expect(contrast).toHaveText(
+    "This example changes the page's contrast, so it shows at the page's contrast. Use the contrast toggle in the bar to see the other.",
+    { useInnerText: true },
+  );
 });
 
 /**
@@ -318,6 +326,16 @@ test.describe("031 T10: the frames carry the contrast", () => {
         "data-contrast",
         "more",
       );
+      // The visual review's m1: each frame shows its whole example, with no
+      // scroll area inside it.
+      await expect
+        .poll(() =>
+          frames.nth(i).evaluate((f: HTMLIFrameElement) => {
+            const d = f.contentDocument!.documentElement;
+            return d.scrollHeight - f.clientHeight;
+          }),
+        )
+        .toBeLessThanOrEqual(1);
     }
   });
 

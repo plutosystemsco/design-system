@@ -51,6 +51,22 @@ export async function brandFacts() {
           legend: tokens.primitives[dl],
           ratio: ratio("dark", field),
         },
+        // 031 decision 12, the visual review's M1: a field whose fill
+        // changes under more contrast, with what it paints there.
+        more: (["light", "dark"] as const)
+          .filter((t) => tokens.more.field[t][field])
+          .map((t) => {
+            const fill = tokens.primitives[tokens.more.field[t][field]!];
+            const legend =
+              tokens.primitives[tokens.expressive.field[t][field][1]];
+            return {
+              theme: t,
+              name: tokens.more.field[t][field]!,
+              fill,
+              legend,
+              ratio: contrastRatio(legend, fill),
+            };
+          }),
       };
     }),
     canvas: tokens.primitives.paper,

@@ -228,5 +228,27 @@
         </tr>
       {/each}
     </Table>
+    <p>
+      Beside the roles, these variables change too: a field's fill, where its
+      legend would read below 7:1, and the glass, which turns solid with a 4.5:1
+      edge.
+    </p>
+    <Table
+      label="The other variables high contrast changes"
+      head={["Variable", "Light", "Dark"]}
+    >
+      {#each data.moreVariables as row (row.name)}
+        <tr data-more-variable={row.name}>
+          <td><code class="whitespace-nowrap">{row.name}</code></td>
+          {#each [row.light, row.dark] as at, i (i)}
+            <td
+              >{#if at.standard === at.more}<code>{at.standard}</code>,
+                unchanged{:else}<code>{at.standard}</code> to
+                <code class="whitespace-nowrap">{at.more}</code>{/if}</td
+            >
+          {/each}
+        </tr>
+      {/each}
+    </Table>
   </section>
 </Leaf>

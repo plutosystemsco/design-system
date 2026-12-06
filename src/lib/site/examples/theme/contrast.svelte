@@ -3,6 +3,7 @@
     title: "More contrast",
     intro:
       "A pressed button named More contrast, at 48 or 32 px, beside the theme toggle. Pressed, the page takes each scheme's high-contrast colours; pressed again, the standard ones. Until a reader chooses, it follows the system's prefers-contrast: more. The toggle in the site's bar is this item.",
+    changes: "contrast" as const,
   };
 </script>
 

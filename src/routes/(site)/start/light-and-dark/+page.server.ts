@@ -52,6 +52,42 @@ function moreRows() {
   }));
 }
 
+/**
+ * 031 decision 6, the visual review's M2: the variables beyond the roles
+ * that high contrast changes, from the override files: a field's fill, and
+ * the glass's tint and edge. Each with its value at standard and at more,
+ * in each scheme (a primitive's name, or a literal colour).
+ */
+function moreVariables() {
+  const tokens = readTokens();
+  const out: {
+    name: string;
+    light: { standard: string; more: string };
+    dark: { standard: string; more: string };
+  }[] = [];
+  const fields = [
+    ...new Set([
+      ...Object.keys(tokens.more.field.light),
+      ...Object.keys(tokens.more.field.dark),
+    ]),
+  ].sort();
+  for (const f of fields) {
+    const at = (t: "light" | "dark") => {
+      const standard = tokens.expressive.field[t][f as "field-1"][0];
+      return { standard, more: tokens.more.field[t][f] ?? standard };
+    };
+    out.push({ name: `--${f}`, light: at("light"), dark: at("dark") });
+  }
+  for (const part of ["tint", "edge"] as const) {
+    const at = (t: "light" | "dark") => {
+      const standard = tokens.expressive.glass[t][part];
+      return { standard, more: tokens.more.glass[t][part] ?? standard };
+    };
+    out.push({ name: `--glass-${part}`, light: at("light"), dark: at("dark") });
+  }
+  return out;
+}
+
 /** The guide's code, highlighted at prerender. */
 export const load: PageServerLoad = async () => {
   const add = addCommand("theme");
@@ -59,6 +95,7 @@ export const load: PageServerLoad = async () => {
     key: THEME_KEY,
     contrastKey: CONTRAST_KEY,
     more: moreRows(),
+    moreVariables: moreVariables(),
     contrast: {
       code: CONTRAST,
       lines: await highlightCode(CONTRAST, "svelte"),

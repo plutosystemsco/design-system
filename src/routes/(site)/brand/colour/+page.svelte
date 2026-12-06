@@ -45,6 +45,14 @@
                   2,
                 )}:1
               </li>
+              {#each fd.more as m (m.theme)}
+                <!-- source: tokens/kuiper.light-more.tokens.json, field; 031 decision 12, the field that darkens so its legend reads 7:1 -->
+                <li data-claim="settled">
+                  More contrast, {m.theme}: {m.fill}, text {m.legend}, {m.ratio.toFixed(
+                    2,
+                  )}:1
+                </li>
+              {/each}
             </ul>
             <!-- source: decisions.md, "A yellower yellow, in code and in the brand"; 011 decision 6, the four fields; tokens/kuiper.light.tokens.json, the roles role.primary, role.ring, role.destructive and role.success -->
             <p data-claim="settled">{JOBS[i]}</p>
@@ -96,7 +104,10 @@
       A reader who asks for more contrast gets new shades of the same hues: each
       moves in lightness alone, the least that reads 7:1 for text and 4.5:1 for
       a line, on every ground it sits on. Light grows darker and dark grows
-      lighter. The fills, the canvas and graphite do not change.
+      lighter. The canvas, graphite, and the blue and yellow fields do not
+      change. In light, the red and green fields darken to <code>red-more</code>
+      and <code>green-more</code>, so their legends read 7:1, as each band above
+      says; and a success mark's fill darkens to <code>green-text</code>.
     </p>
     <ul data-slot="more-swatches" class="grid gap-3 text-sm">
       {#each data.more as s (s.name)}
