@@ -239,10 +239,11 @@
     buttonVariants({ variant: isCurrent ? "secondary" : "ghost", size }),
     PAGE[size],
     "tabular-nums",
-    // Under forced colours every page draws a border, so the current page
-    // is underlined too: a mark the others lack, beside its weight.
-    isCurrent &&
-      "font-bold forced-colors:underline forced-colors:decoration-2 forced-colors:underline-offset-4",
+    // Under forced colours another page's reserved edge is Canvas, so only
+    // the current page draws a box; it is underlined too, beside its weight.
+    isCurrent
+      ? "font-bold forced-colors:underline forced-colors:decoration-2 forced-colors:underline-offset-4"
+      : "forced-colors:border-[Canvas]",
   )}
   {#if !buttonMode && href}
     <a

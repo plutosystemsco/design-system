@@ -79,9 +79,46 @@ test(
     await sr.open(RAISE);
     await ready(page, "Save");
     const message = "Success: Project saved";
+    // 022ac: every text the polite announcer holds, logged from here on,
+    // outside any window, so the repeat's no-break space can be read after
+    // the announcer has emptied again.
+    await page.evaluate(() => {
+      const el = document.querySelector('[data-slot="toaster-status"]')!;
+      const log: string[] = [];
+      (window as unknown as { politeWrites: string[] }).politeWrites = log;
+      new MutationObserver(() => log.push(el.textContent ?? "")).observe(el, {
+        childList: true,
+        subtree: true,
+        characterData: true,
+      });
+    });
     const first = await sr.after(() => press(page), "first");
     await ready(page, "Save");
     const second = await sr.after(() => press(page), "second");
+    const said = await page
+      .waitForFunction(
+        () => {
+          const log = (window as unknown as { politeWrites: string[] })
+            .politeWrites;
+          const out = log.filter(Boolean);
+          return out.length >= 2 ? out : null;
+        },
+        undefined,
+        { timeout: 10_000 },
+      )
+      .then(
+        (h) => h.jsonValue() as Promise<string[]>,
+        () => [] as string[],
+      );
+    // The repeat ends in a no-break space, so it is a change every pair
+    // reads (the 022be probe run's W2). The announcer's text ends in a full
+    // stop, which the rules do not hear.
+    sr.fact(
+      `the announcer says the message, then the message and U+00A0 (said ${JSON.stringify(said)})`,
+      said.length === 2 &&
+        said[0]!.startsWith(message) &&
+        said[1] === `${said[0]}\u00a0`,
+    );
     const l1 = L1(first, message);
     await sr.judge(l1, L4(second, message, l1.length === 0));
   },

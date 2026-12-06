@@ -761,6 +761,42 @@ test.describe("N5. the sidebar", () => {
     );
   });
 
+  // 022bk: a collapsed row's tooltip shows its name beside the icon; the
+  // row is not described by that same name, shut or open (022an's re-check,
+  // R2). The tip still shows.
+  test("the icon shell: a row whose tooltip is its own name has no description, before focus and while its tooltip shows", async ({
+    page,
+  }) => {
+    await open(page, PAGE);
+    const iconNav = page
+      .getByTestId("shell-icon")
+      .locator('nav[aria-label="Icon example"]');
+    const rows = iconNav.locator('[data-sidebar="menu-button"]');
+    const named = await rows.evaluateAll((all) =>
+      all.map((r) => (r.textContent ?? "").replace(/\s+/g, " ").trim()),
+    );
+    expect(named.length, "the icon shell's rows").toBeGreaterThanOrEqual(5);
+    for (const [i, name] of named.entries()) {
+      const row = rows.nth(i);
+      await expect(row, `${name}: its name`).toHaveAccessibleName(name);
+      await expect(
+        row,
+        `${name}: no description before focus`,
+      ).toHaveAccessibleDescription("");
+      await row.focus();
+      const tip = page.locator('[data-slot="tooltip-content"]', {
+        hasText: name,
+      });
+      await expect(tip, `${name}: its tooltip shows`).toBeVisible();
+      await expect(
+        row,
+        `${name}: no description while its tooltip shows`,
+      ).toHaveAccessibleDescription("");
+      await row.blur();
+      await expect(tip).toBeHidden();
+    }
+  });
+
   test("the shortcut: Ctrl+B toggles from the page, and is ignored while a textarea has focus", async ({
     page,
   }) => {

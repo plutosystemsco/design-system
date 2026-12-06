@@ -546,10 +546,11 @@ test.describe("018 criterion 7: Updated", () => {
       // 020: the theme and tooltip changed in 0.13.0. 023's doc-comment
       // bullets name button, card and name-strip in 0.13.0 too. 020d test 14:
       // the 0.13.0 entry holds every change since 0.11.0. 028 changed meter
-      // and label, so status, which arrived in 0.3.0, and skeleton stand for
-      // an older release and an item that never changed.
+      // and label, and 022ac status, which arrived in 0.3.0; skeleton stands
+      // for an item that never changed, and the changelog's 0.3.0 anchor is
+      // still checked below.
       ["kuiper-theme", "#v0-13-0"],
-      ["status", "#v0-3-0"],
+      ["status", "#v0-13-0"],
       ["tooltip", "#v0-13-0"],
       ["skeleton", "#v0-2-0"],
       ["name-strip", "#v0-13-0"],
