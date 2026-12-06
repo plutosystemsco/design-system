@@ -53,6 +53,8 @@ const LEGACY = {
   expressive: '.dark [data-mode="expressive"], [data-mode="expressive"].dark',
   productive: '.dark [data-mode="productive"], [data-mode="productive"].dark',
 } as const;
+// 031b decision 11: the two other lines join the copies, before the ground,
+// since a field and a well set them.
 const SURFACE_ROLES = [
   "foreground",
   "muted-foreground",
@@ -61,6 +63,8 @@ const SURFACE_ROLES = [
   "ring",
   "primary-foreground",
   "border",
+  "groove-line",
+  "sidebar-border",
   "background",
 ];
 
@@ -130,7 +134,7 @@ function keysDeep(tree: CssTree): string[] {
 describe("029 T1: each colour is one value or a pair", () => {
   test("every role in cssVars.light is its two schemes' pair, or one hex when they agree", () => {
     const roles = Object.keys(tokens.themes.light);
-    expect(roles.length).toBe(64);
+    expect(roles.length).toBe(68);
     const wrong = roles.filter(
       (role) => item.cssVars.light[role] !== rolePair(role),
     );
@@ -153,7 +157,7 @@ describe("029 T1: each colour is one value or a pair", () => {
     expect(root["--glass-shadow"]).toContain("light-dark(");
   });
 
-  test(":root declares the 16 code slots and the 8 surface copies once, and color-scheme: light dark", () => {
+  test(":root declares the 16 code slots and the 10 surface copies once, and color-scheme: light dark", () => {
     const code = Object.keys(item.cssVars.light).filter((k) =>
       k.startsWith("code-"),
     );
@@ -403,7 +407,7 @@ describe("029 T7: the CLI gets every utility", () => {
     const colours = Object.keys(item.cssVars.light).filter(
       (k) => k !== "radius",
     );
-    expect(colours.length).toBe(64 + 16);
+    expect(colours.length).toBe(68 + 16);
     const missing = colours.filter(
       (name) => item.cssVars.theme[`color-${name}`] !== `var(--${name})`,
     );
@@ -441,7 +445,7 @@ describe("029 decisions 2 and 3: the scheme rules, the ink ground and the scope 
     ).toEqual({ "--ink-ground": ink });
   });
 
-  test("the scope rule, first in @layer base, restores eight roles and paints the ground and the text", () => {
+  test("the scope rule, first in @layer base, restores ten roles and paints the ground and the text", () => {
     const base = item.css["@layer base"] as CssTree;
     const scope =
       ':where([data-scheme="light"], [data-scheme="dark"], .dark, .surface-ink)';

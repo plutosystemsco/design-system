@@ -64,9 +64,10 @@ describe("the token file", () => {
   // 016 decision 1: amber goes; yellow, yellow-lifted and yellow-text come: 48.
   // 029 decision 10: alert's four solid tints come: 52.
   // 031a decision 1: the two sunken primitives come: 54.
-  test("holds 54 primitives, each #RRGGBB or #RRGGBBAA", () => {
+  // 031b decisions 9 and 11: six composites come: 60.
+  test("holds 60 primitives, each #RRGGBB or #RRGGBBAA", () => {
     const primitives = Object.entries(tokens.primitives);
-    expect(primitives).toHaveLength(54);
+    expect(primitives).toHaveLength(60);
     for (const [, hex] of primitives) expect(hex).toMatch(HEX);
   });
 
@@ -194,18 +195,19 @@ describe("the token file", () => {
 
   // 007 decision 3: 48 becomes 53; 014 decision 1: 53 becomes 55; 013
   // decision 12: 55 becomes 60; 016 makes 61; 029 decision 10's two tints, 63.
-  // 031a decision 1: sunken, 64.
+  // 031a decision 1: sunken, 64. 031b: sunken-line and the three disabled
+  // roles, 68.
   test.each(["light", "dark"] as const)(
-    "%s holds 64 names, each naming a primitive",
+    "%s holds 68 names, each naming a primitive",
     (theme) => {
       const entries = Object.entries(tokens.themes[theme]);
-      expect(entries).toHaveLength(64);
+      expect(entries).toHaveLength(68);
       for (const [, primitive] of entries)
         expect(Object.keys(tokens.primitives)).toContain(primitive);
     },
   );
 
-  test("both themes name the same 64 tokens", () => {
+  test("both themes name the same 68 tokens", () => {
     expect(Object.keys(tokens.themes.dark).sort()).toEqual(
       Object.keys(tokens.themes.light).sort(),
     );
@@ -396,7 +398,8 @@ describe("the token file", () => {
       paper: "#F3F0E8",
       raised: "#FFFFFF",
       wash: "#E9E5DB",
-      line: "#0B0F171A",
+      // 031b decision 7: the hairline is solid, ink at 10% over paper.
+      line: "#DCDAD3",
       "line-input": "#857E70",
       blue: "#2D48D4",
       red: "#C92035",
@@ -408,7 +411,8 @@ describe("the token file", () => {
       "ink-raised": "#221F19",
       "ink-wash": "#2C2821",
       "paper-soft": "#A39D90",
-      "paper-line": "#F3F0E81A",
+      // 031b decision 7: paper at 10% over ink-raised, solid.
+      "paper-line": "#37342E",
       "paper-line-input": "#7A7366",
       "blue-lifted": "#93B0FF",
       "red-lifted": "#FF9491",
@@ -600,9 +604,11 @@ describe("the expressive group", () => {
     // primitives and 60 roles; 016 decisions 1 and 3, 48 and 61. The
     // expressive group still adds none: 029 decision 10's four tint
     // primitives and two roles are alert's, 52 and 63; 031a decision 1's
-    // two primitives and one role are the sunken ground's, 54 and 64.
-    expect(Object.keys(tokens.primitives)).toHaveLength(54);
-    expect(Object.keys(tokens.themes.light)).toHaveLength(64);
+    // two primitives and one role are the sunken ground's, 54 and 64;
+    // 031b's six primitives and four roles are the lines' and disabled's,
+    // 60 and 68.
+    expect(Object.keys(tokens.primitives)).toHaveLength(60);
+    expect(Object.keys(tokens.themes.light)).toHaveLength(68);
   });
 
   test("display names the heading family; each step is 600", () => {
