@@ -63,3 +63,4 @@ Shots: [`../reviews/031c-the-index-pictures-polish-visual-2026-12-05/`](../revie
 
 - **Not built: p2,** lane T's (above).
 - **The scorecard:** no row moves.
+- **Recaptured 2026-12-06** for the batch's visual review, after `release/0.13.0` moved: [`../reviews/020e-020f-029c-031c-028e-028a-polish-batch-visual-2026-12-06/`](../reviews/020e-020f-029c-031c-028e-028a-polish-batch-visual-2026-12-06/), `before/` (`6585883`) and `after/` (the batch's head, all six changes). `/components/` keeps its height; its pictures account for its changed pixels. Colour is 482 px taller at 1440 and 93 px at 390; Tokens 304 px and 260 px; `kuiper-theme` 88 px at both widths. `020e`'s landing notes describe the set.

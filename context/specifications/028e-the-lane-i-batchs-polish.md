@@ -49,3 +49,4 @@ Shots: [`../reviews/028e-the-lane-i-batchs-polish-visual-2026-12-05/`](../review
 - Button's Variants lose the link row's two "+" buttons; its Don'ts gain one item.
 - **Found, not fixed:** `/start/install/`'s note "Parts are checked in Chromium. Firefox and Safari are not checked yet." is false for the same reason as the component page's. It is another page, so it is named for a change of its own.
 - **The scorecard:** no row moves.
+- **Recaptured 2026-12-06** for the batch's visual review, after `release/0.13.0` moved: [`../reviews/020e-020f-029c-031c-028e-028a-polish-batch-visual-2026-12-06/`](../reviews/020e-020f-029c-031c-028e-028a-polish-batch-visual-2026-12-06/), `before/` (`6585883`) and `after/` (the batch's head, all six changes). Every component page's note is 21 to 22 px taller at 1440; Button 126 px at 1440 and 78 px at 390, in normal and forced colours; Status 3 px shorter. `020e`'s landing notes describe the set.

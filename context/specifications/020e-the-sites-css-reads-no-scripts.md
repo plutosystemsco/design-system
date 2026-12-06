@@ -36,3 +36,10 @@ Built 2026-12-06 by the lane-S builder, sixth of the polish batch, after `028a`.
 
 - `css-sources.test.ts`: 7 of 7.
 - **Ledgers:** no item's source changes, so `static/r/` and the cost report do not move. `layout.css` is in every picture's hash, so `bun scripts/site/thumbnails.ts --hash-only` rewrote every hash; no picture changes.
+
+### The look
+
+Shots: [`../reviews/020e-020f-029c-031c-028e-028a-polish-batch-visual-2026-12-06/`](../reviews/020e-020f-029c-031c-028e-028a-polish-batch-visual-2026-12-06/), one folder for the whole batch (`020f`, `029c`, `031c`, `028e`, `028a` and this). `before/` is `release/0.13.0` at `6585883`; `after/` is the batch's head, merged with it. Chromium, full height with the sticky and fixed layers hidden, 1440 and 390, light and dark, lossless WebP (a page taller than 16,000 px in tiles `-t1`, `-t2`, …). `results.json` gives each pair's sizes and, where the heights match, its changed pixels. Pages: the page set (home, `/components/`, Button, Dialog, Foundations › Type and › Colour); the pages the batch touches (`/changelog/`, `/start/light-and-dark/`, `/start/theme/`, `/start/install/`, `/foundations/tokens/`, and the `read-token`, `kuiper-theme`, `code-editor`, `code-languages`, `search-field`, `spinner`, `status` and `toggle-group` pages); and Button, Search field and Toggle group under forced colours (`-forced`).
+
+- This change moves no pixel of its own: the 16 rules it drops style nothing a page draws, and every height and pixel change in the set is one of the other five's, named in their landing notes. Each page's footer reads the head's commit where the base reads `6585883`.
+- **The scorecard:** no row moves.
