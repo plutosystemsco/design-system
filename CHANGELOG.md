@@ -86,7 +86,7 @@ The design system is named the Kuiper Design System, and its code names now say 
 - `native-select`: **interface change.** A disabled `native-select` is drawn in `disabled-foreground`, `disabled-edge` and `disabled`, at full opacity, where it was faded to 50%.
 - `radio-group`: **interface change.** A disabled `radio-group` is drawn in `disabled-foreground`, `disabled-edge` and `disabled`, at full opacity, where it was faded to 50%.
 - `sidebar`: **interface change.** A disabled `sidebar` is drawn in `disabled-foreground`, `disabled-edge` and `disabled`, at full opacity, where it was faded to 50%.
-- `switch`: **interface change.** A disabled `switch` is drawn in `disabled-foreground`, `disabled-edge` and `disabled`, at full opacity, where it was faded to 50%.
+- `switch`: **interface change.** A disabled `switch` is drawn in `disabled-foreground`, `disabled-edge` and `disabled`, at full opacity, where it was faded to 50%. Off, its track is `disabled-edge` under a card thumb; on, its track is `disabled` with a `disabled-edge` border under a `disabled-foreground` thumb, as a disabled checked checkbox is drawn.
 - `tabs`: **interface change.** A disabled `tabs` is drawn in `disabled-foreground`, `disabled-edge` and `disabled`, at full opacity, where it was faded to 50%.
 - `textarea`: **interface change.** A disabled `textarea` is drawn in `disabled-foreground`, `disabled-edge` and `disabled`, at full opacity, where it was faded to 50%.
 - `toggle`: **interface change.** A disabled `toggle` is drawn in `disabled-foreground`, `disabled-edge` and `disabled`, at full opacity, where it was faded to 50%.

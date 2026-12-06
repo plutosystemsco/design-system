@@ -515,6 +515,35 @@ test.describe("031b test 13, f: disabled colours hold", () => {
             const clear = f.length === 9 && f.endsWith("00");
             if (!clear && ![fill, fg, edge, card, ground].includes(f))
               faults.push(`${name} ${when}: fill ${f}, not disabled ${fill}`);
+            // The visual review's M3, the design lead's ruling: an on,
+            // disabled switch is drawn as a disabled checked checkbox is: a
+            // disabled track, the disabled edge, a disabled-foreground thumb.
+            const on = await el.evaluate((e) => {
+              if (
+                e.getAttribute("data-slot") !== "switch" ||
+                e.getAttribute("data-state") !== "checked"
+              )
+                return null;
+              const thumb = e.querySelector('[data-slot="switch-thumb"]');
+              return {
+                thumb: thumb ? getComputedStyle(thumb).backgroundColor : "",
+              };
+            });
+            if (on) {
+              if (f !== fill)
+                faults.push(
+                  `${name} ${when}: on, its track ${f}, not disabled ${fill}`,
+                );
+              const de = d.edges.map(hex);
+              if (de.length !== 4 || de.some((c) => c !== edge))
+                faults.push(
+                  `${name} ${when}: on, its edge ${de.join(", ") || "none"}, not disabled-edge ${edge} all round`,
+                );
+              if (hex(on.thumb) !== fg)
+                faults.push(
+                  `${name} ${when}: on, its thumb ${hex(on.thumb)}, not disabled-foreground ${fg}`,
+                );
+            }
             // The change review's finding 1: inside an input-group the group
             // draws the control's box, so the group takes the disabled fill
             // and edge, and the control paints nothing of its own.
