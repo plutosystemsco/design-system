@@ -99,4 +99,15 @@ Does not land yet: finding 1 (a disabled `input-group` control draws a wash patc
 
 ## Disposition
 
-(For the builder.)
+Dispositioned by the builder, 2026-12-06, in the specification's Landing notes, "The fix round, 2026-12-06" ([`../specifications/031b-transparency-signifies-depth.md`](../specifications/031b-transparency-signifies-depth.md)). Every finding is fixed, each with its check seen failing first unless the notes say otherwise:
+
+1. High: `2f59d51`, `d69f201` (the group draws the disabled fill and edge).
+2. Medium: `b85ce16` (class strings read whatever their case).
+3. Medium: `b85ce16` (arbitrary colours and properties on the site).
+4. Medium: `4639eaa` (the brush ruled unfilled, not a layer, by the design lead).
+5. to 7. Low: `b85ce16`, `b85ce16`, `3700d7b`.
+8. Low: `86316f2` (T17 counts its match and runs the third add).
+9. Low: the weight figures, corrected in the Landing notes.
+10. Low: `540a5f3` (ledgered for `020h`, renumbered in `1172863`).
+
+The change re-check ([`031b-transparency-signifies-depth-recheck-2026-12-06.md`](031b-transparency-signifies-depth-recheck-2026-12-06.md)) read these fixes and lands on this review's side.

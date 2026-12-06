@@ -817,7 +817,7 @@ No other identity change: faces, weights, grid, art style and the signature devi
 
 **Checkpoint (criterion 18).** The design lead's look is owed, on the visual review's evidence below. For the look, beside criterion 18's list:
 
-- The disabled controls: a disabled primary and destructive button are now grey (`wash`) with the disabled edge, the same as a disabled secondary; a disabled input and textarea sit on `wash`; an on, disabled switch is a `disabled-foreground` track under a card thumb.
+- The disabled controls: a disabled primary and destructive button are now grey (`wash`) with the disabled edge, the same as a disabled secondary; a disabled input and textarea sit on `wash`; an on, disabled switch is a `disabled-foreground` track under a card thumb (superseded: see the fix round, M3).
 - The hairline in light edges inline `code`, code blocks, cards and frames more darkly against the page; in dark, page rules and the footer's groove are stronger, and code chips weaker against their own fill, as decision 7's table says.
 - The theme page's elevation specimens and glass example, and the translucent swatches on the two Foundations pages (ruling 8).
 - No dropdown example has a disabled item, so criterion 18's "a menu's disabled item" has no picture; its class is the menu items' own and `028`'s case reads it.
@@ -845,7 +845,7 @@ Two reviews read the built change: the change review ([`../reviews/031b-transpar
 7. **Low, the glass root and swallowed errors (fixed, `3700d7b`).** `allowed()` fails container opacity, an `opacity()` filter and a blend mode on a glass root; the page's own read is no longer caught, only a child frame's. The second half has no seen-failing check: no page throws today.
 8. **Low, T17 (fixed, `86316f2`).** The pattern must match exactly once, and a third add must exit 0 and leave `app.css` byte-identical to the second. Written after the code (the review had run the third add by hand and seen it identical); not proven by mutation.
 9. **Low, the weight figures (corrected above).**
-10. **Low, `upgrade.spec.ts:299` in WebKit (ledgered, `540a5f3`).** Two Kuiper lines name `020h`, a lane-S small change specified and not built ([`020h`](020h-the-guides-code-paragraphs-keep-whole-lines-in-webkit.md)); its roadmap row is the coordinator's to add.
+10. **Low, `upgrade.spec.ts:299` in WebKit (ledgered, `540a5f3`).** Two Kuiper lines name `020h`, a lane-S small change specified and not built ([`020h`](020h-the-guides-code-paragraphs-keep-whole-lines-in-webkit.md)); its roadmap row is in (`1172863`).
 
 **The visual review's findings:**
 
@@ -855,7 +855,7 @@ Two reviews read the built change: the change review ([`../reviews/031b-transpar
 - **m3, the elevation specimen's "Th" (fixed, `223354f`).** The surface starts at the row's own left edge; a browser check reads each line of the little page against the surface.
 - **m5, role names broken at their hyphen (fixed, `d3008f6`).** A role name of one or two words is kept whole on Tokens and Colour; a longer one still breaks at its inner hyphens (`031a`'s R1). To keep Tokens' roles table inside its region, Its job's floor goes from 14 to 12 rem; `tokens-fit` still passes at 1440, 1024 and 390.
 - **p3, a specification's number in an example's shown source (fixed, `8327916`).** Three comments reworded; a unit check reads every example's shown source.
-- **Queued for `031e`, not fixed here** (the coordinator's word): m1 (dark disabled text near `muted-foreground`), m2 (the avatar's ring over a picture), m4 (the sidebar's picture loses its main area), p1 (the OTP separator), p2 (the split scrim swatch's corner), p4 (role names in prose), p5 (denser chips in light tables), p6 (decision 11's card-in-a-picture figure).
+- **Queued for `031e`, not fixed here** (the coordinator's word): m1 (dark disabled text near `muted-foreground`), m2 (the avatar's ring over a picture), m4 (the sidebar's picture loses its main area), p1 (the OTP separator), p2 (the split scrim swatch's corner), p4 (role names in prose), p5 (denser chips in light tables), p6 (decision 11's card-in-a-picture figure). The full list, with the re-checks' items, is under "Queued for `031e`", below.
 
 **The fix round's evidence:** [`../reviews/031b-transparency-signifies-depth-visual-2026-12-05/fix-round/`](../reviews/031b-transparency-signifies-depth-visual-2026-12-05/fix-round/), beside the review's shots, which are untouched. Chromium, 1440 and 390, light and dark, normal and forced: search-field and input-group (`results.json`; before `540a5f3`, after `3700d7b`), and dropdown-menu and switch with close-ups of the open More actions menu and the switch's States stage (`results-m2-m3.json`; before the items' fix with the example's disabled items, after `8327916`).
 
@@ -868,3 +868,13 @@ Two reviews read the built change: the change review ([`../reviews/031b-transpar
 - **M4, Colour's wide tables at 1440: fixed** (the coordinator's ruling, the reviewer's first fix). Keeping two-word names whole had widened four tables by 65 to 81 px past the 606 px column (Text on surfaces 816, Action and focus 722, Status 836, Sidebar 854), hiding three Dark columns. The space to their right is the leaf's sticky "On this page" rail, hidden in the review's captures, so a table cannot spill into it. `Leaf` gains `wide`: the page keeps the whole width at desktop with no rail, as every leaf already is below `xl`; prose keeps its 33 rem measure (`site.css`). Colour is the one wide leaf, so its rail's two links ("Roles by job", "Contrast") go at desktop. m5 stands. **Check:** at 1440, no table on Colour scrolls sideways (`specimens.spec.ts`), seen failing on the four tables, passing after in Chromium and WebKit.
 - **Its gate,** on the fix: `check` 0 errors, 0 warnings, 2,507 files; `lint` clean; the literal lint 0, 0, 2 allowances; unit **2,795 pass, 0 fail**; `release-check --before-ci` exit 0. `tokens-fit`, `specimens`, `forced-colors`, `nav`, `sunken-pairs` and `depth`'s Colour and Tokens cases in Chromium and WebKit, light and dark: **130 passed, 0 failed, 34 skipped** (the engine-only cases).
 - **Evidence:** [`fix-round/m4/`](../reviews/031b-transparency-signifies-depth-visual-2026-12-05/fix-round/m4/), Colour and Tokens, 1440 and 390, light and dark; before `1172863`, after the fix; `results.json`. Colour at 1440 changes and is shorter; Colour at 390 and Tokens do not change.
+
+**The design lead's ruling on M4, 2026-12-06** (given by the coordinator after reading `657804c` and the `m4` shots): **M4 is accepted as built.** Colour is a wide page with no rail at desktop. It loses its two rail links, and its tables show their Dark column with every role name whole.
+
+**The change re-check** ([`../reviews/031b-transparency-signifies-depth-recheck-2026-12-06.md`](../reviews/031b-transparency-signifies-depth-recheck-2026-12-06.md), `855f412`): lands on the change review's side; no High or Medium stands; five new Lows. Low 3 (the `020h` roadmap row cited finding 4; it is finding 10) and Low 4 (the two stale lines above, and the change review's Disposition) are fixed in the last merge round. Lows 1, 2 and 5 are queued.
+
+**Queued for `031e`** (the coordinator's word), not fixed in `031b`:
+
+- From the visual review: m1 (dark disabled text near `muted-foreground`), m2 (the avatar's ring over a picture), m4 (the sidebar's picture loses its main area), p1 (the OTP separator keeps its enabled colour), p2 (the split scrim swatch's corner), p4 (role names in prose, not set as code), p5 (denser chips in light tables), p6 (decision 11's card-in-a-picture figure).
+- From the visual re-check: p7 (Tokens' Role column holds slack while "Its job" runs narrow).
+- From the change re-check: Low 1 (a class string with a capital escapes the site lint inside a `class={…}` ternary, or held in a variable); Low 2 (the chart's brush has no example, so no picture or browser test sees it); Low 5 (at 1024, one Colour role table that used to fit now scrolls: 722 px in 684, from m5's whole names; `wide` applies at `xl` only).
