@@ -296,6 +296,8 @@ Every screen-reader test carries `item`, `rules` and `hears` (decision 12).
 
 **They are static.** Every `item`, `check`, `rules` and `hears` annotation on a screen-reader test is declared in the test's details, `test(title, { annotation: [...] }, body)`, or on its `test.describe`. None is added at run time. So `030` can read them all from `playwright test --list --reporter=json`, without running a reader. Run-time facts (phrases, faults) go in attachments, never annotations. `tests/unit/sr-static.test.ts` fails on any `testInfo.annotations.push`, `test.info().annotations.push` or other write to `annotations` in `tests/sr/`. Browser tests written or moved by this spec carry `item` and `check` (`axe`, `keyboard` and so on) where their file maps to one item already; the rest is `030`'s work. Reason: `030` builds the per-item status from these.
 
+**Amended 2026-12-06 (`022af`'s build, the design lead's ruling).** One annotation is added at run time: `versions`, which `022af` decision 9's `sr` fixture writes with the reader's, browser's and system's versions. It is evidence of the run, not a declaration of the test, so it is read from the run's report and never from `--list`; `030` reads none of it. `sr-static.test.ts` allows exactly that one write and fails on any other.
+
 ### 14. The run's evidence
 
 `report` merges every blob report into one HTML report and one JSON report, with `playwright.merge.config.ts` (blobs come from three operating systems, and Playwright needs an explicit merge config for that, memo §4). It uploads the artifact `matrix-report`:

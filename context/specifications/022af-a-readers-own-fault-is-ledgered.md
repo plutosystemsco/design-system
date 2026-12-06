@@ -556,3 +556,6 @@ The machine was shared with other agents' builds throughout: load averages of 11
 ### What the next push run must show (criterion 12)
 
 The first `matrix` push run that carries this change fails no test that passed in the run before it, but a flake its summary lists. Its summary shows "Ledgered, Kuiper's" and "The reader's own" columns, and the lists "Kuiper's faults: these block the tag" (the six `022f` lines) and "The readers' own faults: these do not block the tag (0)". `matrix-report/ledgered.json` holds the six `022f` entries, `kind: "kuiper"`. Every speech test in all four pairs carries `versions` with no "unknown": `browser` from Playwright, `os` from `sw_vers` (VoiceOver) or `os.release()` (NVDA), `reader` "VoiceOver (macOS …)" or NVDA's version from its log's start line. Its run id, and where each value came from, are then written here.
+
+**The design lead's rulings on the build's two findings (2026-12-06).** Finding 1: the recommended option. `versions` is the one run-time annotation; a dated pointer under `022` decision 13a says so, and `sr-static.test.ts`'s narrowing stands. Finding 2: built as specified; the per-attempt NVDA log is small change `022bq` (lane E), which lands before any reader line names NVDA's log as its evidence.
+
