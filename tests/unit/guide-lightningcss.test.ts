@@ -25,10 +25,15 @@ const read = (dir: string, file: string) =>
 /** The version the guide's `bun add -d` line pins. */
 const pinned = /^bun add -d lightningcss@(\S+)$/m.exec(LIGHTNINGCSS)?.[1];
 
-/** The guide's lines that are its Lightning CSS step: the import, the comment, `css:`. */
-const step = VITE_LINE.split("\n").filter((l) =>
-  /lightningcss|light-dark/.test(l),
-);
+/** The guide's Lightning CSS step: its import, then its whole `css:` block. */
+const guide = VITE_LINE.split("\n");
+const step = [
+  guide.find((l) => l.startsWith("import ") && l.includes("lightningcss"))!,
+  ...guide.slice(
+    guide.indexOf("  css: {"),
+    guide.indexOf("  },", guide.indexOf("  css: {")) + 1,
+  ),
+];
 
 /** `lines`, each found whole in `text`, in order. */
 function inOrder(text: string, lines: string[]) {
@@ -42,12 +47,17 @@ function inOrder(text: string, lines: string[]) {
 }
 
 describe("022bp: the fixtures and the cost app take the guide's lightningcss line", () => {
-  test("the guide pins one version, and its step is three lines", () => {
+  test("the guide pins one version, and its step is the import and the css block", () => {
     expect(pinned).toMatch(/^\d+\.\d+\.\d+$/);
     expect(step).toEqual([
       'import { Features } from "lightningcss";',
-      "  // Keep light-dark() as written, so data-scheme works in production.",
-      "  css: { lightningcss: { exclude: Features.LightDark } },",
+      "  css: {",
+      "    // Keep light-dark() as written, so",
+      "    // data-scheme works in production.",
+      "    lightningcss: {",
+      "      exclude: Features.LightDark,",
+      "    },",
+      "  },",
     ]);
   });
 

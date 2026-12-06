@@ -37,8 +37,13 @@ const modules: Plugin = {
 export default defineConfig({
   // 022bp: the install guide's line (029 decision 8), so the cost run
   // measures the CSS an app that follows the guide ships.
-  // Keep light-dark() as written, so data-scheme works in production.
-  css: { lightningcss: { exclude: Features.LightDark } },
+  css: {
+    // Keep light-dark() as written, so
+    // data-scheme works in production.
+    lightningcss: {
+      exclude: Features.LightDark,
+    },
+  },
   plugins: [
     tailwindcss(),
     // A fixed version name, all digits as the default is: the default is
