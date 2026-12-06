@@ -74,6 +74,7 @@ The design system is named the Kuiper Design System, and its code names now say 
 - `sidebar`: no interface change. A collapsed row whose `tooltipContent` is a string holding only the row's own name is no longer described by it, so a screen reader says "Overview, link", not "Overview, link, Overview". The tooltip still shows. A tip that says more than the name, or a snippet, still describes the row, and an `aria-describedby` you pass on the row is kept. The row reads its name, its `aria-label` or its text, once it is in the page, so the server's HTML still names the description until the row hydrates. Update with `add sidebar`.
 - `button`: drawn under forced colours, the link variant's reserved edge is Canvas, so a link-looking button draws no box tight against its words; its underline is its sign. A disabled or invalid link keeps its GrayText or widened edge. No interface change.
 - `search-field`: drawn under forced colours, a disabled field's edge and magnifier are GrayText, as its value is, so it no longer looks like an enabled field with a dimmed value. The state is read from the input's own `disabled`. No interface change.
+- `pagination`: drawn under forced colours, a page that is not current keeps its reserved edge in Canvas, so only the current page draws a box, beside its underline and weight. Previous and Next keep their edges. No interface change.
 
 Also since 0.11.0: code, the yellow, the font's spacing, the sticky bar, `kbd` and the error summary. A bullet below adds to any bullet above for the same item.
 

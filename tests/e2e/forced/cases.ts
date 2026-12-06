@@ -900,6 +900,16 @@ export const CASES: Case[] = [
         peer: `${slot("pagination-page")} :is(a, button):not([aria-current])`,
       },
     ],
+    // 028d: another page's edge only holds space, so it takes Canvas
+    // (decision 6); only the current page draws a box.
+    roles: [
+      {
+        name: "another page's reserved edge",
+        at: `${slot("pagination-page")} :is(a, button):not([aria-current])`,
+        prop: "border-top-color",
+        is: "Canvas",
+      },
+    ],
   },
   {
     item: "message-log",
