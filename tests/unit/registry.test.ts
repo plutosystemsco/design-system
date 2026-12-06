@@ -2167,10 +2167,11 @@ describe("020d: the folded 0.13.0 entry", () => {
       "`kuiper-theme`",
       ' See also the code-map `kuiper-theme` bullet under "Also since 0.11.0", below.',
     );
-    // The rename's, the DTCG source's, 029's, 031a's and 029d's.
+    // The rename's, the DTCG source's, 029's, 031a's and 029d's, and 031b's
+    // four.
     expect(
       bulletsOf(first).filter((b) => headOf(b) === "`kuiper-theme`"),
-    ).toHaveLength(5);
+    ).toHaveLength(9);
     const docs = bulletsOf(first).filter((b) => b.startsWith("- `utils`, "));
     expect(docs).toHaveLength(1);
     expect(docs[0]).toEndWith(
@@ -3027,10 +3028,22 @@ describe("031b test 15: the changelog and the guide", () => {
     },
   );
 
-  test.each(LAYERS)("%s: one bullet names its layer", (name) => {
-    const own = ours(name);
+  test.each(LAYERS.filter((n) => n !== "toast"))(
+    "%s: one bullet names its layer",
+    (name) => {
+      const own = ours(name);
+      expect(own).toHaveLength(1);
+      expect(own[0]).toMatch(/carries `data-layer="(?:surface|scrim)"`/);
+    },
+  );
+
+  // An item new in 0.13.0 has one bullet (026 test 38): toast's layer is a
+  // sentence in it.
+  test("toast: its one bullet, new in 0.13.0, names its layer", () => {
+    const own = bullets.filter((b) => headOf(b) === "`toast`");
     expect(own).toHaveLength(1);
-    expect(own[0]).toMatch(/carries `data-layer="(?:surface|scrim)"`/);
+    expect(own[0]).toStartWith("- `toast`: new, a `registry:ui`.");
+    expect(own[0]).toMatch(/carries `data-layer="surface"`/);
   });
 
   test("toggle-group follows toggle; card carries surface-plain", () => {
