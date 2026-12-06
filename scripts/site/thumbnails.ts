@@ -49,10 +49,16 @@ const H = 300;
 /**
  * 031a decision 7, rule 1: the example's stage painted sunken while it is
  * photographed. It never touches `html` or `body`, so a view keeps its own
- * page. No colour literal: the ground is the token.
+ * page. No colour literal: the ground is the token. 031b decision 11: and
+ * `surface-sunken`'s ground and lines with it, so a divider on the stage
+ * stays visible on `sunken-line`, and a `bg-background` part matches it.
  */
 const CAPTURE_RULE = `[data-slot="frame-stage"] {
   background-color: var(--sunken) !important; /* 031a */
+  --background: var(--sunken); /* 031b */
+  --border: var(--sunken-line);
+  --groove-line: var(--sunken-line);
+  --sidebar-border: var(--sunken-line);
 }`;
 
 const ROOT = path.resolve(import.meta.dir, "../..");

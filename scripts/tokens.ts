@@ -195,6 +195,12 @@ export type Tokens = {
   contrast: {
     text: [string, string][];
     nonText: [string, string][];
+    /**
+     * 031b decisions 7 and 11: the decorative lines, each a line role on a
+     * ground, held to 1.1:1 so a hairline never vanishes. WCAG 1.4.11 does
+     * not apply to a decorative divider, so these are no non-text rows.
+     */
+    line: [string, string][];
     exceptions: Exception[];
     /** 031a decision 1a: pairs no item or page may render, in any context. */
     restricted: Restricted[];
@@ -1353,6 +1359,7 @@ function checkContrast(raw: Json, semantic: Set<string>): Tokens["contrast"] {
   for (const part of [
     "text",
     "nonText",
+    "line",
     "exceptions",
     "restricted",
     "scrim",
@@ -1376,6 +1383,7 @@ function checkContrast(raw: Json, semantic: Set<string>): Tokens["contrast"] {
     });
   pairs(raw.text, "text");
   pairs(raw.nonText, "nonText");
+  pairs(raw.line, "line");
   array(raw.exceptions, "exceptions").forEach((value, i) => {
     const k = `exceptions[${i}]`;
     const exception = object(value, k);

@@ -24,7 +24,7 @@
 
   let { data }: { data: ThemeData } = $props();
 
-  // 024d: a still specimen, not a live editor, so the page loads no
+  // A still specimen, not a live editor, so the page loads no
   // CodeMirror and no tree-sitter. The lines are highlighted at prerender;
   // the third is the highlighted line, on the active line's ground.
   const lines = $derived(data.surface ?? SURFACE_CODE.split("\n"));

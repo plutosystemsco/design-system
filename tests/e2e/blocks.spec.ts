@@ -1242,8 +1242,8 @@ test.describe("the app shell", () => {
       expect((await box(row)).height).toBe(64);
       await expect(header).toHaveCSS("border-bottom-width", "1px");
       const line = hexToRgb(await cssColour(page, "--groove-line"));
-      // The hairline is a translucent ink: its computed colour carries the
-      // token's channels with its alpha.
+      // The hairline's computed colour carries the token's channels (solid
+      // since 031b decision 7).
       const colour = await header.evaluate(
         (el) => getComputedStyle(el).borderBottomColor,
       );
@@ -1260,11 +1260,9 @@ test.describe("the app shell", () => {
         "box-shadow",
         "rgba(0, 0, 0, 0) 0px 1px 0px 0px",
       );
-      // The pixels: the row under the header's box is the hairline over the
-      // ground, then the ground again, in both themes. The hairline is ink at
-      // 10% on the warm canvas and paper at 10% on graphite, as Chromium
-      // paints them (EXECUTED: one step below the arithmetic's #dcdad3 and
-      // #2c2a25 in some channels).
+      // The pixels: the row under the header's box is the hairline, then the
+      // ground again, in both themes. 031b decision 7: the hairline is solid,
+      // #dcdad3 in light and #37342e in dark, painted as written.
       // @ts-expect-error playwright-core ships no types for its bundled PNG.
       const bundle = await import("playwright-core/lib/utilsBundle");
       const PNG = bundle.PNG as {
@@ -1298,7 +1296,7 @@ test.describe("the app shell", () => {
       };
       const dark = scheme(info) === "dark";
       const ground = dark ? "#16140f" : "#f3f0e8";
-      const want = [ground, dark ? "#2c2925" : "#dbd9d2", ground, ground];
+      const want = [ground, dark ? "#37342e" : "#dcdad3", ground, ground];
       // 022: exact in Chromium and Firefox; WebKit rounds the blend of a
       // translucent ink its own way, so there within 2 steps a channel.
       const slack = adaptsIn(

@@ -27,7 +27,7 @@
   data-slot="field-label"
   for={forProp ?? target?.id}
   class={cn(
-    "group/field-label peer/field-label flex w-fit gap-2 group-data-[disabled=true]/field:opacity-50 forced-colors:group-data-[disabled=true]/field:text-[GrayText] forced-colors:group-data-[disabled=true]/field:opacity-100",
+    "group/field-label peer/field-label flex w-fit gap-2 group-data-[disabled=true]/field:text-disabled-foreground forced-colors:group-data-[disabled=true]/field:text-[GrayText]",
     "has-[>[data-slot=field]]:w-full has-[>[data-slot=field]]:flex-col has-[>[data-slot=field]]:rounded has-[>[data-slot=field]]:border has-[>[data-slot=field]]:border-border has-data-checked:border-primary *:data-[slot=field]:p-4",
     className,
   )}

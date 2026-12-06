@@ -44,10 +44,28 @@ describe("021 T7: the lowering returns today's object", () => {
       "green-tint-lifted",
       "paper-sunken",
       "ink-sunken",
+      // 031b decisions 9 and 11: six composites.
+      "paper-sunken-line",
+      "ink-sunken-line",
+      "ink-half",
+      "paper-half",
+      "line-input-half",
+      "paper-line-input-half",
     ])
       delete t.primitives[p];
+    // 031b decision 7: the hairline was 10% ink and 10% paper; it is solid.
+    t.primitives.line = "#0B0F171A";
+    t.primitives["paper-line"] = "#F3F0E81A";
     for (const scheme of Object.values(t.themes))
-      for (const r of ["destructive-tint", "success-tint", "sunken"])
+      for (const r of [
+        "destructive-tint",
+        "success-tint",
+        "sunken",
+        "sunken-line",
+        "disabled",
+        "disabled-foreground",
+        "disabled-edge",
+      ])
         delete scheme[r];
     t.contrast.text = t.contrast.text.filter(
       ([, ground]) => !ground.endsWith("-tint") && ground !== "sunken",
@@ -56,10 +74,11 @@ describe("021 T7: the lowering returns today's object", () => {
       ([, ground]) => ground !== "sunken",
     );
     delete t.contrast.restricted;
+    delete (t.contrast as Record<string, unknown>).line;
     return t as unknown as Record<string, unknown>;
   };
 
-  test("readTokens(), less descriptions, expressiveDarkMarks and 029's and 031a's additions, equals the fixture in structure and key order", () => {
+  test("readTokens(), less descriptions, expressiveDarkMarks and 029's, 031a's and 031b's additions, equals the fixture in structure and key order", () => {
     const tokens = without029(lowered());
     const {
       descriptions: _descriptions,
@@ -75,7 +94,7 @@ describe("021 T7: the lowering returns today's object", () => {
     expect(JSON.stringify(rest)).toBe(JSON.stringify(before));
   });
 
-  test("its two new fields: expressiveDarkMarks, the lifted four; descriptions, of 61 roles (64 with 029's and 031a's) and 16 slots", () => {
+  test("its two new fields: expressiveDarkMarks, the lifted four; descriptions, of 61 roles (68 with 029's, 031a's and 031b's) and 16 slots", () => {
     const tokens = lowered();
     expect(tokens.expressiveDarkMarks).toEqual([
       "blue-lifted",
@@ -92,11 +111,13 @@ describe("021 T7: the lowering returns today's object", () => {
       "destructive-tint": d,
       "success-tint": s,
       sunken: k,
+      "sunken-line": sl,
+      disabled: di,
+      "disabled-foreground": df,
+      "disabled-edge": de,
       ...roles
     } = described.roles;
-    expect(d).toBeTruthy();
-    expect(s).toBeTruthy();
-    expect(k).toBeTruthy();
+    for (const w of [d, s, k, sl, di, df, de]) expect(w).toBeTruthy();
     expect({ roles, code: described.code }).toEqual(words);
   });
 });

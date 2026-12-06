@@ -174,7 +174,7 @@
     {
       "files": "**",
       "pattern": "co\\.plutosystems\\.kuiper",
-      "count": 1194,
+      "count": 1242,
       "class": "brand",
       "reason": "021 decision 4: the DTCG vendor key, the company's domain reversed with the system's name. Permanent once 0.13.0 ships."
     },

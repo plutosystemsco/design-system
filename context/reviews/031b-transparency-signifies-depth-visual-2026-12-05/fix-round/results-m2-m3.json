@@ -1,0 +1,305 @@
+{
+ "note": "031b's fix round, the visual review's M2 and M3. Before: the branch with the menu's two disabled items added to the example (fd1e4d9's example) and the items' old classes; after: the branch at 8327916. Chromium, 1440 and 390, light and dark, normal and forced; full pages of dropdown-menu and switch in 8,000 px tiles, close-ups of the open More actions menu (dropdown-menu-disabled-items-*) and of switch's States stage (switch-states-*). Pixels differing, any channel.",
+ "pairs": {
+  "dropdown-menu-1440-dark-forced-t1": {
+   "differing": 0,
+   "box": null
+  },
+  "dropdown-menu-1440-dark-forced-t2": {
+   "differing": 577,
+   "box": [
+    213,
+    4698,
+    290,
+    4716
+   ]
+  },
+  "dropdown-menu-1440-dark-t1": {
+   "differing": 0,
+   "box": null
+  },
+  "dropdown-menu-1440-dark-t2": {
+   "differing": 802,
+   "box": [
+    214,
+    4698,
+    290,
+    4716
+   ]
+  },
+  "dropdown-menu-1440-light-forced-t1": {
+   "differing": 0,
+   "box": null
+  },
+  "dropdown-menu-1440-light-forced-t2": {
+   "differing": 577,
+   "box": [
+    213,
+    4698,
+    290,
+    4716
+   ]
+  },
+  "dropdown-menu-1440-light-t1": {
+   "differing": 0,
+   "box": null
+  },
+  "dropdown-menu-1440-light-t2": {
+   "differing": 809,
+   "box": [
+    213,
+    4698,
+    290,
+    4716
+   ]
+  },
+  "dropdown-menu-390-dark-forced-t1": {
+   "differing": 0,
+   "box": null
+  },
+  "dropdown-menu-390-dark-forced-t2": {
+   "differing": 577,
+   "box": [
+    93,
+    6445,
+    170,
+    6463
+   ]
+  },
+  "dropdown-menu-390-dark-t1": {
+   "differing": 0,
+   "box": null
+  },
+  "dropdown-menu-390-dark-t2": {
+   "differing": 803,
+   "box": [
+    94,
+    6445,
+    170,
+    6463
+   ]
+  },
+  "dropdown-menu-390-light-forced-t1": {
+   "differing": 0,
+   "box": null
+  },
+  "dropdown-menu-390-light-forced-t2": {
+   "differing": 577,
+   "box": [
+    93,
+    6445,
+    170,
+    6463
+   ]
+  },
+  "dropdown-menu-390-light-t1": {
+   "differing": 0,
+   "box": null
+  },
+  "dropdown-menu-390-light-t2": {
+   "differing": 809,
+   "box": [
+    93,
+    6445,
+    170,
+    6463
+   ]
+  },
+  "dropdown-menu-disabled-items-1440-dark-forced": {
+   "differing": 869,
+   "box": [
+    16,
+    80,
+    241,
+    166
+   ]
+  },
+  "dropdown-menu-disabled-items-1440-dark": {
+   "differing": 857,
+   "box": [
+    14,
+    78,
+    243,
+    164
+   ]
+  },
+  "dropdown-menu-disabled-items-1440-light-forced": {
+   "differing": 859,
+   "box": [
+    16,
+    80,
+    241,
+    166
+   ]
+  },
+  "dropdown-menu-disabled-items-1440-light": {
+   "differing": 869,
+   "box": [
+    14,
+    78,
+    243,
+    164
+   ]
+  },
+  "dropdown-menu-disabled-items-390-dark-forced": {
+   "differing": 869,
+   "box": [
+    16,
+    80,
+    241,
+    166
+   ]
+  },
+  "dropdown-menu-disabled-items-390-dark": {
+   "differing": 857,
+   "box": [
+    14,
+    78,
+    243,
+    164
+   ]
+  },
+  "dropdown-menu-disabled-items-390-light-forced": {
+   "differing": 859,
+   "box": [
+    16,
+    80,
+    241,
+    166
+   ]
+  },
+  "dropdown-menu-disabled-items-390-light": {
+   "differing": 869,
+   "box": [
+    14,
+    78,
+    243,
+    164
+   ]
+  },
+  "switch-1440-dark-forced": {
+   "differing": 577,
+   "box": [
+    213,
+    4957,
+    290,
+    4975
+   ]
+  },
+  "switch-1440-dark": {
+   "differing": 2811,
+   "box": [
+    214,
+    1344,
+    489,
+    4975
+   ]
+  },
+  "switch-1440-light-forced": {
+   "differing": 577,
+   "box": [
+    213,
+    4957,
+    290,
+    4975
+   ]
+  },
+  "switch-1440-light": {
+   "differing": 2817,
+   "box": [
+    213,
+    1344,
+    489,
+    4975
+   ]
+  },
+  "switch-390-dark-forced": {
+   "differing": 577,
+   "box": [
+    93,
+    6089,
+    170,
+    6107
+   ]
+  },
+  "switch-390-dark": {
+   "differing": 2811,
+   "box": [
+    41,
+    1453,
+    170,
+    6107
+   ]
+  },
+  "switch-390-light-forced": {
+   "differing": 577,
+   "box": [
+    93,
+    6089,
+    170,
+    6107
+   ]
+  },
+  "switch-390-light": {
+   "differing": 2817,
+   "box": [
+    41,
+    1453,
+    170,
+    6107
+   ]
+  },
+  "switch-states-1440-dark-forced": {
+   "differing": 0,
+   "box": null
+  },
+  "switch-states-1440-dark": {
+   "differing": 2008,
+   "box": [
+    32,
+    88,
+    96,
+    120
+   ]
+  },
+  "switch-states-1440-light-forced": {
+   "differing": 0,
+   "box": null
+  },
+  "switch-states-1440-light": {
+   "differing": 2008,
+   "box": [
+    32,
+    88,
+    96,
+    120
+   ]
+  },
+  "switch-states-390-dark-forced": {
+   "differing": 0,
+   "box": null
+  },
+  "switch-states-390-dark": {
+   "differing": 2008,
+   "box": [
+    24,
+    81,
+    88,
+    113
+   ]
+  },
+  "switch-states-390-light-forced": {
+   "differing": 0,
+   "box": null
+  },
+  "switch-states-390-light": {
+   "differing": 2008,
+   "box": [
+    24,
+    81,
+    88,
+    113
+   ]
+  }
+ }
+}

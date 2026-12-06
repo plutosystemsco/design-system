@@ -124,10 +124,12 @@ test.describe("018 criterion 17: Colour", () => {
   const roles = Object.keys(tokens.themes.light).filter(
     (r) => !r.startsWith("syntax-"),
   );
+  // 031b decision 11: a disabled control's text is exempt from contrast,
+  // so `disabled-foreground` is no pair of the table: a colour, shown alone.
   const surfaceOf = (role: string) =>
     role === "foreground"
       ? "background"
-      : role.endsWith("-foreground")
+      : role.endsWith("-foreground") && role !== "disabled-foreground"
         ? role.slice(0, -"-foreground".length)
         : null;
 
@@ -153,8 +155,10 @@ test.describe("018 criterion 17: Colour", () => {
       for (const [i, theme] of (["light", "dark"] as const).entries()) {
         const one = sw.nth(i);
         const box = (await one.boundingBox())!;
-        expect(box.width, `${role} ${theme}`).toBeGreaterThanOrEqual(56);
-        expect(box.height, `${role} ${theme}`).toBeGreaterThanOrEqual(56);
+        // 031b: with the page's new rows a swatch can sit at a fractional
+        // offset, where Firefox reports 55.9995 px for 56: within 0.01 px.
+        expect(box.width, `${role} ${theme}`).toBeGreaterThanOrEqual(55.99);
+        expect(box.height, `${role} ${theme}`).toBeGreaterThanOrEqual(55.99);
         const s = await style(one);
         const value = resolveColor(tokens, theme, role);
         if (surface) {
@@ -221,4 +225,67 @@ test.describe("018 criterion 17: Colour", () => {
       expect(border).toBe("1px");
     }
   });
+});
+
+/**
+ * 031b's visual review, m3: the elevation specimen's surface lies over its
+ * little page, so a line of that page is either wholly under the surface or
+ * wholly clear of it, never cut to a fragment ("Th").
+ */
+test.describe("031b: the elevation specimen covers whole lines", () => {
+  for (const width of [1440, 390])
+    test(`at ${width}, no line of the little page is part-covered`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await open(page, "/components/kuiper-theme/");
+      const surface = page.locator('[data-token="shadow-elevation"]').first();
+      await surface.scrollIntoViewIfNeeded();
+      const cut = await surface.evaluate((s) => {
+        const box = s.getBoundingClientRect();
+        const out: string[] = [];
+        for (const p of s.parentElement!.querySelectorAll("p")) {
+          const range = document.createRange();
+          range.selectNodeContents(p);
+          for (const r of range.getClientRects()) {
+            const overlaps =
+              r.right > box.left &&
+              r.left < box.right &&
+              r.bottom > box.top &&
+              r.top < box.bottom;
+            const inside =
+              r.left >= box.left - 0.5 &&
+              r.right <= box.right + 0.5 &&
+              r.top >= box.top - 0.5 &&
+              r.bottom <= box.bottom + 0.5;
+            if (overlaps && !inside)
+              out.push(
+                `"${(p.textContent ?? "").trim()}" from ${r.left.toFixed(1)} to ${r.right.toFixed(1)}, the surface from ${box.left.toFixed(1)} to ${box.right.toFixed(1)}`,
+              );
+          }
+        }
+        return out;
+      });
+      expect(cut).toEqual([]);
+    });
+});
+
+/**
+ * 031b's visual re-check, M4: at desktop Colour's tables take the full
+ * content width, so none scrolls sideways at 1440 with its role names whole.
+ */
+test("031b: at 1440, no table on Colour scrolls sideways", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await open(page, "/foundations/colour/");
+  const wide = await page
+    .locator('[data-slot="site-scroll"]')
+    .evaluateAll((regions) =>
+      regions
+        .filter((r) => r.scrollWidth > r.clientWidth + 1)
+        .map(
+          (r) =>
+            `${r.getAttribute("aria-label")}: ${r.scrollWidth} in ${r.clientWidth}`,
+        ),
+    );
+  expect(wide).toEqual([]);
 });

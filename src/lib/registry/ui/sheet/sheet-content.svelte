@@ -57,6 +57,7 @@
   <SheetPrimitive.Content
     bind:ref
     data-slot="sheet-content"
+    data-layer="surface"
     data-side={side}
     aria-label={label}
     class={cn(

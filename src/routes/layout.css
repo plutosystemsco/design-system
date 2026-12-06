@@ -3,9 +3,16 @@
   `src/app.css`, which `scripts/build-tokens.ts` generates, and the site's
   own sources: Tailwind reads class names from code only, never from the
   prose and exhibits in `context/`, the fixtures in `tests/`, or the
-  scripts' comments, lint samples and cost fixtures in `scripts/` (020e).
+  scripts' comments, lint samples and cost fixtures in `scripts/` (020e),
+  nor from `static/`, whose released registries hold old items' classes
+  no page draws. Four words the site's prose names, `shadow`,
+  `drop-shadow`, `backdrop-filter` and the upgrade guide's old disabled
+  class, are no class any page draws, and each would print a translucent
+  rule.
 */
 @import "../app.css";
 @source not "../../context";
 @source not "../../tests";
+@source not "../../static";
+@source not inline("shadow drop-shadow backdrop-filter disabled:opacity-50");
 @source not "../../scripts";

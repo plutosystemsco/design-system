@@ -62,6 +62,7 @@
   <AlertDialogPrimitive.Content
     bind:ref
     data-slot="alert-dialog-content"
+    data-layer="surface"
     data-size={size}
     onOpenAutoFocus={focusCancel}
     class={cn(

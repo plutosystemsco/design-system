@@ -57,6 +57,7 @@
   <DropdownMenuPrimitive.SubContent
     bind:ref
     data-slot="dropdown-menu-sub-content"
+    data-layer="surface"
     {align}
     {alignOffset}
     {escapeKeydownBehavior}

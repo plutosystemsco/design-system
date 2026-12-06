@@ -63,6 +63,12 @@
     ["primary", "syntax-active-line"],
     ["ring", "sunken"]
   ],
+  "line": [
+    ["border", "background"],
+    ["border", "card"],
+    ["border", "muted"],
+    ["sunken-line", "sunken"]
+  ],
   "exceptions": [
     {
       "theme": "light",
@@ -193,6 +199,26 @@
       "why": "a chart colour: set charts on a surface-plain card inside the well",
       "readings": {
         "light": "by rule",
+        "dark": "by rule"
+      }
+    },
+    {
+      "pair": ["disabled-foreground", "sunken"],
+      "kind": "text",
+      "floor": 3,
+      "why": "a disabled control: set it on a surface-plain card inside the well",
+      "readings": {
+        "light": 2.75,
+        "dark": "by rule"
+      }
+    },
+    {
+      "pair": ["disabled-edge", "sunken"],
+      "kind": "nonText",
+      "floor": 1.5,
+      "why": "a disabled control: set it on a surface-plain card inside the well",
+      "readings": {
+        "light": 1.39,
         "dark": "by rule"
       }
     }

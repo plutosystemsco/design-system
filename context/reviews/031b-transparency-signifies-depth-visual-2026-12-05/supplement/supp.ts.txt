@@ -1,0 +1,160 @@
+/**
+ * The visual review's supplement (2026-12-06). Three static builds, each from
+ * `git archive <commit>` with this repository's node_modules, built by
+ * `WORKERS_CI_COMMIT_SHA=<commit> bun run build`:
+ *   before/        release/0.13.0 at 6585883
+ *   after/         the branch at 4482828 (the evidence's head)
+ *   head-3700d7b/  the branch at 3700d7b, after the change review's fixes
+ * Run from the repository root: bun supp.ts <build-dir> <out>
+ * (ONLY=<scene> for one scene; FORCED=1 for forced colours). PNG, converted
+ * to lossless WebP after.
+ */
+/**
+ * 031b visual review, supplement: the layers the full-page captures hide or
+ * never open. capture.ts's settings (Chromium, viewport 1440 or 390 by 900,
+ * reducedMotion reduce, same static server), but viewport shots with the
+ * bar and every fixed layer left visible.
+ *   bun supp.ts <build-dir> <out>
+ */
+import { chromium, type Page } from "@playwright/test";
+import { existsSync, mkdirSync, statSync } from "node:fs";
+import path from "node:path";
+
+const [buildDir, out] = process.argv.slice(2);
+mkdirSync(out, { recursive: true });
+const server = Bun.serve({
+  port: 0,
+  fetch(req) {
+    let p = decodeURIComponent(new URL(req.url).pathname);
+    if (p.includes("..")) return new Response("", { status: 400 });
+    if (p.endsWith("/")) p += "index.html";
+    const f = path.join(buildDir, p);
+    return existsSync(f) && statSync(f).isFile()
+      ? new Response(Bun.file(f))
+      : new Response("not found", { status: 404 });
+  },
+});
+const base = `http://localhost:${server.port}`;
+const stage = (slot: string) => `[data-slot="frame-stage"] [data-slot="${slot}"]`;
+
+type Scene = [string, string, (p: Page) => Promise<void>];
+const open = (slot: string) => async (p: Page) => {
+  const t = p.locator(stage(slot)).first();
+  await t.scrollIntoViewIfNeeded();
+  await p.evaluate(() => scrollBy(0, -200));
+  await t.click();
+};
+const ONLY = process.env.ONLY;
+const SCENES0: Scene[] = [
+  ["bar", "/components/button/", async (p) => { await p.evaluate(() => scrollTo(0, 1450)); }],
+  ["bar-colour", "/foundations/colour/", async (p) => { await p.evaluate(() => scrollTo(0, 820)); }],
+  ["dialog-open", "/components/dialog/", open("dialog-trigger")],
+  ["alert-dialog-open", "/components/alert-dialog/", open("alert-dialog-trigger")],
+  ["sheet-open", "/components/sheet/", open("sheet-trigger")],
+  ["popover-open", "/components/popover/", open("popover-trigger")],
+  ["dropdown-menu-open", "/components/dropdown-menu/", open("dropdown-menu-trigger")],
+  ["dropdown-menu-disabled-item", "/components/dropdown-menu/", async (p) => {
+    await open("dropdown-menu-trigger")(p);
+    await p.waitForTimeout(400);
+    // No example has a disabled item (Landing notes); mark the second one as bits-ui does.
+    await p.evaluate(() => {
+      const items = [...document.querySelectorAll('[data-slot^="dropdown-menu-"]')].filter((e) => (e.getAttribute("data-slot") ?? "").endsWith("item"));
+      const it = items[1] as HTMLElement | undefined;
+      if (it) { it.setAttribute("data-disabled", ""); it.setAttribute("aria-disabled", "true"); }
+    });
+  }],
+  ["tooltip-open", "/components/tooltip/", async (p) => {
+    const t = p.locator(stage("tooltip-trigger")).first();
+    await t.scrollIntoViewIfNeeded();
+    await p.evaluate(() => scrollBy(0, -200));
+    await t.hover();
+  }],
+  ["toast-stack", "/components/toast/", async (p) => {
+    const b = p.getByRole("button", { name: "Check storage" }).first();
+    await b.scrollIntoViewIfNeeded();
+    await p.evaluate(() => scrollBy(0, 150));
+    for (const n of ["Check storage", "Save with an error", "Start upload", "Send invite"]) {
+      await p.getByRole("button", { name: n, exact: true }).first().click();
+      await p.waitForTimeout(150);
+    }
+    await p.mouse.move(5, 890);
+  }],
+  ["search-open", "/components/button/", async (p) => {
+    await p.evaluate(() => scrollTo(0, 600));
+    await p.keyboard.press("Control+k");
+  }],
+  ["chart-tooltip", "/components/chart/", async (p) => {
+    const c = p.locator('[data-slot="frame-stage"] svg').first();
+    await c.scrollIntoViewIfNeeded();
+    await p.evaluate(() => scrollBy(0, -200));
+    const b = await c.boundingBox();
+    if (b) await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+  }],
+  ["avatar-photo", "/components/avatar/", async (p) => {
+    const a = p.locator('[data-slot="frame-stage"] [data-slot="avatar"]').first();
+    await a.scrollIntoViewIfNeeded();
+    await p.evaluate(() => scrollBy(0, -250));
+    await p.evaluate(() => {
+      // No example draws a photo; paint one, so the ring over a picture can be seen.
+      const c = document.createElement("canvas"); c.width = c.height = 96;
+      const g = c.getContext("2d")!;
+      const grad = g.createLinearGradient(0, 0, 96, 96); grad.addColorStop(0, "#f2d3b3"); grad.addColorStop(0.5, "#a0663f"); grad.addColorStop(1, "#2b1d14");
+      g.fillStyle = grad; g.fillRect(0, 0, 96, 96);
+      g.fillStyle = "#ffffff"; g.fillRect(0, 0, 96, 18);
+      const url = c.toDataURL();
+      for (const av of document.querySelectorAll('[data-slot="frame-stage"] [data-slot="avatar"]')) {
+        const img = document.createElement("img"); img.src = url;
+        img.style.cssText = "width:100%;height:100%;object-fit:cover;border-radius:inherit;position:relative;z-index:0";
+        for (const ch of [...av.children]) (ch as HTMLElement).style.display = "none";
+        av.prepend(img);
+      }
+    });
+  }],
+  ["well-card", "/components/card/", async (p) => {
+    const st = p.locator('[data-slot="frame-stage"]').first();
+    await st.scrollIntoViewIfNeeded();
+    await p.evaluate(() => scrollBy(0, 250));
+    await p.evaluate(() => {
+      // No page draws a well with a card in it (criterion 18): wrap the first
+      // stage's content in surface-sunken, with a divider on the well and one in the card.
+      const stage = document.querySelector('[data-slot="frame-stage"]')!;
+      const well = document.createElement("div");
+      well.className = "surface-sunken";
+      well.style.cssText = "padding:24px;border-radius:8px;display:flex;flex-direction:column;gap:16px;width:100%";
+      const label = document.createElement("p"); label.textContent = "A row on the well"; label.style.cssText = "font-size:14px";
+      const rule = document.createElement("div"); rule.style.cssText = "border-top:1px solid var(--border)";
+      while (stage.firstChild) well.append(stage.firstChild);
+      well.prepend(label, rule);
+      stage.append(well);
+      const card = well.querySelector('[data-slot="card"]');
+      const inner = document.createElement("div"); inner.style.cssText = "border-top:1px solid var(--border);margin:0 24px";
+      card?.querySelector('[data-slot="card-content"], [data-slot="card-header"]')?.after(inner);
+    });
+  }],
+  ["search-field-disabled", "/components/search-field/", async (p) => {
+    const i = p.locator('[data-slot="frame-stage"] input:disabled').first();
+    await i.scrollIntoViewIfNeeded();
+    await p.evaluate(() => scrollBy(0, 200));
+  }],
+];
+
+const browser = await chromium.launch();
+try {
+  for (const scheme of ["light", "dark"] as const)
+    for (const width of [1440, 390]) {
+      const c = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: scheme, reducedMotion: "reduce", forcedColors: process.env.FORCED ? "active" : "none" });
+      for (const [name, url, act] of SCENES0.filter(([n]) => !ONLY || n === ONLY)) {
+        const page = await c.newPage();
+        try {
+          await page.goto(base + url, { waitUntil: "networkidle" });
+          await page.evaluate(() => document.fonts.ready);
+          await act(page);
+          await page.waitForTimeout(900);
+          await page.screenshot({ path: path.join(out, `${name}-${width}-${scheme}${process.env.FORCED ? "-forced" : ""}.png`), animations: "disabled" });
+        } catch (e) { console.log(`fail ${name} ${width} ${scheme}: ${(e as Error).message.split("\n")[0]}`); }
+        await page.close();
+      }
+      await c.close();
+    }
+} finally { await browser.close(); server.stop(true); }
+console.log("done");

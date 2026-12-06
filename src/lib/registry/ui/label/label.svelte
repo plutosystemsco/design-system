@@ -13,7 +13,7 @@
   bind:ref
   data-slot="label"
   class={cn(
-    "flex items-center gap-2 text-base font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 forced-colors:group-data-[disabled=true]:text-[GrayText] forced-colors:group-data-[disabled=true]:opacity-100 forced-colors:peer-disabled:text-[GrayText] forced-colors:peer-disabled:opacity-100",
+    "flex items-center gap-2 text-base font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:text-disabled-foreground peer-disabled:cursor-not-allowed peer-disabled:text-disabled-foreground forced-colors:group-data-[disabled=true]:text-[GrayText] forced-colors:peer-disabled:text-[GrayText]",
     className,
   )}
   {...restProps}

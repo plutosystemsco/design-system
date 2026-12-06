@@ -14,12 +14,13 @@
   } = $props();
 </script>
 
-<!-- The group draws the focus indicator and the border; the control drops both. -->
+<!-- The group draws the focus indicator, the border and, disabled, the fill;
+     the control drops all three. -->
 <Textarea
   bind:ref
   data-slot="input-group-control"
   class={cn(
-    "flex-1 resize-none rounded-none border-0 bg-transparent py-2 focus-visible:focus-ring-none forced-colors:aria-invalid:border-0",
+    "flex-1 resize-none rounded-none border-0 bg-transparent disabled:bg-transparent py-2 focus-visible:focus-ring-none forced-colors:aria-invalid:border-0",
     className,
   )}
   bind:value

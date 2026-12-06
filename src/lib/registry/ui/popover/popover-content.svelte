@@ -84,6 +84,7 @@
   <PopoverPrimitive.Content
     bind:ref
     data-slot="popover-content"
+    data-layer="surface"
     role="dialog"
     aria-labelledby={labelledBy}
     aria-label={labelledBy ? undefined : label}

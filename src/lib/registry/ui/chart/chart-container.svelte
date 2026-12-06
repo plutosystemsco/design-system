@@ -71,6 +71,13 @@
     // neutral ink, which otherwise fall back to its own white and black; and
     // the stroke around a highlight point, which it draws white.
     "[--color-surface-100:var(--card)] [--color-surface-200:var(--muted)] [--color-surface-content:var(--card-foreground)] [&_.lc-highlight-point]:[--stroke-color:var(--card)]",
+    // Solid, as everything on the page's level is: layerchart draws its
+    // highlight line, the band under a highlighted bar and its brush as
+    // tints of the ink, which let the plot show through. The line takes the
+    // hairline; the band, under the marks, the muted inset, as the hover band
+    // does. The brush range lies above the marks, so it is unfilled: the
+    // control edge outlines the selection and the data shows through.
+    "[&_.lc-highlight-line]:[--stroke-color:var(--border)] [&_.lc-highlight-shadow]:[--fill-color:var(--muted)] [&_.lc-brush-range]:border [&_.lc-brush-range]:border-input [&_.lc-brush-range]:bg-transparent",
     className,
   )}
   {...restProps}

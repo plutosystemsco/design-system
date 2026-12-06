@@ -118,11 +118,16 @@
       "$type": "color",
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.0431, 0.0588, 0.0902],
-        "alpha": 0.102,
-        "hex": "#0B0F17"
+        "components": [0.8627, 0.8549, 0.8275],
+        "hex": "#DCDAD3"
       },
-      "$extensions": { "co.plutosystems.kuiper": { "since": "0.13.0" } }
+      "$description": "Ink at 10% over paper, made solid: the hairline in light.",
+      "$extensions": {
+        "co.plutosystems.kuiper": {
+          "since": "0.13.0",
+          "composite": { "of": "ink", "over": "paper", "alpha": 0.1 }
+        }
+      }
     },
     "line-input": {
       "$type": "color",
@@ -164,11 +169,16 @@
       "$type": "color",
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.9529, 0.9412, 0.9098],
-        "alpha": 0.102,
-        "hex": "#F3F0E8"
+        "components": [0.2157, 0.2039, 0.1804],
+        "hex": "#37342E"
       },
-      "$extensions": { "co.plutosystems.kuiper": { "since": "0.13.0" } }
+      "$description": "Paper at 10% over ink-raised, made solid: the hairline in dark.",
+      "$extensions": {
+        "co.plutosystems.kuiper": {
+          "since": "0.13.0",
+          "composite": { "of": "paper", "over": "ink-raised", "alpha": 0.1 }
+        }
+      }
     },
     "paper-line-input": {
       "$type": "color",
@@ -531,6 +541,100 @@
       },
       "$description": "Graphite pressed below the page: the sunken ground in dark, for a well or an inset region.",
       "$extensions": { "co.plutosystems.kuiper": { "since": "0.13.0" } }
+    },
+    "paper-sunken-line": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.7804, 0.7647, 0.7216],
+        "hex": "#C7C3B8"
+      },
+      "$description": "Ink at 10% over paper-sunken, made solid: the line on the sunken ground in light.",
+      "$extensions": {
+        "co.plutosystems.kuiper": {
+          "since": "0.13.0",
+          "composite": { "of": "ink", "over": "paper-sunken", "alpha": 0.1 }
+        }
+      }
+    },
+    "ink-sunken-line": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.1333, 0.1294, 0.1176],
+        "hex": "#22211E"
+      },
+      "$description": "Paper at 10% over ink-sunken, made solid: the line on the sunken ground in dark.",
+      "$extensions": {
+        "co.plutosystems.kuiper": {
+          "since": "0.13.0",
+          "composite": { "of": "paper", "over": "ink-sunken", "alpha": 0.1 }
+        }
+      }
+    },
+    "ink-half": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.498, 0.502, 0.502],
+        "hex": "#7F8080"
+      },
+      "$description": "Ink at 50% over paper, made solid: a disabled control's text in light.",
+      "$extensions": {
+        "co.plutosystems.kuiper": {
+          "since": "0.13.0",
+          "composite": { "of": "ink", "over": "paper", "alpha": 0.5 }
+        }
+      }
+    },
+    "paper-half": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.5451, 0.5333, 0.5059],
+        "hex": "#8B8881"
+      },
+      "$description": "Paper at 50% over ink-raised, made solid: a disabled control's text in dark.",
+      "$extensions": {
+        "co.plutosystems.kuiper": {
+          "since": "0.13.0",
+          "composite": { "of": "paper", "over": "ink-raised", "alpha": 0.5 }
+        }
+      }
+    },
+    "line-input-half": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.7373, 0.7176, 0.6745],
+        "hex": "#BCB7AC"
+      },
+      "$description": "The input's edge at 50% over paper, made solid: a disabled control's edge in light.",
+      "$extensions": {
+        "co.plutosystems.kuiper": {
+          "since": "0.13.0",
+          "composite": { "of": "line-input", "over": "paper", "alpha": 0.5 }
+        }
+      }
+    },
+    "paper-line-input-half": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.3059, 0.2863, 0.251],
+        "hex": "#4E4940"
+      },
+      "$description": "The dark input's edge at 50% over ink-raised, made solid: a disabled control's edge in dark.",
+      "$extensions": {
+        "co.plutosystems.kuiper": {
+          "since": "0.13.0",
+          "composite": {
+            "of": "paper-line-input",
+            "over": "ink-raised",
+            "alpha": 0.5
+          }
+        }
+      }
     }
   },
   "radius": {
@@ -2151,6 +2255,50 @@
       "$extensions": {
         "co.plutosystems.kuiper": {
           "cssVariable": "--sunken",
+          "since": "0.13.0"
+        }
+      }
+    },
+    "sunken-line": {
+      "$type": "color",
+      "$value": "{primitive.ink-sunken-line}",
+      "$description": "The line on the sunken ground. surface-sunken sets the line variables to it.",
+      "$extensions": {
+        "co.plutosystems.kuiper": {
+          "cssVariable": "--sunken-line",
+          "since": "0.13.0"
+        }
+      }
+    },
+    "disabled": {
+      "$type": "color",
+      "$value": "{primitive.ink-wash}",
+      "$description": "A disabled control's coloured fill. A control filled with it also takes disabled-edge.",
+      "$extensions": {
+        "co.plutosystems.kuiper": {
+          "cssVariable": "--disabled",
+          "since": "0.13.0"
+        }
+      }
+    },
+    "disabled-foreground": {
+      "$type": "color",
+      "$value": "{primitive.paper-half}",
+      "$description": "A disabled control's text, icons and marks.",
+      "$extensions": {
+        "co.plutosystems.kuiper": {
+          "cssVariable": "--disabled-foreground",
+          "since": "0.13.0"
+        }
+      }
+    },
+    "disabled-edge": {
+      "$type": "color",
+      "$value": "{primitive.paper-line-input-half}",
+      "$description": "A disabled control's edge, and an off switch's track.",
+      "$extensions": {
+        "co.plutosystems.kuiper": {
+          "cssVariable": "--disabled-edge",
           "since": "0.13.0"
         }
       }

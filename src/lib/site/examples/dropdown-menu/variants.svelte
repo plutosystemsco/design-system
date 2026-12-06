@@ -2,12 +2,13 @@
   export const meta = {
     title: "Variants",
     intro:
-      "A menu opened from a button, on the popover's chrome: the elevation shadow alone, 256 px wide at least, 32 px items on the accent inset when highlighted. The arrow keys move, Home and End jump, typing finds, Right opens a submenu, Escape closes and returns focus. Account is named by its group heading; Edit has inset rows where some have no icon; More actions is named by label, with no heading.",
+      "A menu opened from a button, on the popover's chrome: the elevation shadow alone, 256 px wide at least, 32 px items on the accent inset when highlighted. The arrow keys move, Home and End jump, typing finds, Right opens a submenu, Escape closes and returns focus. Account is named by its group heading; Edit has inset rows where some have no icon; More actions is named by label, with no heading; its Archive and Delete for everyone are unavailable, so they are drawn disabled and skipped by the arrow keys.",
     frameMinHeight: 520,
   };
 </script>
 
 <script lang="ts">
+  import Archive from "phosphor-svelte/lib/Archive";
   import ArrowClockwise from "phosphor-svelte/lib/ArrowClockwise";
   import ArrowCounterClockwise from "phosphor-svelte/lib/ArrowCounterClockwise";
   import CreditCard from "phosphor-svelte/lib/CreditCard";
@@ -107,9 +108,16 @@
     <DropdownMenu.Content label="More actions">
       <DropdownMenu.Item>Rename</DropdownMenu.Item>
       <DropdownMenu.Item>Duplicate</DropdownMenu.Item>
+      <DropdownMenu.Item disabled>
+        <Archive aria-hidden="true" />Archive
+        <DropdownMenu.Shortcut>Cmd E</DropdownMenu.Shortcut>
+      </DropdownMenu.Item>
       <DropdownMenu.Separator />
       <DropdownMenu.Item variant="destructive">
         <Trash aria-hidden="true" />Delete project
+      </DropdownMenu.Item>
+      <DropdownMenu.Item variant="destructive" disabled>
+        <Trash aria-hidden="true" />Delete for everyone
       </DropdownMenu.Item>
     </DropdownMenu.Content>
   </DropdownMenu.Root>
