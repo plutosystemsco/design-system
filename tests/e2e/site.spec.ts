@@ -949,7 +949,8 @@ test.describe("018 criterion 18: the Components index", () => {
  * the bar fits at 320 with both one press away.
  */
 test.describe("031 T10: the bar's contrast toggle", () => {
-  for (const width of [320, 360, 390, 1440])
+  // The change review's finding 1: the md widths too, an iPad upright.
+  for (const width of [320, 360, 390, 768, 800, 834, 1023, 1440])
     test(`at ${width}: no overflow; both toggles visible inside the bar at ${width < 360 ? 32 : 48} px; pressing it sets data-contrast="more"`, async ({
       page,
     }) => {
@@ -989,5 +990,55 @@ test.describe("031 T10: the bar's contrast toggle", () => {
         "data-contrast",
         "more",
       );
+    });
+});
+
+/**
+ * 031 T10, the change review's finding 1: the bar fits at every width.
+ * From 320 to 1440 in 16 px steps, on the home page and on a component page
+ * (which holds the door's menu button from md to lg), the page never
+ * scrolls sideways, and both toggles stay inside the viewport.
+ */
+test.describe("031 T10: no width from 320 to 1440 overflows", () => {
+  for (const path of ["/", "/components/button/"])
+    test(`${path}: scrollWidth equals the viewport at every 16 px from 320 to 1440`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 1440, height: 800 });
+      await page.goto(path);
+      await page
+        .locator(
+          '[data-slot="site-bar"] [data-slot="contrast-toggle"][data-ready]',
+        )
+        .waitFor();
+      await page.locator('[data-slot="site-search"]').waitFor();
+      const over: string[] = [];
+      for (let width = 320; width <= 1440; width += 16) {
+        await page.setViewportSize({ width, height: 800 });
+        const r = await page.evaluate(
+          () =>
+            new Promise<{ scroll: number; right: number }>((done) =>
+              requestAnimationFrame(() =>
+                requestAnimationFrame(() => {
+                  const bar = document.querySelector(
+                    '[data-slot="site-bar"] .glass',
+                  )!;
+                  const last = [...bar.querySelectorAll("button, a")]
+                    .filter((e) => (e as HTMLElement).offsetParent !== null)
+                    .map((e) => e.getBoundingClientRect().right);
+                  done({
+                    scroll: document.documentElement.scrollWidth,
+                    right: Math.max(...last),
+                  });
+                }),
+              ),
+            ),
+        );
+        if (r.scroll !== width || r.right > width)
+          over.push(
+            `${width}: scrollWidth ${r.scroll}, the bar's last control ends at ${Math.round(r.right)}`,
+          );
+      }
+      expect(over).toEqual([]);
     });
 });
