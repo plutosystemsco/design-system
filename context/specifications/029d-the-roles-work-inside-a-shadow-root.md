@@ -89,11 +89,11 @@ A changelog bullet under 0.13.0:
 
 One step in the guide's `029` section, not a new section, after its step on `data-scheme` parts:
 
-> The update also replaces each `--code-…: var(--code-…)` line in `@theme inline` with `--code-…: initial`, and adds one such line for every colour. Tailwind drops them. They keep the colours working inside a shadow root that loads your stylesheet: there the colours follow the page around the host. A `data-scheme` or `.dark` inside the shadow root does not switch the scheme there: set it on the host or around it.
+> Nothing to do here. The update also replaces the `--code-…: var(--code-…)` line of each code colour the theme still has with `--code-…: initial`, in `@theme inline`, and adds one `initial` line for every other colour. The removed names' lines go with the deletions in step 5. Tailwind drops the `initial` lines. They keep the colours working inside a shadow root that loads your stylesheet: there the colours follow the page around the host. A `data-scheme` or `.dark` inside the shadow root does not switch the scheme there: set it on the host or around it.
 
 So `never-released.test.ts`'s four section ids and `upgrade.spec.ts`'s eight parts hold.
 
-`/start/light-and-dark/`, the durable home where `data-scheme` is taught, gains one sentence in "A part of the page": "Inside a shadow root, the colours follow the page around the host. A `data-scheme` or `.dark` inside the shadow root does not switch the scheme there: set it on the host or around it."
+`/start/light-and-dark/`, the durable home where `data-scheme` is taught, gains one paragraph in "A part of the page": "Inside a shadow root, the colours follow the page around the host, the element that holds the shadow root. A `data-scheme` or `.dark` inside the shadow root does not switch the scheme there: set it on the host or around it."
 
 ### 7. `/start/theme/`
 
@@ -225,5 +225,17 @@ The mutations live inside the tests and are refused on every run: T3's `spacing`
 **The visual review's shots:** [`../reviews/029d-the-roles-work-inside-a-shadow-root-visual-2026-12-05/`](../reviews/029d-the-roles-work-inside-a-shadow-root-visual-2026-12-05/), `before/` and `after/`, Chromium, 1440 and 390, light and dark. `/start/theme/` and `/start/light-and-dark/` are whole pages. `/changelog/` and `/changelog/0.13.0/upgrade/` are crops (`-crop.png`) of the full page, 500 px above and below the new bullet or step, at the same offsets in before and after. The page set is not shot: its CSS is byte-identical and its markup unchanged (criterion 6).
 
 **The scorecard:** no row moves, as predicted.
+
+**The reviews.** [The change review](../reviews/029d-the-roles-work-inside-a-shadow-root-pr-2026-12-05.md): lands, 0 High, 0 Medium, 2 Low. [The visual review](../reviews/029d-the-roles-work-inside-a-shadow-root-visual-2026-12-05.md): lands, 0 blocker, 0 major, 2 minor, 4 polish. Applied before landing, as the coordinator asked:
+
+- **The guide's step** (change review Low 1, visual minor 2): it opens "Nothing to do here", says the update replaces the line "of each code colour the theme still has", and points to the section's step 5 for the removed names' lines. 029 T18's pattern follows it.
+- **`@tailwindcss/node`** (change review Low 2): named in `devDependencies` at 4.3.3, the version `bun.lock` already pinned through `@tailwindcss/vite`, so T3a's import is declared. `bun install` changed `bun.lock` by the one direct entry; no resolved version moved. `deps.test.ts` gains its block, as each named package has (its "exactly the packages" test failed until it did).
+- **The thumbnail manifest, rehashed once more** (`--hash-only`): the guide's text is in the photographed pages' source graph, and 65 pairs read stale. No picture changes: the built CSS is still byte-identical, and the text is on no photographed page.
+- **"Host"** (visual polish 5): `/start/light-and-dark/` defines it, "the element that holds the shadow root".
+- **No page-set shots** (visual polish 6). **The design lead's ruling:** criterion 10's page-set shots were not needed, because the site's built CSS is byte-identical (criterion 6) and no page-set source changed. Only the four pages whose text moved were shot.
+
+The re-run after these fixes (EXECUTED): `bun run check` 2,496 files, 0 errors, 0 warnings; `bun run lint` clean; the literal lint 0 literals, 2 allowances; `bun test ./tests/unit` **2,557 pass, 0 fail**, 81 files, none timed out; `release-check --before-ci` exit 0; `bun run build` exit 0, its 12 CSS assets still byte-identical to the base's; `upgrade.spec.ts` in `chromium-light` **17 of 17**; `bun run test:smoke` **160 pass, 7 fail of 167**, the 7 being `022bi`'s, as before.
+
+Left for the 0.13.0 polish batch (gate G7), as the visual review queues them: minor 1, code chips that break mid-token at a line's end, which is site-wide and older than this change; polish 3, the `@theme` chip's 5 px overhang at 390, which minor 1's rule fixes; polish 4, the step's place in the section, which decision 6 names and T18 pins.
 
 **For `022bi`'s writer:** test 9's derived half is gone, into test 9c; test 9 now holds only the `.dark .surface-ink` half.

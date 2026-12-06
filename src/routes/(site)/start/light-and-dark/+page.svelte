@@ -127,7 +127,8 @@
       resolves it where it is read.
     </p>
     <p>
-      Inside a shadow root, the colours follow the page around the host. A
+      Inside a shadow root, the colours follow the page around the host, the
+      element that holds the shadow root. A
       <code>data-scheme</code> or <code>.dark</code> inside the shadow root does not
       switch the scheme there: set it on the host or around it.
     </p>

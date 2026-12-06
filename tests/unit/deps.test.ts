@@ -357,3 +357,22 @@ describe("029: the site's CSS minifier, named", () => {
     },
   );
 });
+
+// 029d, the change review's Low 2: Tailwind's compiler, which T3a and
+// 028's forced-css test import. The version @tailwindcss/vite 4.3.3 already
+// resolves; dev-only, exact. It ships in no item.
+const PACKAGES_029D: [name: string, version: string, specifier: string][] = [
+  ["@tailwindcss/node", "4.3.3", "4.3.3"],
+];
+PACKAGES.push(...PACKAGES_029D);
+
+describe("029d: Tailwind's compiler, named", () => {
+  test.each(PACKAGES_029D)(
+    "%s: bun.lock resolves %s; package.json says %s, exact, in devDependencies",
+    (name, version, spec) => {
+      expect(pkg.devDependencies[name]).toBe(spec);
+      expect(lock.workspaces[""].devDependencies[name]).toBe(spec);
+      expect(lock.packages[name][0]).toBe(`${name}@${version}`);
+    },
+  );
+});

@@ -351,7 +351,7 @@ test.describe("029 T18: the guide's section on light and dark", () => {
     /^Nothing this release adds to your CSS needs deleting yet/,
     /^Make a part of the page light or dark with `?data-scheme`?/,
     // 029d decision 6: its one step, in this section.
-    /^The update also replaces each `?--code-…: var\(--code-…\)`? line/,
+    /^Nothing to do here\. The update also replaces the `?--code-…: var\(--code-…\)`? line of each code colour the theme still has/,
     /^A `?\.dark`? or `?data-scheme`? element now paints/,
     /^Your own `?dark:`? classes keep working until 0\.15\.0/,
     /^Overlays opened inside a scoped part open in the page's scheme/,
