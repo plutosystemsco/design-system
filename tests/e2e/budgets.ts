@@ -335,17 +335,22 @@ export const TEMPLATES: Record<TemplateId, Template> = {
   leaf: {
     figures: {
       transfer: { page: "/changelog/", median: 332.3 },
-      // 029: the margin rises 0.10 → 0.15, so 1,110 → 1,160 ms. The ruled
-      // 1,150 is not reachable: Q2 allows a margin in steps of 5%, and 1,160
-      // is the nearest. Base and head back to back, twice: 1,064 and 1,064 →
-      // 1,120 and 1,120; the page's own +4.9 kB is 028's and 029's bullets.
-      lcp: { page: "/changelog/", median: 1008, margin: 0.15 },
+      // 024j: `/changelog/` preloads Geist and JetBrains Mono ahead of its
+      // scripts, so its faces swap in before the first paint (CLS 0.1 → 0.001
+      // on Linux), at about +176 ms of LCP under the profile. The owner's
+      // ruling of 2026-12-06 (option 1) raises the figure by the measured
+      // cost. Base and head back to back, twice, load 5.5 to 7.4: 1,204 and
+      // 1,208 → 1,380 and 1,384; the figure is the higher head median. Its six
+      // loads spread 1.7%, so the margin is decision 1's 10%. 029's figure
+      // (1,008, from the sweep) and its widened margin (0.15) go: the base
+      // alone now reads 1,204, over their 1,160.
+      lcp: { page: "/changelog/", median: 1384, margin: 0.1 },
       cls: { page: "/changelog/", median: 0.001 },
     },
     ci: null,
     probes: ["/changelog/"],
     layouts: ["site/page/leaf.svelte"],
-    ruling: `${SWEEP}; LCP's margin 0.15, 029 landing notes, the design lead's ruling of 2026-12-05, with its back-to-back medians`,
+    ruling: `${SWEEP}; LCP's figure 1,384 at 024j, 024j landing notes, the owner's ruling of 2026-12-06, with its back-to-back medians`,
   },
   brand: {
     figures: {

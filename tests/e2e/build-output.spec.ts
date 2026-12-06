@@ -16,7 +16,11 @@ import { filesYouOwn } from "../../src/lib/site/files.ts";
 import { isPairFile, shownSource } from "../../src/lib/site/shown-source.ts";
 import { SITE_ORIGIN } from "../../src/lib/site/site.ts";
 import { SITEMAP } from "../../src/lib/site/sitemap.ts";
-import { TEXT_FACE } from "../../src/lib/site/page/text-face.ts";
+import {
+  CODE_FACE,
+  facesFor,
+  TEXT_FACE,
+} from "../../src/lib/site/page/text-face.ts";
 
 const BUILD = path.resolve("build");
 
@@ -670,39 +674,89 @@ test.describe("024c: component headers hold still", () => {
   // module preloads, it came at about 2.9 s under the perf profile, and the
   // `label` and `native-select` headers re-wrapped then (CLS 0.09, 0.087).
   // The font's name has one source, `TEXT_FACE` (the change review's
-  // finding 2).
+  // finding 2). `024j` widened the preload to every site page and added the
+  // code face; its test is below.
   test("the text face's source file is on disk", () => {
     expect(
       existsSync(TEXT_FACE),
       `the text face's source file is gone: ${TEXT_FACE}`,
     ).toBe(true);
   });
+});
 
-  test("every component page preloads Geist's latin file once, before its first script; no other page preloads it", () => {
-    const name = path.basename(TEXT_FACE, ".woff2").replace(/[.-]/g, "\\$&");
-    const link = new RegExp(`<link[^>]*/${name}\\.[\\w-]+\\.woff2[^>]*>`, "g");
+test.describe("024j: three pages hold still as they load", () => {
+  // On Linux, where the perf job runs, the fallbacks are DejaVu Sans and
+  // DejaVu Sans Mono, wider than macOS's. Geist re-wrapped `/start/` and
+  // `/changelog/`, which did not preload it, and JetBrains Mono re-wrapped
+  // `native-select`'s facts line: CLS 0.048, 0.078 to 0.1 and 0.089.
+  test("the code face's source file is on disk", () => {
+    expect(
+      existsSync(CODE_FACE),
+      `the code face's source file is gone: ${CODE_FACE}`,
+    ).toBe(true);
+  });
+
+  // Each preload delays the first paint, so a page preloads only the faces
+  // whose swap moved it. Written out here, not read from `FACES_BY_ROUTE`,
+  // so the test holds the table to the pages it was measured on.
+  const CODE_PAGES = [
+    "/components/native-select/",
+    "/components/dropdown-menu/",
+    "/changelog/",
+  ];
+  const expected = (p: string): string[] => [
+    ...(/^\/components\/[^/]+\/$/.test(p) ||
+    p === "/start/" ||
+    p === "/changelog/"
+      ? [TEXT_FACE]
+      : []),
+    ...(CODE_PAGES.includes(p) ? [CODE_FACE] : []),
+  ];
+
+  test("every component page, /start/ and /changelog/ preload Geist's latin file, and native-select, dropdown-menu and /changelog/ JetBrains Mono's, each once before the first script; no other page preloads either", () => {
     const wrong: string[] = [];
     let component = 0;
     for (const p of SITEMAP.map((s) => s.path)) {
       const page = readFileSync(path.join(BUILD, p, "index.html"), "utf8");
-      const preloads = [...page.matchAll(link)].filter((m) =>
-        /rel="preload"/.test(m[0]),
-      );
-      if (!/^\/components\/[^/]+\/$/.test(p)) {
-        if (preloads.length) wrong.push(`${p}: preloads it`);
-        continue;
-      }
-      component++;
       const script = page.indexOf('rel="modulepreload"');
-      if (preloads.length !== 1)
-        wrong.push(`${p}: ${preloads.length} preloads`);
-      else if (script === -1 || preloads[0].index! > script)
-        wrong.push(`${p}: after a script`);
-      else if (!/as="font"[^>]*crossorigin/.test(preloads[0][0]))
-        wrong.push(`${p}: not a CORS font preload`);
+      if (/^\/components\/[^/]+\/$/.test(p)) component++;
+      for (const face of [TEXT_FACE, CODE_FACE]) {
+        const name = path.basename(face, ".woff2").replace(/[.-]/g, "\\$&");
+        const link = new RegExp(
+          `<link[^>]*/${name}\\.[\\w-]+\\.woff2[^>]*>`,
+          "g",
+        );
+        const preloads = [...page.matchAll(link)].filter((m) =>
+          /rel="preload"/.test(m[0]),
+        );
+        const at = `${p}: ${path.basename(face)}`;
+        if (!expected(p).includes(face)) {
+          if (preloads.length) wrong.push(`${at}: preloaded`);
+        } else if (preloads.length !== 1)
+          wrong.push(`${at}: ${preloads.length} preloads`);
+        else if (script === -1 || preloads[0].index! > script)
+          wrong.push(`${at}: after a script`);
+        else if (!/as="font"[^>]*crossorigin/.test(preloads[0][0]))
+          wrong.push(`${at}: not a CORS font preload`);
+      }
     }
     expect(wrong).toEqual([]);
     expect(component).toBeGreaterThan(70);
+  });
+
+  // The change review's finding 2: the test above walks `SITEMAP`, so a
+  // renamed page would drop out of it and lose its preload unseen.
+  test("each page named above is still in the sitemap, and FACES_BY_ROUTE gives it those faces", () => {
+    const paths = SITEMAP.map((s) => s.path);
+    for (const p of [...CODE_PAGES, "/start/"]) {
+      expect(
+        paths,
+        `024j: ${p} left the sitemap; move its row in FACES_BY_ROUTE`,
+      ).toContain(p);
+      expect(facesFor(`/(site)${p.replace(/\/$/, "")}`), p).toEqual(
+        expected(p),
+      );
+    }
   });
 });
 
