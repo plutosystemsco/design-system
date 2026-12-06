@@ -17,6 +17,7 @@ import {
   O2,
   O3,
   O3s,
+  sameText,
   T1,
   T2,
   insideTexts,
@@ -291,6 +292,7 @@ describe("022z: L3 learns VoiceOver's doubled phrase", () => {
       {
         rule: "L3",
         message: `"${ERRORS[0]}" was read twice within phrase 1`,
+        text: ERRORS[0], // 022af decision 6
       },
     ]);
   });
@@ -719,6 +721,7 @@ describe("C1, C2: the chart", () => {
       {
         rule: "C2",
         message: `the pointer tooltip's "Visitors 412" was spoken`,
+        text: "Visitors 412", // 022af decision 6
       },
     ]);
   });
@@ -738,6 +741,7 @@ describe("C1, C2: the chart", () => {
       {
         rule: "C2",
         message: `the pointer tooltip's "Visitors 164" was spoken`,
+        text: "Visitors 164", // 022af decision 6
       },
     ]);
   });
@@ -823,5 +827,75 @@ describe("026 test 76: unspoken (U1) and before (B1)", () => {
       ),
     ).toEqual([]);
     expect(ids(B1(vo, "Save", "Success: Project deleted"))).toEqual(["X0"]);
+  });
+});
+
+// 022af criterion 4: the four follow-on X0s say what they follow, and every
+// fault about one text says it.
+describe("022af criterion 4: after, text and sameText", () => {
+  test("the four follow-on X0s carry after, and their text", () => {
+    expect(L2([], ["Other"], "Saved")).toEqual([
+      expect.objectContaining({ rule: "X0", after: "L1", text: "Saved" }),
+    ]);
+    expect(L3(["Other"], "Saved")).toEqual([
+      expect.objectContaining({ rule: "X0", after: "L1", text: "Saved" }),
+    ]);
+    expect(L4(["Saved"], "Saved", false)).toEqual([
+      expect.objectContaining({ rule: "X0", after: "L1", text: "Saved" }),
+    ]);
+    expect(C2(["Visits"], ["412"], ["Visits", "Caption", "Day"])).toEqual([
+      expect.objectContaining({ rule: "X0", after: "C1", text: "Caption" }),
+    ]);
+  });
+
+  test("no other X0 carries after", () => {
+    const others = [
+      ...L1([], "Saved"),
+      ...L4([], "Saved", true),
+      ...F1([], "Name"),
+      ...O1([], "Edit"),
+      ...O3([], "Open", true),
+      ...T1([], "Trigger", "Tip"),
+      ...C1([], ["a"]),
+      ...C2([], [], ["a", "b"]),
+      ...U1([], "x"),
+      ...B1([], "a", "b"),
+    ];
+    expect(others.every((f) => f.rule === "X0")).toBe(true);
+    expect(others.filter((f) => f.after !== undefined)).toEqual([]);
+  });
+
+  test("every fault about one text carries it, a list where the test passed forms", () => {
+    const forms = ["ada@example.com", "ada at example dot com"];
+    const cases = [
+      [L1(["x"], forms), forms],
+      [L2(["Saved"], ["Saved"], "Saved"), "Saved"],
+      [L3(["Saved", "Saved"], "Saved"), "Saved"],
+      [L4(["x"], forms, true), forms],
+      [F1(["x"], "Name"), "Name"],
+      [O1(["x"], "Edit"), "Edit"],
+      [O3(["x"], "Open menu", false), "Open menu"],
+      [O3s(["x"], "More", false), "More"],
+      [C1(["a"], ["a", "b"]), "b"],
+      [C2(["a tip b c"], ["tip"], ["a", "b", "c"]), "tip"],
+      [U1(["ada at example dot com"], forms), forms],
+      [B1(["b a"], "a", "b"), "a"],
+    ] as const;
+    for (const [faults, text] of cases) {
+      expect(faults.length).toBeGreaterThan(0);
+      for (const f of faults) expect(f.text).toEqual(text as never);
+    }
+    const t1 = T1(["x"], "Trigger", "Tip");
+    expect(t1.map((f) => f.text)).toEqual(["Trigger", "Tip"]);
+  });
+
+  test("sameText: a form in common, after normalise(); none in common is not the same", () => {
+    expect(sameText("There is a problem", "there is a problem.")).toBe(true);
+    expect(
+      sameText(["a", "There, is a problem"], ["b", "there is a problem"]),
+    ).toBe(true);
+    expect(sameText(["Problem", "Errors"], "There is a problem")).toBe(false);
+    expect(sameText(undefined, "x")).toBe(false);
+    expect(sameText("x", undefined)).toBe(false);
   });
 });

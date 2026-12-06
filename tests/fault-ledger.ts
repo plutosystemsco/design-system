@@ -3,11 +3,15 @@
  * the small change that fixes it lands. A ledgered test is expected to fail,
  * in its `where`, for the reason its `expect` names (`tests/ledger.ts`).
  *
- * The tag waits until this list is empty (022 Q3), and the release check
- * refuses while it is not. This file imports nothing but a type, so the
- * release check can read it without Playwright.
+ * A Kuiper line, Kuiper's own fault, blocks the tag until its small change
+ * lands (022 Q3). A reader line, a fault shown with evidence to be the
+ * screen reader's or its browser's, does not block the tag until it falls
+ * due for review (022af decisions 1 and 5; constitution §4.4). The release
+ * check refuses on any Kuiper line and any due reader line. This file
+ * imports nothing but a type, so the release check can read it without
+ * Playwright.
  */
-import type { LedgerLine } from "./ledger.ts";
+import type { KuiperLine, LedgerLine } from "./ledger.ts";
 
 /** Every browser project: the six of 022 decision 1. */
 const EVERY = [
@@ -21,9 +25,9 @@ const EVERY = [
 
 /** One line per project, for a fault seen in each. */
 const inProjects = (
-  line: Omit<LedgerLine, "where">,
+  line: Omit<KuiperLine, "where">,
   projects: string[],
-): LedgerLine[] => projects.map((project) => ({ ...line, where: { project } }));
+): KuiperLine[] => projects.map((project) => ({ ...line, where: { project } }));
 
 export const LEDGER: LedgerLine[] = [
   // 022f: the code editor misses 013's budgets on CI's runners, in every

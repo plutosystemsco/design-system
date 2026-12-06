@@ -29,13 +29,41 @@ const FILES = readdirSync(DIR, { recursive: true })
   .filter((f) => f.endsWith(".ts") && !f.startsWith("mutations"));
 
 describe("022 test 5a: no annotation is added at run time", () => {
-  test("no file in tests/sr/ writes to annotations", () => {
-    const writes = FILES.flatMap((f) =>
-      annotationWrites(readFileSync(path.join(DIR, f), "utf8")).map(
-        (l) => `${f}:${l}`,
-      ),
-    );
+  // 022af decision 9 names one run-time annotation, `versions`, which the
+  // `sr` fixture adds to every speech test, and the release check reads
+  // from the run's report, never from `--list`. It is the one write
+  // allowed: in fixtures.ts, the push whose next line is its type. This
+  // narrows decision 13a; the build's Landing notes ask the design lead to
+  // rule on it.
+  const versionsWrite = (f: string, source: string, l: number) =>
+    f === "fixtures.ts" &&
+    /^\s*type: ANNOTATION_VERSIONS,\s*$/.test(source.split("\n")[l] ?? "");
+  test("no file in tests/sr/ writes to annotations, but fixtures.ts's versions (022af)", () => {
+    const writes = FILES.flatMap((f) => {
+      const source = readFileSync(path.join(DIR, f), "utf8");
+      return annotationWrites(source)
+        .filter((l) => !versionsWrite(f, source, l))
+        .map((l) => `${f}:${l}`);
+    });
     expect(writes).toEqual([]);
+    const fixtures = readFileSync(path.join(DIR, "fixtures.ts"), "utf8");
+    expect(
+      annotationWrites(fixtures).filter((l) =>
+        versionsWrite("fixtures.ts", fixtures, l),
+      ),
+    ).toHaveLength(1);
+  });
+
+  test("the versions allowance takes only that write (fixture)", () => {
+    const src = `info.annotations.push({\n  type: ANNOTATION_VERSIONS,\n});\ninfo.annotations.push({\n  type: "item",\n});`;
+    const writes = annotationWrites(src);
+    expect(writes).toEqual([1, 4]);
+    expect(writes.filter((l) => !versionsWrite("fixtures.ts", src, l))).toEqual(
+      [4],
+    );
+    expect(writes.filter((l) => !versionsWrite("record.ts", src, l))).toEqual([
+      1, 4,
+    ]);
   });
 
   test("the check sees a write (fixture)", () => {

@@ -9,13 +9,18 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { matrixCheck, qualify, type GhRun } from "../../scripts/ci/qualify.ts";
-import { ledgerCheck } from "../../scripts/site/release-check.ts";
+import {
+  due,
+  ledgerCheck,
+  readerWarnings,
+  type LedgeredEntry,
+} from "../../scripts/site/release-check.ts";
 import {
   jobNames,
   parseWorkflow,
   readWorkflow,
 } from "../../scripts/ci/workflow.ts";
-import type { LedgerLine } from "../ledger.ts";
+import type { LedgerLine, ReaderLine } from "../ledger.ts";
 
 const HEAD = "0123456789abcdef0123456789abcdef01234567";
 const OTHER = "fedcba9876543210fedcba9876543210fedcba98";
@@ -164,10 +169,16 @@ describe("022 test 9: the ledger and gh", () => {
     finding: "f",
     change: "022a",
   };
-  test("a non-empty ledger: refused", () => {
-    expect(ledgerCheck([line]).ok).toBe(false);
-    expect(ledgerCheck([line]).lines.join("\n")).toContain("022a");
-    expect(ledgerCheck([]).ok).toBe(true);
+  test("022af: Kuiper lines refuse; an empty ledger passes and needs no ledgered.json", () => {
+    const k = ledgerCheck([line], "2026-12-06", null);
+    expect(k.ok).toBe(false);
+    expect(k.lines.join("\n")).toContain("022a");
+    expect(k.lines.join("\n")).toContain(
+      "Kuiper's own faults block the tag (022 Q3, as 022af amends it)",
+    );
+    const empty = ledgerCheck([], "2026-12-06", null);
+    expect(empty.ok).toBe(true);
+    expect(empty.lines).toEqual(["release-check: the fault ledger is empty."]);
   });
   test("gh missing: refused, and says so", async () => {
     const r = await matrixCheck(HEAD, NAMES, async () => {
@@ -202,5 +213,269 @@ describe("022 test 9: the ledger and gh", () => {
     expect(r.ok).toBe(true);
     expect(r.lines.join("\n")).toContain("101");
     expect(r.lines.join("\n")).toContain("attempt 2");
+  });
+});
+
+// 022af criterion 6: the release check tells the two kinds apart.
+describe("022af criterion 6: reader lines at the tag", () => {
+  const TODAY = "2026-12-06";
+  const reader = (o: Partial<ReaderLine> = {}): ReaderLine => ({
+    kind: "reader",
+    file: "error-summary.sr.ts",
+    title: "the insertion",
+    where: { reader: "voiceover", browser: "chromium" },
+    expect: { faults: [{ rule: "L3", says: "Enter a project name" }] },
+    finding: "f",
+    culprit: "chromium",
+    reason: "r",
+    versions: {
+      reader: "VoiceOver (macOS 26.5)",
+      browser: "156.0.1",
+      os: "26.5",
+    },
+    evidence: [{ kind: "source", at: "https://x", on: "2026-12-01" }],
+    memo: "context/research/2026-12-06-x.md",
+    agreedIn: "context/reviews/x.md",
+    since: "2026-12-01",
+    checked: "2026-12-01",
+    reviewBy: "2027-02-01",
+    shown: "Each message is said twice.",
+    ...o,
+  });
+  const entry = (o: Partial<LedgeredEntry> = {}): LedgeredEntry => ({
+    kind: "reader",
+    file: "error-summary.sr.ts",
+    title: "the insertion",
+    pair: "voiceover-chromium",
+    outcome: "expected",
+    passed: 0,
+    versions: {
+      reader: "VoiceOver (macOS 26.5)",
+      browser: "156.0.1",
+      os: "26.5",
+    },
+    ...o,
+  });
+  const run = (entries: LedgeredEntry[] = [entry()]) => ({
+    run: "4242",
+    entries,
+  });
+  const text = (c: { lines: string[] }) => c.lines.join("\n");
+
+  test("only reader lines, not due: passes, printing each with its pair, culprit, review date and memo", () => {
+    const c = ledgerCheck([reader()], TODAY, run());
+    expect(c.ok).toBe(true);
+    expect(text(c)).toContain(
+      "1 screen-reader fault is the readers' own, ledgered, and does not block the tag (constitution §4.4; 022af):",
+    );
+    expect(text(c)).toContain("voiceover-chromium");
+    expect(text(c)).toContain("error-summary.sr.ts › the insertion");
+    expect(text(c)).toContain("chromium");
+    expect(text(c)).toContain("2027-02-01");
+    expect(text(c)).toContain("context/research/2026-12-06-x.md");
+  });
+
+  test("a reviewBy the day before today: refused, naming it; on today: allowed", () => {
+    const past = ledgerCheck(
+      [reader({ reviewBy: "2026-12-05" })],
+      TODAY,
+      run(),
+    );
+    expect(past.ok).toBe(false);
+    expect(text(past)).toContain("past its review date, 2026-12-05");
+    expect(text(past)).toContain("error-summary.sr.ts › the insertion");
+    expect(ledgerCheck([reader({ reviewBy: TODAY })], TODAY, run()).ok).toBe(
+      true,
+    );
+  });
+
+  test("the culprit's version moved in the run: refused, naming both", () => {
+    const c = ledgerCheck(
+      [reader()],
+      TODAY,
+      run([
+        entry({
+          versions: {
+            reader: "VoiceOver (macOS 26.5)",
+            browser: "157.0.2",
+            os: "26.5",
+          },
+        }),
+      ]),
+    );
+    expect(c.ok).toBe(false);
+    expect(text(c)).toContain("a pin of its culprit moved");
+    expect(text(c)).toContain("156.0.1");
+    expect(text(c)).toContain("157.0.2");
+    // VoiceOver's own pin is its macOS: a browser move does not touch a VoiceOver line.
+    const vo = reader({ culprit: "voiceover" });
+    expect(
+      ledgerCheck(
+        [vo],
+        TODAY,
+        run([entry({ versions: { ...vo.versions, browser: "157" } })]),
+      ).ok,
+    ).toBe(true);
+    expect(
+      ledgerCheck(
+        [vo],
+        TODAY,
+        run([entry({ versions: { ...vo.versions, os: "26.6" } })]),
+      ).ok,
+    ).toBe(false);
+  });
+
+  test('"unknown", in the run or the line, is a moved pin', () => {
+    const inRun = ledgerCheck(
+      [reader()],
+      TODAY,
+      run([
+        entry({
+          versions: { reader: "unknown", browser: "unknown", os: "unknown" },
+        }),
+      ]),
+    );
+    expect(inRun.ok).toBe(false);
+    expect(text(inRun)).toContain("a pin of its culprit moved");
+    const inLine = ledgerCheck(
+      [
+        reader({
+          versions: {
+            reader: "VoiceOver (macOS 26.5)",
+            browser: "unknown",
+            os: "26.5",
+          },
+        }),
+      ],
+      TODAY,
+      run([
+        entry({
+          versions: {
+            reader: "VoiceOver (macOS 26.5)",
+            browser: "unknown",
+            os: "26.5",
+          },
+        }),
+      ]),
+    );
+    expect(inLine.ok).toBe(false);
+    const none = ledgerCheck(
+      [reader()],
+      TODAY,
+      run([entry({ versions: null })]),
+    );
+    expect(none.ok).toBe(false);
+  });
+
+  test("a reader-lined test with an attempt passed: refused; allowed when the line is intermittent", () => {
+    const flaky = run([entry({ outcome: "flaky", passed: 1 })]);
+    const c = ledgerCheck([reader()], TODAY, flaky);
+    expect(c.ok).toBe(false);
+    expect(text(c)).toContain("passed on an attempt");
+    expect(ledgerCheck([reader({ intermittent: true })], TODAY, flaky).ok).toBe(
+      true,
+    );
+  });
+
+  test("a reader line and no ledgered.json: refused, naming the owner's remedy", () => {
+    const c = ledgerCheck([reader()], TODAY, {
+      run: "4242",
+      entries: null,
+      why: "the artifact has expired",
+    });
+    expect(c.ok).toBe(false);
+    expect(text(c)).toContain("ledgered.json");
+    expect(text(c)).toContain(
+      "re-run all jobs of run 4242, or push; the owner's",
+    );
+    expect(text(c)).toContain("the artifact has expired");
+    const noRun = ledgerCheck([reader()], TODAY, null);
+    expect(noRun.ok).toBe(false);
+    expect(text(noRun)).toContain("the owner's");
+  });
+
+  test("a reader line with no entry in ledgered.json: refused, no record of its test in the run", () => {
+    const c = ledgerCheck(
+      [reader()],
+      TODAY,
+      run([entry({ title: "another" })]),
+    );
+    expect(c.ok).toBe(false);
+    expect(text(c)).toContain("no record of the line's test in run 4242");
+  });
+
+  test("Kuiper and reader lines together: refused, naming only the Kuiper line", () => {
+    const kuiper: LedgerLine = {
+      file: "code.spec.ts",
+      title: "E7",
+      where: { project: "webkit-light" },
+      expect: { error: "x" },
+      finding: "f",
+      change: "022f",
+    };
+    const c = ledgerCheck([kuiper, reader()], TODAY, run());
+    expect(c.ok).toBe(false);
+    expect(text(c)).toContain("022f: code.spec.ts › E7");
+    expect(text(c)).not.toContain("error-summary.sr.ts");
+  });
+
+  // The change review (2026-12-06), finding 2: the entry must show the
+  // test failed as its line says, as a reader line's test.
+  test("an entry whose outcome is not expected (or flaky, for an intermittent line): refused", () => {
+    for (const outcome of ["skipped", "unexpected"] as const) {
+      const c = ledgerCheck([reader()], TODAY, run([entry({ outcome })]));
+      expect(c.ok).toBe(false);
+      expect(text(c)).toContain(
+        `its test did not fail as its line says in run 4242 (${outcome})`,
+      );
+    }
+    // flaky is allowed only for an intermittent line; one passed attempt.
+    const flaky = run([entry({ outcome: "flaky", passed: 1 })]);
+    expect(ledgerCheck([reader({ intermittent: true })], TODAY, flaky).ok).toBe(
+      true,
+    );
+    expect(text(ledgerCheck([reader()], TODAY, flaky))).toContain(
+      "did not fail as its line says in run 4242 (flaky)",
+    );
+  });
+
+  test("an entry of kind kuiper for a reader line: refused", () => {
+    const c = ledgerCheck([reader()], TODAY, run([entry({ kind: "kuiper" })]));
+    expect(c.ok).toBe(false);
+    expect(text(c)).toContain("is not a reader line's in run 4242");
+  });
+
+  // The change review, finding 8: with no ledgered.json, a line past its
+  // review date is still named, since that reason needs no run.
+  test("no ledgered.json and a line past its review date: the refusal names the date too", () => {
+    const c = ledgerCheck([reader({ reviewBy: "2026-12-05" })], TODAY, null);
+    expect(c.ok).toBe(false);
+    expect(text(c)).toContain("past its review date, 2026-12-05");
+    expect(text(c)).toContain("error-summary.sr.ts › the insertion");
+    // A line not past its date is not listed beside the missing file.
+    expect(text(ledgerCheck([reader()], TODAY, null))).not.toContain(
+      "past its review date",
+    );
+  });
+
+  test("due() returns each reason, or none", () => {
+    expect(due(reader(), TODAY, run())).toEqual([]);
+    expect(
+      due(
+        reader({ reviewBy: "2026-12-01" }),
+        TODAY,
+        run([entry({ outcome: "flaky", passed: 2 })]),
+      ),
+    ).toHaveLength(3); // past its date, a passed attempt, and flaky without intermittent
+  });
+
+  test("readerWarnings() names a line past its review date, and nothing else", () => {
+    const w = readerWarnings(
+      [reader({ reviewBy: "2026-12-05" }), reader({ title: "fresh" })],
+      TODAY,
+    );
+    expect(w).toHaveLength(1);
+    expect(w[0]).toContain("the insertion");
+    expect(w[0]).toContain("2026-12-05");
   });
 });

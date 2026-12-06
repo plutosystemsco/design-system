@@ -8,10 +8,13 @@ import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import {
   captureMarks,
+  ledgered,
   records,
   srLogs,
   summary,
+  type Record_,
 } from "../../scripts/ci/report.ts";
+import type { LedgerLine, ReaderLine } from "../ledger.ts";
 
 type Case = {
   name: string;
@@ -239,7 +242,7 @@ describe("022bf 1.7: the summary's marks", () => {
   ];
 
   test("P2 VO chr r0 is marked capture with its caption and frame; the skip link and the L3 attempt are not; a notRead attempt is listed", () => {
-    const md = summary(records(report(tests())));
+    const md = summary(records(report(tests())), "2026-12-06");
     const at = md.indexOf("### VoiceOver's capture faults (1)");
     expect(at).toBeGreaterThan(md.indexOf("### Ledgered"));
     const section = md.slice(at);
@@ -296,8 +299,8 @@ describe("022bf 1.7: the summary's marks", () => {
 
   test("the per-configuration table is the same with and without captions", () => {
     const table = (md: string) => md.slice(0, md.indexOf("### Flaky"));
-    expect(table(summary(records(report(tests(), false))))).toBe(
-      table(summary(records(report(tests(), true)))),
+    expect(table(summary(records(report(tests(), false)), "2026-12-06"))).toBe(
+      table(summary(records(report(tests(), true)), "2026-12-06")),
     );
   });
 
@@ -311,5 +314,162 @@ describe("022bf 1.7: the summary's marks", () => {
     ]);
     const none = srLogs(records(report(tests(), false)));
     expect(none.map((l) => l.captions)).toEqual([null, null, null, null]);
+  });
+});
+
+// 022af criterion 7: the summary tells the kinds apart, and ledgered.json.
+describe("022af criterion 7: the summary's two lists and ledgered.json", () => {
+  const TODAY = "2026-12-06";
+  const RUN = {
+    reader: "VoiceOver (macOS 26.5)",
+    browser: "156.0.1",
+    os: "26.5",
+  };
+  const line = (title: string, o: Partial<ReaderLine> = {}): ReaderLine => ({
+    kind: "reader",
+    file: "error-summary.sr.ts",
+    title,
+    where: { reader: "voiceover", browser: "chromium" },
+    expect: { faults: [{ rule: "L3", says: "Enter a project name" }] },
+    finding: "f",
+    culprit: "chromium",
+    reason: "r",
+    versions: RUN,
+    evidence: [{ kind: "source", at: "https://x", on: "2026-12-01" }],
+    memo: "context/research/x.md",
+    agreedIn: "context/reviews/x.md",
+    since: "2026-12-01",
+    checked: "2026-12-01",
+    reviewBy: "2027-02-01",
+    shown: "Each message is said twice.",
+    ...o,
+  });
+  const kuiper: LedgerLine = {
+    file: "code.spec.ts",
+    title: "E7",
+    where: { project: "chromium-light" },
+    expect: { error: "toBeLessThanOrEqual" },
+    finding: "f",
+    change: "022f",
+  };
+  const LINES: LedgerLine[] = [
+    kuiper,
+    line("not due"),
+    line("past", { reviewBy: "2026-12-05" }),
+    line("moved", { versions: { ...RUN, browser: "155.0.0" } }),
+    line("flaky"),
+  ];
+  const rec = (
+    title: string,
+    o: Partial<Record_> & { passed?: number } = {},
+  ): Record_ => {
+    const l = LINES.find((x) => x.title === title)! as ReaderLine;
+    const results = [
+      ...Array.from({ length: o.passed ?? 0 }, (_, retry) => ({
+        status: "passed",
+        duration: 1,
+        retry,
+      })),
+      { status: "failed", duration: 1, retry: o.passed ?? 0 },
+    ];
+    return {
+      file: "error-summary.sr.ts",
+      title,
+      project: "chromium",
+      reader: "voiceover",
+      status: o.passed ? "flaky" : "expected",
+      duration: 1,
+      results,
+      last: results.at(-1),
+      annotations: [
+        { type: "ledger", description: "chromium's own (022af): f" },
+        {
+          type: "ledger-reader",
+          description: `chromium; review by ${l.reviewBy}`,
+        },
+        { type: "versions", description: JSON.stringify(RUN) },
+      ],
+      ...o,
+    };
+  };
+  const RS: Record_[] = [
+    {
+      file: "code.spec.ts",
+      title: "E7",
+      project: "chromium-light",
+      status: "expected",
+      duration: 1,
+      results: [{ status: "failed", duration: 1, retry: 0 }],
+      annotations: [{ type: "ledger", description: "022f: f" }],
+    },
+    rec("not due"),
+    rec("past"),
+    rec("moved"),
+    rec("flaky", { passed: 1 }),
+  ];
+
+  test("two counts and two lists under decision 9's headings, each mark where it belongs", () => {
+    const md = summary(RS, TODAY, LINES);
+    expect(md).toContain(
+      "| Configuration | Passed | Failed | Flaky | Skipped | Ledgered, Kuiper's | The reader's own | Test time |",
+    );
+    expect(md).toMatch(/\| chromium-light \| 0 \| 0 \| 0 \| 0 \| 1 \| 0 \|/);
+    expect(md).toMatch(
+      /\| voiceover-chromium \| 0 \| 0 \| 1 \| 0 \| 0 \| 3 \|/,
+    );
+    expect(md).toContain("### Kuiper's faults: these block the tag (1)");
+    expect(md).toContain(
+      "### The readers' own faults: these do not block the tag (4)",
+    );
+    const item = (t: string) =>
+      md
+        .split("\n")
+        .find((x) => x.includes(`error-summary.sr.ts › ${t}: culprit`))!;
+    expect(item("not due")).toContain("culprit chromium");
+    expect(item("not due")).toContain("review by 2027-02-01");
+    expect(item("not due")).not.toContain("**");
+    expect(item("past")).toContain("**past its review date**");
+    expect(item("past")).not.toContain("a pin moved");
+    expect(item("moved")).toContain("**a pin moved**");
+    expect(item("moved")).toContain("155.0.0");
+    expect(item("moved")).toContain("156.0.1");
+    expect(item("flaky")).toContain(
+      "**passed on an attempt; its line must be reviewed**",
+    );
+    expect(item("flaky")).not.toContain("past its review date");
+  });
+
+  test("an intermittent line's flaky outcome is not marked", () => {
+    const lines = LINES.map((l) =>
+      l.title === "flaky"
+        ? { ...(l as ReaderLine), intermittent: true as const }
+        : l,
+    );
+    const md = summary(RS, TODAY, lines);
+    const item = md.split("\n").find((x) => x.includes("› flaky: culprit"))!;
+    expect(item).not.toContain("passed on an attempt");
+  });
+
+  test("ledgered(): one entry per ledgered test, with its kind, outcome, passed attempts and versions", () => {
+    const got = ledgered(RS);
+    expect(got).toHaveLength(5);
+    expect(got[0]).toEqual({
+      kind: "kuiper",
+      file: "code.spec.ts",
+      title: "E7",
+      pair: "chromium-light",
+      outcome: "expected",
+      passed: 0,
+      versions: null,
+    });
+    expect(got.find((e) => e.title === "flaky")).toEqual({
+      kind: "reader",
+      file: "error-summary.sr.ts",
+      title: "flaky",
+      pair: "voiceover-chromium",
+      outcome: "flaky",
+      passed: 1,
+      versions: RUN,
+    });
   });
 });

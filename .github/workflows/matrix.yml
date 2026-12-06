@@ -383,6 +383,23 @@ jobs:
             blob-report/
             test-results/
           retention-days: 14
+      # 022af decision 3: on a probe run, NVDA's own log, at the level that
+      # records its speech (tests/sr/fixtures.ts), is a probe's channel.
+      # NVDA writes it to %TEMP%, which upload-artifact's path cannot
+      # name, so a step copies it out first. report never downloads it.
+      - if: ${{ always() && inputs.probe && inputs.probe != 'none' }}
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force nvda-log | Out-Null
+          Copy-Item -Path "$env:TEMP\nvda.log", "$env:TEMP\nvda-old.log" -Destination nvda-log -ErrorAction SilentlyContinue
+          Get-ChildItem nvda-log
+      - if: ${{ always() && inputs.probe && inputs.probe != 'none' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nvda-log-${{ matrix.browser }}-${{ matrix.shard }}
+          path: nvda-log/
+          retention-days: 14
+          if-no-files-found: warn
 
   report:
     needs: [build, browsers, perf, voiceover, nvda]

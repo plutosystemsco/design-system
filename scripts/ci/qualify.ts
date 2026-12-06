@@ -97,7 +97,7 @@ export async function matrixCheck(
   head: string,
   expected: string[],
   gh: Gh = realGh,
-): Promise<{ ok: boolean; lines: string[] }> {
+): Promise<{ ok: boolean; lines: string[]; run?: number }> {
   const missing = {
     ok: false,
     lines: [
@@ -144,6 +144,8 @@ export async function matrixCheck(
   const q = qualify(runs, jobs, head, expected);
   return {
     ok: !!q.run,
+    // 022af decision 10: the run the ledger check reads ledgered.json from.
+    run: q.run?.databaseId,
     lines: q.run
       ? [
           `release-check: matrix run ${q.run.databaseId}, attempt ${q.run.attempt}, is green for HEAD.`,

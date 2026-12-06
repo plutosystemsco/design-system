@@ -36,7 +36,10 @@ import {
   UNFOCUSED,
   WHERE_MS,
 } from "../sr/sr.ts";
-import { B1, F1, L1, L2, normalise, O1 } from "../sr/rules.ts";
+import { B1, F1, L1, L2, L3, normalise, O1 } from "../sr/rules.ts";
+import { HELD_AT_END, type ReaderLine } from "../ledger.ts";
+import { failHeld } from "../sr/sr.ts";
+import { nvdaVersion, readVersions } from "../sr/versions.ts";
 
 const ORIGIN = "http://127.0.0.1:4173";
 
@@ -1343,16 +1346,18 @@ describe("022bf 1.5: the window a fault judged, and what was focused as it opene
     const before = L1(["Something else"], "Saved");
     await expect(sr.judge(L1(after, "Saved"))).rejects.toThrow();
     const [f] = faults();
+    // 022af decision 6 adds `call`, the judge() call's number.
     expect(Object.keys(f).sort()).toEqual(
-      ["dom", "message", "rule", "text", "window"].sort(),
+      ["call", "dom", "message", "rule", "text", "window"].sort(),
     );
     expect(f.rule).toBe(before[0]!.rule);
     expect(f.message).toBe(before[0]!.message);
     // The judged array is not written: it is not an enumerable property.
     expect(JSON.stringify(before[0])).not.toContain("Something else");
-    // The count rules and the rest carry nothing new.
+    // The count rules and the rest carry nothing of 022bf's; 022af
+    // decision 6 gives every fault about one text its `text`.
     const plain = L2(["Saved"], ["Saved"], "Saved");
-    expect(Object.keys(plain[0]!).sort()).toEqual(["message", "rule"]);
+    expect(Object.keys(plain[0]!).sort()).toEqual(["message", "rule", "text"]);
   });
 
   test("a fault on a mapped array has no window", async () => {
@@ -1526,5 +1531,187 @@ describe("022bf 1.5: the window a fault judged, and what was focused as it opene
       expect(page.readAt).toEqual([]);
       expect("focusNames" in sr.times[0]!).toBe(false);
     }
+  });
+});
+
+// 022af criterion 4: under a reader line, `judge()` holds the faults the
+// line names, throws on any other at once, and the test goes on.
+describe("022af criterion 4: holding a reader's own fault", () => {
+  const TITLE = "There is a problem";
+  const MSG = "Enter a project name";
+  const LINE: ReaderLine = {
+    kind: "reader",
+    file: "error-summary.sr.ts",
+    title: "t",
+    where: { reader: "nvda", browser: "firefox" },
+    expect: {
+      faults: [
+        { rule: "L1", says: TITLE },
+        { rule: "L3", says: MSG },
+      ],
+    },
+    finding: "f",
+    culprit: "nvda",
+    reason: "r",
+    versions: { reader: "2026.3", browser: "150", os: "10.0.26100" },
+    evidence: [{ kind: "source", at: "https://example.org", on: "2026-12-01" }],
+    memo: "context/research/x.md",
+    agreedIn: "context/reviews/x.md",
+    since: "2026-12-01",
+    checked: "2026-12-01",
+    reviewBy: "2027-02-01",
+    shown: "The title is not said.",
+  };
+  const build = (said: string[], line?: ReaderLine) => {
+    const attached: { name: string; body: string }[] = [];
+    const info = {
+      title: "t",
+      attach: async (name: string, o: { body: string }) => {
+        attached.push({ name, body: o.body });
+      },
+    } as unknown as TestInfo;
+    const page = new FakePage();
+    const fake = new FakeReader(said, undefined, page);
+    const sr = new Sr(
+      page as unknown as Page,
+      fake as unknown as ScreenReaderPlaywright,
+      info,
+      { reader: "nvda", dry: false, line },
+    );
+    const last = () =>
+      JSON.parse(attached.findLast((a) => a.name === "faults.json")!.body);
+    return { sr, last };
+  };
+  const DOUBLED = `${MSG}. ${MSG}`;
+
+  test("a first window that faults as the line says is held; the second window runs and is judged", async () => {
+    const { sr, last } = build([DOUBLED, "Saved"], LINE);
+    const first = await sr.after(async () => undefined, "first");
+    await sr.judge(L1(first, TITLE), L3(first, MSG));
+    const second = await sr.after(async () => undefined, "second");
+    await sr.judge(L1(second, "Saved"));
+    expect(Object.keys(sr.windows)).toEqual(["first", "second"]);
+    const got = last() as Record<string, unknown>[];
+    expect(got.map((f) => [f.rule, f.call, f.held])).toEqual([
+      ["L1", 1, true],
+      ["L3", 1, true],
+    ]);
+    expect(() => failHeld(sr)).toThrow(HELD_AT_END);
+  });
+
+  test("a second-window fault of another rule throws at once", async () => {
+    const { sr, last } = build([DOUBLED, "Other"], LINE);
+    const first = await sr.after(async () => undefined, "first");
+    await sr.judge(L1(first, TITLE), L3(first, MSG));
+    const second = await sr.after(async () => undefined, "second");
+    await expect(
+      sr.judge(L2(["Saved"], second.concat("Saved"), "Saved")),
+    ).rejects.toThrow();
+    const got = last() as Record<string, unknown>[];
+    expect(got.map((f) => [f.rule, f.call, f.held])).toEqual([
+      ["L1", 1, true],
+      ["L3", 1, true],
+      ["L2", 2, undefined],
+    ]);
+  });
+
+  test("an O2 X0 in a call that holds an L1 fault throws", async () => {
+    const { sr } = build([MSG], LINE);
+    const first = await sr.after(async () => undefined, "first");
+    await expect(
+      sr.judge(L1(first, TITLE), [
+        {
+          rule: "X0",
+          message:
+            "O2: the overlay has no inside text to prove the reader got in",
+        },
+      ]),
+    ).rejects.toThrow();
+  });
+
+  test("an L3 follow-on X0 beside a held L1 for its text is held", async () => {
+    const { sr, last } = build([MSG], LINE);
+    const first = await sr.after(async () => undefined, "first");
+    await sr.judge(L1(first, TITLE), L3(first, TITLE));
+    const got = last() as Record<string, unknown>[];
+    expect(got.map((f) => [f.rule, f.after, f.held])).toEqual([
+      ["L1", undefined, true],
+      ["X0", "L1", true],
+    ]);
+  });
+
+  test("with no fault held, the end does not fail; with no line, the first fault throws as today, with its call", async () => {
+    const quiet = build([TITLE], LINE);
+    await quiet.sr.judge(
+      L1(await quiet.sr.after(async () => undefined), TITLE),
+    );
+    expect(() => failHeld(quiet.sr)).not.toThrow();
+    const { sr, last } = build([MSG]);
+    const after = await sr.after(async () => undefined);
+    await expect(sr.judge(L1(after, TITLE))).rejects.toThrow();
+    expect(
+      (last() as Record<string, unknown>[]).map((f) => [f.call, f.held]),
+    ).toEqual([[1, undefined]]);
+  });
+});
+
+// 022af criterion 8 (unit part): each version has one source, and a value
+// that cannot be read is "unknown".
+describe("022af decision 9: the versions annotation's sources", () => {
+  const base = {
+    browser: "156.0.1",
+    swVers: () => "26.5",
+    release: () => "10.0.26100",
+    nvdaLog: () =>
+      "INFO - __main__ (10:00:00.000) - MainThread (1):\nStarting NVDA version 2026.3.0.12345 AMD64\n",
+  };
+  test("NVDA's version from its log's start line; the OS from os.release() off macOS", () => {
+    expect(
+      readVersions({ ...base, reader: "nvda", dry: false, platform: "win32" }),
+    ).toEqual({
+      reader: "2026.3.0.12345",
+      browser: "156.0.1",
+      os: "10.0.26100",
+    });
+    expect(nvdaVersion("nothing here")).toBeNull();
+  });
+  test("VoiceOver is its macOS, from sw_vers", () => {
+    expect(
+      readVersions({
+        ...base,
+        reader: "voiceover",
+        dry: false,
+        platform: "darwin",
+      }),
+    ).toEqual({
+      reader: "VoiceOver (macOS 26.5)",
+      browser: "156.0.1",
+      os: "26.5",
+    });
+  });
+  test('a dry run writes reader "unknown"; anything unread is "unknown"', () => {
+    expect(
+      readVersions({ ...base, reader: "dry", dry: true, platform: "darwin" }),
+    ).toEqual({ reader: "unknown", browser: "156.0.1", os: "26.5" });
+    expect(
+      readVersions({
+        reader: "voiceover",
+        dry: false,
+        platform: "darwin",
+        browser: null,
+        swVers: () => null,
+        release: () => "",
+        nvdaLog: () => null,
+      }),
+    ).toEqual({ reader: "unknown", browser: "unknown", os: "unknown" });
+    expect(
+      readVersions({
+        ...base,
+        reader: "nvda",
+        dry: false,
+        platform: "win32",
+        nvdaLog: () => null,
+      }).reader,
+    ).toBe("unknown");
   });
 });

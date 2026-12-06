@@ -296,6 +296,8 @@ Every screen-reader test carries `item`, `rules` and `hears` (decision 12).
 
 **They are static.** Every `item`, `check`, `rules` and `hears` annotation on a screen-reader test is declared in the test's details, `test(title, { annotation: [...] }, body)`, or on its `test.describe`. None is added at run time. So `030` can read them all from `playwright test --list --reporter=json`, without running a reader. Run-time facts (phrases, faults) go in attachments, never annotations. `tests/unit/sr-static.test.ts` fails on any `testInfo.annotations.push`, `test.info().annotations.push` or other write to `annotations` in `tests/sr/`. Browser tests written or moved by this spec carry `item` and `check` (`axe`, `keyboard` and so on) where their file maps to one item already; the rest is `030`'s work. Reason: `030` builds the per-item status from these.
 
+**Amended 2026-12-06 (`022af`'s build, the design lead's ruling).** One annotation is added at run time: `versions`, which `022af` decision 9's `sr` fixture writes with the reader's, browser's and system's versions. It is evidence of the run, not a declaration of the test, so it is read from the run's report and never from `--list`; `030` reads none of it. `sr-static.test.ts` allows exactly that one write and fails on any other.
+
 ### 14. The run's evidence
 
 `report` merges every blob report into one HTML report and one JSON report, with `playwright.merge.config.ts` (blobs come from three operating systems, and Playwright needs an explicit merge config for that, memo §4). It uploads the artifact `matrix-report`:
@@ -376,6 +378,8 @@ The Actions page's "Run workflow" button may not appear while `main` has no `mat
 
 **The fallback, if GitHub refuses:** push A, a bootstrap `matrix.yml` on `main`, with only the `workflow_dispatch` trigger, the same inputs, and one job that prints a line. It runs nothing on that push. The owner then dispatches as above. When the release branch merges into `main`, the full `matrix.yml` replaces it (Q7, Q8).
 
+*Amended by `022af` (the owner, 2026-12-04, §6 Q7): a cell a reader line holds is left out of the mutation sets' expected failures and listed in `expected.json`'s `held`; a mutation run skips it, and its witness is unprovable there while the line stands (`022af` decision 8).*
+
 ### 16. A fault the matrix finds becomes a small change
 
 The first full run will fail somewhere. The design lead triages each failure into one of three:
@@ -418,6 +422,8 @@ So the run stays green while a known fault waits, and goes red on a new one in t
 
 **`tests/unit/fault-ledger.test.ts`** checks that each line names a small-change specification under `context/specifications/`, a test that exists, exactly one `where`, and a non-empty `expect`.
 
+*Amended by `022af` (the owner, 2026-12-04, §6 Q7): a fault shown with evidence to be the screen reader's or its browser's takes a reader line, which does not block the tag until it falls due; it names its faults exactly and is held to its test's end, so the assertions after it are checked (`022af` decisions 1 to 8). Kuiper lines are as above.*
+
 ### 17. Pins
 
 | What | Pin | How |
@@ -444,6 +450,8 @@ No package is added to any registry item. `deps.test.ts` gains a `PACKAGES_022` 
 - **Screen-reader suite:** `retries: 2` in CI. On a development push, a test that passes on a retry passes and is listed as flaky. **On a release run** (a push to `release/**` whose commit is to be tagged), any screen-reader flake gets a ledger line, and so blocks the tag (Q3), unless the design lead records it in the landing notes as reader timing, with the phrases that show it. Reason: a live region that announces only some of the time is a real fault in this system ("mount it first, then set the text", `status.svelte:22–23`); two retries would pass a half-working announcement 7 runs in 8. Q2 asks the owner to confirm.
 - **Re-runs.** "Re-run failed jobs" makes a new attempt of the same run. The release check accepts a run whose attempt is above 1, prints the attempt, and the design lead records why in the release's landing notes.
 
+*Amended by `022af` (the owner, 2026-12-04, §6 Q7): a reader-lined test that passes on an attempt is due for review, not a flake to ledger (`022af` decisions 8 and 12).*
+
 ### 19. The tag gate
 
 **`gate`** is the run's one status. It runs `if: always()` and needs every other job. It reads the jobs' results and the mode through `env`, never by pasting expressions into the shell:
@@ -467,6 +475,7 @@ env:
 **`scripts/site/release-check.ts`** gains two checks, as pure functions with a thin shell around them:
 
 1. The fault ledger is empty.
+   *Amended by `022af` (the owner, 2026-12-04, §6 Q7): it holds no Kuiper line and no due reader line (`022af` decision 10).*
 2. A `matrix` run qualifies for `HEAD`. It asks `gh run list --workflow matrix.yml --commit <sha> --event push --json databaseId,event,headSha,headBranch,status,conclusion,displayTitle,attempt`, and for each candidate `gh run view <id> --json jobs`. A run qualifies only if **all** of these hold:
    - `event` is `push`. A pull-request run tested a merge commit, not `HEAD` (memo §3);
    - `headSha` equals `git rev-parse HEAD`;
@@ -822,7 +831,7 @@ Each is written and seen failing before the code it checks. The landing notes sa
 17. **The report.** `matrix-report` holds `report.json`, `html/`, `sr-logs/` and the summary of decision 14. (CI)
 18. **Flakes.** A scratch browser test that fails once and passes on retry, run locally with `CI=1`, fails the run under `failOnFlakyTests`. The scratch test is deleted; the landing notes record the run. (e2e, local)
 19. **The ledger works three ways.** Shown locally with a scratch line and a scratch test, in the landing notes: a ledgered test failing as its `expect` says keeps the run green; the same test passing turns it red; the same test failing for a different reason turns it red (or, under decision 16's fallback, `report` fails on its `ledger-mismatch`). (e2e, local)
-20. **The tag gate.** `release-check.ts` exits 1 for every failing fixture of test 9, and exits 0 only for a green push run of `HEAD` with every job succeeded and an empty ledger. Once for real at the 0.13.0 tag. (unit; release)
+20. **The tag gate.** `release-check.ts` exits 1 for every failing fixture of test 9, and exits 0 only for a green push run of `HEAD` with every job succeeded and an empty ledger. Once for real at the 0.13.0 tag. (unit; release) *Amended by `022af` (the owner, 2026-12-04, §6 Q7): with no Kuiper line and no due reader line (`022af` criterion 6).*
 20a. **A same-repository pull request's `gate` mirrors its push run.** `gate.test.ts`'s pull-request cases pass: a green push run passes, a red one fails, none fails. (unit)
 21. **Pins.** `@guidepup/playwright` 0.21.0 and `@guidepup/setup` 0.29.2 are exact devDependencies, in `bun.lock` and `PACKAGES_022`. No registry item gains a dependency. (unit)
 22. **Shard times.** The landing notes give each shard's duration from the first green run. The slowest is under 20 minutes, or a small change in lane E raises the count (decision 7). (CI)
@@ -856,6 +865,7 @@ The plan has one push for certain (B), a likely second (C), and one or two dispa
 - **macOS queueing.** Five macOS jobs at once, shared with every public repository's demand. A run may wait. The 60-minute job timeout counts run time, not queue time.
 - **An image update changes the reader.** `macos-26` and `windows-2025` are updated by GitHub weekly. guidepup's manifest pins NVDA and VoiceOver's preferences, not VoiceOver itself. A changed phrase shows as a rule fault, triaged like any fault.
 - **A ledgered test checks nothing after its failing assertion** (decision 16). The empty-ledger rule before a tag bounds it.
+  *Amended by `022af` (the owner, 2026-12-04, §6 Q7): for a Kuiper line; a reader line's test is checked to its end (`022af` decision 7).*
 - **Perf on runners** (Q1).
 
 ## Open questions for the owner
@@ -875,6 +885,8 @@ Recommended option first. Each answer goes in the landing notes.
 **Q3. May a release be tagged with open faults in the ledger?**
 1. **No. The tag waits until the ledger is empty** (constitution §2.5: every check passes for every item).
 2. Yes, with the faulty items' pages showing a failing status. This needs a constitution amendment.
+
+*Amended by `022af` (the owner, 2026-12-04, §6 Q7): Kuiper lines block the tag; a reader line does not, until it falls due (constitution §4.4 as amended).*
 
 **Q4. How is the gate enforced on GitHub?**
 1. **The release check reads the run with `gh`, and you add a ruleset on `main` requiring `gate`.** The ruleset is a repository setting only you can make.
