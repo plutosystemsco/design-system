@@ -1786,7 +1786,12 @@ describe("022bf 2.1 and 2.4: a presence fault held for the captions", () => {
     const mapped = build(["Something else"]);
     const after = await mapped.sr.after(async () => undefined);
     await expect(
-      mapped.sr.judge(L1(after.map((p) => p.toUpperCase()), "Saved")),
+      mapped.sr.judge(
+        L1(
+          after.map((p) => p.toUpperCase()),
+          "Saved",
+        ),
+      ),
     ).rejects.toThrow();
     expect(pendings(mapped.last())).toEqual([["L1", null]]);
   });
@@ -1834,9 +1839,9 @@ describe("022bf 2.1 and 2.4: a presence fault held for the captions", () => {
     for (const [name, rule] of cases) {
       const { sr, last } = build(["Something else"]);
       const after = await sr.after(async () => undefined);
-      await expect(
-        sr.judge(L1(after, "Saved"), rule(after)),
-      ).rejects.toThrow("rule faults");
+      await expect(sr.judge(L1(after, "Saved"), rule(after))).rejects.toThrow(
+        "rule faults",
+      );
       expect({ name, pending: last().filter((f) => f.pending) }).toEqual({
         name,
         pending: [],

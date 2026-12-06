@@ -55,11 +55,7 @@ import {
   type CaptionWindow,
   type JudgedFault,
 } from "../../tests/sr/captions-match.ts";
-import {
-  standing,
-  type Resolved,
-  type Spoken,
-} from "../../tests/sr/rules.ts";
+import { standing, type Resolved, type Spoken } from "../../tests/sr/rules.ts";
 
 type Attachment = {
   name: string;
@@ -498,8 +494,7 @@ export function srLogs(rs: Record_[]) {
     .map((r) => {
       const all =
         (attachment(r.last, "faults.json") as
-          | { rule: string; resolved?: unknown }[]
-          | undefined) ?? [];
+          { rule: string; resolved?: unknown }[] | undefined) ?? [];
       return {
         reader: r.reader!,
         browser: r.project,

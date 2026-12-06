@@ -15,9 +15,12 @@
  * - 022aw: `startRetry`, an automatic fixture through which guidepup's
  *   start of VoiceOver is retried once when osascript timed out;
  * - 022bf: a kept attempt's captions read from its clip (`captions.ts`, in
- *   `recording`'s teardown), each recorded window's focus names (`sr`),
- *   and, on a probe run, the caption panel's text asked of System Events
- *   once (`sr`'s teardown). None changes a verdict.
+ *   `recording`'s teardown), and each recorded window's focus names
+ *   (`sr`). Landing 2 (decision 11): under VoiceOver, with the attempt
+ *   recorded, `sr` holds a call of presence faults for the captions; it
+ *   hands them over first in its teardown, and `recording`, which depends
+ *   on `ledger` so that the ledger's match runs after it, decides each at
+ *   its own teardown and fails the test on one the captions do not show.
  * - 022af: a test's reader line, handed to `Sr`, which holds the faults it
  *   names; a test that held one fails at its end (decision 7). Every test's
  *   `versions` annotation (decision 9). On a mutation run, each cell a
@@ -63,9 +66,10 @@ import {
   breakerShared,
   captionPanel,
   finishAttempt,
-  readPanel,
+  handOver,
   recordMode,
   recordSource,
+  settleHeld,
   startAttempt,
   type Attempt,
 } from "./record.ts";
@@ -190,7 +194,7 @@ if (READER === "orca") {
  */
 const RECORD = recordMode(process.env, READER);
 const SOURCE = RECORD === "off" ? "screen" : recordSource(process.env);
-/** 022bf decision 1: a probe run asks System Events for the panel's text. */
+/** 022af decision 3: on a probe run, NVDA logs what it speaks. */
 const PROBE = probeSet(process.env) !== null;
 
 /** 022aw: what the start's one retry left for `sr` to record, if it ran. */
@@ -258,10 +262,22 @@ export const test = screenReaderTest.extend<{
   ],
   // 022as: automatic, so it is set up before guidepup's `screenReader`
   // starts VoiceOver and torn down after it stops; the clip holds the
-  // reader's start, the test and its teardown. It never changes a verdict:
-  // whatever fails here prints a line, and the test goes on.
+  // reader's start, the test and its teardown. A recording never fails a
+  // test: whatever fails here prints a line, and the test goes on.
+  //
+  // 022bf decision 11: it depends on `ledger`, so Playwright tears it down
+  // first, and the ledger's match runs on the last `faults.json`, after
+  // the captions have decided. Once the clip is kept and its captions
+  // read, each fault `sr` held for them is decided: the test fails here
+  // on one the captions do not show, with the judge's message: the
+  // judge's verdict, deferred.
   recording: [
-    async ({}: object, use: (a: Attempt | null) => Promise<void>, info) => {
+    async (
+      { ledger }: { ledger: void },
+      use: (a: Attempt | null) => Promise<void>,
+      info,
+    ) => {
+      void ledger;
       const options = {
         mode: RECORD,
         source: SOURCE,
@@ -271,7 +287,9 @@ export const test = screenReaderTest.extend<{
       } as const;
       const attempt = await startAttempt(info, options);
       await use(attempt);
-      if (attempt) await finishAttempt(attempt, info, options);
+      if (!attempt) return;
+      const found = await finishAttempt(attempt, info, options);
+      await settleHeld(attempt, found, info);
     },
     // The review's finding 4: its own time slot, so a teardown before it
     // that uses up the test's time (guidepup's `stop()`, say) cannot skip
@@ -331,6 +349,9 @@ export const test = screenReaderTest.extend<{
       // focused as each opened (read under VoiceOver only, never dry).
       focusNames: recording !== null,
       line: line && isReader(line) ? line : undefined,
+      // 022bf decision 11: a recorded VoiceOver attempt's presence faults
+      // may wait for its captions.
+      captions: recording !== null && READER === "voiceover" && !DRY,
     });
     // 022af decision 9: every speech test's versions, once its reader runs.
     info.annotations.push({
@@ -357,15 +378,10 @@ export const test = screenReaderTest.extend<{
         recording.captionPanel = await captionPanel();
     }
     await use(sr);
-    // 022bf decision 1: on a probe run, the panel's text through System
-    // Events, once the test body is done and while VoiceOver still runs,
-    // on the shard's first three recorded attempts. Bounded; never throws.
-    await readPanel(recording, info.project.outputDir, {
-      probe: PROBE,
-      reader: READER,
-      dry: DRY,
-      shared: breakerShared(process.env),
-    });
+    // 022bf decision 11: first, before 022af's held-fault failure can
+    // throw, the faults held for the captions, the DOM facts and the
+    // phrases go to the attempt, which decides them at its teardown.
+    if (recording) handOver(recording, sr);
     await info.attach("phrases.json", {
       body: JSON.stringify(
         { reader: READER, browser: info.project.name, windows: sr.windows },

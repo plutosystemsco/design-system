@@ -1259,14 +1259,13 @@ describe("022bf 2.2: the replay, decided as landing 2 decides", () => {
     // The composer's caption begins with its name (022bn), and its focus
     // names are the built page's.
     const composer = replay.find((c) => c.name === "composer VO wk r0")!;
-    expect(composer.captions.windows[0]!.focusNames).toEqual([
-      "Stop response",
-    ]);
+    expect(composer.captions.windows[0]!.focusNames).toEqual(["Stop response"]);
   });
 
   test("the four stay, each with its reason", () => {
     const want: Record<string, string> = {
-      "the skip link VO chr r0": 'no new caption in the window holds "Projects"',
+      "the skip link VO chr r0":
+        'no new caption in the window holds "Projects"',
       "S3 VO wk r0": 'no new caption in the window holds "Search projects"',
       "S8 VO chr r0": "X0 is not a presence rule",
       "the spinner VO chr r0":
@@ -1284,9 +1283,11 @@ describe("022bf 2.2: the replay, decided as landing 2 decides", () => {
   test("a fault is decided only in its own window, read: no window, no record, a window not read, a name used twice", () => {
     const p2 = replay.find((c) => c.name === "P2 VO chr r0")!;
     const f = p2.faults[0]!;
-    expect(decide({ ...f, window: undefined }, p2.captions, p2.phrases)).toEqual(
-      { unresolved: "the window is derived: no caption can resolve it" },
-    );
+    expect(
+      decide({ ...f, window: undefined }, p2.captions, p2.phrases),
+    ).toEqual({
+      unresolved: "the window is derived: no caption can resolve it",
+    });
     expect(decide(f, null, p2.phrases)).toEqual({
       unresolved: "no captions.json",
     });

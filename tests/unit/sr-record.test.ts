@@ -1514,9 +1514,9 @@ describe("022bf 2.5: a held attempt's faults decided at the recording's teardown
       ...more,
     });
     const faults = () =>
-      JSON.parse(bodies.findLast((b) => b.name === "faults.json")!.body) as (
-        Fault & { resolved?: unknown; unresolved?: string }
-      )[];
+      JSON.parse(
+        bodies.findLast((b) => b.name === "faults.json")!.body,
+      ) as (Fault & { resolved?: unknown; unresolved?: string })[];
     return { info, bodies, faults };
   };
   /**
@@ -1554,7 +1554,9 @@ describe("022bf 2.5: a held attempt's faults decided at the recording's teardown
     handOver(a, {
       faults,
       dom,
-      windows: Object.fromEntries(windows.map((w) => [w.name, ["Page 12 of 12"]])),
+      windows: Object.fromEntries(
+        windows.map((w) => [w.name, ["Page 12 of 12"]]),
+      ),
     });
     before(a);
     const found = await finishAttempt(a, k.info, o);
@@ -1620,7 +1622,7 @@ describe("022bf 2.5: a held attempt's faults decided at the recording's teardown
       'rule faults (phrases: {"after":["Page 12 of 12"]})',
     );
     expect(r.error?.message).toContain(
-      "not shown by VoiceOver's captions (022bf): F1 \"Page 12\": a DOM fact does not hold: focus on Page 12",
+      'not shown by VoiceOver\'s captions (022bf): F1 "Page 12": a DOM fact does not hold: focus on Page 12',
     );
     expect(r.faults()[0]!.unresolved).toBe(
       "a DOM fact does not hold: focus on Page 12",
@@ -1750,13 +1752,17 @@ describe("022bf 2.5: a held attempt's faults decided at the recording's teardown
         JSON.stringify({ captionsMs: spent }),
       );
       const calls: string[] = [];
-      const r = await held(root, opts({ helper: helper(), decode: decode(calls) }), {
-        windows: [
-          { name: "before", from: 1000, to: 3000 },
-          { name: "after", from: 4000, to: 10_000 },
-          { name: "later", from: 11_000, to: 13_000 },
-        ],
-      });
+      const r = await held(
+        root,
+        opts({ helper: helper(), decode: decode(calls) }),
+        {
+          windows: [
+            { name: "before", from: 1000, to: 3000 },
+            { name: "after", from: 4000, to: 10_000 },
+            { name: "later", from: 11_000, to: 13_000 },
+          ],
+        },
+      );
       // The earlier window is read before the held one: conditions 4 and
       // 5 need it. The later one, only when the whole attempt fits outside
       // the reserve.

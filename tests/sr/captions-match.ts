@@ -7,12 +7,7 @@
  *
  * This file imports only `rules.ts`, so the report reads it alone.
  */
-import {
-  normalise,
-  type Resolved,
-  type Shown,
-  type Spoken,
-} from "./rules.ts";
+import { normalise, type Resolved, type Shown, type Spoken } from "./rules.ts";
 
 const formsOf = (text: Spoken): string[] =>
   typeof text === "string" ? [text] : [...text];
@@ -158,24 +153,23 @@ export function holds(
  * is a role, not a name, so setting it aside cannot let another element's
  * name begin a caption.
  */
-export const LEADS: readonly { word: string; seen: string; at: string }[] =
-  [
-    {
-      word: "main",
-      seen: "main Error summary There is a problem group",
-      at: "the 022ak probe run, §3.8 (VO chr's log, the panel agreeing); T3's caption, main, list Filters 1 item",
-    },
-    {
-      word: "list",
-      seen: "main, list Filters 1 item",
-      at: "T3 (tag.sr.ts), captions.tsv",
-    },
-    {
-      word: "link",
-      seen: "link, Skip to content, banner",
-      at: "the marketing bar's skip link, captions.tsv (6 captions)",
-    },
-  ];
+export const LEADS: readonly { word: string; seen: string; at: string }[] = [
+  {
+    word: "main",
+    seen: "main Error summary There is a problem group",
+    at: "the 022ak probe run, §3.8 (VO chr's log, the panel agreeing); T3's caption, main, list Filters 1 item",
+  },
+  {
+    word: "list",
+    seen: "main, list Filters 1 item",
+    at: "T3 (tag.sr.ts), captions.tsv",
+  },
+  {
+    word: "link",
+    seen: "link, Skip to content, banner",
+    at: "the marketing bar's skip link, captions.tsv (6 captions)",
+  },
+];
 
 const LEAD_WORDS = new Set(LEADS.map((l) => l.word));
 
