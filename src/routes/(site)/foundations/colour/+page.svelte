@@ -40,7 +40,13 @@
     {
       id: "lines",
       title: "Lines, depth and veils",
-      test: (n) => /^(border|input|groove-|elevation-|scrim)/.test(n),
+      test: (n) =>
+        /^(border|input|groove-|elevation-|scrim|sunken-line)/.test(n),
+    },
+    {
+      id: "disabled",
+      title: "Disabled controls",
+      test: (n) => n.startsWith("disabled"),
     },
     { id: "charts", title: "Charts", test: (n) => n.startsWith("chart-") },
     { id: "the-mark", title: "The mark", test: (n) => n.startsWith("mark-") },

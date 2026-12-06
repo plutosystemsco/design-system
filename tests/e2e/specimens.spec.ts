@@ -124,10 +124,12 @@ test.describe("018 criterion 17: Colour", () => {
   const roles = Object.keys(tokens.themes.light).filter(
     (r) => !r.startsWith("syntax-"),
   );
+  // 031b decision 11: a disabled control's text is exempt from contrast,
+  // so `disabled-foreground` is no pair of the table: a colour, shown alone.
   const surfaceOf = (role: string) =>
     role === "foreground"
       ? "background"
-      : role.endsWith("-foreground")
+      : role.endsWith("-foreground") && role !== "disabled-foreground"
         ? role.slice(0, -"-foreground".length)
         : null;
 
@@ -153,8 +155,10 @@ test.describe("018 criterion 17: Colour", () => {
       for (const [i, theme] of (["light", "dark"] as const).entries()) {
         const one = sw.nth(i);
         const box = (await one.boundingBox())!;
-        expect(box.width, `${role} ${theme}`).toBeGreaterThanOrEqual(56);
-        expect(box.height, `${role} ${theme}`).toBeGreaterThanOrEqual(56);
+        // 031b: with the page's new rows a swatch can sit at a fractional
+        // offset, where Firefox reports 55.9995 px for 56: within 0.01 px.
+        expect(box.width, `${role} ${theme}`).toBeGreaterThanOrEqual(55.99);
+        expect(box.height, `${role} ${theme}`).toBeGreaterThanOrEqual(55.99);
         const s = await style(one);
         const value = resolveColor(tokens, theme, role);
         if (surface) {
