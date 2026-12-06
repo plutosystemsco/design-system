@@ -420,7 +420,32 @@ export type SrOptions = {
    * only on the rest.
    */
   line?: ReaderLine;
+  /**
+   * 022bf decision 11: this attempt is recorded under VoiceOver, so its
+   * captions are read at its end. `judge()` then holds a call of presence
+   * faults for them (`holdable`), and the `recording` fixture decides
+   * each. Never in a dry run.
+   */
+  captions?: boolean;
 };
+
+/** 022bf decision 11: the rules whose faults the captions may resolve. */
+const HOLDABLE = new Set(["L1", "F1", "O1", "B1"]);
+
+/**
+ * 022bf decision 11: whether a fault may wait for the captions: its rule
+ * is L1, F1, O1 or B1, it is not an X0, and it says its window and text
+ * (and, for B1, `then`). Every X0, the count rules (L2, L3, L4, U1), O2,
+ * O3, O3s, T1, T2, C1 and C2 read only the log.
+ */
+export function holdable(f: Fault): boolean {
+  return (
+    HOLDABLE.has(f.rule) &&
+    f.window !== undefined &&
+    f.text !== undefined &&
+    (f.rule !== "B1" || f.then !== undefined)
+  );
+}
 
 /**
  * 022af decision 7: at the test's end, a test whose reader line held a
@@ -1171,6 +1196,19 @@ export class Sr {
     const line = this.options.line;
     if (line && !this.options.dry)
       for (const f of mine) if (heldBy(line, f, mine)) f.held = true;
+    // 022bf decision 11: under VoiceOver, with this attempt recorded, a
+    // call whose every fault a reader line does not hold is holdable waits
+    // for the captions, all or nothing. A call that fails on another fault
+    // throws now, as before.
+    if (
+      this.options.captions &&
+      this.options.reader === "voiceover" &&
+      !this.options.dry
+    ) {
+      const rest = mine.filter((f) => !f.held);
+      if (rest.length && rest.every(holdable))
+        for (const f of rest) f.pending = "captions";
+    }
     this.faults.push(...mine);
     await this.info.attach("faults.json", {
       body: JSON.stringify(this.faults, null, 2),
@@ -1180,8 +1218,9 @@ export class Sr {
       expect(this.dom.filter((d) => !d.holds).map((d) => d.fact)).toEqual([]);
       return;
     }
+    // A pending fault is the `recording` fixture's to decide, at its teardown.
     expect(
-      this.faults.filter((f) => !f.held),
+      this.faults.filter((f) => !f.held && !f.pending),
       `rule faults (phrases: ${JSON.stringify(this.windows)})`,
     ).toEqual([]);
   }

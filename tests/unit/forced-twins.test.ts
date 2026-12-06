@@ -77,9 +77,11 @@ describe("028 decision 16: the first draft's classes fail test 8", () => {
         `"data-checked:bg-primary-foreground data-unchecked:bg-card forced-colors:data-checked:bg-[HighlightText] forced-colors:data-unchecked:bg-[ButtonText]"`,
       ),
     ).toEqual([]);
+    // 031b test 16: 028's stacked opacity twins are retired with the
+    // opacity they undid; a disabled control is drawn in the disabled roles.
     expect(
       twinFaults(
-        `"disabled:opacity-50 aria-disabled:opacity-50 forced-colors:aria-disabled:opacity-100 forced-colors:disabled:opacity-100"`,
+        `"disabled:text-disabled-foreground aria-disabled:text-disabled-foreground forced-colors:aria-disabled:text-[GrayText] forced-colors:disabled:text-[GrayText]"`,
       ),
     ).toEqual([]);
   });
@@ -91,4 +93,48 @@ describe("028 decision 16: the first draft's classes fail test 8", () => {
       ),
     ).toEqual([]);
   });
+});
+
+/**
+ * 031b test 16: test 8's second rule, replaced. No item holds an opacity
+ * between 0 and 100, and no `forced-colors:<variant>:opacity-100` remains
+ * without an opacity on that variant to undo. The first rule is unchanged
+ * and runs over 031b's classes: a stacked disabled class outranks 028's
+ * state twin, so it needs its own (031b decision 10).
+ */
+describe("031b test 16: no half opacity, and every stacked disabled class has its twin", () => {
+  test("028's opacity pair now fails: the opacity, and a twin alone has nothing to undo", () => {
+    expect(
+      twinFaults(`"disabled:opacity-50 forced-colors:disabled:opacity-100"`),
+    ).toEqual([
+      "disabled:opacity-50: an opacity between 0 and 100 (031b decision 9)",
+    ]);
+    expect(twinFaults(`"forced-colors:disabled:opacity-100"`)).toEqual([
+      "forced-colors:disabled:opacity-100: no opacity to undo",
+    ]);
+    // A reveal's hidden and shown states are not half opacity.
+    expect(
+      twinFaults(`"md:opacity-0 group-hover/menu-item:opacity-100"`),
+    ).toEqual([]);
+  });
+
+  test.each([
+    [
+      "toggle",
+      "data-[state=on]:bg-foreground forced-colors:data-[state=on]:bg-[CanvasText] disabled:data-[state=on]:bg-disabled-foreground",
+    ],
+    [
+      "checkbox",
+      "data-checked:bg-primary forced-colors:data-checked:bg-[Highlight] disabled:data-checked:bg-disabled",
+    ],
+    [
+      "switch",
+      "data-checked:bg-primary forced-colors:data-checked:bg-[Highlight] data-disabled:data-checked:bg-disabled-foreground",
+    ],
+  ])(
+    "the draft's stacked %s class without its twin fails the first rule",
+    (_, s) => {
+      expect(twinFaults(`"${s}"`).join()).toContain("no forced-colors twin");
+    },
+  );
 });

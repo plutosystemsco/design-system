@@ -264,16 +264,18 @@ describe("021 T2: every token conforms", () => {
   // expressive-mark colours in each scheme. 029 decision 10 adds the four
   // tint primitives and the two tint roles per scheme: 52 and 63. 031a
   // decision 1 adds the two sunken primitives and one role: 54 and 64.
-  test("holds 236 colours: 54 + 64 × 2 + 16 + 8 × 2 + 7 × 2 + 4 × 2", () => {
+  // 031b decisions 9 and 11 add six composite primitives and four roles:
+  // 60 and 68.
+  test("holds 250 colours: 60 + 68 × 2 + 16 + 8 × 2 + 7 × 2 + 4 × 2", () => {
     const colours = (file: string, group: string) =>
       walk(files[file]).tokens.filter(
         (t) => t.token.$type === "color" && t.path.startsWith(`${group}.`),
       ).length;
-    expect(colours(BASE, "primitive")).toBe(54);
+    expect(colours(BASE, "primitive")).toBe(60);
     expect(colours(BASE, "code")).toBe(16);
     for (const scheme of THEMES) {
       const f = SCHEME_FILE(scheme);
-      expect(colours(f, "role"), scheme).toBe(64);
+      expect(colours(f, "role"), scheme).toBe(68);
       expect(colours(f, "field"), scheme).toBe(8);
       expect(colours(f, "glass"), scheme).toBe(7);
       expect(colours(f, "expressive-mark"), scheme).toBe(4);
@@ -281,7 +283,7 @@ describe("021 T2: every token conforms", () => {
     const all = TOKEN_FILES.flatMap((f) =>
       walk(files[f]).tokens.filter((t) => t.token.$type === "color"),
     );
-    expect(all).toHaveLength(54 + 64 * 2 + 16 + 8 * 2 + 7 * 2 + 4 * 2);
+    expect(all).toHaveLength(60 + 68 * 2 + 16 + 8 * 2 + 7 * 2 + 4 * 2);
   });
 
   test("every role and code slot is an alias", () => {
@@ -299,7 +301,7 @@ describe("021 T2: every token conforms", () => {
         n++;
         expect(aliasOf(token), `${scheme}: ${p}`).toBeDefined();
       }
-    expect(n).toBe(16 + 64 * 2);
+    expect(n).toBe(16 + 68 * 2);
   });
 
   // 021 decision 5 and criterion 3: no 2025.10 type carries em or vw, so each
@@ -433,7 +435,7 @@ describe("021 T4: the schemes match", () => {
       scheme(s)
         .filter((t) => t.path.startsWith("role."))
         .map((t) => [t.path, t.token.$description]);
-    expect(words("light")).toHaveLength(64);
+    expect(words("light")).toHaveLength(68);
     expect(words("dark")).toEqual(words("light"));
   });
 
@@ -454,20 +456,29 @@ describe("021 T5: roles and code are described", () => {
   // 029 decision 10's two tint roles, and 031a decision 1's sunken, are
   // described from birth, not from the site's words; the 61 that were keep
   // theirs verbatim.
-  const TINT_ROLES = ["destructive-tint", "success-tint", "sunken"];
+  // 031b's four are described from birth too.
+  const TINT_ROLES = [
+    "destructive-tint",
+    "success-tint",
+    "sunken",
+    "sunken-line",
+    "disabled",
+    "disabled-foreground",
+    "disabled-edge",
+  ];
   const without029 = (roles: Record<string, unknown>) =>
     Object.fromEntries(
       Object.entries(roles).filter(([name]) => !TINT_ROLES.includes(name)),
     );
 
-  test("61 roles have a $description equal to the words the site held, verbatim; 029's two and 031a's one are described too", () => {
+  test("61 roles have a $description equal to the words the site held, verbatim; 029's two, 031a's one and 031b's four are described too", () => {
     for (const s of THEMES) {
       const roles = Object.fromEntries(
         walk(files[SCHEME_FILE(s)])
           .tokens.filter((t) => t.path.startsWith("role."))
           .map((t) => [t.path.slice("role.".length), t.token.$description]),
       );
-      expect(Object.keys(roles), s).toHaveLength(64);
+      expect(Object.keys(roles), s).toHaveLength(68);
       expect(without029(roles), s).toEqual(before.roles);
       for (const w of Object.values(roles)) expect(w).toMatch(/^[A-Z].*\.$/);
     }
@@ -598,7 +609,10 @@ describe("031a test 1: sunken is a role, and surface-sunken is its list", () => 
   const WORDS =
     "The ground below the page, for a well or an inset region. Paint it with surface-sunken. On it, set text in foreground, muted-foreground or primary. Set status messages, controls, badges and charts on a surface-plain card inside the well.";
   const PAIR = "light-dark(#dcd7ca, #0b0a07)";
-  /** surface-plain's restorations, in SURFACE_ROLES' order (011 decision 6). */
+  /**
+   * surface-plain's restorations, in SURFACE_ROLES' order (011 decision 6);
+   * 031b decision 11 adds the two other lines and the ground.
+   */
   const PLAIN = [
     "foreground",
     "muted-foreground",
@@ -607,15 +621,31 @@ describe("031a test 1: sunken is a role, and surface-sunken is its list", () => 
     "ring",
     "primary-foreground",
     "border",
+    "groove-line",
+    "sidebar-border",
+    "background",
   ];
-  /** The roles the well sets itself: none until 031b (decision 1b). */
-  const WELL_SETS: string[] = [];
+  /** The roles the well sets itself (decision 1b): 031b's ground and lines. */
+  const WELL_SETS: string[] = [
+    "background",
+    "border",
+    "groove-line",
+    "sidebar-border",
+  ];
+  /** 031b decision 11's four lines, after the ground and its text. */
+  const WELL_LINES: [string, string][] = [
+    ["--background", "var(--sunken)"],
+    ["--border", "var(--sunken-line)"],
+    ["--groove-line", "var(--sunken-line)"],
+    ["--sidebar-border", "var(--sunken-line)"],
+  ];
   const SUNKEN_LIST: [string, string][] = [
     ...PLAIN.filter((r) => !WELL_SETS.includes(r)).map(
       (r): [string, string] => [`--${r}`, `var(--surface-${r})`],
     ),
     ["background-color", "var(--sunken)"],
     ["color", "var(--foreground)"],
+    ...WELL_LINES,
   ];
 
   test.each([
@@ -694,13 +724,13 @@ describe("031a test 1: sunken is a role, and surface-sunken is its list", () => 
     return out;
   }
 
-  test("surface-sunken is surface-plain's restorations, then the ground and its text, in order", async () => {
+  test("surface-sunken is surface-plain's restorations, then the ground and its text, then 031b's ground and lines, in order", async () => {
     const app = readFileSync("src/app.css", "utf8");
     expect(await utility(app, "surface-sunken")).toEqual(SUNKEN_LIST);
     // Generated from the same list as surface-plain, so the two cannot drift.
     const plain = await utility(app, "surface-plain");
     expect(plain.map(([p]) => p)).toEqual(PLAIN.map((r) => `--${r}`));
-    expect(SUNKEN_LIST.slice(0, -2)).toEqual(
+    expect(SUNKEN_LIST.slice(0, -2 - WELL_LINES.length)).toEqual(
       plain.filter(([p]) => !WELL_SETS.includes(p.slice(2))),
     );
     // The item carries the same list, in the same order.
@@ -728,5 +758,149 @@ describe("031a test 1: sunken is a role, and surface-sunken is its list", () => 
         at = next;
       }
     }
+  });
+});
+
+/**
+ * 031b test 1 (decisions 7 and 9): no role is translucent but the scrim.
+ * Every role of both scheme files resolves to a primitive of alpha 1, or 0
+ * (`clear`): only a layer's paint, the scrim, lets what is below show
+ * through.
+ */
+describe("031b test 1: no role is translucent but the scrim", () => {
+  test.each([...THEMES])("%s: every role is solid or clear", (scheme) => {
+    const tree = flatten(scheme);
+    const translucent: string[] = [];
+    for (const { path: p, token } of walk(tree).tokens) {
+      if (!p.startsWith("role.") || p === "role.scrim") continue;
+      let at: Json | undefined = token;
+      for (let t = aliasOf(token); t !== undefined; t = aliasOf(at!))
+        at = lookup(tree, t);
+      const alpha = ((at?.$value as Json)?.alpha as number | undefined) ?? 1;
+      if (alpha > 0 && alpha < 1) translucent.push(`${p} at ${alpha}`);
+    }
+    expect(translucent).toEqual([]);
+  });
+});
+
+/**
+ * 031b test 2 (decisions 7, 9 and 11): the hairline, the sunken line and
+ * the disabled primitives are composites (029 decision 10's record); the
+ * four new roles alias them in both schemes, described; `surface-sunken`
+ * sets the well's ground and its three lines, and `bg-sunken` sets none.
+ */
+describe("031b test 2: the hairline, stage-line and disabled primitives are composites", () => {
+  const base = read(BASE);
+  const primitive = base.primitive as Record<string, Json>;
+  const COMPOSITES = {
+    line: ["#DCDAD3", "ink", "paper", 0.1],
+    "paper-line": ["#37342E", "paper", "ink-raised", 0.1],
+    "paper-sunken-line": ["#C7C3B8", "ink", "paper-sunken", 0.1],
+    "ink-sunken-line": ["#22211E", "paper", "ink-sunken", 0.1],
+    "ink-half": ["#7F8080", "ink", "paper", 0.5],
+    "paper-half": ["#8B8881", "paper", "ink-raised", 0.5],
+    "line-input-half": ["#BCB7AC", "line-input", "paper", 0.5],
+    "paper-line-input-half": ["#4E4940", "paper-line-input", "ink-raised", 0.5],
+  } as const;
+
+  test.each(Object.entries(COMPOSITES))(
+    "primitive.%s is its composite, solid, described",
+    async (name, [hex, of, over, alpha]) => {
+      const { compositeTenths } = await import("../../scripts/contrast.ts");
+      const token = primitive[name];
+      expect(isObject(token), name).toBe(true);
+      const value = token.$value as Json;
+      expect(value.hex).toBe(hex);
+      expect("alpha" in value, `${name} has no alpha`).toBe(false);
+      expect(typeof token.$description).toBe("string");
+      expect(token.$description as string).toMatch(/^[A-Z].*\.$/);
+      const own = (token.$extensions as Json)[VENDOR] as Json;
+      expect((own.composite as Json) ?? null).toEqual({ of, over, alpha });
+      const hexOf = (p: string) =>
+        ((primitive[p] as Json).$value as Json).hex as string;
+      expect(compositeTenths(hexOf(of), hexOf(over), alpha)).toBe(hex);
+    },
+  );
+
+  const ROLES = {
+    "sunken-line": ["paper-sunken-line", "ink-sunken-line"],
+    disabled: ["wash", "ink-wash"],
+    "disabled-foreground": ["ink-half", "paper-half"],
+    "disabled-edge": ["line-input-half", "paper-line-input-half"],
+  } as const;
+
+  test.each(Object.entries(ROLES))(
+    "role.%s aliases its primitives in both schemes, with the same words, from 0.13.0",
+    (role, [light, dark]) => {
+      const l = (read(SCHEME_FILE("light")).role as Record<string, Json>)[role];
+      const d = (read(SCHEME_FILE("dark")).role as Record<string, Json>)[role];
+      expect(l?.$value, `light ${role}`).toBe(`{primitive.${light}}`);
+      expect(d?.$value, `dark ${role}`).toBe(`{primitive.${dark}}`);
+      expect(l.$description as string).toMatch(/^[A-Z].*\.$/);
+      expect(d.$description).toBe(l.$description);
+      for (const t of [l, d])
+        expect((t.$extensions as Json)[VENDOR]).toEqual({
+          cssVariable: `--${role}`,
+          since: "0.13.0",
+        });
+    },
+  );
+
+  test("sunken-line's words point at surface-sunken", () => {
+    const role = (read(SCHEME_FILE("light")).role as Record<string, Json>)[
+      "sunken-line"
+    ];
+    expect(role?.$description).toBe(
+      "The line on the sunken ground. surface-sunken sets the line variables to it.",
+    );
+  });
+
+  /** A rule's or a utility's declarations, in order, from generated CSS. */
+  async function declarations(css: string, match: (node: unknown) => boolean) {
+    const postcss = (await import("postcss")).default;
+    const out: [string, string][] = [];
+    postcss.parse(css).walk((node) => {
+      if (!match(node)) return;
+      (node as { each: (f: (n: unknown) => void) => void }).each((n) => {
+        const d = n as { type: string; prop: string; value: string };
+        if (d.type === "decl") out.push([d.prop, d.value]);
+      });
+    });
+    return out;
+  }
+
+  test("surface-sunken sets the ground and the three lines after its ground and text; bg-sunken sets none", async () => {
+    const app = readFileSync("src/app.css", "utf8");
+    const sunken = await declarations(app, (n) => {
+      const a = n as { type: string; name?: string; params?: string };
+      return (
+        a.type === "atrule" &&
+        a.name === "utility" &&
+        a.params === "surface-sunken"
+      );
+    });
+    expect(sunken.slice(-6)).toEqual([
+      ["background-color", "var(--sunken)"],
+      ["color", "var(--foreground)"],
+      ["--background", "var(--sunken)"],
+      ["--border", "var(--sunken-line)"],
+      ["--groove-line", "var(--sunken-line)"],
+      ["--sidebar-border", "var(--sunken-line)"],
+    ]);
+    const bare = await declarations(app, (n) => {
+      const a = n as {
+        type: string;
+        name?: string;
+        params?: string;
+        selector?: string;
+      };
+      return (
+        (a.type === "atrule" &&
+          a.name === "utility" &&
+          a.params === "bg-sunken") ||
+        (a.type === "rule" && /\.bg-sunken\b/.test(a.selector ?? ""))
+      );
+    });
+    expect(bare).toEqual([]);
   });
 });

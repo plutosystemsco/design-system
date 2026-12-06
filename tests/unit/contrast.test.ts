@@ -1073,13 +1073,16 @@ describe("the edge reads (014 criterion 6)", () => {
     },
   );
 
-  test("the lowest is light background beside the active line, the hairline alone at 3.03", () => {
+  // 031b decision 7: the hairline is solid, #DCDAD3 and #37342E, so the
+  // edge reads more strongly on every surround but light muted (where the
+  // ground carries it) and dark muted.
+  test("the lowest is dark muted, the hairline alone at 4.74", () => {
     const min = edges.reduce((a, b) => (b.edge < a.edge ? b : a));
     expect(min).toEqual({
-      label: "light background beside the active line",
+      label: "dark muted",
       ground: 0,
-      hairline: 3.03,
-      edge: 3.03,
+      hairline: 4.74,
+      edge: 4.74,
     });
   });
 
@@ -1091,15 +1094,15 @@ describe("the edge reads (014 criterion 6)", () => {
         Math.round(e.hairline * 10) / 10,
       ]),
     ).toEqual([
-      ["light background", 4.6, 3],
-      ["light background beside the active line", 0, 3],
-      ["light card", 0, 7.3],
-      ["light muted", 7.9, 1.5],
-      ["light glass fallback", 1.6, 5.8],
-      ["dark background", 8.7, 16.6],
-      ["dark card", 3.8, 11.7],
-      ["dark muted", 0, 7.9],
-      ["the ink surface on a light page", 0, 9.5],
+      ["light background", 4.6, 6.7],
+      ["light background beside the active line", 0, 6.7],
+      ["light card", 0, 11.2],
+      ["light muted", 7.9, 3.5],
+      ["light glass fallback", 1.6, 9.7],
+      ["dark background", 8.7, 13.4],
+      ["dark card", 3.8, 8.6],
+      ["dark muted", 0, 4.7],
+      ["the ink surface on a light page", 0, 13.4],
       ["the ink surface on a dark page", 0, 8.6],
     ]);
   });
@@ -1258,11 +1261,13 @@ describe("inline code (014 criterion 16)", () => {
     expect(SURROUNDS.filter(([, t]) => t === "light")).toHaveLength(13);
   });
 
-  test("28 of 28 read, by ground or hairline at 3.0 or more; the lowest is the light page, 4.61", () => {
+  // 031b decision 7: with the solid hairline the light page's edge reads
+  // 6.73; the lowest is now dark glass over field-2, by its hairline.
+  test("28 of 28 read, by ground or hairline at 3.0 or more; the lowest is dark glass over field-2, 3.41", () => {
     expect(edges.filter((e) => e.edge >= 3)).toHaveLength(28);
     const min = edges.reduce((a, b) => (b.edge < a.edge ? b : a));
-    expect(min.label).toBe("light page");
-    expect(min.edge).toBe(4.61);
+    expect(min.label).toBe("dark glass over field-2");
+    expect(min.edge).toBe(3.41);
   });
 
   test("decision 15's figures: the page, a card, a user's turn and the ink surface", () => {
@@ -1270,14 +1275,15 @@ describe("inline code (014 criterion 16)", () => {
       const e = edges.find((x) => x.label === label)!;
       return [e.ground, e.hairline];
     };
-    expect(at("light page")).toEqual([4.61, 3.03]);
-    expect(at("light card")).toEqual([0, 7.28]);
-    expect(at("light muted")).toEqual([7.9, 1.53]);
-    expect(at("dark page")).toEqual([8.71, 16.62]);
-    expect(at("dark card")).toEqual([3.83, 11.74]);
-    expect(at("dark muted")).toEqual([0, 7.91]);
-    expect(at("light glass fallback")).toEqual([1.62, 5.78]);
-    expect(at("the ink surface on a light page")).toEqual([0, 9.47]);
+    // 031b decision 7: the hairline's figures, solid.
+    expect(at("light page")).toEqual([4.61, 6.73]);
+    expect(at("light card")).toEqual([0, 11.24]);
+    expect(at("light muted")).toEqual([7.9, 3.46]);
+    expect(at("dark page")).toEqual([8.71, 13.43]);
+    expect(at("dark card")).toEqual([3.83, 8.56]);
+    expect(at("dark muted")).toEqual([0, 4.74]);
+    expect(at("light glass fallback")).toEqual([1.62, 9.69]);
+    expect(at("the ink surface on a light page")).toEqual([0, 13.43]);
     expect(at("the ink surface on a dark page")).toEqual([0, 8.56]);
   });
 });
@@ -1579,6 +1585,10 @@ describe("031a test 4: sunken's pairs", () => {
     ["chart-3", "nonText", 3, 1.39, "by rule"],
     ["chart-4", "nonText", 3, "by rule", "by rule"],
     ["chart-5", "nonText", 3, "by rule", "by rule"],
+    // 031b decision 11 (R3): a disabled control's text and edge, at 031b's
+    // own floors, which WCAG does not set.
+    ["disabled-foreground", "text", 3, 2.75, "by rule"],
+    ["disabled-edge", "nonText", 1.5, 1.39, "by rule"],
   ];
   type Row = {
     pair: [string, string];
@@ -1694,5 +1704,141 @@ describe("031a test 4: sunken's pairs", () => {
     );
     // The unbroken file lowers.
     expect(() => lowerTokens(files)).not.toThrow();
+  });
+});
+
+/**
+ * 031b test 3 (decisions 7, 9 and 11): the floors. The solid hairline and
+ * the sunken line never vanish; a disabled control's text, edge and the
+ * pressed toggle's label hold this specification's own targets, which WCAG
+ * does not set (SC 1.4.3 and 1.4.11 exempt an inactive control), so the
+ * disabled pairs are no text or non-text row of the contrast file. Two of
+ * them fail on `sunken`, and are restricted there.
+ */
+describe("031b test 3: the floors", () => {
+  const raw = JSON.parse(
+    readFileSync("tokens/kuiper.contrast.json", "utf8"),
+  ) as {
+    text: [string, string][];
+    nonText: [string, string][];
+    line?: [string, string][];
+    restricted: { pair: [string, string]; kind: string; floor: number }[];
+  };
+  const SCHEMES = ["light", "dark"] as const;
+  const hex = (theme: "light" | "dark", role: string) => {
+    const h = resolveColor(tokens, theme, role).toUpperCase();
+    // A translucent role has no one colour: it cannot be read on its own.
+    expect(h.length, `${theme} ${role} is solid`).toBe(7);
+    return h;
+  };
+  const ratio = (theme: "light" | "dark", fg: string, bg: string) =>
+    contrastRatio(hex(theme, fg), hex(theme, bg));
+
+  test("the line rows: border on background, card and muted, and sunken-line on sunken", () => {
+    expect(raw.line).toEqual([
+      ["border", "background"],
+      ["border", "card"],
+      ["border", "muted"],
+      ["sunken-line", "sunken"],
+    ]);
+  });
+
+  test.each([...SCHEMES])("%s: every line row at 1.1 or more", (theme) => {
+    const low = (raw.line ?? [])
+      .map(([fg, bg]) => [`${fg} on ${bg}`, ratio(theme, fg, bg)] as const)
+      .filter(([, r]) => r < 1.1);
+    expect(raw.line?.length ?? 0).toBeGreaterThan(0);
+    expect(low).toEqual([]);
+  });
+
+  /**
+   * The roles as the cascade gives them to a divider inside a `card` inside
+   * a well: the page's roles, then `surface-sunken`'s declarations, then
+   * the card's `surface-plain` if `card.svelte` carries it. Each `var()` is
+   * resolved where it is declared, as the browser does; `--surface-*` holds
+   * the page's role.
+   */
+  async function cardInWell(theme: "light" | "dark") {
+    const postcss = (await import("postcss")).default;
+    const css = postcss.parse(readFileSync("src/app.css", "utf8"));
+    const utility = (name: string) => {
+      const out: [string, string][] = [];
+      css.walkAtRules("utility", (at) => {
+        if (at.params === name)
+          at.each((n) => {
+            if (n.type === "decl") out.push([n.prop, n.value]);
+          });
+      });
+      return out;
+    };
+    const env = new Map<string, string>();
+    for (const role of Object.keys(tokens.themes.light)) {
+      const h = resolveColor(tokens, theme, role).toUpperCase();
+      env.set(`--${role}`, h);
+      env.set(`--surface-${role}`, h);
+    }
+    const apply = (decls: [string, string][]) => {
+      const next = new Map(env);
+      for (const [prop, value] of decls) {
+        if (!prop.startsWith("--")) continue;
+        const v = /^var\((--[\w-]+)\)$/.exec(value);
+        if (v && env.has(v[1]!)) next.set(prop, env.get(v[1]!)!);
+      }
+      for (const [k, v] of next) env.set(k, v);
+    };
+    apply(utility("surface-sunken"));
+    const card = readFileSync("src/lib/registry/ui/card/card.svelte", "utf8");
+    if (/["\s]surface-plain[\s"]/.test(card)) apply(utility("surface-plain"));
+    return { border: env.get("--border")!, card: hex(theme, "card") };
+  }
+
+  test.each([...SCHEMES])(
+    "%s: a divider inside a card inside a well reads 1.1 or more against the card",
+    async (theme) => {
+      const { border, card } = await cardInWell(theme);
+      expect(border.length, `${theme}: the divider is solid`).toBe(7);
+      expect(contrastRatio(border, card)).toBeGreaterThanOrEqual(1.1);
+    },
+  );
+
+  const DISABLED: [fg: string, bg: string, floor: number][] = [
+    ["disabled-foreground", "disabled", 3],
+    ["disabled-foreground", "card", 3],
+    ["disabled-foreground", "background", 3],
+    ["disabled-foreground", "muted", 3],
+    // the pressed, disabled toggle's label on its fill
+    ["background", "disabled-foreground", 3],
+    ["disabled-edge", "background", 1.5],
+    ["disabled-edge", "card", 1.5],
+    ["disabled-edge", "muted", 1.5],
+    ["disabled-edge", "disabled", 1.5],
+  ];
+
+  test.each([...SCHEMES])("%s: the disabled pairs at their floors", (theme) => {
+    const low = DISABLED.map(
+      ([fg, bg, floor]) =>
+        [`${fg} on ${bg}`, ratio(theme, fg, bg), floor] as const,
+    ).filter(([, r, floor]) => r < floor);
+    expect(low).toEqual([]);
+  });
+
+  test("the disabled pairs are no text or non-text row", () => {
+    const rows = [...raw.text, ...raw.nonText].map((p) => p.join(" on "));
+    for (const [fg, bg] of DISABLED)
+      expect(rows, `${fg} on ${bg}`).not.toContain(`${fg} on ${bg}`);
+  });
+
+  test("disabled-foreground and disabled-edge are restricted on sunken, as measured", () => {
+    const want = [
+      ["disabled-foreground", "sunken", "text", 3, 2.75],
+      ["disabled-edge", "sunken", "nonText", 1.5, 1.39],
+    ] as const;
+    for (const [fg, bg, kind, floor, light] of want) {
+      const row = raw.restricted.find(
+        (r) => r.pair[0] === fg && r.pair[1] === bg,
+      );
+      expect(row, `${fg} on ${bg}`).toMatchObject({ kind, floor });
+      expect(ratio("light", fg, bg)).toBe(light);
+    }
   });
 });

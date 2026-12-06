@@ -12,22 +12,38 @@
   let { data }: { data: ThemeData } = $props();
 </script>
 
+<!-- Each specimen is a real layer: drawn over a little page of its own, so
+     the scrim dims something and the surface floats above something. -->
 <div class="flex flex-wrap items-start gap-12">
   <div class="flex flex-col items-start gap-2">
     <div
-      data-token="shadow-elevation"
-      class="rounded bg-popover p-6 text-popover-foreground shadow-elevation"
+      class="relative h-32 w-64 overflow-hidden rounded border border-border bg-background p-4 text-sm"
     >
-      An elevated surface.
+      <p>A row of the page.</p>
+      <p class="groove mt-3 pt-3 text-muted-foreground">The row below it.</p>
+      <div
+        data-token="shadow-elevation"
+        data-layer="surface"
+        class="absolute top-12 left-4 rounded bg-popover px-4 py-3 text-popover-foreground shadow-elevation"
+      >
+        An elevated surface.
+      </div>
     </div>
     <code class="text-xs">shadow-elevation</code>
   </div>
   <div class="flex flex-col items-start gap-2">
-    <span
-      data-token="bg-scrim"
-      aria-hidden="true"
-      class="block size-24 rounded border border-border bg-scrim"
-    ></span>
+    <div
+      class="relative h-32 w-64 overflow-hidden rounded border border-border bg-background p-4 text-sm"
+    >
+      <p>A row of the page.</p>
+      <p class="groove mt-3 pt-3 text-muted-foreground">The row below it.</p>
+      <span
+        data-token="bg-scrim"
+        data-layer="scrim"
+        aria-hidden="true"
+        class="absolute inset-0 bg-scrim"
+      ></span>
+    </div>
     <code class="text-xs">bg-scrim</code>
   </div>
 </div>

@@ -13,6 +13,7 @@
     title,
     summary,
     sections = [],
+    wide = false,
     children,
   }: {
     door: Door | null;
@@ -20,6 +21,11 @@
     summary: string;
     /** The page's sections, for the rail. */
     sections?: { id: string; title: string }[];
+    /**
+     * The page's tables take the whole width at desktop, where the rail
+     * would stand: no rail, as below xl. Prose keeps its measure.
+     */
+    wide?: boolean;
     children: Snippet;
   } = $props();
 </script>
@@ -28,11 +34,15 @@
 
 <!--
   A leaf page: quiet. The breadcrumb, the title, the summary, then the
-  page's text at the prose measure, with the rail from lg.
+  page's text at the prose measure, with the rail from xl. A wide page (wide
+  tables, such as Colour's) keeps the whole width and has no rail.
 -->
 <div
   data-mode="productive"
-  class="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-12 px-(--gutter-stage) pt-[calc(var(--site-bar-room)+var(--spacing)*10)] pb-24 xl:grid-cols-[minmax(0,1fr)_var(--container-3xs)]"
+  class={[
+    "mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-12 px-(--gutter-stage) pt-[calc(var(--site-bar-room)+var(--spacing)*10)] pb-24",
+    !wide && "xl:grid-cols-[minmax(0,1fr)_var(--container-3xs)]",
+  ]}
 >
   <div class="min-w-0">
     <Breadcrumb {door} />
@@ -42,5 +52,5 @@
     <div class="mt-10">{@render children()}</div>
     <PrevNext path={page.url.pathname} />
   </div>
-  <Rail {sections} />
+  {#if !wide}<Rail {sections} />{/if}
 </div>

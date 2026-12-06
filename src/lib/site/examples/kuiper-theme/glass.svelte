@@ -1,8 +1,8 @@
 <script lang="ts" module>
   export const meta = {
-    title: "Glass on the canvas",
+    title: "Glass on a field",
     intro:
-      "The glass utility with pointerLight: the same panel on the page's own ground. It carries foreground, muted-foreground and primary text only.",
+      "The glass utility with pointerLight, over a field: glass is a layer, so it lies above a colour and lets it through, frosted. It carries foreground, muted-foreground and primary text only.",
   };
 </script>
 
@@ -10,9 +10,9 @@
   import { pointerLight } from "#lib/registry/ui/liquid-glass";
 </script>
 
-<div data-mode="expressive">
+<div data-mode="expressive" class="field-1 rounded p-8">
   <div
-    data-testid="glass-canvas"
+    data-testid="glass-field"
     class="glass grid max-w-prose gap-1 p-6"
     {@attach pointerLight}
   >

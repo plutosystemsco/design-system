@@ -53,6 +53,7 @@
   <DropdownMenuPrimitive.Content
     bind:ref
     data-slot="dropdown-menu-content"
+    data-layer="surface"
     aria-label={label}
     {sideOffset}
     {align}

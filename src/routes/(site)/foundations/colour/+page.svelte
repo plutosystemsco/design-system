@@ -40,7 +40,13 @@
     {
       id: "lines",
       title: "Lines, depth and veils",
-      test: (n) => /^(border|input|groove-|elevation-|scrim)/.test(n),
+      test: (n) =>
+        /^(border|input|groove-|elevation-|scrim|sunken-line)/.test(n),
+    },
+    {
+      id: "disabled",
+      title: "Disabled controls",
+      test: (n) => n.startsWith("disabled"),
     },
     { id: "charts", title: "Charts", test: (n) => n.startsWith("chart-") },
     { id: "the-mark", title: "The mark", test: (n) => n.startsWith("mark-") },
@@ -69,10 +75,13 @@
   const dark = $derived(data.contrast.filter((r) => r.theme === "dark"));
 </script>
 
+<!-- Wide: at desktop the role tables take the whole width, so each shows
+     its Dark column with every two-word role name whole. -->
 <Leaf
   door={door("foundations")}
   title={page.title}
   summary={page.summary}
+  wide
   sections={[
     { id: "by-job", title: "Roles by job" },
     { id: "contrast", title: "Contrast" },
@@ -111,7 +120,13 @@
       <Table label={g.title} head={["Role", "Its job", "Light", "Dark"]}>
         {#each g.rows as r (r.id)}
           <tr data-role-row={r.name}>
-            <td><code>{r.name}</code></td>
+            <td>
+              <code
+                class={/^[^-]+(?:-[^-]+)?$/.test(r.name)
+                  ? "whitespace-nowrap"
+                  : undefined}>{r.name}</code
+              >
+            </td>
             <td>{r.words}</td>
             {#each ["light", "dark"] as const as theme (theme)}
               <td

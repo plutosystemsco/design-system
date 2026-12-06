@@ -13,6 +13,7 @@ import { expect, test } from "../test.ts";
 import { onlyIn } from "./engines.ts";
 import { contrastRatio } from "../../scripts/contrast.ts";
 import { open, settled } from "./pages.ts";
+import { translucent as read } from "./depth.ts";
 
 const PANEL = '[data-slot="site-bar"] .glass';
 
@@ -202,48 +203,23 @@ test.describe("the bar's text over the busiest content", () => {
 });
 
 /**
- * Every translucent thing inside the bar's panel: a background or border
- * colour whose alpha is strictly between 0 and 1, in any colour syntax
- * (`rgba(…)`, `rgb(… / a)`, `oklab(… / a)`, `oklch(… / a)`,
- * `color(srgb … / a)`, as Tailwind's `/NN` modifiers compute), a backdrop
- * filter, or opacity below 1.
+ * Every translucent thing inside the bar's panel, read by `031b`'s
+ * `depth.ts` (decision 18): a colour whose alpha is strictly between 0 and
+ * 1, in any colour syntax (`rgba(…)`, `rgb(… / a)`, `oklab(… / a)`,
+ * `oklch(… / a)`, `color(srgb … / a)`, as Tailwind's `/NN` modifiers
+ * compute), a backdrop filter, a shadow, or opacity between 0 and 1.
+ * Each as `019a` named it: `tag[slot] property value`.
  */
-function translucent(page: Page) {
-  return page.evaluate((sel) => {
-    const alpha = (c: string) => {
-      if (c === "transparent") return 0;
-      const inner = /\(([^)]*)\)\s*$/.exec(c)?.[1];
-      if (!inner) return 1;
-      const slash = inner.split("/");
-      if (slash.length === 2) {
-        const a = slash[1]!.trim();
-        return a.endsWith("%") ? parseFloat(a) / 100 : parseFloat(a);
-      }
-      const parts = inner.split(",").map((p) => p.trim());
-      return /^rgba?\(/.test(c) && parts.length === 4
-        ? parseFloat(parts[3]!)
-        : 1;
-    };
-    const out: string[] = [];
-    const panel = document.querySelector(sel)!;
-    for (const el of panel.querySelectorAll("*")) {
-      const s = getComputedStyle(el);
-      if (s.display === "none" || s.visibility === "hidden") continue;
-      const name = `${el.tagName.toLowerCase()}[${el.getAttribute("data-slot") ?? (el.getAttribute("class") ?? "").slice(0, 40)}]`;
-      const bg = alpha(s.backgroundColor);
-      if (bg > 0 && bg < 1) out.push(`${name} background ${s.backgroundColor}`);
-      for (const side of ["top", "right", "bottom", "left"]) {
-        const w = parseFloat(s.getPropertyValue(`border-${side}-width`));
-        const c = s.getPropertyValue(`border-${side}-color`);
-        const ca = alpha(c);
-        if (w > 0 && ca > 0 && ca < 1) out.push(`${name} border-${side} ${c}`);
-      }
-      if (s.backdropFilter && s.backdropFilter !== "none")
-        out.push(`${name} backdrop-filter ${s.backdropFilter}`);
-      if (Number(s.opacity) < 1) out.push(`${name} opacity ${s.opacity}`);
-    }
-    return [...new Set(out)];
-  }, PANEL);
+async function translucent(page: Page) {
+  const short = (p: string) =>
+    p === "background-color" ? "background" : p.replace(/-color$/, "");
+  return [
+    ...new Set(
+      (await read(page, PANEL)).map(
+        (f) => `${f.element}${f.pseudo} ${short(f.property)} ${f.value}`,
+      ),
+    ),
+  ];
 }
 
 /**

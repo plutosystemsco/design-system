@@ -36,6 +36,12 @@
     /** `"li"` in a list, the default; `"div"` for a specimen outside one. */
     as?: "li" | "div";
   };
+
+  /**
+   * The toaster's mark on the toasts it draws, through context: such a toast
+   * is a layer above the page. A specimen rendered alone is not.
+   */
+  export const DRAWN_BY_TOASTER = Symbol("drawn by the toaster");
 </script>
 
 <script lang="ts">
@@ -47,6 +53,7 @@
   import type { HTMLAttributes } from "svelte/elements";
   import { Button } from "#lib/registry/ui/button";
   import { Spinner } from "#lib/registry/ui/spinner";
+  import { getContext } from "svelte";
   import { cn } from "#lib/utils";
   import { DEFAULT_STRINGS, kindWord } from "./toast-words.js";
 
@@ -68,14 +75,16 @@
 </script>
 
 <!--
-  One toast, as the toaster draws it. Rendered alone it is a specimen:
-  render it inside `inert`, with no role, no timer, never spoken. In an app,
-  call `toast()`.
+  One toast, as the toaster draws it: a layer above the page, which says so
+  with `data-layer="surface"`. Rendered alone it is a specimen, a picture on
+  the page's level, and declares no layer: render it inside `inert`, with no
+  role, no timer, never spoken. In an app, call `toast()`.
 -->
 <svelte:element
   this={as}
   {...restProps}
   data-slot="toast"
+  data-layer={getContext<boolean>(DRAWN_BY_TOASTER) ? "surface" : undefined}
   data-kind={kind}
   class={cn(
     "grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-3 gap-y-2 rounded border border-transparent border-s-(length:--focus-width) bg-popover p-3 text-popover-foreground shadow-elevation forced-colors:border-(length:--focus-width)",

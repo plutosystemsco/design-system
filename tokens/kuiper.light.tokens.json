@@ -467,6 +467,50 @@
         }
       }
     },
+    "sunken-line": {
+      "$type": "color",
+      "$value": "{primitive.paper-sunken-line}",
+      "$description": "The line on the sunken ground. surface-sunken sets the line variables to it.",
+      "$extensions": {
+        "co.plutosystems.kuiper": {
+          "cssVariable": "--sunken-line",
+          "since": "0.13.0"
+        }
+      }
+    },
+    "disabled": {
+      "$type": "color",
+      "$value": "{primitive.wash}",
+      "$description": "A disabled control's coloured fill. A control filled with it also takes disabled-edge.",
+      "$extensions": {
+        "co.plutosystems.kuiper": {
+          "cssVariable": "--disabled",
+          "since": "0.13.0"
+        }
+      }
+    },
+    "disabled-foreground": {
+      "$type": "color",
+      "$value": "{primitive.ink-half}",
+      "$description": "A disabled control's text, icons and marks.",
+      "$extensions": {
+        "co.plutosystems.kuiper": {
+          "cssVariable": "--disabled-foreground",
+          "since": "0.13.0"
+        }
+      }
+    },
+    "disabled-edge": {
+      "$type": "color",
+      "$value": "{primitive.line-input-half}",
+      "$description": "A disabled control's edge, and an off switch's track.",
+      "$extensions": {
+        "co.plutosystems.kuiper": {
+          "cssVariable": "--disabled-edge",
+          "since": "0.13.0"
+        }
+      }
+    },
     "mark-1": {
       "$type": "color",
       "$value": "{primitive.blue}",

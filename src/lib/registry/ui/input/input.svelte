@@ -87,7 +87,7 @@
   });
 
   const recipe =
-    "h-12 w-full min-w-0 rounded border border-input bg-card px-3 text-base text-foreground transition-[color,background-color,border-color] placeholder:text-muted-foreground aria-invalid:border-destructive disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 forced-colors:aria-invalid:border-[CanvasText] forced-colors:aria-invalid:border-(length:--focus-width) forced-colors:disabled:border-[GrayText] forced-colors:disabled:text-[GrayText] forced-colors:disabled:opacity-100";
+    "h-12 w-full min-w-0 rounded border border-input bg-card px-3 text-base text-foreground transition-[color,background-color,border-color] placeholder:text-muted-foreground aria-invalid:border-destructive disabled:pointer-events-none disabled:cursor-not-allowed disabled:border-disabled-edge disabled:bg-disabled disabled:text-disabled-foreground disabled:placeholder:text-disabled-foreground forced-colors:aria-invalid:border-[CanvasText] forced-colors:aria-invalid:border-(length:--focus-width) forced-colors:disabled:border-[GrayText] forced-colors:disabled:text-[GrayText] forced-colors:disabled:placeholder:text-[GrayText]";
 </script>
 
 {#if type === "file"}

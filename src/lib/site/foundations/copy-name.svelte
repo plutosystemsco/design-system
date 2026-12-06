@@ -17,6 +17,8 @@
 
   /** A custom property's "--" and its first word, kept on one line. */
   const head = $derived(/^--[^-]*-?/.exec(name)?.[0] ?? "");
+  /** A name of one or two words is kept whole (031b's visual review, m5). */
+  const whole = $derived(/^(?:--)?[^-]+(?:-[^-]+)?$/.test(name));
 
   let copied = $state(false);
   let timeout: ReturnType<typeof setTimeout> | undefined;
@@ -41,13 +43,12 @@
   status beside it says "Copied": the one place "Copied" is said (017a).
 -->
 <span class="inline-flex items-center gap-1">
-  <!-- 031a's second visual re-check, S3: a role's leading "--" stays with
-       its first word, so the name never breaks after it; a longer name may
+  <!-- A role's leading "--" stays with its first word, so the name never
+       breaks after it; a name of two words stays whole; a longer name may
        still break at its inner hyphens. -->
-  <code class="font-medium"
-    >{#if head}<span class="whitespace-nowrap">{head}</span>{name.slice(
-        head.length,
-      )}{:else}{name}{/if}</code
+  <code class={["font-medium", whole && "whitespace-nowrap"]}
+    >{#if head && !whole}<span class="whitespace-nowrap">{head}</span
+      >{name.slice(head.length)}{:else}{name}{/if}</code
   >
   <Button
     variant="ghost"

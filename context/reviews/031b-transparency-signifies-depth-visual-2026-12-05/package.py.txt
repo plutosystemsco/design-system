@@ -1,0 +1,77 @@
+"""031b's visual-review evidence: lossless WebP of every shot, a pixel count
+of each before/after pair, and contact sheets of every thumbnail, before
+(05df82a) and after. Run with python3 -I."""
+import io, json, os, subprocess
+from PIL import Image, ImageChops, ImageDraw
+
+S = "/private/tmp/claude-501/s/010608717931/scratchpad/031b"
+W = "/Users/claygendron/Git/Repos/design-system/.claude/worktrees/agent-a47dddda8c9b34e46"
+OUT = f"{W}/context/reviews/031b-transparency-signifies-depth-visual-2026-12-05"
+BASE = "6585883"
+
+def webp(src, dst):
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    subprocess.run(["cwebp", "-quiet", "-lossless", "-z", "6", src, "-o", dst], check=True)
+
+for side in ["before", "after"]:
+    for root, _, files in os.walk(f"{S}/shots2/{side}"):
+        for f in sorted(files):
+            if not f.endswith(".png"):
+                continue
+            rel = os.path.relpath(os.path.join(root, f), f"{S}/shots2/{side}")
+            dst = f"{OUT}/{side}/{rel[:-4]}.webp"
+            if not os.path.exists(dst):
+                webp(os.path.join(root, f), dst)
+
+results = {}
+for root, _, files in os.walk(f"{S}/shots2/after"):
+    for f in sorted(files):
+        if not f.endswith(".png"):
+            continue
+        rel = os.path.relpath(os.path.join(root, f), f"{S}/shots2/after")
+        b = f"{S}/shots2/before/{rel}"
+        key = rel[:-4]
+        if not os.path.exists(b):
+            results[key] = {"before": "none"}
+            continue
+        A, B = Image.open(os.path.join(root, f)).convert("RGB"), Image.open(b).convert("RGB")
+        if A.size != B.size:
+            results[key] = {"size": [list(B.size), list(A.size)]}
+            continue
+        d = ImageChops.difference(A, B)
+        bbox = d.getbbox()
+        n = sum(1 for p in d.getdata() if p != (0, 0, 0)) if bbox else 0
+        results[key] = {"differing": n, "box": list(bbox) if bbox else None}
+
+names = sorted(json.load(open(f"{W}/src/lib/site/thumbnails/manifest.json")))
+def sheet(get, scheme, dst):
+    cols, tw, th, pad, lab = 6, 240, 150, 8, 14
+    rows = (len(names) + cols - 1) // cols
+    bg = (243, 240, 232) if scheme == "light" else (22, 20, 15)
+    fg = (11, 15, 23) if scheme == "light" else (243, 240, 232)
+    im = Image.new("RGB", (cols * (tw + pad) + pad, rows * (th + lab + pad) + pad), bg)
+    dr = ImageDraw.Draw(im)
+    for i, n in enumerate(names):
+        x, y = pad + (i % cols) * (tw + pad), pad + (i // cols) * (th + lab + pad)
+        t = get(n, scheme)
+        if t:
+            im.paste(t.resize((tw, th)), (x, y))
+        dr.text((x, y + th + 1), n, fill=fg)
+    tmp = dst + ".png"
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    im.save(tmp)
+    webp(tmp, dst)
+    os.remove(tmp)
+
+def old(n, s):
+    r = subprocess.run(["git", "-C", W, "show", f"{BASE}:src/lib/site/thumbnails/{n}-{s}.webp"], capture_output=True)
+    return Image.open(io.BytesIO(r.stdout)).convert("RGB") if r.returncode == 0 else None
+def new(n, s):
+    p = f"{W}/src/lib/site/thumbnails/{n}-{s}.webp"
+    return Image.open(p).convert("RGB") if os.path.exists(p) else None
+for s in ["light", "dark"]:
+    sheet(old, s, f"{OUT}/thumbnails/before-{s}.webp")
+    sheet(new, s, f"{OUT}/thumbnails/after-{s}.webp")
+
+json.dump({"note": f"Pixels differing between before ({BASE}) and after (031b's branch), any channel by more than 0. Box is [left, top, right, bottom] within the shot or tile. A size pair means the page's height changed.", "pairs": results}, open(f"{OUT}/results.json", "w"), indent=1)
+print(len(results), "pairs")

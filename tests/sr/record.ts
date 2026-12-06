@@ -25,12 +25,19 @@
  * Locally the breaker is the worker's own (022av R5, `breakerShared`).
  *
  * 022bf: a kept attempt's captions are read after its keep
- * (`captions.ts`), and on a probe run the caption panel's text is asked of
- * System Events once (`panelText()`). Neither changes a verdict.
+ * (`captions.ts`). Landing 1's read of the panel's text through System
+ * Events is gone: decision 1 was answered "not exposed".
+ *
+ * 022bf decision 11 (landing 2): an attempt whose `sr` handed over held
+ * faults (`handOver`) keeps its clip (`held`), reads the windows its held
+ * faults need first, within the budget's reserve, and decides each held
+ * fault from its captions (`settleHeld`): resolved, or the test fails
+ * with the judge's message and why. A recording that fails is a reason
+ * the fault stands, never a reason it passes.
  *
  * This module imports only Node's `child_process`, `fs` and `path`, and
- * `captions.ts`, which imports only Node's own modules and the rules, so
- * the unit tests load it alone.
+ * `captions.ts` and `captions-match.ts`, which import only Node's own
+ * modules and the rules, so the unit tests load it alone.
  */
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
 import {
@@ -55,6 +62,8 @@ import {
   type Decode,
   type Helper,
 } from "./captions.ts";
+import { decide, type CaptionWindow } from "./captions-match.ts";
+import type { Fault, Spoken } from "./rules.ts";
 
 /** `SR_RECORD`: nothing, failed attempts and retries, or every attempt. */
 export const RECORD_MODES = ["off", "failed", "all"] as const;
@@ -221,18 +230,22 @@ export type Status =
  * evidence); an attempt whose outcome was not the expected one (the
  * review's finding 3: a ledgered test that passes, which says its line may
  * be stale); a retry, so a flaky test's failing and passing attempts sit
- * side by side; every attempt under `all`, a probe run's setting.
+ * side by side; every attempt under `all`, a probe run's setting. 022bf
+ * decision 11: an attempt with a held fault (`held`), even if it passed,
+ * so the evidence its resolution rests on exists.
  */
 export function keepReason(
   mode: RecordMode,
   status: Status | undefined,
   expectedStatus: Status | undefined,
   retry: number,
-): "failed" | "unexpected" | "retry" | "all" | null {
+  held = false,
+): "failed" | "unexpected" | "held" | "retry" | "all" | null {
   if (mode === "off") return null;
   if (status === "failed" || status === "timedOut" || status === "interrupted")
     return "failed";
   if (status !== expectedStatus && status !== "skipped") return "unexpected";
+  if (held) return "held";
   if (retry > 0) return "retry";
   if (mode === "all") return "all";
   return null;
@@ -441,10 +454,6 @@ export type WindowTime = {
   focusNames?: string[] | null;
 };
 
-/** 022bf decision 1: what one read of the panel's text found, from the clip's first frame. */
-export type PanelRead =
-  { atMs: number; text: string } | { atMs: number; error: string };
-
 /** The caption panel as found, or why it could not be read. */
 export type CaptionPanel =
   { enabled: boolean; set: boolean } | { error: string };
@@ -462,7 +471,6 @@ export function recordingJson({
   viewport,
   captionPanel,
   windows,
-  panelText,
 }: {
   /** The clip's name, or null when ffmpeg wrote none. */
   clip?: string | null;
@@ -475,8 +483,6 @@ export function recordingJson({
   viewport: Size | null;
   captionPanel: CaptionPanel | null;
   windows: WindowTime[];
-  /** 022bf decision 1: a probe run's read of the panel's text, if one was made. */
-  panelText?: PanelRead;
 }): object {
   return {
     clip,
@@ -494,7 +500,6 @@ export function recordingJson({
     stopped,
     notes: recording.notes,
     windows: windowsFrom(recording, windows),
-    ...(panelText ? { panelText } : {}),
   };
 }
 
@@ -562,100 +567,6 @@ export async function captionPanel(
   }
 }
 
-/** 022bf decision 1: the read's bound, its cut, and how many a shard makes. */
-export const PANEL_MS = 5_000;
-export const PANEL_MAX = 4_000;
-export const PANEL_READS = 3;
-
-/**
- * 022bf decision 1: one AppleScript asking System Events for every window
- * of the process "VoiceOver": each window's name, and the `value` and
- * `description` of every element of its `entire contents`, one a line.
- * guidepup's set-up grants `osascript` Accessibility and Apple Events to
- * System Events on the runner (`updateTccDb.js:56–90`), so a refusal is
- * the runner's, not the panel's.
- */
-export const PANEL_SCRIPT = `tell application "System Events"
-  set out to {}
-  repeat with w in (windows of process "VoiceOver")
-    try
-      set end of out to "window: " & (name of w as text)
-    end try
-    repeat with e in (entire contents of w)
-      try
-        set v to value of e
-        if v is not missing value and (v as text) is not "" then set end of out to (v as text)
-      end try
-      try
-        set d to description of e
-        if d is not missing value and (d as text) is not "" then set end of out to (d as text)
-      end try
-    end repeat
-  end repeat
-  set AppleScript's text item delimiters to linefeed
-  return out as text
-end tell`;
-
-/**
- * 022bf decision 1: the panel's text, through System Events, bounded at
- * `PANEL_MS`, cut at `PANEL_MAX` characters; or the error. Never throws.
- */
-export async function panelText(
-  run: (script: string) => Promise<string> = (s) => osascript(s, PANEL_MS),
-  ms = PANEL_MS,
-): Promise<{ text: string } | { error: string }> {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  try {
-    return await Promise.race([
-      run(PANEL_SCRIPT).then((text) => ({ text: text.slice(0, PANEL_MAX) })),
-      new Promise<{ error: string }>((resolve) => {
-        timer = setTimeout(
-          () => resolve({ error: `no answer within ${ms / 1000} s` }),
-          ms,
-        );
-      }),
-    ]);
-  } catch (e) {
-    return { error: e instanceof Error ? e.message : String(e) };
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
-/**
- * 022bf decision 1: on a probe run, under VoiceOver, not dry, with the
- * attempt recorded, read the panel's text once, after the test body while
- * VoiceOver still runs, on the shard's first `PANEL_READS` recorded
- * attempts, counted in the shard's state. The read goes into the
- * attempt's `recording.json` as `panelText`. Never throws.
- */
-export async function readPanel(
-  a: Attempt | null,
-  outputDir: string,
-  o: {
-    probe: boolean;
-    reader: string;
-    dry: boolean;
-    shared: boolean;
-    run?: (script: string) => Promise<string>;
-  },
-): Promise<void> {
-  if (!a || !o.probe || o.reader !== "voiceover" || o.dry) return;
-  try {
-    const state = shardState(outputDir, o.shared);
-    const s = state.read();
-    if (s.panelReads >= PANEL_READS) return;
-    state.write({ ...s, panelReads: s.panelReads + 1 });
-    const zero = a.recording.firstFrameAt ?? a.recording.spawnedAt;
-    const atMs = Date.now() - zero;
-    a.panelText = { atMs, ...(await panelText(o.run)) };
-  } catch (e) {
-    console.log(
-      `[sr:captions] the panel's text was not read: ${e instanceof Error ? e.message : String(e)}`,
-    );
-  }
-}
-
 /** The folder a shard's workers share: the breaker and the running ffmpegs. */
 const shardDir = (outputDir: string) => path.join(outputDir, ".sr-record");
 
@@ -671,8 +582,6 @@ type ShardState = {
   captionsMs: number;
   /** 022bf decision 9: the test step's start, as its first attempt saw it. */
   stepStart: number | null;
-  /** 022bf decision 1: the panel's text reads made so far. */
-  panelReads: number;
 };
 const fresh = (): ShardState => ({
   strikes: [],
@@ -680,7 +589,6 @@ const fresh = (): ShardState => ({
   tripped: null,
   captionsMs: 0,
   stepStart: null,
-  panelReads: 0,
 });
 
 /** 022av R5: a local run's shard state, held by its worker alone. */
@@ -738,13 +646,10 @@ export function shardBreaker(outputDir: string, shared = true) {
   };
 }
 
-/** 022bf: the shard's captions so far: their reading time, the step's start and the panel's reads. */
+/** 022bf: the shard's captions so far: their reading time and the step's start. */
 export function shardCaptions(outputDir: string, shared = true) {
-  const { captionsMs, stepStart, panelReads } = shardState(
-    outputDir,
-    shared,
-  ).read();
-  return { captionsMs, stepStart, panelReads };
+  const { captionsMs, stepStart } = shardState(outputDir, shared).read();
+  return { captionsMs, stepStart };
 }
 
 /** A process's whole command line, or null if it is not running. */
@@ -865,9 +770,101 @@ export type Attempt = {
   captionPanel: CaptionPanel | null;
   /** 022av R2: the time its set-up took, the recording's share of the attempt. */
   startMs: number;
-  /** 022bf decision 1: a probe run's read of the panel's text. */
-  panelText?: PanelRead;
+  /**
+   * 022bf decision 11: what the `sr` fixture hands over, first in its
+   * teardown (`handOver`): its held faults, every fault of the test (for
+   * `faults.json`, attached again), its DOM facts and its windows' phrases.
+   */
+  pending?: Fault[];
+  faults?: Fault[];
+  phrases?: Record<string, string[]>;
 };
+
+/** 022bf decision 11: what `finishAttempt` found: the captions it read, and whether the breaker tripped. */
+export type Finished = {
+  /** The attempt's `captions.json`, or null when none was written. */
+  captions: { windows?: CaptionWindow[]; notRead?: string | null } | null;
+  /** Why the shard's breaker is tripped, if it tripped during the attempt. */
+  tripped: string | null;
+};
+
+/**
+ * 022bf decision 11: the `sr` fixture hands its held faults, its DOM facts
+ * and its phrases to the attempt, first in its teardown, before `022af`'s
+ * held-fault failure can throw. A held fault is judged on every DOM fact
+ * the attempt recorded (decision 8, condition 7).
+ */
+export function handOver(
+  a: Attempt,
+  sr: {
+    faults: Fault[];
+    dom: readonly { fact: string; holds: boolean }[];
+    windows: Record<string, string[]>;
+  },
+): void {
+  a.faults = sr.faults;
+  a.pending = sr.faults.filter((f) => f.pending === "captions");
+  for (const f of a.pending) f.dom = sr.dom.map((d) => ({ ...d }));
+  a.phrases = sr.windows;
+}
+
+const shownText = (t: Spoken | undefined) =>
+  t === undefined
+    ? "(no text)"
+    : typeof t === "string"
+      ? JSON.stringify(t)
+      : t.map((f) => JSON.stringify(f)).join(" or ");
+
+/**
+ * 022bf decision 11: decide each held fault from the attempt's captions
+ * and log (`decide()`, decision 8): `resolved`, or `unresolved` and why. A
+ * recording that did not finish, or whose shard's breaker tripped during
+ * the attempt, resolves nothing. `faults.json` is attached again. Then,
+ * if any held fault is unresolved, the test fails with the judge's own
+ * message and the reason: the judge's verdict, deferred.
+ */
+export async function settleHeld(
+  a: Attempt,
+  found: Finished | null,
+  info: Pick<AttemptInfo, "attach">,
+): Promise<void> {
+  const pending = a.pending ?? [];
+  if (!pending.length) return;
+  const phrases = a.phrases ?? {};
+  for (const f of pending) {
+    const d =
+      found === null
+        ? { unresolved: "the recording did not finish" }
+        : found.tripped !== null
+          ? {
+              unresolved: `the recording's breaker tripped during the attempt: ${found.tripped}`,
+            }
+          : decide(f, found.captions, phrases);
+    if ("resolved" in d) f.resolved = d.resolved;
+    else f.unresolved = d.unresolved;
+  }
+  const left = pending.filter((f) => f.unresolved !== undefined);
+  let attached: string | null = null;
+  try {
+    await info.attach("faults.json", {
+      body: JSON.stringify(a.faults ?? pending, null, 2),
+      contentType: "application/json",
+    });
+  } catch (e) {
+    attached = e instanceof Error ? e.message : String(e);
+  }
+  const why = [
+    ...left.map((f) => `${f.rule} ${shownText(f.text)}: ${f.unresolved}`),
+    // A resolution with no record is no resolution: the test fails.
+    ...(attached === null
+      ? []
+      : [`faults.json could not be attached again: ${attached}`]),
+  ];
+  if (why.length)
+    throw new Error(
+      `rule faults (phrases: ${JSON.stringify(phrases)}): not shown by VoiceOver's captions (022bf): ${why.join("; ")}\n\n${JSON.stringify(left, null, 2)}`,
+    );
+}
 
 const who = (info: AttemptInfo) =>
   `${info.titlePath.slice(1).join(" › ")}, attempt ${info.retry + 1}`;
@@ -934,13 +931,15 @@ export async function startAttempt(
  * attempt had no first frame or needed a signal to stop, and add its time
  * to the shard's; trip the breaker at the second strike or past the
  * budget (022av R2); keep or delete the clip. Never throws: an error
- * prints one line.
+ * prints one line, and gives null. 022bf decision 11: it returns what it
+ * found, the captions read and whether the breaker tripped, for
+ * `settleHeld`.
  */
 export async function finishAttempt(
   a: Attempt,
   info: AttemptInfo,
   o: AttemptOptions,
-): Promise<void> {
+): Promise<Finished | null> {
   const log = o.log ?? ((line: string) => console.log(line));
   const began = Date.now();
   try {
@@ -998,13 +997,19 @@ export async function finishAttempt(
     // budget counts it; it weighs on the next attempt's decision.
     const keepAt = Date.now();
     let made = false;
+    const tripped = shard.tripped;
     const kept =
-      keepReason(o.mode, info.status, info.expectedStatus, info.retry) ??
-      (stops !== null ? "breaker" : why !== null ? "degraded" : null);
+      keepReason(
+        o.mode,
+        info.status,
+        info.expectedStatus,
+        info.retry,
+        (a.pending?.length ?? 0) > 0,
+      ) ?? (stops !== null ? "breaker" : why !== null ? "degraded" : null);
     try {
       if (!kept) {
         rmSync(out, { force: true });
-        return;
+        return { captions: null, tripped };
       }
       made = existsSync(out);
       const body = JSON.stringify(
@@ -1016,7 +1021,6 @@ export async function finishAttempt(
           viewport: info.project.use.viewport ?? null,
           captionPanel: a.captionPanel,
           windows: a.times,
-          panelText: a.panelText,
         }),
         null,
         2,
@@ -1039,11 +1043,13 @@ export async function finishAttempt(
     // 022bf decision 9: the captions are read once the keep is counted, and
     // their time goes to `captionsMs` alone, so the recording's breaker
     // trips no sooner than before.
-    await readAttemptCaptions(a, info, o, made, log);
+    const captions = await readAttemptCaptions(a, info, o, made, log);
+    return { captions, tripped };
   } catch (e) {
     log(
       `[sr:record] ${e instanceof Error ? e.message : String(e)} (${who(info)})`,
     );
+    return null;
   }
 }
 
@@ -1053,7 +1059,9 @@ export async function finishAttempt(
  * (unheld) windows only while more than `attemptMs` of the shard's budget
  * is left, so the budget's last `attemptMs` stays for held windows
  * (landing 2); and for no longer than `attemptMs`, or what is left past
- * that reserve.
+ * that reserve. 022bf decision 11: an attempt with held windows (`held`)
+ * may read into the reserve, for no longer than `attemptMs`, or what is
+ * left of the budget.
  */
 export function captionsLimit({
   now,
@@ -1062,6 +1070,7 @@ export function captionsLimit({
   attemptMs = CAPTIONS_MS,
   budgetMs = CAPTIONS_BUDGET_MS,
   deadlineMs = CAPTIONS_DEADLINE_MS,
+  held = false,
 }: {
   now: number;
   stepStart: number | null;
@@ -1069,19 +1078,25 @@ export function captionsLimit({
   attemptMs?: number;
   budgetMs?: number;
   deadlineMs?: number;
+  held?: boolean;
 }): { limitMs: number; why: string } | { notRead: string } {
   const deadline = `the shard's deadline (${+(deadlineMs / 60_000).toFixed(1)} minutes)`;
   const budget = `the shard's budget (${budgetMs / 1000} s)`;
+  const bound = `the attempt's bound (${attemptMs / 1000} s)`;
   if (stepStart !== null && now - stepStart >= deadlineMs)
     return { notRead: deadline };
+  if (held) {
+    const left = budgetMs - spentMs;
+    if (left <= 0) return { notRead: budget };
+    return left < attemptMs
+      ? { limitMs: left, why: budget }
+      : { limitMs: attemptMs, why: bound };
+  }
   const past = budgetMs - spentMs - attemptMs;
   if (past <= 0) return { notRead: budget };
   return past < attemptMs
     ? { limitMs: past, why: budget }
-    : {
-        limitMs: attemptMs,
-        why: `the attempt's bound (${attemptMs / 1000} s)`,
-      };
+    : { limitMs: attemptMs, why: bound };
 }
 
 /**
@@ -1092,6 +1107,13 @@ export function captionsLimit({
  * bound, the budget, the deadline) is `notRead` and one line; nothing is
  * thrown, and no verdict changes. Its time goes to the shard's
  * `captionsMs`, never `overheadMs`.
+ *
+ * 022bf decisions 9 and 11: an attempt with held faults reads its held
+ * windows first. Conditions 4 and 5 compare a window with every earlier
+ * one, so "first" is every window up to the last held one, in time
+ * order; they may use the budget's reserve. The windows after the last
+ * held one are read only when the whole attempt fits outside the
+ * reserve; else `notRead` says the budget. Returns the JSON written.
  */
 async function readAttemptCaptions(
   a: Attempt,
@@ -1099,7 +1121,7 @@ async function readAttemptCaptions(
   o: AttemptOptions,
   made: boolean,
   log: (line: string) => void,
-): Promise<void> {
+): Promise<Finished["captions"]> {
   const began = Date.now();
   const c = o.captions ?? {};
   const budgetMs = c.budgetMs ?? CAPTIONS_BUDGET_MS;
@@ -1107,14 +1129,26 @@ async function readAttemptCaptions(
   const s = state.read();
   const display = a.recording.display;
   const shown = display ? `${display.width}x${display.height}` : "unknown";
-  const limit = captionsLimit({
+  const heldNames = new Set((a.pending ?? []).map((f) => f.window));
+  const lastHeld = a.times.findLastIndex((t) => heldNames.has(t.name));
+  const bounds = {
     now: began,
     stepStart: s.stepStart,
     spentMs: s.captionsMs,
     attemptMs: c.attemptMs,
     budgetMs,
     deadlineMs: c.deadlineMs,
-  });
+  };
+  const unheld = captionsLimit(bounds);
+  const limit =
+    lastHeld < 0 ? unheld : captionsLimit({ ...bounds, held: true });
+  // The windows after the last held one, only when the whole attempt fits
+  // outside the reserve.
+  const rest =
+    lastHeld < 0 ||
+    ("limitMs" in unheld && unheld.limitMs >= (c.attemptMs ?? CAPTIONS_MS));
+  const times = rest ? a.times : a.times.slice(0, lastHeld + 1);
+  const cut = rest ? null : "notRead" in unheld ? unheld.notRead : unheld.why;
   let notRead: string | null = !made
     ? "no clip"
     : a.recording.firstFrameAt === null
@@ -1138,7 +1172,7 @@ async function readAttemptCaptions(
     const r = await readCaptions({
       clip: a.out,
       dir: path.dirname(info.outputPath(CAPTIONS)),
-      windows: a.times.map((t) => ({
+      windows: times.map((t) => ({
         name: t.name,
         startMs: t.start - zero,
         endMs: t.end - zero,
@@ -1150,7 +1184,8 @@ async function readAttemptCaptions(
       limitWhy: limit.why,
     });
     body = r.json;
-    notRead = (r.json as { notRead: string | null }).notRead;
+    notRead = (r.json as { notRead: string | null }).notRead ?? cut;
+    (body as { notRead: string | null }).notRead = notRead;
     read = `${r.windows} window${r.windows === 1 ? "" : "s"}, ${r.captions} caption${r.captions === 1 ? "" : "s"}, `;
   } else
     body = captionsJson({
@@ -1173,4 +1208,5 @@ async function readAttemptCaptions(
       ? `[sr:captions] ${who(info)}: ${read}${(took / 1000).toFixed(1)} s; ${tally}${notRead ? `; the rest not read: ${notRead}` : ""}`
       : `[sr:captions] ${who(info)}: not read: ${notRead}; ${tally}`,
   );
+  return body as Finished["captions"];
 }

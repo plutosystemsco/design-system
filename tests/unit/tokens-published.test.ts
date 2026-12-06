@@ -424,6 +424,9 @@ describe("021 T11: CSS names are recorded", () => {
     "--surface-border",
     // 029 decision 2: the scope rule's eighth copy.
     "--surface-background",
+    // 031b decision 11: the two other lines' copies.
+    "--surface-groove-line",
+    "--surface-sidebar-border",
     "--shadow-elevation",
   ];
 

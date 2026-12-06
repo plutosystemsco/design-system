@@ -19,10 +19,13 @@
   const at = (file: string) => `${SITE_REGISTRY}/tokens/${file}`;
 </script>
 
+<!-- Wide, as Colour is: at desktop the roles table takes the whole width,
+     so each role name stays whole beside both labelled swatches. -->
 <Leaf
   door={door("foundations")}
   title={page.title}
   summary={page.summary}
+  wide
   sections={[
     { id: "roles", title: "Theme roles" },
     { id: "well", title: "A well" },
@@ -64,7 +67,7 @@
     <Table
       label="Theme roles"
       head={["Role", "Light, then dark", "Its job"]}
-      widths={["md:min-w-44", "", "md:min-w-56"]}
+      widths={["md:min-w-44", "", "md:min-w-48"]}
     >
       {#each roles as r (r.id)}
         <tr id={r.id} data-token-row={r.id}>

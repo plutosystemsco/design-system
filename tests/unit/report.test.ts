@@ -295,7 +295,7 @@ describe("022bf 1.7: the summary's marks", () => {
   test("NVDA's attempts are never marked or listed", () => {
     const nvda = tests().map((t) => ({ ...t, reader: "nvda" }));
     const r = captureMarks(records(report(nvda)));
-    expect(r).toEqual({ marks: [], notRead: [] });
+    expect(r).toEqual({ marks: [], notRead: [], resolved: [] });
   });
 
   test("the per-configuration table is the same with and without captions", () => {
@@ -562,5 +562,74 @@ describe("022br: a mismatch in any attempt is red", () => {
     expect(summary(rs, "2026-12-06")).toMatch(
       /\| voiceover-chromium \| 0 \| 0 \| 0 \| 0 \| 0 \| 1 \|/,
     );
+  });
+});
+
+/**
+ * 022bf criterion 2.7: the report reads faults through `standing()`. A
+ * resolved fault is a record: `srLogs`'s rule list leaves it out and keeps
+ * it apart, and the summary lists it as "resolved: capture", with its
+ * frames, and does not mark it again.
+ */
+describe("022bf 2.7: resolved faults in the report", () => {
+  const p2 = REPLAY.cases.find((c) => c.name === "P2 VO chr r0")!;
+  const RESOLVED = {
+    by: "captions",
+    caption: {
+      atMs: 670,
+      text: "x Page 12, current page, button, list 6 items",
+      frame: "captions/after-00670.png",
+    },
+    opening: {
+      text: "* You are currently on a main, inside of web content.",
+      frame: "captions/after-opening.png",
+    },
+  };
+  const f1 = {
+    ...p2.faults[0]!,
+    call: 1,
+    pending: "captions",
+    resolved: RESOLVED,
+  };
+  const L3 = { rule: "L3", message: '"Page 12" was read twice', call: 1 };
+  const tests = (faults: unknown[], status = "passed"): Test[] => [
+    {
+      file: p2.file,
+      title: p2.title,
+      browser: p2.browser,
+      status: status === "passed" ? "expected" : "unexpected",
+      attempts: [
+        {
+          status,
+          faults: [faults],
+          phrases: p2.phrases,
+          captions: p2.captions,
+        },
+      ],
+    },
+  ];
+
+  test("srLogs: a resolved F1 beside a standing L3 counts as L3 alone; the resolved one is kept apart", () => {
+    const [log] = srLogs(records(report(tests([f1, L3], "failed"))));
+    expect(log!.faults.map((f) => f.rule)).toEqual(["L3"]);
+    expect(log!.resolved.map((f) => f.rule)).toEqual(["F1"]);
+    const [clean] = srLogs(records(report(tests([f1]))));
+    expect(clean!.faults).toEqual([]);
+  });
+
+  test('the summary lists a resolved fault as "resolved: capture", with its caption, frame and opening, and marks it no more', () => {
+    const rs = records(report(tests([f1])));
+    const md = summary(rs, "2026-12-06");
+    expect(md).toContain(
+      `- resolved: capture: [voiceover-chromium] ${p2.file} › ${p2.title}, attempt 1: F1 "Page 12", captioned at 0.67 s ("x Page 12, current page, button, list 6 items"), frame captions/after-00670.png; opening "* You are currently on a main, inside of web content.", frame captions/after-opening.png`,
+    );
+    expect(md).toContain("### VoiceOver's capture faults (1)");
+    const { marks, resolved } = captureMarks(rs);
+    expect(marks).toEqual([]);
+    expect(resolved).toHaveLength(1);
+    // On a failed attempt too, a resolved fault is listed, not marked.
+    const failed = captureMarks(records(report(tests([f1, L3], "failed"))));
+    expect(failed.marks).toEqual([]);
+    expect(failed.resolved).toHaveLength(1);
   });
 });

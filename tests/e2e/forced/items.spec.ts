@@ -778,7 +778,10 @@ async function assertDisabled(
           for (const m of marks)
             for (const mk of e.querySelectorAll(m)) {
               const bg = getComputedStyle(mk).backgroundColor;
-              if (bg !== sys.GrayText)
+              // 031b decision 10: a mark on a GrayText state fill (an on,
+              // disabled switch's track) is Canvas, so it shows.
+              const onFill = inverted && bg === sys.Canvas && mk.matches(m);
+              if (bg !== sys.GrayText && !onFill)
                 faults.push(
                   `E: the mark ${m} in ${name(e)}: ${bg}, not GrayText ${sys.GrayText}`,
                 );

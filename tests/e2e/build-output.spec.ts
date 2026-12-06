@@ -783,3 +783,57 @@ test.describe("029 T23: the site's build keeps the pairs", () => {
     );
   });
 });
+
+/**
+ * 031b test 14 (decision 16): the built site CSS is translucent only in its
+ * layers. Every rule with a translucent declaration is the scrim's or the
+ * glass's (the theme's allowlist), or one of three counted exceptions, each
+ * reported: LayerChart's own `lc-*` rules, which `chart` overrides where it
+ * draws; preflight's `::placeholder`, which every item overrides; and
+ * `.shimmer`, which no element uses.
+ */
+test.describe("031b test 14: the built CSS is translucent only in its layers", () => {
+  const assets = path.join(BUILD, "_app", "immutable", "assets");
+  const css = () =>
+    readdirSync(assets)
+      .filter((f) => f.endsWith(".css"))
+      .map((f) => readFileSync(path.join(assets, f), "utf8"))
+      .join("\n");
+
+  test("every translucent rule is a layer's, LayerChart's, preflight's placeholder or .shimmer", async () => {
+    const { inTheLayers, translucentIn } =
+      await import("../helpers/depth-css.ts");
+    const found = translucentIn(css()).filter((f) => !inTheLayers(f));
+    const selector = (p: string[]) =>
+      p.filter((s) => !s.startsWith("@")).at(-1) ?? "";
+    const kinds = {
+      layerchart: found.filter((f) => /\.lc-/.test(selector(f.path))),
+      placeholder: found.filter((f) => /::placeholder/.test(selector(f.path))),
+      shimmer: found.filter((f) => /\.shimmer\b/.test(selector(f.path))),
+    };
+    const counted = new Set(Object.values(kinds).flat());
+    test.info().annotations.push({
+      type: "031b: counted exceptions",
+      description: Object.entries(kinds)
+        .map(([k, v]) => `${k} ${new Set(v.map((f) => selector(f.path))).size}`)
+        .join(", "),
+    });
+    expect(
+      found
+        .filter((f) => !counted.has(f))
+        .map((f) => `${f.path.join(" > ")} { ${f.prop}: ${f.value} }`),
+    ).toEqual([]);
+  });
+
+  test("the reader fails relative colour syntax and a mask that fades", async () => {
+    const { translucentIn } = await import("../helpers/depth-css.ts");
+    expect(
+      translucentIn(".x { color: oklch(from red l c h / calc(alpha * .5)); }"),
+    ).toHaveLength(1);
+    expect(
+      translucentIn(
+        ".y { mask-image: linear-gradient(to bottom, #000, transparent); }",
+      ),
+    ).toHaveLength(1);
+  });
+});

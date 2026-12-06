@@ -18,6 +18,7 @@ import {
   O3,
   O3s,
   sameText,
+  standing,
   T1,
   T2,
   insideTexts,
@@ -897,5 +898,29 @@ describe("022af criterion 4: after, text and sameText", () => {
     expect(sameText(["Problem", "Errors"], "There is a problem")).toBe(false);
     expect(sameText(undefined, "x")).toBe(false);
     expect(sameText("x", undefined)).toBe(false);
+  });
+});
+
+// 022bf criterion 2.7: a resolved fault is a record, not a fault.
+describe("022bf landing 2: standing()", () => {
+  test("drops a resolved fault, and keeps a pending, an unresolved or a plain one, in order", () => {
+    const resolved = {
+      by: "captions" as const,
+      caption: { atMs: 670, text: "Page 12, current page", frame: "f.png" },
+      opening: { text: "You are on a main", frame: "o.png" },
+    };
+    const faults = [
+      {
+        rule: "F1" as const,
+        message: "a",
+        resolved,
+        pending: "captions" as const,
+      },
+      { rule: "L3" as const, message: "b" },
+      { rule: "L1" as const, message: "c", pending: "captions" as const },
+      { rule: "O1" as const, message: "d", unresolved: "no opening caption" },
+    ];
+    expect(standing(faults).map((f) => f.message)).toEqual(["b", "c", "d"]);
+    expect(standing([])).toEqual([]);
   });
 });

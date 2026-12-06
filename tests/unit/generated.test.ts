@@ -1130,6 +1130,23 @@ const MOVED_016: Record<":root" | ".dark", Record<string, string>> = {
   },
 };
 /**
+ * 031b decision 7: the hairline is solid. `--border`, `--sidebar-border`
+ * and `--groove-line` were 10% ink in light and 10% paper in dark; each is
+ * now the line composited over the scheme's middle ground.
+ */
+const MOVED_031B: Record<":root" | ".dark", Record<string, string>> = {
+  ":root": {
+    "--border": "#dcdad3",
+    "--sidebar-border": "#dcdad3",
+    "--groove-line": "#dcdad3",
+  },
+  ".dark": {
+    "--border": "#37342e",
+    "--sidebar-border": "#37342e",
+    "--groove-line": "#37342e",
+  },
+};
+/**
  * 019a decision 1 (the owner, 2026-11-15): the four tracking utilities'
  * variables in @theme inline move to 0em; they keep their names.
  */
@@ -1217,7 +1234,7 @@ describe("v0.8.0's custom properties (criterion 2)", () => {
   });
 
   test.each([":root", ".dark", "@theme inline"])(
-    "%s keeps every v0.8.0 property at its value, but for those 011, 014, 013 and 016 move, which read today's value, and those 013 removes, which are absent",
+    "%s keeps every v0.8.0 property at its value, but for those 011, 014, 013, 016 and 031b move, which read today's value, and those 013 removes, which are absent",
     (block) => {
       const now = topLevelMap(css, block);
       const removed = REMOVED_013[block as keyof typeof REMOVED_013];
@@ -1229,6 +1246,7 @@ describe("v0.8.0's custom properties (criterion 2)", () => {
               ...MOVED_014[block as ":root" | ".dark"],
               ...MOVED_013[block as ":root" | ".dark"],
               ...MOVED_016[block as ":root" | ".dark"],
+              ...MOVED_031B[block as ":root" | ".dark"],
             };
       const changed = Object.entries(fixture[block] as Record<string, string>)
         .filter(([name]) => !removed.includes(name))
@@ -1547,6 +1565,11 @@ describe("011's utilities and rules", () => {
     "--primary-foreground": "var(--surface-primary-foreground)",
     "--ring": "var(--surface-ring)",
     "--border": "var(--surface-border)",
+    // 031b decision 11: the two other lines and the ground, so a card inside
+    // a well or a field draws the page's lines and ground.
+    "--groove-line": "var(--surface-groove-line)",
+    "--sidebar-border": "var(--surface-sidebar-border)",
+    "--background": "var(--surface-background)",
   };
 
   test.each([1, 2, 3, 4])(
@@ -1560,7 +1583,11 @@ describe("011's utilities and rules", () => {
         "--card-foreground": `var(--field-${n}-foreground)`,
         "--primary": `var(--field-${n}-foreground)`,
         "--ring": `var(--field-${n}-foreground)`,
-        "--border": `color-mix(in srgb, var(--field-${n}-foreground) 24%, transparent)`,
+        // 031b decision 8: the legend at 24% over the field's own fill,
+        // solid, for the three lines.
+        "--border": `color-mix(in srgb, var(--field-${n}-foreground) 24%, var(--field-${n}))`,
+        "--groove-line": `color-mix(in srgb, var(--field-${n}-foreground) 24%, var(--field-${n}))`,
+        "--sidebar-border": `color-mix(in srgb, var(--field-${n}-foreground) 24%, var(--field-${n}))`,
         // The change review's finding 3: a primary fill on the field inverts
         // to the one measured pair, the legend as fill and the field as text.
         "--primary-foreground": `var(--field-${n})`,
@@ -1568,7 +1595,7 @@ describe("011's utilities and rules", () => {
     },
   );
 
-  test("@utility surface-plain restores the seven roles from the --surface-* copies", () => {
+  test("@utility surface-plain restores the ten roles from the --surface-* copies", () => {
     expect(css()["@utility surface-plain"]).toEqual(PLAIN);
   });
 

@@ -15,6 +15,7 @@
  * line would see an unnamed fault, and nothing would be proven there.
  */
 import type { Declared } from "../declared.ts";
+import { standing } from "../rules.ts";
 
 export type Patch = {
   set: string;
@@ -294,16 +295,27 @@ export function patchFiles(diff: string): string[] {
  * The mutation run's verdict (decision 15): every expected test failed
  * under its pair with its fault; no other screen-reader test failed; no
  * expected test failed only on set-up (no fault, or X0 alone).
+ *
+ * 022bf decision 11: a result's faults are rule ids, or faults read
+ * through `standing()`, so a fault the captions resolved is no fault here;
+ * X0 is left out, as `report.ts` always left it out.
  */
 export function verdict(
   expected: Expected,
-  results: (Pair & {
+  given: (Pair & {
     file: string;
     title: string;
     ok: boolean;
-    faults: string[];
+    faults: (string | { rule: string; resolved?: unknown })[];
   })[],
 ): string[] {
+  const results = given.map((r) => ({
+    ...r,
+    faults: r.faults
+      .filter((f) => typeof f === "string" || standing([f]).length > 0)
+      .map((f) => (typeof f === "string" ? f : f.rule))
+      .filter((f) => f !== "X0"),
+  }));
   const out: string[] = [];
   const want = new Map<string, string[]>();
   for (const e of expected.expected)

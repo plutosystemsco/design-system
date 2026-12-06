@@ -19,6 +19,9 @@ for (const width of [1440, 1024, 390])
   test(`at ${width}: no cell on Tokens is narrower than its longest word`, async ({
     page,
   }) => {
+    // 031b: the page holds ten more token rows; WebKit reads every cell's
+    // words in about 28 s of the default 30, and timed out under load.
+    test.slow();
     await page.setViewportSize({ width, height: 900 });
     await open(page, "/foundations/tokens/");
     const { count, narrow, split, wide } = await page.evaluate(() => {
@@ -107,3 +110,41 @@ for (const width of [1440, 1024, 390])
     expect(split).toEqual([]);
     if (width >= 768) expect(wide).toEqual([]);
   });
+
+/**
+ * 031b's visual review, m5: a role name of two words (`--disabled-edge`,
+ * `disabled-foreground`) stays whole at 1440, on Tokens and on Colour; a
+ * longer name may still break at its inner hyphens (031a's R1).
+ */
+test.describe("031b: a two-word role name is not broken at 1440", () => {
+  for (const [path, names] of [
+    ["/foundations/tokens/", "table td:first-child code"],
+    ["/foundations/colour/", "tr[data-role-row] > td:first-child code"],
+  ] as const)
+    test(`${path}: every two-word role name is on one line`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.goto(path);
+      await page.evaluate(() => document.fonts.ready);
+      const broken = await page.locator(names).evaluateAll((codes) =>
+        codes
+          .filter((c) =>
+            /^(?:--)?[a-z0-9]+-[a-z0-9]+$/.test((c.textContent ?? "").trim()),
+          )
+          .filter((c) => {
+            // An inline chip has one box per line it spans; an inline-block
+            // one is taller than a line.
+            const s = getComputedStyle(c);
+            const line =
+              parseFloat(s.lineHeight) || parseFloat(s.fontSize) * 1.5;
+            return (
+              c.getClientRects().length > 1 ||
+              c.getBoundingClientRect().height > line * 1.5
+            );
+          })
+          .map((c) => (c.textContent ?? "").trim()),
+      );
+      expect(broken).toEqual([]);
+    });
+});

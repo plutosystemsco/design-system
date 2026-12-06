@@ -52,6 +52,7 @@
   <TooltipPrimitive.Content
     bind:ref
     data-slot="tooltip-content"
+    data-layer="surface"
     role="tooltip"
     {sideOffset}
     {side}

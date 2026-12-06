@@ -57,6 +57,8 @@ The helper's Tab and Escape can close the example's tooltip, which is held open 
 - **L3 within one entry** (*amended after the change review*, finding 2). guidepup joins one capture's speech into one log entry, with ". " between parts. Under NVDA's one capture every window is one entry, so L3, which needs two adjacent entries, could never fault. L3 also faults when one entry holds the message whole twice, in two of its parts. This keeps patch 7 and `double-read` provable under NVDA.
 - **The mutation set, stated in advance** (`022` decision 15): patch 7's L3 may no longer be provable under the VoiceOver pairs, since within one VoiceOver capture an identical phrase is logged once. If the next `mutate` dispatch shows it, the four steps of `022` decision 15 follow, `double-read` included, and the landing notes record the outcome.
 
+*Amended 2026-12-06 by [`022bf`](./022bf-voiceovers-captions-read-from-its-clips.md) landing 2 (decision 11):* under VoiceOver, with the attempt recorded, presence (L1, F1, O1, B1) is judged from the log or, failing it, from the caption panel read off the attempt's clip. Counts, absences and X0s are still judged from the log alone.
+
 ### 8. Where VoiceOver's cursor was, beside each window (*the memo* §6; *the review* finding 9)
 
 Under VoiceOver, `Sr.listen()` and `Sr.steps()` clear guidepup's item-text log at each window's start and record `itemTextLog()` after it, under the window's name with "item text" appended, in the test's `phrases.json`. It is evidence, not judged. Under NVDA, `itemTextLog()` is the spoken log, so nothing is recorded; NVDA's unknown rows (*the memo* §8) are left to a later change.

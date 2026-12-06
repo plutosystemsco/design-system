@@ -10,6 +10,7 @@ import {
   loadRules,
   SYNTAX_COLOUR,
 } from "../../scripts/lint-literals.ts";
+import * as lint from "../../scripts/lint-literals.ts";
 
 const rules = loadRules();
 
@@ -224,8 +225,9 @@ const BAD_002: Sample[] = [
 ];
 // 029 decision 9 retires 002's four sanctioned tints: they are BAD_029.
 const GOOD_002: Sample[] = [
-  { cls: "shadow-elevation" },
-  { cls: "bg-scrim" },
+  // 031b decision 15, D4: a layer's paint passes only on its declared layer.
+  { text: '<div data-layer="surface" class="shadow-elevation"></div>' },
+  { text: '<div data-layer="scrim" class="bg-scrim"></div>' },
   { cls: "has-[:focus-visible]:focus-ring", file: "input-otp.svelte" },
   { cls: "focus-visible:focus-ring-none", file: "input-group-input.svelte" },
   { cls: "h-lh" },
@@ -449,7 +451,7 @@ const L22_CLASSES = [
   "field-2",
   "field-3",
   "field-4",
-  "surface-plain",
+  // 031b decision 11: surface-plain leaves the list; it paints nothing.
   "glass",
   // 012 decision 5: the busy edge is expressive volume.
   "busy-edge",
@@ -470,9 +472,9 @@ describe("L22, expressive volume", () => {
     return lintText(text, file, rules, modes);
   };
 
-  test("12 class tokens and 1 attribute", () => {
-    expect(L22_CLASSES).toHaveLength(12);
-    expect(L22_SAMPLES).toHaveLength(13);
+  test("11 class tokens and 1 attribute", () => {
+    expect(L22_CLASSES).toHaveLength(11);
+    expect(L22_SAMPLES).toHaveLength(12);
   });
 
   // 012 decision 1: the five removed names are plain words to the lint now.
@@ -513,9 +515,9 @@ describe("L22, expressive volume", () => {
   // in an expressive-only one.
   const BYPASSES: [string, string, number][] = [
     [
-      "six names as keys of a class object",
+      "five names as keys of a class object; surface-plain is not one (031b)",
       '<div class={{ glass: lit, "field-1": true, "surface-plain": open, "type-poster": busy, "type-display": big, \'action-press\': p }}></div>',
-      6,
+      5,
     ],
     ["an unquoted attribute", "<section data-mode=expressive></section>", 1],
     ["a spread object", '<div {...{ "data-mode": "expressive" }}></div>', 1],
@@ -741,7 +743,11 @@ describe("L25: a system colour only under forced colours, and only from the role
   });
 
   test("a word that names a system colour in a variant is not a colour", () => {
-    expect(rulesOf("group-data-[slot=field]:opacity-50")).toEqual([]);
+    // 031b decision 15: an opacity between 0 and 100 is L30's; the word in
+    // the variant is still no colour, so L25 says nothing.
+    expect(rulesOf("group-data-[slot=field]:opacity-50")).toEqual([
+      "L30 opacity or fade",
+    ]);
     expect(rulesOf("has-[[data-slot=menu]]:gap-2")).toEqual([]);
   });
 });
@@ -961,6 +967,9 @@ describe("031a test 12, L28: sunken only through surface-sunken, and nothing res
       "chart-3",
       "chart-4",
       "chart-5",
+      // 031b decision 11 (R3): a disabled control's text and edge.
+      "disabled-foreground",
+      "disabled-edge",
     ]);
     // The role's own forms only: a neighbour's name is not the role.
     for (const ok of [
@@ -1050,5 +1059,230 @@ describe("L27, the readToken probe's colour", () => {
         ),
         text,
       ).toContain("style property");
+  });
+});
+
+/**
+ * 031b test 5 (decision 15): D1 to D5, the depth rules, numbered L29 to L33.
+ * An item file gets every rule; a site file (`src/lib/site`,
+ * `src/routes/(site)`, `src/routes/(example)`) gets D1 to D5 only, read from
+ * its markup's tags and its scripts, not its prose. In an item, D3 and D5
+ * are L6 and L5, as before.
+ */
+describe("031b test 5: D1 to D5", () => {
+  const ITEM = "src/lib/registry/ui/sample/sample.svelte";
+  const SITE = "src/lib/site/examples/sample/sample.svelte";
+  const lintSite = (
+    lint as unknown as {
+      lintSiteText?: (text: string, file: string, r: typeof rules) => unknown[];
+    }
+  ).lintSiteText;
+  const item = (text: string) =>
+    lintText(text, ITEM, rules, ["productive"], ["sample"]).map((v) => v.rule);
+  const site = (text: string) =>
+    ((lintSite?.(text, SITE, rules) ?? []) as { rule: string }[]).map(
+      (v) => v.rule,
+    );
+  const cls = (c: string) => `<span class="${c}"></span>`;
+
+  test("the site lint exists, and the site files are listed", () => {
+    expect(typeof lintSite).toBe("function");
+    const files = (
+      lint as unknown as { siteFiles?: () => string[] }
+    ).siteFiles?.();
+    expect(files?.length ?? 0).toBeGreaterThan(10);
+    expect(files).toContain(
+      "src/lib/site/examples/kuiper-theme/elevation.svelte",
+    );
+    expect(
+      files?.filter(
+        (f) => !/^src\/(?:lib\/site|routes\/\((?:site|example)\))\//.test(f),
+      ),
+    ).toEqual([]);
+  });
+
+  test.each([
+    "bg-foreground/50",
+    "border-(--x)/20",
+    "text-sky-300/15",
+    "bg-foreground/[.5]",
+    "bg-foreground/(--a)",
+  ])("D1: %s fails in an item", (c) => {
+    expect(item(cls(c)).length).toBeGreaterThan(0);
+  });
+
+  // `text-[13px]` is an arbitrary length, which the lint's own rule fails in
+  // an item; D1 does not read its `/5`, a line height, as an alpha.
+  test.each(["bg-accent/0", "bg-accent/100", "text-sm/6", "text-[13px]/5"])(
+    "D1: %s is no translucent colour, in an item or a site file",
+    (c) => {
+      const tint = (rules: string[]) =>
+        rules.filter((r) => /^L29|translucent/.test(r));
+      expect(tint(item(cls(c)))).toEqual([]);
+      expect(site(cls(c))).toEqual([]);
+    },
+  );
+
+  test.each(["bg-foreground/50", "hover:border-border/50"])(
+    "D1: %s fails in a site file",
+    (c) => {
+      expect(site(cls(c))).toEqual(["L29 translucent colour"]);
+    },
+  );
+
+  test.each([
+    "disabled:opacity-50",
+    "opacity-[.4]",
+    "[opacity:0.5]",
+    "scroll-fade-y",
+    "mask-b-from-50%",
+  ])("D2: %s fails in an item and in a site file", (c) => {
+    expect(item(cls(c))).toEqual(["L30 opacity or fade"]);
+    expect(site(cls(c))).toEqual(["L30 opacity or fade"]);
+  });
+
+  test.each([
+    "opacity-0",
+    "md:opacity-100",
+    "transition-opacity",
+    "transition-[margin,opacity]",
+  ])("D2: %s passes in an item and in a site file", (c) => {
+    expect(item(cls(c))).toEqual([]);
+    expect(site(cls(c))).toEqual([]);
+  });
+
+  test("D3: backdrop-blur-sm fails in a site file", () => {
+    expect(site(cls("backdrop-blur-sm"))).toEqual(["L31 backdrop"]);
+  });
+
+  test("D4: a scrim or an elevation passes only on its declared layer", () => {
+    for (const run of [item, site]) {
+      expect(run(cls("bg-scrim"))).toEqual(["L32 layer paint off its layer"]);
+      expect(run('<div data-layer="scrim" class="bg-scrim"></div>')).toEqual(
+        [],
+      );
+      expect(run(cls("shadow-elevation"))).toEqual([
+        "L32 layer paint off its layer",
+      ]);
+      expect(
+        run('<div data-layer="surface" class="shadow-elevation"></div>'),
+      ).toEqual([]);
+      expect(run('<div data-layer="surface" class="bg-scrim"></div>')).toEqual([
+        "L32 layer paint off its layer",
+      ]);
+      // A braced value declares the layers its literals name.
+      expect(
+        run(
+          '<div data-layer={drawn ? "surface" : undefined} class="shadow-elevation"></div>',
+        ),
+      ).toEqual([]);
+      expect(run("<div data-layer={kind}></div>")).toEqual([
+        "L32 layer paint off its layer",
+      ]);
+      // In an item, `glass` is also L22's word.
+      expect(run('<div data-layer="glass"></div>')).toContain(
+        "L32 layer paint off its layer",
+      );
+    }
+  });
+
+  test("D5: shadow-md and drop-shadow-sm fail in a site file; shadow-elevation on a surface passes", () => {
+    expect(site(cls("shadow-md"))).toEqual(["L33 shadow"]);
+    expect(site(cls("drop-shadow-sm"))).toEqual(["L33 shadow"]);
+    expect(
+      site('<div data-layer="surface" class="shadow-elevation"></div>'),
+    ).toEqual([]);
+  });
+
+  test("prose in a site file is not linted: a word in a code chip is not a class", () => {
+    expect(
+      site(
+        "<p>Mount it outside any <code>backdrop-filter</code>; <code>shadow-elevation</code> is a hairline.</p>",
+      ),
+    ).toEqual([]);
+  });
+
+  // The change review's finding 2: a class string is read whatever its case;
+  // only other strings are skipped as prose.
+  test("M2: a class string with a capital is read; a prose string is not", () => {
+    expect(
+      site('<span class="opacity-50 forced-colors:text-[CanvasText]"></span>'),
+    ).toEqual(["L30 opacity or fade"]);
+    expect(
+      site(
+        '<script lang="ts">const k = cn("bg-foreground/50", "forced-colors:text-[CanvasText]");</script>',
+      ),
+    ).toEqual(["L29 translucent colour"]);
+    expect(
+      site(
+        '<script lang="ts">const v = tv({ base: "opacity-50 text-[GrayText]" });</script>',
+      ),
+    ).toEqual(["L30 opacity or fade"]);
+    expect(
+      site(
+        '<script lang="ts">const intro = "Lies on the field. opacity-50 is gone.";</script>',
+      ),
+    ).toEqual([]);
+  });
+
+  // The change review's finding 3: arbitrary colour values and properties.
+  test.each([
+    [
+      "bg-[color-mix(in_srgb,var(--foreground)_50%,transparent)]",
+      "L29 translucent colour",
+    ],
+    ["bg-[oklab(0.5_0.1_0.1/0.5)]", "L29 translucent colour"],
+    ["bg-[color(srgb_0_0_0/0.5)]", "L29 translucent colour"],
+    ["text-[#00000080]", "L29 translucent colour"],
+    ["[background-color:rgb(0_0_0/40%)]", "L29 translucent colour"],
+    ["[backdrop-filter:blur(2px)]", "L31 backdrop"],
+    ["[box-shadow:0_1px_2px_black]", "L33 shadow"],
+    ["[filter:drop-shadow(0_1px_1px_black)]", "L33 shadow"],
+    ["[mask-image:linear-gradient(black,transparent)]", "L30 opacity or fade"],
+  ])("M3: %s fails in a site file", (c, rule) => {
+    expect(site(cls(c))).toEqual([rule]);
+  });
+
+  test.each([
+    "bg-[oklch(0.5_0.1_200)]",
+    "bg-[oklch(0.5_0.1_200/1)]",
+    "bg-[color-mix(in_oklab,var(--card)_50%,var(--muted))]",
+    "bg-[transparent]",
+    "[filter:grayscale(1)]",
+  ])("M3: %s is not translucent, in a site file", (c) => {
+    expect(site(cls(c))).toEqual([]);
+  });
+
+  // The change review's finding 5: a layer is declared on a tag, for that
+  // tag and what it holds; a comment or a sibling declares nothing.
+  test("Low 5: a layer is declared by its tag, for the tag and its content", () => {
+    for (const run of [item, site]) {
+      expect(
+        run(
+          '<script lang="ts">// data-layer="surface"</script><div class="shadow-elevation"></div>',
+        ),
+      ).toEqual(["L32 layer paint off its layer"]);
+      expect(
+        run('<div data-layer="scrim"></div><div class="bg-scrim"></div>'),
+      ).toEqual(["L32 layer paint off its layer"]);
+      expect(
+        run('<div data-layer="scrim"><span class="bg-scrim"></span></div>'),
+      ).toEqual([]);
+    }
+  });
+
+  // The change review's finding 6: Tailwind emits fractional steps.
+  test.each(["opacity-2.5", "hover:opacity-87.5"])(
+    "Low 6: %s fails in an item and in a site file",
+    (c) => {
+      expect(item(cls(c))).toEqual(["L30 opacity or fade"]);
+      expect(site(cls(c))).toEqual(["L30 opacity or fade"]);
+    },
+  );
+
+  test("L22: surface-plain passes in a productive item; glass and field-1 still fail", () => {
+    expect(item(cls("surface-plain bg-card"))).toEqual([]);
+    expect(item(cls("glass"))).toEqual(["expressive volume"]);
+    expect(item(cls("field-1"))).toEqual(["expressive volume"]);
   });
 });

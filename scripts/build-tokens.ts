@@ -88,9 +88,19 @@ const FIELD_ROLES = [
 ] as const;
 /**
  * `--surface-*`'s roles: the field's, the primary fill's text, which a field
- * sets to its own colour, and the border, which it sets to its legend at 24%.
+ * sets to its own colour, and the lines, which it sets to its legend at 24%
+ * over its fill. 031b decision 11: also the two other lines and the ground,
+ * which a well sets, so `surface-plain` (a card) restores all four inside a
+ * well or a field.
  */
-const SURFACE_ROLES = [...FIELD_ROLES, "primary-foreground", "border"] as const;
+const SURFACE_ROLES = [
+  ...FIELD_ROLES,
+  "primary-foreground",
+  "border",
+  "groove-line",
+  "sidebar-border",
+  "background",
+] as const;
 
 /**
  * 029 decision 1: a colour's value in both schemes, as one variable. One
@@ -136,8 +146,8 @@ const glassShadow = (near: string, far: string) =>
  * `var(--<role>)`, declared once on `:root`: the copy holds the role's whole
  * pair, so it resolves where it is painted, in any scope; and the glass,
  * whose shadow holds a pair at each colour, since `light-dark()` takes
- * colours only. `--surface-background` is the eighth copy, read only by the
- * scope rule (decision 2), not by `surface-plain` or a field.
+ * colours only. `--surface-background` is read by the scope rule (decision
+ * 2) and, from 031b, by `surface-plain`.
  */
 function brandPairs(tokens: Tokens): Vars {
   const [light, dark] = [
@@ -150,7 +160,6 @@ function brandPairs(tokens: Tokens): Vars {
     out[name] = pair(light[name], dark[name]);
   }
   for (const role of SURFACE_ROLES) out[`--surface-${role}`] = `var(--${role})`;
-  out["--surface-background"] = "var(--background)";
   for (const name of Object.keys(light))
     if (name.startsWith("--glass-")) out[name] = pair(light[name], dark[name]);
   const [nearL, farL] = shadowOf(tokens, "light");
@@ -159,8 +168,8 @@ function brandPairs(tokens: Tokens): Vars {
   return out;
 }
 
-/** The roles a scope restores: `--surface-*`'s seven, then its own ground (029 decision 2). */
-const SCOPE_ROLES = [...SURFACE_ROLES, "background"] as const;
+/** The roles a scope restores: every `--surface-*` copy, its own ground among them (029 decision 2). */
+const SCOPE_ROLES = SURFACE_ROLES;
 
 /** The roles of `surface-plain`, restored from the `--surface-*` copies. */
 function surfacePlain(): Record<string, string> {
@@ -170,11 +179,16 @@ function surfacePlain(): Record<string, string> {
 }
 
 /**
- * 031a decision 1b: the roles a well sets itself, so `surface-sunken` does
- * not restore them first. None yet; `031b` adds `background`, `border`,
- * `groove-line` and `sidebar-border`, with their lines after the ground.
+ * 031a decision 1b and 031b decision 11: the roles a well sets itself, so
+ * `surface-sunken` does not restore them first: its ground, and its three
+ * lines, on `sunken-line`, so a divider in a well stays visible.
  */
-const WELL_ROLES: readonly string[] = [];
+const WELL_ROLES: readonly string[] = [
+  "background",
+  "border",
+  "groove-line",
+  "sidebar-border",
+];
 
 /**
  * 031a decision 1b: `surface-sunken`, a well. `surface-plain`'s restorations,
@@ -192,6 +206,11 @@ function surfaceSunken(): Record<string, string> {
     ),
     "background-color": "var(--sunken)",
     color: "var(--foreground)",
+    // 031b decision 11: the ground and the lines inside the well.
+    "--background": "var(--sunken)",
+    "--border": "var(--sunken-line)",
+    "--groove-line": "var(--sunken-line)",
+    "--sidebar-border": "var(--sunken-line)",
   };
 }
 
@@ -780,7 +799,15 @@ export function themeCss(tokens: Tokens): CssTree {
               `var(--${name}-foreground)`,
             ]),
           ),
-          "--border": `color-mix(in srgb, var(--${name}-foreground) 24%, transparent)`,
+          // 031b decision 8: the field's own line, its legend at 24%
+          // composited over its fill, so nothing behind shows through; a
+          // groove or a sidebar's edge on the field draws the same line.
+          ...Object.fromEntries(
+            ["border", "groove-line", "sidebar-border"].map((role) => [
+              `--${role}`,
+              `color-mix(in srgb, var(--${name}-foreground) 24%, var(--${name}))`,
+            ]),
+          ),
           // A primary fill on the field (a badge, a meter) inverts to the one
           // pair measured on it: the legend as fill, the field as its text.
           "--primary-foreground": `var(--${name})`,

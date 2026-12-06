@@ -1,0 +1,29 @@
+import { chromium } from "@playwright/test";
+import { existsSync, statSync } from "node:fs"; import path from "node:path";
+const [buildDir] = process.argv.slice(2);
+const server = Bun.serve({ port: 0, fetch(req) { let p = decodeURIComponent(new URL(req.url).pathname); if (p.endsWith("/")) p += "index.html"; const f = path.join(buildDir, p); return existsSync(f) && statSync(f).isFile() ? new Response(Bun.file(f)) : new Response("nf", { status: 404 }); } });
+const b = await chromium.launch();
+for (const scheme of ["light", "dark"] as const) {
+  const p = await (await b.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: scheme, reducedMotion: "reduce" })).newPage();
+  await p.goto(`http://localhost:${server.port}/components/dropdown-menu/`, { waitUntil: "networkidle" });
+  const t = p.locator('[data-slot="frame-stage"] [data-slot="dropdown-menu-trigger"]').first();
+  await t.scrollIntoViewIfNeeded(); await t.click(); await p.waitForTimeout(500);
+  await p.evaluate(() => {
+    for (const e of document.querySelectorAll('[data-slot^="dropdown-menu-"]')) {
+      const s = e.getAttribute("data-slot")!;
+      if (!/item|sub-trigger/.test(s)) continue;
+      e.setAttribute("data-disabled", ""); 
+    }
+  });
+  await p.waitForTimeout(800);
+  const r2 = await p.evaluate(() => {
+    const out: Record<string, string> = {};
+    for (const e of document.querySelectorAll('[data-slot^="dropdown-menu-"]')) {
+      const s = e.getAttribute("data-slot")!; const txt = (e.textContent ?? "").trim().slice(0, 18);
+      if (/item|sub-trigger|shortcut/.test(s)) out[s + " " + txt] = getComputedStyle(e).color + " op " + getComputedStyle(e).opacity;
+    }
+    return out;
+  });
+  console.log(scheme, JSON.stringify(r2, null, 1));
+}
+await b.close(); server.stop(true);
