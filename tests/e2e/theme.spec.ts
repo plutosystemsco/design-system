@@ -1,6 +1,5 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "../test.ts";
-import { notIn } from "./engines.ts";
 import { scheme } from "./scheme.ts";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -543,12 +542,6 @@ test.describe("031 T7: the head script, the store, the toggle and the opt-out", 
   test("a change of the system's contrast writes the attribute while no key is stored", async ({
     page,
   }) => {
-    // Firefox under Playwright: a contrast emulated alone sets the query's
-    // matches but fires no change event (031's landing notes, the probe).
-    notIn(
-      "firefox",
-      "Juggler: emulating prefers-contrast alone fires no MediaQueryList change event",
-    );
     await page.emulateMedia({ contrast: "no-preference" });
     await page.goto("/");
     await page.evaluate(() => localStorage.clear());
@@ -558,6 +551,11 @@ test.describe("031 T7: the head script, the store, the toggle and the opt-out", 
       "standard",
     );
     await page.emulateMedia({ contrast: "more" });
+    // Playwright's Firefox holds the `change` of a contrast emulated alone
+    // until the next media emulation (the change review's probe), so one
+    // more, of reduced motion, there and back, releases it in every engine.
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.emulateMedia({ reducedMotion: "no-preference" });
     await expect(page.locator("html")).toHaveAttribute("data-contrast", "more");
     await expect(toggle(page)).toHaveAttribute("aria-pressed", "true");
   });

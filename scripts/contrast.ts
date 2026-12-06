@@ -865,7 +865,9 @@ export function swatchRows(
 export function unclassifiedRoles(tokens: Tokens): string[] {
   const c = tokens.contrast;
   const named = new Set<string>([
-    ...[...c.text, ...c.nonText, ...c.line, ...c.more.nonTextAdded].flat(),
+    // The standard `line` rows are a 1.1:1 floor, not a target under more:
+    // a line role is classified by the `more` section's line rows.
+    ...[...c.text, ...c.nonText, ...c.more.nonTextAdded].flat(),
     ...c.scrim.flatMap((s) => [s.edge, s.over, s.scrim]),
     ...[...c.glass, ...c.glassOverGlass].flatMap((g) => [g.text, g.over]),
     ...c.more.glassEdge,

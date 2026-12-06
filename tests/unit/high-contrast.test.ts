@@ -467,6 +467,36 @@ describe("031 T16: no role slips past", () => {
     mutated.themes.dark.ghost = "graphite";
     expect(C.unclassifiedRoles(mutated)).toEqual(["ghost"]);
   });
+
+  // The change review's finding 3: the standard `line` rows are a 1.1:1
+  // floor, so a line role is classified by the `more` section's 4.5:1 rows.
+  test("every pair of the standard line rows is a line row under more", () => {
+    const added = new Set(
+      tokens.contrast.more.nonTextAdded.map((p) => p.join(" on ")),
+    );
+    for (const p of tokens.contrast.line)
+      expect(added.has(p.join(" on ")), p.join(" on ")).toBe(true);
+  });
+
+  test("a mutation: a new line role in the standard line rows alone is named", () => {
+    const mutated = structuredClone(tokens) as T.Tokens;
+    mutated.themes.light.ghost = "line";
+    mutated.themes.dark.ghost = "paper-line";
+    mutated.contrast.line.push(["ghost", "background"]);
+    expect(C.unclassifiedRoles(mutated)).toEqual(["ghost"]);
+  });
+
+  // The change review's finding 4: `raised` is exempt as `card`'s twin, so
+  // the two must stay one colour in all four contexts.
+  test("raised and card resolve to the same hex in all four contexts", () => {
+    for (const theme of THEMES)
+      for (const contrast of ["standard", "more"] as const)
+        expect(
+          T.resolveColor(tokens, theme, "raised", contrast),
+          `${theme} ${contrast}`,
+        ).toBe(T.resolveColor(tokens, theme, "card", contrast));
+    expect(more.exempt?.raised).toContain("card");
+  });
 });
 
 // ---------- T4 and T5: the CSS ----------
