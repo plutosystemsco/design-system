@@ -23,6 +23,10 @@
     <li>Use a button to go to another page. Use a link.</li>
     <li>Put two default buttons side by side.</li>
     <li>Disable a button with no reason shown beside it.</li>
+    <li>
+      Make an icon-only button a link. A link's sign is its underline, and an
+      icon has none: an icon-only action is ghost or secondary.
+    </li>
   {/snippet}
   {#snippet accessibility()}
     <li>
