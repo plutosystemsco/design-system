@@ -894,11 +894,24 @@ test.describe("spinner", () => {
         `${when}: frames begun between the region's insertion and its label`,
       ).toBeGreaterThanOrEqual(2);
     };
-    await host.getByRole("button", { name: "Load builds" }).click();
+    // The visual review's minor 2: Stop is unavailable until loading starts,
+    // and Load builds while it runs; Load builds keeps focus (aria-disabled,
+    // so the speech test's focus stays put), and Stop hands it back.
+    const load = host.getByRole("button", { name: "Load builds" });
+    const stop = host.getByRole("button", { name: "Stop" });
+    await expect(stop).toBeDisabled();
+    await expect(load).not.toHaveAttribute("aria-disabled");
+    await load.focus();
+    await page.keyboard.press("Enter");
     await expect(region).toHaveText(LABEL);
     check(await read(), "shown");
-    await host.getByRole("button", { name: "Stop" }).click();
+    await expect(load).toBeFocused();
+    await expect(load).toHaveAttribute("aria-disabled", "true");
+    await expect(stop).toBeEnabled();
+    await stop.click();
     await expect(region).toHaveCount(0);
+    await expect(load).toBeFocused();
+    await expect(stop).toBeDisabled();
     const at = (await read()).length;
     await host.getByRole("button", { name: "Load builds" }).click();
     await expect(region).toHaveText(LABEL);

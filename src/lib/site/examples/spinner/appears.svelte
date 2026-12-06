@@ -11,15 +11,28 @@
   import { Spinner } from "#lib/registry/ui/spinner";
 
   let loading = $state(false);
+  let load = $state<HTMLButtonElement | null>(null);
 </script>
 
+<!-- Load builds keeps focus while it is unavailable, so it is aria-disabled,
+     not disabled; Stop hands focus back before it is disabled. -->
 <div class="flex flex-wrap items-center gap-4" data-testid="spinner-appears">
-  <Button variant="secondary" onclick={() => (loading = true)}
-    >Load builds</Button
+  <Button
+    bind:ref={load}
+    variant="secondary"
+    aria-disabled={loading ? "true" : undefined}
+    onclick={() => (loading = true)}>Load builds</Button
   >
-  <Button variant="secondary" onclick={() => (loading = false)}>Stop</Button>
+  <Button
+    variant="secondary"
+    disabled={!loading}
+    onclick={() => {
+      load?.focus();
+      loading = false;
+    }}>Stop</Button
+  >
   {#if loading}
-    <span class="flex items-center gap-2 text-sm text-muted-foreground">
+    <span class="flex items-center text-sm text-muted-foreground">
       <Spinner label="Loading builds" />
     </span>
   {/if}

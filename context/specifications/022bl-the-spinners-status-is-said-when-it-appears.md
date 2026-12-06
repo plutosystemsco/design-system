@@ -1,6 +1,6 @@
 # 022bl — The spinner's status is said when it appears
 
-- **Status:** built 2026-12-05; waits for its change review and its visual review. Lane I.
+- **Status:** built 2026-12-05; its change review and its visual review land it; the visual review's minor 2 and the change review's Low 4 answered 2026-12-05 (below). Lane I.
 - **Date:** 2026-12-05
 - **Author:** a lane-I builder
 - **Kind:** small change (`context/README.md`: a fix with no interface change, no new token or dependency, in one item and its page). Its research is the memo below; no spec review. Its check is seen failing first, and the built change is reviewed by someone who did not write it (constitution §5).
@@ -63,3 +63,10 @@ SP1 first counted rendered frames as `022au`'s test 18a does, by a task posted f
 
 - The new speech test, "a labelled spinner that appears speaks its label, and not before", passes in all four pairs, where the probe's insertion was said in none.
 - `022bc`'s test (a changed label) still passes in every pair.
+
+### After the reviews (2026-12-05)
+
+The change review ([`../reviews/022ac-022bl-022bk-028b-028c-028d-pr-2026-12-05.md`](../reviews/022ac-022bl-022bk-028b-028c-028d-pr-2026-12-05.md)) and the visual review ([`../reviews/022ac-022bl-028b-028c-028d-visual-2026-12-05.md`](../reviews/022ac-022bl-028b-028c-028d-visual-2026-12-05.md)) land this.
+
+- **Visual minor 2, fixed** (the coordinator's ask). "Stop" is disabled until loading starts, and "Load builds" is unavailable while it runs. "Load builds" takes `aria-disabled`, not `disabled`, so the focus the speech test puts on it stays there when it is pressed: a focused button that becomes `disabled` loses focus, and a reader would speak the move. "Stop" hands focus back to "Load builds" before it is disabled. The spinner's wrapper drops its unused `gap-2`. SP1 now also checks the two states, the focus kept, and the focus handed back: all six projects, three repeats, 18 of 18. The dry speech test, `chromium` and `webkit`: 4 of 4. A pressed-state shot is in the visual folder, `pressed/` (1440 and 390, light and dark), and `after/` is re-shot.
+- **Low 4, a note:** `022au`'s test 18a keeps the counter that missed frames here in headless Chromium. 18a may move to SP1's counter, frames counted as they begin; one test, one rule.
