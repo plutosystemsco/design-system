@@ -1136,14 +1136,19 @@ export function lintText(
   }
 
   // 031b decision 15, L32: the layers this file declares; any other value.
-  const { layers, bad } = declaredLayers(text);
+  const { spans, bad } = declaredLayers(text);
   for (const [index, match] of bad) add(DEPTH.layer, index, match);
 
   // Class-like tokens: split on whitespace, quotes and markup punctuation.
   for (const match of text.matchAll(TOKEN_PATTERN)) {
     const rule =
       classViolation(match[0], rules, file) ??
-      depthRule(match[0].replace(/:$/, ""), rules, layers, false);
+      depthRule(
+        match[0].replace(/:$/, ""),
+        rules,
+        layersAt(spans, match.index ?? 0),
+        false,
+      );
     if (rule) add(rule, match.index ?? 0, match[0]);
     // A class object's key (`{ glass: lit }`) ends in one colon: read it
     // without, so `glass:` is the utility, not an empty variant.
@@ -1282,37 +1287,108 @@ function isColourValue(value: string, rules: Rules): boolean {
   return false;
 }
 
+/** The values one `data-layer=` names, read from just after its `=`. */
+function layerValues(
+  text: string,
+  at: number,
+): { values: string[]; shown: string } {
+  if (text[at] === "{") {
+    const end = text.indexOf("}", at);
+    const body = text.slice(at, end < 0 ? undefined : end + 1);
+    return {
+      values: [...body.matchAll(/["'`]([^"'`]*)["'`]/g)].map((v) => v[1]!),
+      shown: body,
+    };
+  }
+  const v = /^["'`]?([\w-]*)/.exec(text.slice(at))![1]!;
+  return { values: [v], shown: v };
+}
+
+const LAYERS = ["scrim", "surface"];
+
+/** Where a file declares a layer: an element's span and the layers it names. */
+type LayerSpan = { start: number; end: number; layers: Set<string> };
+
 /**
- * The layers a file's markup declares, and the `data-layer` values that are
- * none. A braced value (`data-layer={drawn ? "surface" : undefined}`)
- * declares the layers its string literals name, when each names one.
+ * The layers a file declares, and the `data-layer` values that are none. A
+ * layer is declared by a markup tag's `data-layer` attribute, for that tag
+ * and what it holds (the change review's finding 5): a comment, a script or
+ * a sibling declares nothing. A braced value (`data-layer={drawn ?
+ * "surface" : undefined}`) declares the layers its string literals name,
+ * when each names one. A value that names none fails wherever it is written.
  */
 function declaredLayers(text: string): {
-  layers: Set<string>;
+  spans: LayerSpan[];
   bad: [number, string][];
 } {
-  const layers = new Set<string>();
   const bad: [number, string][] = [];
-  const LAYERS = ["scrim", "surface"];
   for (const m of text.matchAll(/\bdata-layer["'`]?\s*[=:]\s*/g)) {
     const at = (m.index ?? 0) + m[0].length;
-    let values: string[];
-    let shown: string;
-    if (text[at] === "{") {
-      const end = text.indexOf("}", at);
-      const body = text.slice(at, end < 0 ? undefined : end + 1);
-      values = [...body.matchAll(/["'`]([^"'`]*)["'`]/g)].map((v) => v[1]!);
-      shown = m[0] + body;
-    } else {
-      const v = /^["'`]?([\w-]*)/.exec(text.slice(at))![1]!;
-      values = [v];
-      shown = m[0] + v;
-    }
-    if (values.length > 0 && values.every((v) => LAYERS.includes(v)))
-      for (const v of values) layers.add(v);
-    else bad.push([m.index ?? 0, shown]);
+    const { values, shown } = layerValues(text, at);
+    if (!(values.length > 0 && values.every((v) => LAYERS.includes(v))))
+      bad.push([m.index ?? 0, m[0] + shown]);
   }
-  return { layers, bad };
+  const spans: LayerSpan[] = [];
+  const tags = markupTags(text);
+  tags.forEach((t, k) => {
+    if (t.close) return;
+    for (const m of t.attrs.matchAll(/(?:^|\s)data-layer\s*=\s*/g)) {
+      const { values } = layerValues(t.attrs, (m.index ?? 0) + m[0].length);
+      if (!(values.length > 0 && values.every((v) => LAYERS.includes(v))))
+        continue;
+      const [start, end] = elementSpan(tags, k);
+      spans.push({ start, end, layers: new Set(values) });
+    }
+  });
+  return { spans, bad };
+}
+
+/** The layers declared around a position: every span that holds it. */
+function layersAt(spans: LayerSpan[], at: number): Set<string> {
+  const out = new Set<string>();
+  for (const sp of spans)
+    if (at >= sp.start && at < sp.end) for (const l of sp.layers) out.add(l);
+  return out;
+}
+
+/** A colour function's name, as it opens. */
+const COLOUR_OPEN = /\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(/gi;
+
+/** The text from an open paren's position to its matching close. */
+function parenBody(v: string, open: number): string {
+  let depth = 0;
+  for (let i = open; i < v.length; i++) {
+    if (v[i] === "(") depth++;
+    else if (v[i] === ")" && --depth === 0) return v.slice(open + 1, i);
+  }
+  return v.slice(open + 1);
+}
+
+/** True when an alpha reads as neither opaque nor clear. */
+const partial = (a: string) =>
+  !/^(?:1|1\.0*|100%|0|0\.0*|0%|none)$/.test(a.trim());
+
+/**
+ * The change review's finding 3: true when an arbitrary value (Tailwind's
+ * `_` read as a space) holds a translucent colour: a `color-mix()` with
+ * `transparent`, a colour function with an alpha that is not 1 or 0, or a
+ * hex with such an alpha.
+ */
+function translucentValue(raw: string): boolean {
+  const v = raw.replace(/_/g, " ");
+  if (/color-mix\(/i.test(v) && /\btransparent\b/i.test(v)) return true;
+  for (const m of v.matchAll(COLOUR_OPEN)) {
+    const body = parenBody(v, (m.index ?? 0) + m[0].length - 1);
+    const slash = body.lastIndexOf("/");
+    if (slash >= 0 && partial(body.slice(slash + 1))) return true;
+    const args = body.split(",");
+    if (args.length === 4 && partial(args[3]!)) return true;
+  }
+  for (const m of v.matchAll(/#([0-9a-f]{4}|[0-9a-f]{8})\b/gi)) {
+    const a = m[1]!.length === 4 ? m[1]!.slice(3) : m[1]!.slice(6);
+    if (!/^(?:f|ff|0|00)$/i.test(a)) return true;
+  }
+  return false;
 }
 
 /**
@@ -1327,7 +1403,7 @@ function depthRule(
 ): string | undefined {
   const { variants: _variants, utility } = splitClass(token);
   // L30: an opacity between 0 and 100, in any form, and the fades.
-  const opacity = /^opacity-(\d+)$/.exec(utility);
+  const opacity = /^opacity-(\d+(?:\.\d+)?)$/.exec(utility);
   if (opacity && Number(opacity[1]) > 0 && Number(opacity[1]) < 100)
     return DEPTH.opacity;
   if (/^opacity-[[(]/.test(utility) || /^\[opacity:/.test(utility))
@@ -1348,6 +1424,23 @@ function depthRule(
     return DEPTH.colour;
   if (site) {
     if (/^backdrop-/.test(utility)) return DEPTH.backdrop;
+    // The change review's finding 3: arbitrary properties and values.
+    const property = /^\[(-?[\w-]+):(.*)\]$/.exec(utility);
+    if (property) {
+      const [, name, value] = property as unknown as [string, string, string];
+      if (/^(?:-webkit-)?backdrop-filter$/.test(name)) return DEPTH.backdrop;
+      if (
+        /^(?:box-shadow|text-shadow)$/.test(name) ||
+        (/^(?:-webkit-)?filter$/.test(name) && /drop-shadow/.test(value))
+      )
+        return DEPTH.shadow;
+      if (/^(?:-webkit-)?mask(?:-image)?$/.test(name)) return DEPTH.opacity;
+      if (translucentValue(value)) return DEPTH.colour;
+    }
+    const arbitrary = new RegExp(
+      `^(?:${COLOUR_PREFIX.join("|")})-\\[(.*)\\]$`,
+    ).exec(utility);
+    if (arbitrary && translucentValue(arbitrary[1]!)) return DEPTH.colour;
     if (
       /^(?:shadow|inset-shadow|drop-shadow|text-shadow)(?:-|$)/.test(utility) &&
       utility !== "shadow-elevation"
@@ -1400,16 +1493,36 @@ function siteClassText(text: string, file: string): string {
     for (const t of markupTags(text)) if (!t.close) mark(t.start, t.end);
   } else
     for (const m of strings) mark(m.index ?? 0, (m.index ?? 0) + m[0].length);
+  // The change review's finding 2: a class string is read whatever its
+  // case (a forced colour such as `text-[CanvasText]` holds capitals): a
+  // `class` attribute's or key's value, and the strings inside `cn(…)`,
+  // `tv(…)` or `clsx(…)`. Only other strings are skipped as prose.
+  const calls: [number, number][] = [];
+  for (const c of text.matchAll(/\b(?:cn|tv|clsx)\(/g)) {
+    const open = (c.index ?? 0) + c[0].length - 1;
+    calls.push([open, open + parenBody(text, open).length + 2]);
+  }
   for (const m of strings) {
+    const at = m.index ?? 0;
     const v = m[1] ?? m[2] ?? m[3] ?? "";
-    if (/[A-Z]|[.!?](?:\s|$)/.test(v))
-      mark(m.index ?? 0, (m.index ?? 0) + m[0].length, 0);
+    const classy =
+      /\b(?:class|className|base)\s*[=:]\s*\{?\s*$/.test(
+        text.slice(Math.max(0, at - 40), at),
+      ) || calls.some(([a, b]) => at > a && at < b);
+    if (!classy && /[A-Z]|[.!?](?:\s|$)/.test(v)) mark(at, at + m[0].length, 0);
   }
   let out = "";
   for (let i = 0; i < text.length; i++)
     out += keep[i] || text[i] === "\n" ? text[i] : " ";
   return out;
 }
+
+/**
+ * A class token in a site file: as `TOKEN_PATTERN`, but a bracket group is
+ * read whole, so an arbitrary value's commas (`color-mix(a,b)`) do not split
+ * it (the change review's finding 3).
+ */
+const SITE_TOKEN = /(?:[^\s"'`{}<>=,;[]|\[[^\]\s"'`]*\])+/g;
 
 /** 031b decision 15: a site file, linted for L29 to L33 only. */
 export function lintSiteText(
@@ -1422,7 +1535,10 @@ export function lintSiteText(
     file.endsWith(".svelte") || file.endsWith(".ts")
       ? siteClassText(text, file)
       : "";
-  const { layers, bad } = declaredLayers(read);
+  // Layers come from the file's own tags (the blanked text has no closing
+  // tags, so a span would run to the end); bad values from what is read.
+  const { bad } = declaredLayers(read);
+  const { spans } = declaredLayers(text);
   for (const [index, match] of bad)
     found.push({
       file,
@@ -1430,8 +1546,13 @@ export function lintSiteText(
       rule: DEPTH.layer,
       text: match,
     });
-  for (const match of read.matchAll(TOKEN_PATTERN)) {
-    const rule = depthRule(match[0].replace(/:$/, ""), rules, layers, true);
+  for (const match of read.matchAll(SITE_TOKEN)) {
+    const rule = depthRule(
+      match[0].replace(/:$/, ""),
+      rules,
+      layersAt(spans, match.index ?? 0),
+      true,
+    );
     if (rule)
       found.push({
         file,

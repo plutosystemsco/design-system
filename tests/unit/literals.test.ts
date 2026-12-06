@@ -1202,6 +1202,84 @@ describe("031b test 5: D1 to D5", () => {
     ).toEqual([]);
   });
 
+  // The change review's finding 2: a class string is read whatever its case;
+  // only other strings are skipped as prose.
+  test("M2: a class string with a capital is read; a prose string is not", () => {
+    expect(
+      site('<span class="opacity-50 forced-colors:text-[CanvasText]"></span>'),
+    ).toEqual(["L30 opacity or fade"]);
+    expect(
+      site(
+        '<script lang="ts">const k = cn("bg-foreground/50", "forced-colors:text-[CanvasText]");</script>',
+      ),
+    ).toEqual(["L29 translucent colour"]);
+    expect(
+      site(
+        '<script lang="ts">const v = tv({ base: "opacity-50 text-[GrayText]" });</script>',
+      ),
+    ).toEqual(["L30 opacity or fade"]);
+    expect(
+      site(
+        '<script lang="ts">const intro = "Lies on the field. opacity-50 is gone.";</script>',
+      ),
+    ).toEqual([]);
+  });
+
+  // The change review's finding 3: arbitrary colour values and properties.
+  test.each([
+    [
+      "bg-[color-mix(in_srgb,var(--foreground)_50%,transparent)]",
+      "L29 translucent colour",
+    ],
+    ["bg-[oklab(0.5_0.1_0.1/0.5)]", "L29 translucent colour"],
+    ["bg-[color(srgb_0_0_0/0.5)]", "L29 translucent colour"],
+    ["text-[#00000080]", "L29 translucent colour"],
+    ["[background-color:rgb(0_0_0/40%)]", "L29 translucent colour"],
+    ["[backdrop-filter:blur(2px)]", "L31 backdrop"],
+    ["[box-shadow:0_1px_2px_black]", "L33 shadow"],
+    ["[filter:drop-shadow(0_1px_1px_black)]", "L33 shadow"],
+    ["[mask-image:linear-gradient(black,transparent)]", "L30 opacity or fade"],
+  ])("M3: %s fails in a site file", (c, rule) => {
+    expect(site(cls(c))).toEqual([rule]);
+  });
+
+  test.each([
+    "bg-[oklch(0.5_0.1_200)]",
+    "bg-[oklch(0.5_0.1_200/1)]",
+    "bg-[color-mix(in_oklab,var(--card)_50%,var(--muted))]",
+    "bg-[transparent]",
+    "[filter:grayscale(1)]",
+  ])("M3: %s is not translucent, in a site file", (c) => {
+    expect(site(cls(c))).toEqual([]);
+  });
+
+  // The change review's finding 5: a layer is declared on a tag, for that
+  // tag and what it holds; a comment or a sibling declares nothing.
+  test("Low 5: a layer is declared by its tag, for the tag and its content", () => {
+    for (const run of [item, site]) {
+      expect(
+        run(
+          '<script lang="ts">// data-layer="surface"</script><div class="shadow-elevation"></div>',
+        ),
+      ).toEqual(["L32 layer paint off its layer"]);
+      expect(
+        run('<div data-layer="scrim"></div><div class="bg-scrim"></div>'),
+      ).toEqual(["L32 layer paint off its layer"]);
+      expect(
+        run('<div data-layer="scrim"><span class="bg-scrim"></span></div>'),
+      ).toEqual([]);
+    }
+  });
+
+  // The change review's finding 6: Tailwind emits fractional steps.
+  test.each(["opacity-2.5", "hover:opacity-87.5"])(
+    "Low 6: %s fails in an item and in a site file",
+    (c) => {
+      expect(item(cls(c))).toEqual(["L30 opacity or fade"]);
+      expect(site(cls(c))).toEqual(["L30 opacity or fade"]);
+    },
+  );
+
   test("L22: surface-plain passes in a productive item; glass and field-1 still fail", () => {
     expect(item(cls("surface-plain bg-card"))).toEqual([]);
     expect(item(cls("glass"))).toEqual(["expressive volume"]);
