@@ -15,7 +15,7 @@
 </script>
 
 {#snippet table(rows: Row[], caption: string)}
-  <!-- 031a's visual review, m3: the pair, its result and its ratio first,
+  <!-- The pair, its result and its ratio first,
        so a narrow box keeps them in view and the swatches scroll. -->
   <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
   <div

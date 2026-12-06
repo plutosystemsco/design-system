@@ -11,7 +11,7 @@
 
   let { data }: { data: ThemeData } = $props();
 
-  /** 031b decision 13: a translucent role's swatch is drawn as a layer. */
+  /** A translucent role's swatch is drawn as a layer, over grounds of its own. */
   const translucent = (...hexes: string[]) =>
     hexes.some((hex) => {
       const alpha = /^#[0-9a-f]{6}([0-9a-f]{2})$/i.exec(hex)?.[1];
