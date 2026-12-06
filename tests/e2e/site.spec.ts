@@ -189,10 +189,20 @@ test.describe("015 criterion 26: overflow regions", () => {
             const s = getComputedStyle(el);
             if (!["auto", "scroll"].includes(s.overflowX)) continue;
             if (el.scrollWidth <= el.clientWidth + 1) continue;
-            const focusable = el.tabIndex >= 0;
-            const labelled = el.getAttribute("aria-labelledby");
+            // 031c: a code editor's scroller is reached through its content,
+            // the one tab stop the item gives it, named by its label; the
+            // caret scrolls it. That content is the region's stop.
+            const stop =
+              el.closest('[data-slot="code-editor"]') &&
+              el.classList.contains("cm-scroller")
+                ? (el.querySelector<HTMLElement>(
+                    '.cm-content[role="textbox"]',
+                  ) ?? el)
+                : el;
+            const focusable = stop.tabIndex >= 0;
+            const labelled = stop.getAttribute("aria-labelledby");
             const named =
-              !!el.getAttribute("aria-label")?.trim() ||
+              !!stop.getAttribute("aria-label")?.trim() ||
               (!!labelled &&
                 !!document.getElementById(labelled)?.textContent?.trim());
             if (!focusable || !named)
