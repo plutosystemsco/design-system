@@ -256,9 +256,6 @@
           class={link}>Accessibility</a
         > says why.
       </li>
-      <li>
-        Parts are checked in Chromium. Firefox and Safari are not checked yet.
-      </li>
     </ul>
   </section>
 </Leaf>

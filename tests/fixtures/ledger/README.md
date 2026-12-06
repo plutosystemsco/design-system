@@ -8,3 +8,7 @@
 - `reviews/a-fixture-reader-fault-pr-2026-12-03.md`: a review that names the line's file, title and pair.
 - `reviews/a-fixture-nvda-pr-2026-12-03.md`: the same, under NVDA's pair.
 - `reviews/a-fixture-no-pair-pr-2026-12-03.md`: a review that names the file and title, not the pair.
+
+`tests/unit/release-check.test.ts` reads one more:
+
+- `ledgered-022bj.json` (`022bj`): a run's `matrix-report/ledgered.json`, in the shape `scripts/ci/report.ts` writes, holding one Kuiper entry and the five VoiceOver-with-Chromium tests `022bj`'s reader lines hold, each "expected" under Chromium 156.0.8078.4.

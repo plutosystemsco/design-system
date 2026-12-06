@@ -26,12 +26,16 @@
     <div class="flex flex-wrap items-center gap-4">
       <Button {variant}>Save changes</Button>
       <Button {variant} size="sm">Save changes</Button>
-      <Button {variant} size="icon" aria-label="Add"
-        ><Plus aria-hidden="true" /></Button
-      >
-      <Button {variant} size="icon-sm" aria-label="Add"
-        ><Plus aria-hidden="true" /></Button
-      >
+      <!-- A link's sign is its underline, which an icon has none of, so an
+        icon-only action is ghost or secondary, never link. -->
+      {#if variant !== "link"}
+        <Button {variant} size="icon" aria-label="Add"
+          ><Plus aria-hidden="true" /></Button
+        >
+        <Button {variant} size="icon-sm" aria-label="Add"
+          ><Plus aria-hidden="true" /></Button
+        >
+      {/if}
     </div>
   {/each}
   <div class="flex flex-wrap items-center gap-4">

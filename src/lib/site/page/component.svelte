@@ -205,9 +205,10 @@
         {@render accessibility()}
       </ul>
       <p class="mt-4 max-w-(--site-measure) text-sm text-muted-foreground">
-        Every page here is checked in Chromium by axe, in both themes. Its
-        keyboard fixture and its behaviours, where it has them, are walked by
-        key. Firefox, Safari and screen readers are not checked yet.
+        Every page here is checked by axe in Chromium, Firefox and WebKit, in
+        both themes, and its keyboard fixture and behaviours, where it has them,
+        are walked by key. An item with a live region, a focus move or an
+        overlay is also checked by script with VoiceOver and NVDA.
       </p>
     </section>
 

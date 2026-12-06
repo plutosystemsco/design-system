@@ -6,6 +6,7 @@
     on,
     surface,
     ratio,
+    labelled = false,
   }: {
     /** The colour, from the token file. */
     value: string;
@@ -19,6 +20,11 @@
     surface?: string;
     /** The pair's measured ratio, from `contrastTable`. */
     ratio?: number;
+    /**
+     * Say the theme at every width, where light and dark share a cell; by
+     * default it is said only on a phone, where the header is hidden (031c, S5).
+     */
+    labelled?: boolean;
   } = $props();
 
   /**
@@ -44,7 +50,9 @@
   </span>
 {/snippet}
 {#snippet label()}
-  {#if theme}<span data-md="skip" class="text-muted-foreground md:hidden"
+  {#if theme}<span
+      data-md="skip"
+      class={["text-muted-foreground", !labelled && "md:hidden"]}
       >{theme === "light" ? "Light" : "Dark"}
     </span>{/if}
 {/snippet}

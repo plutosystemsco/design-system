@@ -231,6 +231,37 @@
     max-width: none;
   }
 
+  /*
+    020f: prose inline code is one box, so the browser never breaks it after
+    a hyphen and leaves a lone "-" chip. A chip that fits the column moves
+    whole to the next line; one wider than its column wraps inside its own
+    box, which holds its border and padding (020c's recipe). The border
+    counts toward an inline-block's line, so a hairline of negative block
+    margin keeps each line at its own height. An inline-block takes no
+    underline from its link, so a link's chip draws its own. Chips with a
+    class of their own (`wrap-anywhere`, `break-all`) keep their wrap, and
+    examples, tables and code blocks are untouched.
+  */
+  main
+    :is(p, li, dd)
+    code:not(
+      [class],
+      :is(
+          pre,
+          table,
+          [data-slot="frame"],
+          [data-testid="viewer"],
+          [data-slot="code-block"]
+        )
+        code
+    ) {
+    display: inline-block;
+    max-width: 100%;
+    margin-block: calc(var(--line-width) * -1);
+    overflow-wrap: anywhere;
+    text-decoration: inherit;
+  }
+
   /* 018 decision 9: one h3 across the site. */
   .site-h3 {
     font-family: var(--font-heading);

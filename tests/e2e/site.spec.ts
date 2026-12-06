@@ -189,10 +189,20 @@ test.describe("015 criterion 26: overflow regions", () => {
             const s = getComputedStyle(el);
             if (!["auto", "scroll"].includes(s.overflowX)) continue;
             if (el.scrollWidth <= el.clientWidth + 1) continue;
-            const focusable = el.tabIndex >= 0;
-            const labelled = el.getAttribute("aria-labelledby");
+            // 031c: a code editor's scroller is reached through its content,
+            // the one tab stop the item gives it, named by its label; the
+            // caret scrolls it. That content is the region's stop.
+            const stop =
+              el.closest('[data-slot="code-editor"]') &&
+              el.classList.contains("cm-scroller")
+                ? (el.querySelector<HTMLElement>(
+                    '.cm-content[role="textbox"]',
+                  ) ?? el)
+                : el;
+            const focusable = stop.tabIndex >= 0;
+            const labelled = stop.getAttribute("aria-labelledby");
             const named =
-              !!el.getAttribute("aria-label")?.trim() ||
+              !!stop.getAttribute("aria-label")?.trim() ||
               (!!labelled &&
                 !!document.getElementById(labelled)?.textContent?.trim());
             if (!focusable || !named)
@@ -443,6 +453,34 @@ test.describe("017: the install guide's copy buttons", () => {
       expect(hits.out).toEqual([]);
     });
   }
+});
+
+// 029c, the visual re-check's R2: the vite.config.ts panel exists to show
+// `Features.LightDark`, so at 390 no line of it is cut at the panel's edge.
+test("029c: at 390, every line of the install guide's vite.config.ts fits its panel", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await open(page, "/start/install/");
+  await page.evaluate(() => document.fonts.ready);
+  const region = page.getByRole("region", { name: "vite.config.ts" });
+  const found = await region.evaluate((el) => {
+    const box = el.getBoundingClientRect();
+    const right = box.left + el.clientWidth;
+    const cut: string[] = [];
+    for (const line of el.querySelectorAll('[data-slot="code-block-line"]')) {
+      const range = document.createRange();
+      range.selectNodeContents(line);
+      const r = range.getBoundingClientRect();
+      if (r.width > 0 && r.right > right + 0.5)
+        cut.push(
+          `${line.textContent!.trim()} (${Math.round(r.right - right)} px past)`,
+        );
+    }
+    return { text: el.textContent ?? "", cut };
+  });
+  expect(found.text).toContain("Features.LightDark");
+  expect(found.cut).toEqual([]);
 });
 
 test.describe("018 criterion 6: the part comes first", () => {

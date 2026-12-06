@@ -20,7 +20,8 @@ import {
   parseWorkflow,
   readWorkflow,
 } from "../../scripts/ci/workflow.ts";
-import type { LedgerLine, ReaderLine } from "../ledger.ts";
+import { LEDGER } from "../fault-ledger.ts";
+import { isReader, type LedgerLine, type ReaderLine } from "../ledger.ts";
 
 const HEAD = "0123456789abcdef0123456789abcdef01234567";
 const OTHER = "fedcba9876543210fedcba9876543210fedcba98";
@@ -477,5 +478,90 @@ describe("022af criterion 6: reader lines at the tag", () => {
     expect(w).toHaveLength(1);
     expect(w[0]).toContain("the insertion");
     expect(w[0]).toContain("2026-12-05");
+  });
+});
+
+/**
+ * 022bj: the five reader lines for VoiceOver with Chrome's message double,
+ * as they stand in the ledger, against a run's `ledgered.json` in the
+ * shape `report.ts` writes (`tests/fixtures/ledger/ledgered-022bj.json`): each
+ * test failed as its line says, on every attempt, under the line's own
+ * Chromium. A held test that passed on an attempt is refused, and so is
+ * a run under another Chromium.
+ */
+describe("022bj: the VoiceOver-with-Chrome lines at the tag", () => {
+  const MEMO =
+    "context/research/2026-12-06-voiceover-with-chromes-message-double.md";
+  const lines = LEDGER.filter(isReader).filter((l) => l.memo === MEMO);
+  const entries = (): LedgeredEntry[] =>
+    JSON.parse(
+      readFileSync("tests/fixtures/ledger/ledgered-022bj.json", "utf8"),
+    );
+  const run = (e: LedgeredEntry[]) => ({ run: "4243", entries: e });
+  const text = (c: { lines: string[] }) => c.lines.join("\n");
+  const today = () => lines[0]?.checked ?? "2026-12-06";
+
+  test("five lines, one per test the run records, each culprit chromium, in VoiceOver with Chromium", () => {
+    expect(lines.map((l) => `${l.file} › ${l.title}`).sort()).toEqual(
+      entries()
+        .filter((e) => e.kind === "reader")
+        .map((e) => `${e.file} › ${e.title}`)
+        .sort(),
+    );
+    for (const l of lines) {
+      expect(l.culprit).toBe("chromium");
+      expect(l.where).toEqual({ reader: "voiceover", browser: "chromium" });
+    }
+  });
+
+  test("the run shows each test expected, under the line's Chromium: allowed, and each printed", () => {
+    const c = ledgerCheck(lines, today(), run(entries()));
+    expect(c.ok).toBe(true);
+    expect(text(c)).toContain(
+      "5 screen-reader faults are the readers' own, ledgered, and do not block the tag",
+    );
+    for (const l of lines) {
+      expect(text(c)).toContain(`voiceover-chromium: ${l.file} › ${l.title}`);
+      expect(due(l, today(), run(entries()))).toEqual([]);
+    }
+    expect(text(c)).toContain(
+      `culprit chromium; review by ${lines[0]?.reviewBy}; ${MEMO}`,
+    );
+  });
+
+  test("a held test that passed on an attempt: refused, naming it, for each line", () => {
+    expect(lines).toHaveLength(5);
+    for (const l of lines)
+      for (const changed of [
+        { outcome: "unexpected" as const, passed: 3 },
+        { outcome: "flaky" as const, passed: 1 },
+      ]) {
+        const e = entries().map((x) =>
+          x.file === l.file && x.title === l.title ? { ...x, ...changed } : x,
+        );
+        const c = ledgerCheck(lines, today(), run(e));
+        expect(c.ok).toBe(false);
+        expect(text(c)).toContain(
+          "1 reader line is due for review; a due line blocks the tag",
+        );
+        expect(text(c)).toContain(`voiceover-chromium: ${l.file} › ${l.title}`);
+        expect(text(c)).toContain(
+          `passed on an attempt in run 4243 (${changed.passed} of its attempts), and it is not intermittent`,
+        );
+      }
+  });
+
+  test("a run under another Chromium: refused, a pin moved", () => {
+    expect(lines).toHaveLength(5);
+    const e = entries().map((x) =>
+      x.versions
+        ? { ...x, versions: { ...x.versions, browser: "157.0.1" } }
+        : x,
+    );
+    const c = ledgerCheck(lines, today(), run(e));
+    expect(c.ok).toBe(false);
+    expect(text(c)).toContain(
+      'a pin of its culprit moved: browser "156.0.8078.4" in the line, "157.0.1" in the run',
+    );
   });
 });

@@ -55,7 +55,8 @@ export const ADD_BUTTON = `${addCommand("button")} -o`;
 /**
  * 029 decision 8: Vite 8's CSS minifier lowers light-dark(), which removes
  * the schemes' scoping in a production build. The version is the one Vite
- * 8.3.5 resolves.
+ * 8.3.5 resolves. The config is written one key a line (029c), so every
+ * line fits the guide's panel at 390 wide.
  */
 export const LIGHTNINGCSS = `bun add -d lightningcss@1.33.0
 # or: npm i -D lightningcss@1.33.0
@@ -63,8 +64,13 @@ export const LIGHTNINGCSS = `bun add -d lightningcss@1.33.0
 export const VITE_LINE = `import { Features } from "lightningcss";
 
 export default defineConfig({
-  // Keep light-dark() as written, so data-scheme works in production.
-  css: { lightningcss: { exclude: Features.LightDark } },
+  css: {
+    // Keep light-dark() as written, so
+    // data-scheme works in production.
+    lightningcss: {
+      exclude: Features.LightDark,
+    },
+  },
   plugins: [tailwindcss(), sveltekit()],
 });`;
 

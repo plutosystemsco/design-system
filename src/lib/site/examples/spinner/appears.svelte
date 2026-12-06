@@ -2,7 +2,7 @@
   export const meta = {
     title: "Appears with its label",
     intro:
-      "A labelled spinner shown when loading starts: its status is in the page empty and takes its label two frames later, so a screen reader says it as it appears.",
+      "A labelled spinner shown when loading starts. Its status region enters the page empty and takes the label two frames later, so a screen reader says it as the spinner appears.",
   };
 </script>
 

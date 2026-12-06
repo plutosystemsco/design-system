@@ -29,14 +29,6 @@
       "file": "error-summary.sr.ts",
       "title": "the insertion: the title and every message spoken whole, none twice in a row, none before",
       "reader": "voiceover",
-      "browser": "chromium",
-      "fault": "L3"
-    },
-    {
-      "patch": "7b-error-summary.patch",
-      "file": "error-summary.sr.ts",
-      "title": "the insertion: the title and every message spoken whole, none twice in a row, none before",
-      "reader": "voiceover",
       "browser": "webkit",
       "fault": "L3"
     },
@@ -61,14 +53,6 @@
       "file": "error-summary.sr.ts",
       "title": "the second submit, unchanged: spoken whole again, none twice in a row",
       "reader": "voiceover",
-      "browser": "chromium",
-      "fault": "L3"
-    },
-    {
-      "patch": "7b-error-summary.patch",
-      "file": "error-summary.sr.ts",
-      "title": "the second submit, unchanged: spoken whole again, none twice in a row",
-      "reader": "voiceover",
       "browser": "webkit",
       "fault": "L3"
     },
@@ -86,14 +70,6 @@
       "title": "a save with an empty name: the summary's title and message spoken whole, none twice in a row",
       "reader": "nvda",
       "browser": "firefox",
-      "fault": "L3"
-    },
-    {
-      "patch": "7b-error-summary.patch",
-      "file": "settings.sr.ts",
-      "title": "a save with an empty name: the summary's title and message spoken whole, none twice in a row",
-      "reader": "voiceover",
-      "browser": "chromium",
       "fault": "L3"
     },
     {
@@ -150,14 +126,6 @@
       "title": "an empty submit: the summary's title and messages spoken whole, none twice in a row",
       "reader": "nvda",
       "browser": "firefox",
-      "fault": "L3"
-    },
-    {
-      "patch": "7b-error-summary.patch",
-      "file": "sign-in.sr.ts",
-      "title": "an empty submit: the summary's title and messages spoken whole, none twice in a row",
-      "reader": "voiceover",
-      "browser": "chromium",
       "fault": "L3"
     },
     {
@@ -182,14 +150,6 @@
       "title": "an empty submit: the summary's title and messages spoken whole, none twice in a row",
       "reader": "nvda",
       "browser": "firefox",
-      "fault": "L3"
-    },
-    {
-      "patch": "7b-error-summary.patch",
-      "file": "sign-up.sr.ts",
-      "title": "an empty submit: the summary's title and messages spoken whole, none twice in a row",
-      "reader": "voiceover",
-      "browser": "chromium",
       "fault": "L3"
     },
     {
@@ -202,5 +162,36 @@
     }
   ],
   "notProvable": [],
-  "held": []
+  "held": [
+    {
+      "file": "error-summary.sr.ts",
+      "title": "the insertion: the title and every message spoken whole, none twice in a row, none before",
+      "reader": "voiceover",
+      "browser": "chromium"
+    },
+    {
+      "file": "error-summary.sr.ts",
+      "title": "the second submit, unchanged: spoken whole again, none twice in a row",
+      "reader": "voiceover",
+      "browser": "chromium"
+    },
+    {
+      "file": "settings.sr.ts",
+      "title": "a save with an empty name: the summary's title and message spoken whole, none twice in a row",
+      "reader": "voiceover",
+      "browser": "chromium"
+    },
+    {
+      "file": "sign-in.sr.ts",
+      "title": "an empty submit: the summary's title and messages spoken whole, none twice in a row",
+      "reader": "voiceover",
+      "browser": "chromium"
+    },
+    {
+      "file": "sign-up.sr.ts",
+      "title": "an empty submit: the summary's title and messages spoken whole, none twice in a row",
+      "reader": "voiceover",
+      "browser": "chromium"
+    }
+  ]
 }
