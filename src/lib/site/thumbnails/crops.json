@@ -1789,24 +1789,24 @@
     "codeWrong": []
   },
   "toggle-group-dark": {
-    "scale": 0.9818,
-    "scaleAt300": 0.9,
+    "scale": 1.06,
+    "scaleAt300": 1.06,
     "overlay": false,
     "leading": false,
     "cut": [],
-    "hidden": [],
-    "trimmed": [0.165, 0],
+    "hidden": ["<button>"],
+    "trimmed": [0.206, 0],
     "runOn": [],
     "codeWrong": []
   },
   "toggle-group-light": {
-    "scale": 0.9818,
-    "scaleAt300": 0.9,
+    "scale": 1.06,
+    "scaleAt300": 1.06,
     "overlay": false,
     "leading": false,
     "cut": [],
-    "hidden": [],
-    "trimmed": [0.165, 0],
+    "hidden": ["<button>"],
+    "trimmed": [0.206, 0],
     "runOn": [],
     "codeWrong": []
   },

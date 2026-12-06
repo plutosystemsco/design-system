@@ -149,3 +149,40 @@ test.describe("028e: the lane-I batch's polish", () => {
     await expect(page.getByLabel("Search the archive")).toBeDisabled();
   });
 });
+
+test.describe("028a: two examples overflow at 390", () => {
+  test.use({ viewport: { width: 390, height: 900 } });
+
+  test("toggle-group: no example's stage scrolls sideways, and no strip passes its edge", async ({
+    page,
+  }) => {
+    await open(page, "/components/toggle-group/");
+    await page.evaluate(() => document.fonts.ready);
+    const wide = await page
+      .locator('[data-slot="frame-stage"]')
+      .evaluateAll((stages) =>
+        stages.flatMap((stage) => {
+          const out: string[] = [];
+          const name = stage
+            .closest("[data-example]")
+            ?.getAttribute("data-example");
+          if (stage.scrollWidth > stage.clientWidth + 1)
+            out.push(
+              `${name}: scrolls ${stage.scrollWidth} > ${stage.clientWidth}`,
+            );
+          const edge = stage.getBoundingClientRect().right;
+          for (const el of stage.querySelectorAll(
+            '[data-slot="toggle-group"]',
+          )) {
+            const r = el.getBoundingClientRect();
+            if (r.width && r.right > edge + 1)
+              out.push(
+                `${name}: a strip ends ${Math.round(r.right - edge)} px past the stage`,
+              );
+          }
+          return out;
+        }),
+      );
+    expect(wide).toEqual([]);
+  });
+});
