@@ -2741,12 +2741,20 @@ describe("028: the changelog", () => {
   const forced = entry
     .split("\n")
     .filter((l) => /^- `[a-z-]+`: drawn under forced colours \(/.test(l));
-  // pagination carried its forced-colours mark from 027b, before 028.
-  const BEFORE_028 = ["pagination"];
+  // pagination carried its forced-colours mark from 027b, before 028; since
+  // 028d its other pages' edges are 028's too, so it joins the new items.
+  const BEFORE_028: string[] = [];
 
   // An item new in 0.13.0 has one bullet (026 test 38, 027 test 2); its
-  // forced-colours look is a sentence in it.
-  const NEW_IN_0130 = ["progress", "toast", "tag"];
+  // forced-colours look is a sentence in it. 028c and 028d gave search-field
+  // and pagination theirs.
+  const NEW_IN_0130 = [
+    "progress",
+    "toast",
+    "tag",
+    "pagination",
+    "search-field",
+  ];
 
   test("each item 028 changed has one bullet, and no other item has one", async () => {
     const { CHANGED_ITEMS } = await import("../e2e/forced/cases.ts");

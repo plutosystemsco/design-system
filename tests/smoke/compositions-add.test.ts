@@ -268,13 +268,15 @@ describe.each([
     expectCheckClean(r);
   });
 
-  test("6. our lint finds 0 violations in the landed files, each with its item's profile, and L24's one allowance", () => {
+  // 029 decision 11 (022bi): read-token's probe write is L27's one allowance.
+  test("6. our lint finds 0 violations in the landed files, each with its item's profile, and two allowances, L24's and L27's", () => {
     const allowances: Violation[] = [];
     expect(
       lintFiles(files, loadRules(REPO), r.app, profiles, allowances, owners),
     ).toEqual([]);
     expect(allowances.map((a) => [a.file, a.rule])).toEqual([
       ["src/lib/components/ui/liquid-glass/pointer-light.ts", "L24"],
+      ["src/lib/read-token.ts", "L27"],
     ]);
   });
 });

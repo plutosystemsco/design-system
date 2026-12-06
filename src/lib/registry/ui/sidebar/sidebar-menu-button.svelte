@@ -30,6 +30,16 @@
     },
   });
 
+  /**
+   * Whether a tooltip's text only repeats a row's name: the same words,
+   * spacing and case aside. A description that repeats the name adds
+   * nothing, and a screen reader would say the name twice.
+   */
+  function repeatsName(name: string, tip: string): boolean {
+    const words = (s: string) => s.replace(/\s+/g, " ").trim().toLowerCase();
+    return words(tip) !== "" && words(name) === words(tip);
+  }
+
   export type SidebarMenuButtonVariant = VariantProps<
     typeof sidebarMenuButtonVariants
   >["variant"];
@@ -112,6 +122,28 @@
   const tooltip = $derived(
     !!tooltipContent && sidebar.state === "collapsed" && !sidebar.isMobile,
   );
+
+  // The tooltip's trigger: the row's own element.
+  let trigger = $state<HTMLElement | null>(null);
+  // A tooltip that only repeats the row's name describes nothing: the row
+  // drops the description the tooltip gives its trigger, shut and open. A
+  // tip that says more, or a snippet, keeps it.
+  let repeats = $state(false);
+  $effect(() => {
+    const el = trigger;
+    repeats =
+      !!el &&
+      typeof tooltipContent === "string" &&
+      repeatsName(
+        el.getAttribute("aria-label") ?? el.textContent ?? "",
+        tooltipContent,
+      );
+  });
+  function described(props: Record<string, unknown>) {
+    if (!repeats) return props;
+    const { "aria-describedby": _, ...rest } = props;
+    return rest;
+  }
 </script>
 
 {#snippet Button({ props }: { props?: Record<string, unknown> })}
@@ -130,9 +162,9 @@
   {@render Button({})}
 {:else}
   <Tooltip.Root>
-    <Tooltip.Trigger>
+    <Tooltip.Trigger bind:ref={trigger}>
       {#snippet child({ props })}
-        {@render Button({ props })}
+        {@render Button({ props: described(props) })}
       {/snippet}
     </Tooltip.Trigger>
     <Tooltip.Content side="right" align="center" {...tooltipContentProps}>

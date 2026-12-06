@@ -349,6 +349,26 @@ describe("029 T17: an upgraded app, built for production", () => {
     flag: string;
   };
 
+  /**
+   * An app from before 0.13.0: the kit3 fixture's vite.config.ts follows the
+   * install guide since 022bi, so the copy's is set back to the fixture's
+   * from before, without the guide's import and line.
+   */
+  function beforeTheGuide(app: string): void {
+    writeFileSync(
+      path.join(app, "vite.config.ts"),
+      `import adapter from "@sveltejs/adapter-static";
+import { sveltekit } from "@sveltejs/kit/vite";
+import tailwindcss from "@tailwindcss/vite";
+import { defineConfig } from "vite";
+
+export default defineConfig({
+  plugins: [tailwindcss(), sveltekit({ adapter: adapter() })],
+});
+`,
+    );
+  }
+
   /** Guide step 2: lightningcss as a devDependency, and the one line. */
   async function stepTwo(app: string, exclude: boolean): Promise<void> {
     const added = await run(
@@ -369,6 +389,7 @@ describe("029 T17: an upgraded app, built for production", () => {
 
   async function upgraded(name: string, exclude: boolean) {
     const app = await freshApp(name);
+    beforeTheGuide(app);
     const old = await add(app, OLD_R(), ["pluto-theme", ...PARTS]);
     if (old.code !== 0) throw new Error(`v0.11.0 add failed:\n${old.output}`);
     await stepTwo(app, exclude);

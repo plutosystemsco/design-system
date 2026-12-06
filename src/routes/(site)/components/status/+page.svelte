@@ -15,7 +15,9 @@
   {#snippet dos()}
     <li>Mount it empty, then set its text.</li>
     <li>Keep the message short and complete in itself.</li>
-    <li>Set a working message, such as "Saving…", between two results.</li>
+    <li>
+      Set <code>""</code> between two results, even when they are the same.
+    </li>
   {/snippet}
   {#snippet donts()}
     <li>Insert a status with its text already set: it is not announced.</li>
@@ -33,8 +35,9 @@
     </li>
     <li>
       New text replaces the old and is announced. <code>""</code> clears it silently.
-      The same text twice is not announced again, so put a working message, such as
-      "Saving…", between two results.
+      The same text set again after a clear is announced again: the region writes
+      it with a no-break space at its end, and the next repeat without, since VoiceOver
+      with Chrome says nothing for text it last read there.
     </li>
     <li>
       Polite only. An error that must interrupt is an error summary or a

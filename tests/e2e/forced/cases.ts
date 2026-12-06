@@ -143,6 +143,14 @@ export const CASES: Case[] = [
         is: "2px",
         set: { "aria-invalid": "true" },
       },
+      // 028b: the link variant's edge only holds space, so it takes Canvas
+      // (decision 6); the underline is the link's sign.
+      {
+        name: "the link variant's reserved edge",
+        at: `${slot("button")}.underline-offset-4:not(:disabled):not([aria-disabled="true"])`,
+        prop: "border-top-color",
+        is: "Canvas",
+      },
     ],
   },
   {
@@ -745,6 +753,21 @@ export const CASES: Case[] = [
     bare: [slot("input-group-control")],
     noState:
       "its examples hold no invalid field; a disabled one is read by E, and input-group's case holds the rules",
+    // 028c: a disabled field's edge and magnifier are GrayText, as its value.
+    roles: [
+      {
+        name: "disabled: the group's GrayText edge",
+        at: `${slot("input-group")}:has(${slot("input-group-control")}:disabled)`,
+        prop: "border-top-color",
+        is: "GrayText",
+      },
+      {
+        name: "disabled: the GrayText magnifier",
+        at: `${slot("input-group")}:has(${slot("input-group-control")}:disabled) ${slot("search-field-icon")}`,
+        prop: "color",
+        is: "GrayText",
+      },
+    ],
   },
   {
     item: "code-block",
@@ -898,6 +921,16 @@ export const CASES: Case[] = [
       {
         on: `${slot("pagination-page")} [aria-current="page"]`,
         peer: `${slot("pagination-page")} :is(a, button):not([aria-current])`,
+      },
+    ],
+    // 028d: another page's edge only holds space, so it takes Canvas
+    // (decision 6); only the current page draws a box.
+    roles: [
+      {
+        name: "another page's reserved edge",
+        at: `${slot("pagination-page")} :is(a, button):not([aria-current])`,
+        prop: "border-top-color",
+        is: "Canvas",
       },
     ],
   },

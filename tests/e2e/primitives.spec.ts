@@ -783,6 +783,140 @@ test.describe("status", () => {
     await expect(hidden).toHaveCSS("overflow", "hidden");
     expect((await box(visible)).width).toBeGreaterThan(1);
   });
+
+  // 022ac: a repeat ends in U+00A0, the next drops it, so each write is a
+  // change; VoiceOver with Chrome says it (the 022be probe run's W2).
+  test("S4. Announce, Clear, Announce, Clear, Announce: each region holds the message, then the message and U+00A0, then the message", async ({
+    page,
+    browserName,
+  }) => {
+    await open(page, componentPath("status"));
+    const MESSAGE = "Copied to the clipboard";
+    const NBSP = "\u00a0";
+    const regions = page
+      .getByTestId("status-specimens")
+      .locator('[data-slot="status"]');
+    const fixture = page.getByTestId("keyboard-fixture");
+    const announce = fixture.getByRole("button", { name: "Announce" });
+    const clear = fixture.getByRole("button", { name: "Clear" });
+    const texts = () =>
+      regions.evaluateAll((all) => all.map((r) => r.textContent ?? ""));
+    const seen: string[][] = [];
+    for (const [i, press] of [
+      announce,
+      clear,
+      announce,
+      clear,
+      announce,
+    ].entries()) {
+      await press.click();
+      const want = i % 2 ? "" : MESSAGE;
+      await expect
+        .poll(async () => (await texts()).map((t) => t.trim()))
+        .toEqual([want, want]);
+      seen.push(await texts());
+      // In Chromium, the engine's own tree keeps the space on the repeat:
+      // the text a reader compares is not the text it last read.
+      if (browserName === "chromium" && i === 2) {
+        const cdp = await page.context().newCDPSession(page);
+        const { nodes } = (await cdp.send("Accessibility.getFullAXTree")) as {
+          nodes: { role?: { value: string }; name?: { value: string } }[];
+        };
+        await cdp.detach();
+        const statics = nodes
+          .filter((n) => n.role?.value === "StaticText")
+          .map((n) => n.name?.value ?? "")
+          .filter((t) => t.startsWith(MESSAGE));
+        expect(statics, "the tree's texts on the repeat").toEqual([
+          MESSAGE + NBSP,
+          MESSAGE + NBSP,
+        ]);
+      }
+    }
+    expect(seen).toEqual([
+      [MESSAGE, MESSAGE],
+      ["", ""],
+      [MESSAGE + NBSP, MESSAGE + NBSP],
+      ["", ""],
+      [MESSAGE, MESSAGE],
+    ]);
+  });
+});
+
+/** 022bl: the labelled spinner, as an app shows it. */
+test.describe("spinner", () => {
+  // The region enters the page empty, and a whole frame is rendered with it
+  // empty before its label (as 022au asked for page-states): a region
+  // inserted with its text is said by no pair (the 022be probe run, §4).
+  // Frames are counted as they begin, by a looping animation-frame
+  // callback. A frame begins only once the one before it has rendered, so
+  // two beginnings between the insertion and the label mean the first of
+  // them rendered the region empty; a one-frame deferral sees one, none
+  // sees none. (022au's counter, a task posted from each frame, is held
+  // behind back-to-back frames here in Chromium, so it misses them.)
+  test("SP1. a labelled spinner that appears: its region is first seen empty, a whole frame passes before its label, and shown again it waits again", async ({
+    page,
+  }) => {
+    await open(page, componentPath("spinner"));
+    const host = page.getByTestId("spinner-appears");
+    type Row = { frames: number; text: string | null };
+    await page.evaluate(() => {
+      const p = { frames: 0, log: [] as Row[] };
+      (window as unknown as { __spin: typeof p }).__spin = p;
+      const tick = () => {
+        p.frames += 1;
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+      const root = document.querySelector('[data-testid="spinner-appears"]')!;
+      let last: string | null | undefined;
+      new MutationObserver(() => {
+        const r = root.querySelector('[data-slot="spinner"][role="status"]');
+        const text = r ? (r.textContent ?? "").trim() : null;
+        if (text !== last) p.log.push({ frames: p.frames, text });
+        last = text;
+      }).observe(root, { subtree: true, childList: true, characterData: true });
+    });
+    const LABEL = "Loading builds";
+    const region = host.locator('[data-slot="spinner"][role="status"]');
+    const read = () =>
+      page.evaluate(
+        () => (window as unknown as { __spin: { log: Row[] } }).__spin.log,
+      );
+    const check = (log: Row[], when: string) => {
+      const inserted = log.find((r) => r.text !== null);
+      const filled = log.find((r) => r.text === LABEL);
+      expect(inserted?.text, `${when}: the region is first seen empty`).toBe(
+        "",
+      );
+      expect(
+        (filled?.frames ?? 0) - (inserted?.frames ?? 0),
+        `${when}: frames begun between the region's insertion and its label`,
+      ).toBeGreaterThanOrEqual(2);
+    };
+    // The visual review's minor 2: Stop is unavailable until loading starts,
+    // and Load builds while it runs; Load builds keeps focus (aria-disabled,
+    // so the speech test's focus stays put), and Stop hands it back.
+    const load = host.getByRole("button", { name: "Load builds" });
+    const stop = host.getByRole("button", { name: "Stop" });
+    await expect(stop).toBeDisabled();
+    await expect(load).not.toHaveAttribute("aria-disabled");
+    await load.focus();
+    await page.keyboard.press("Enter");
+    await expect(region).toHaveText(LABEL);
+    check(await read(), "shown");
+    await expect(load).toBeFocused();
+    await expect(load).toHaveAttribute("aria-disabled", "true");
+    await expect(stop).toBeEnabled();
+    await stop.click();
+    await expect(region).toHaveCount(0);
+    await expect(load).toBeFocused();
+    await expect(stop).toBeDisabled();
+    const at = (await read()).length;
+    await host.getByRole("button", { name: "Load builds" }).click();
+    await expect(region).toHaveText(LABEL);
+    check((await read()).slice(at), "shown again");
+  });
 });
 
 /** 003 decision 9: the error-summary item. */
