@@ -188,7 +188,7 @@
     {
       "files": "**",
       "pattern": "pluto-sandbox",
-      "count": 19,
+      "count": 23,
       "class": "brand",
       "reason": "Sample content: the example project's name."
     },
