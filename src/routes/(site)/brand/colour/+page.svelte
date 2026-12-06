@@ -2,6 +2,7 @@
   import { pointerLight } from "#lib/registry/ui/liquid-glass";
   import Page from "#lib/site/brand/page.svelte";
   import Section from "#lib/site/brand/section.svelte";
+  import Swatch from "#lib/site/foundations/swatch.svelte";
   import type { PageProps } from "./$types";
 
   let { data }: PageProps = $props();
@@ -87,6 +88,43 @@
       error's red sits beside what went wrong, with words that say what
       happened.
     </p>
+  </Section>
+
+  <Section id="more-contrast" title="More contrast">
+    <!-- source: 031 decision 5 and Q1, the 25 swatches as derived (the design lead's ruling, confirmed by the owner 2026-12-04); tokens/kuiper.tokens.json, each -more primitive and its record -->
+    <p data-claim="settled">
+      A reader who asks for more contrast gets new shades of the same hues: each
+      moves in lightness alone, the least that reads 7:1 for text and 4.5:1 for
+      a line, on every ground it sits on. Light grows darker and dark grows
+      lighter. The fills, the canvas and graphite do not change.
+    </p>
+    <!-- source: tokens/kuiper.tokens.json and the contrast rules, kuiper.contrast.json; swatchRows and contrastRatio in scripts/contrast.ts -->
+    <ul data-slot="more-swatches" class="grid gap-3 text-sm">
+      {#each data.more as s (s.name)}
+        <li
+          data-more-swatch={s.name}
+          data-claim="settled"
+          class="grid gap-1 groove-b pb-3"
+        >
+          <span class="flex flex-wrap items-center gap-x-3 gap-y-1">
+            {#if s.source.hex}<Swatch value={s.source.hex} />{/if}
+            <span class="text-muted-foreground"
+              >{#if s.source.hex}<code>{s.source.name}</code>
+                {s.source.hex}{:else}{s.source.name}{/if}</span
+            >
+            <span aria-hidden="true">→</span>
+            <Swatch value={s.hex} />
+            <span><code>{s.name}</code> {s.hex}</span>
+          </span>
+          <span class="text-muted-foreground">
+            {s.theme === "light" ? "Light" : "Dark"}: {s.binding.label},
+            {#if s.binding.before !== null}{s.binding.before.toFixed(2)}:1 to
+            {/if}<span data-ratio>{s.binding.ratio.toFixed(2)}</span>:1, against
+            {s.binding.min}:1
+          </span>
+        </li>
+      {/each}
+    </ul>
     <div class="pb-16"></div>
   </Section>
 </Page>

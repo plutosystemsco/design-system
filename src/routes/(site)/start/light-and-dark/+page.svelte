@@ -1,6 +1,7 @@
 <script lang="ts">
   import { door } from "#lib/site/doors";
   import Leaf from "#lib/site/page/leaf.svelte";
+  import Table from "#lib/site/foundations/table.svelte";
   import Snippet from "#lib/site/page/snippet.svelte";
   import { componentPath, sitePage } from "#lib/site/sitemap";
   import type { PageProps } from "./$types";
@@ -21,6 +22,7 @@
     { id: "toggle", title: "The toggle" },
     { id: "part", title: "A part of the page" },
     { id: "no-script", title: "With scripts off" },
+    { id: "more-contrast", title: "More contrast" },
   ]}
 >
   <p>
@@ -152,5 +154,79 @@
       system. A page that must stay light sets <code>data-scheme="light"</code>
       on <code>html</code> in its markup.
     </p>
+  </section>
+
+  <!-- 031 decision 17: the second axis, beside the scheme. -->
+  <section
+    aria-labelledby="more-contrast"
+    class="mt-16 grid grid-cols-[minmax(0,1fr)] gap-4"
+  >
+    <h2 id="more-contrast" class="text-2xl font-semibold tracking-section">
+      More contrast
+    </h2>
+    <p>
+      Some readers need stronger contrast than 4.5:1. They ask for it in their
+      system: macOS's Increase contrast matches
+      <code>prefers-contrast: more</code>. The theme then gives each scheme a
+      high-contrast form, in Kuiper's own colours: text at 7:1 on every ground
+      it sits on, and lines, edges and focus at 4.5:1. Glass turns solid.
+      Disabled controls keep their colours, so they stay quieter than the rest.
+    </p>
+    <p>
+      It is not forced colours. Forced colours replace every colour with the
+      reader's own palette; Kuiper's colours do not show at all. A Windows
+      contrast theme can match both, and then forced colours win.
+    </p>
+    <p>
+      The page follows the system. The theme part's head script also writes
+      <code>data-contrast="more"</code> or <code>"standard"</code> on
+      <code>html</code> before first paint, from the reader's choice under
+      <code>{data.contrastKey}</code>, else the system.
+      <code>ContrastToggle</code>
+      sets it by hand; the <code>contrast</code> store gives
+      <code>contrast.resolved</code> and <code>contrast.preference</code>, as
+      the theme store does.
+    </p>
+    <Snippet
+      code={data.contrast.code}
+      lines={data.contrast.lines}
+      label="The contrast toggle, and its store"
+      language="svelte"
+    />
+    <p>
+      Contrast is set on <code>html</code> only. Every colour takes its
+      high-contrast pair there, and every part of the page, in either scheme,
+      reads it. An element below <code>html</code> with
+      <code>data-contrast</code> changes nothing.
+    </p>
+    <p>
+      To hold a page at standard contrast, do it only for a reason, such as a
+      brand screenshot: a reader asked for more. With the theme part, call
+      <code>contrast.set("standard")</code>: the head script overwrites markup.
+      For a capture, set the tool's emulation, such as Playwright's
+      <code>contrast: "no-preference"</code>. Without the theme part, put
+      <code>data-contrast="standard"</code> on <code>html</code> in the markup.
+    </p>
+    <p>
+      The roles high contrast changes, each with its colour at standard and at
+      more. Every other role keeps its colour.
+    </p>
+    <Table
+      label="The roles high contrast changes"
+      head={["Role", "Light", "Dark"]}
+    >
+      {#each data.more as row (row.role)}
+        <tr data-more-row={row.role}>
+          <td><code>{row.role}</code></td>
+          {#each [row.light, row.dark] as at, i (i)}
+            <td
+              >{#if at.standard === at.more}<code>{at.standard}</code>,
+                unchanged{:else}<code>{at.standard}</code> to
+                <code class="whitespace-nowrap">{at.more}</code>{/if}</td
+            >
+          {/each}
+        </tr>
+      {/each}
+    </Table>
   </section>
 </Leaf>

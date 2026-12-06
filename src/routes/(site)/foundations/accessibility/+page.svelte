@@ -30,6 +30,20 @@
         >.
       </li>
       <li>
+        Two schemes, each at two contrasts. A reader who asks their system for
+        more contrast, or presses More contrast, gets each scheme's
+        high-contrast form: text at 7:1, WCAG's AAA, and lines, edges and focus
+        at 4.5:1. Its ratios are on <a
+          href="/foundations/colour/#contrast"
+          class="text-primary underline underline-offset-4">Colour</a
+        > too.
+      </li>
+      <li>
+        Forced colours are honoured. Under a system's own palette, every part
+        draws its focus, its state and its edges in that palette, and none of
+        Kuiper's colours.
+      </li>
+      <li>
         Every interactive part works by keyboard alone, and shows a focus ring
         when it is reached.
       </li>

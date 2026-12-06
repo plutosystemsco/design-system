@@ -3,8 +3,17 @@
  * mark's geometry, the lockup laid out, the display steps and the four
  * fields with their legends' measured ratios.
  */
-import { fieldRows } from "../../../../scripts/contrast.ts";
-import { readTokens, FIELDS } from "../../../../scripts/tokens.ts";
+import {
+  contrastRatio,
+  fieldRows,
+  swatchRows,
+} from "../../../../scripts/contrast.ts";
+import {
+  readTokens,
+  FIELDS,
+  type Theme,
+  type Tokens,
+} from "../../../../scripts/tokens.ts";
 import { DOWNLOADS, lockupDrawing } from "./downloads.ts";
 
 export const FIELD_NAMES = ["Blue", "Red", "Yellow", "Green"] as const;
@@ -48,5 +57,52 @@ export async function brandFacts() {
     graphite: tokens.primitives.graphite,
     white: tokens.primitives.raised,
     downloads: DOWNLOADS,
+    more: moreSwatches(tokens),
   };
+}
+
+/**
+ * 031 decision 17: the brand's and the neutrals' high-contrast swatches,
+ * the 15 of decision 5's table that are not code, each with its source and
+ * the row closest to its target, measured with the source in its place and
+ * then itself (`swatchRows`, `contrastRatio`).
+ */
+function moreSwatches(tokens: Tokens) {
+  const named = (theme: Theme) =>
+    new Set([
+      ...Object.values(tokens.more[theme]),
+      ...Object.values(tokens.more.field[theme]),
+      ...Object.values(tokens.more.glass[theme]),
+    ]);
+  const out = [];
+  // In the base file's order, decision 5's table's.
+  for (const name of Object.keys(tokens.primitives)) {
+    const recipe = tokens.more.recipes[name];
+    if (!recipe || name.startsWith("code-")) continue;
+    const theme: Theme = named("light").has(name) ? "light" : "dark";
+    const source =
+      "derived" in recipe
+        ? {
+            name: recipe.derived.from,
+            hex: tokens.primitives[recipe.derived.from],
+          }
+        : {
+            name: `${recipe.composite.of} at ${recipe.composite.alpha * 100}% over ${recipe.composite.over}`,
+            hex: null,
+          };
+    const hex = tokens.primitives[name];
+    const rows = swatchRows(tokens, theme, name).map((row) => ({
+      label: row.label,
+      min: row.min,
+      ratio: contrastRatio(hex, row.against(hex)),
+      before: source.hex
+        ? contrastRatio(source.hex, row.against(source.hex))
+        : null,
+    }));
+    const binding = rows.reduce((a, b) =>
+      b.ratio - b.min < a.ratio - a.min ? b : a,
+    );
+    out.push({ name, theme, hex, source, binding });
+  }
+  return out;
 }

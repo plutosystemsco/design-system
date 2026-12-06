@@ -21,6 +21,7 @@ export const EXAMPLE_ORDER: Record<string, string[]> = {
     "inline-code",
     "surface",
     "scopes",
+    "more-contrast",
     "motion",
     "display",
     "modes",

@@ -34,10 +34,22 @@ export default defineConfig({
         // in chromium-light. The budgets run in their own project.
         testIgnore:
           engine === "chromium" && scheme === "light"
-            ? /perf/
-            : /build-output|perf/,
+            ? /perf|axe-more/
+            : /build-output|perf|axe-more/,
       })),
     ),
+    // 031 T8: the AAA scan under `prefers-contrast: more`, one project per
+    // engine, named so CI's `--project="<engine>-*"` shards carry it. Each
+    // runs `axe-more.spec.ts` alone and reads both schemes itself.
+    ...Object.entries(ENGINES).map(([engine, device]) => ({
+      name: `${engine}-more`,
+      use: {
+        ...device,
+        colorScheme: "light" as const,
+        contrast: "more" as const,
+      },
+      testMatch: /axe-more\.spec\.ts/,
+    })),
     // 015 decision 23: the budgets, Chromium only (they throttle through
     // CDP), light, alone. Locally the project starts once Chromium's two
     // have finished, so CPU throttling shares the machine with no other

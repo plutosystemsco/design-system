@@ -249,7 +249,7 @@ describe("8. the views", () => {
     ]);
   });
 
-  test("0 other +page.svelte files under src/routes/(view)/view/ or src/routes/(shell)/view/, but 013's, 020's, 026's, 022t's, 029's and 031a's test views", () => {
+  test("0 other +page.svelte files under src/routes/(view)/view/ or src/routes/(shell)/view/, but 013's, 020's, 026's, 022t's, 029's, 031a's and 031's test views", () => {
     const expected = new Set([
       ...views.map((v) => routeFile(v.block, v.path)),
       ...compositionViews.map((v) => compositionFile(v.path)),
@@ -265,6 +265,8 @@ describe("8. the views", () => {
       path.join("src/routes/(view)/view/scoped-schemes/+page.svelte"),
       // 031a test 13: the mutations the lint cannot see, a test surface.
       path.join("src/routes/(view)/view/sunken-fixtures/+page.svelte"),
+      // 031 T6: high contrast on the page and in every scope, a test surface.
+      path.join("src/routes/(view)/view/high-contrast/+page.svelte"),
     ]);
     const found: string[] = [];
     const walk = (dir: string) => {

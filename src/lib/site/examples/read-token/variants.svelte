@@ -2,7 +2,7 @@
   export const meta = {
     title: "The mark, painted from the tokens",
     intro:
-      "A canvas cannot use a class, so each dot's colour is readToken(\"mark-N\", canvas), resolved where the canvas sits, as lower-case hex. On the page it reads the theme's marks; inside a data-scheme=\"dark\" part, the dark theme's paper marks, whatever the page's theme. A canvas repaints only when told: both repaint when the page's scheme changes, and a script watching a part must repaint when the part's scheme changes.",
+      "A canvas cannot use a class, so each dot's colour is readToken(\"mark-N\", canvas), resolved where the canvas sits, as lower-case hex. On the page it reads the theme's marks; inside a data-scheme=\"dark\" part, the dark theme's paper marks, whatever the page's theme. A canvas repaints only when told: both repaint when the page's scheme or contrast changes, and a script watching a part must repaint when the part's scheme changes.",
   };
 </script>
 
@@ -20,7 +20,8 @@
   let darkCanvas: HTMLCanvasElement | undefined = $state();
   let pageMarks: string[] = $state([]);
   let darkMarks: string[] = $state([]);
-  // Bumped when <html>'s scheme changes, so the canvases repaint in it.
+  // Bumped when <html>'s scheme or contrast changes, so the canvases
+  // repaint in it.
   let themeChanges = $state(0);
 
   function paint(canvas: HTMLCanvasElement): string[] {
@@ -47,7 +48,7 @@
     const observer = new MutationObserver(() => themeChanges++);
     observer.observe(document.documentElement, {
       attributes: true,
-      attributeFilter: ["class", "data-scheme"],
+      attributeFilter: ["class", "data-scheme", "data-contrast"],
     });
     return () => observer.disconnect();
   });

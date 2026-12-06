@@ -40,6 +40,12 @@
       flip it.
     </li>
     <li>
+      Beside it, <code>ContrastToggle</code>: a button named "More contrast"
+      with <code>aria-pressed</code>, pressed when more contrast is in force. It
+      follows the system's <code>prefers-contrast: more</code> until the reader
+      chooses, and the head script sets <code>data-contrast</code> before first paint.
+    </li>
+    <li>
       Before hydration the button states no pressed value, since the server
       cannot know the theme the head script chose; it is set at mount, with
       <code>data-ready</code>.

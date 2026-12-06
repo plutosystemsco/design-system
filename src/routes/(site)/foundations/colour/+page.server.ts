@@ -45,6 +45,12 @@ export const load: PageServerLoad = () => {
       };
     }),
     contrast,
+    // 031 decision 17: the two high-contrast contexts, with their targets.
+    more: colourRows(tokens, "more"),
+    targets: {
+      text: tokens.contrast.more.text,
+      nonText: tokens.contrast.more.nonText,
+    },
     exceptions: tokens.contrast.exceptions,
   };
 };
