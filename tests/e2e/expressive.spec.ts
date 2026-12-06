@@ -306,16 +306,22 @@ test.describe("criterion 12: read-token in the browser", () => {
   // reads the tokens either way.
   test("under forced colours, readToken returns a token's colour, never the reader's palette", async ({
     page,
-  }) => {
+    browserName,
+  }, info) => {
     await page.emulateMedia({ forcedColors: "active" });
     await open(page, READ_TOKEN);
-    // Either arm of the token. Chromium keeps each part's scheme; Firefox
-    // forces color-scheme under the mode, so light-dark() resolves by its
-    // forced palette's scheme, light under Playwright's emulation, on the
-    // page and in the dark part alike. Without the probe's opt-out both
-    // engines read the reader's text colour, black or white, for every one.
+    // 029c, the change re-check's R1: each engine gives one arm, so each is
+    // held to it. Chromium and WebKit keep each part's scheme: the page
+    // reads its own scheme's arm, the dark part paper. Firefox forces
+    // color-scheme under the mode, so light-dark() resolves by its forced
+    // palette's scheme, light under Playwright's emulation, on the page and
+    // in the dark part alike: the brand marks in both. Without the probe's
+    // opt-out both engines read the reader's text colour, black or white,
+    // for every one.
     const BRAND = "#2d48d4, #c92035, #e2b000, #008058";
     const PAPER = "#f3f0e8, #f3f0e8, #f3f0e8, #f3f0e8";
+    const firefox = browserName === "firefox";
+    const light = scheme(info) === "light";
     const label = (id: string) =>
       page
         .getByTestId(id)
@@ -324,10 +330,10 @@ test.describe("criterion 12: read-token in the browser", () => {
           l?.replace("Four dots painted from mark-1 to mark-4: ", ""),
         );
     await expect.poll(() => label("dots-page")).not.toBe("");
-    expect([BRAND, PAPER]).toContain(await label("dots-page"));
-    expect([BRAND, PAPER]).toContain(await label("dots-dark"));
-    expect(["#2d48d4", "#f3f0e8"]).toContain(
-      await page.getByTestId("read-page-mark-1").textContent(),
+    expect(await label("dots-page")).toBe(firefox || light ? BRAND : PAPER);
+    expect(await label("dots-dark")).toBe(firefox ? BRAND : PAPER);
+    expect(await page.getByTestId("read-page-mark-1").textContent()).toBe(
+      firefox || light ? "#2d48d4" : "#f3f0e8",
     );
   });
 

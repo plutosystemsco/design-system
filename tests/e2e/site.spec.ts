@@ -445,6 +445,34 @@ test.describe("017: the install guide's copy buttons", () => {
   }
 });
 
+// 029c, the visual re-check's R2: the vite.config.ts panel exists to show
+// `Features.LightDark`, so at 390 no line of it is cut at the panel's edge.
+test("029c: at 390, every line of the install guide's vite.config.ts fits its panel", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await open(page, "/start/install/");
+  await page.evaluate(() => document.fonts.ready);
+  const region = page.getByRole("region", { name: "vite.config.ts" });
+  const found = await region.evaluate((el) => {
+    const box = el.getBoundingClientRect();
+    const right = box.left + el.clientWidth;
+    const cut: string[] = [];
+    for (const line of el.querySelectorAll('[data-slot="code-block-line"]')) {
+      const range = document.createRange();
+      range.selectNodeContents(line);
+      const r = range.getBoundingClientRect();
+      if (r.width > 0 && r.right > right + 0.5)
+        cut.push(
+          `${line.textContent!.trim()} (${Math.round(r.right - right)} px past)`,
+        );
+    }
+    return { text: el.textContent ?? "", cut };
+  });
+  expect(found.text).toContain("Features.LightDark");
+  expect(found.cut).toEqual([]);
+});
+
 test.describe("018 criterion 6: the part comes first", () => {
   const ORDER = [
     "examples",
