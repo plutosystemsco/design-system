@@ -178,6 +178,11 @@ test.describe("028e: the lane-I batch's polish", () => {
       });
     for (const colorScheme of ["light", "dark"] as const) {
       await page.emulateMedia({ colorScheme, forcedColors: "none" });
+      // The change review's finding 7: read only once the page is in it.
+      await expect(page.locator("html")).toHaveAttribute(
+        "data-scheme",
+        colorScheme,
+      );
       const r = await read();
       expect([colorScheme, r.opacity]).toEqual([colorScheme, "1"]);
       expect([colorScheme, r.colour]).toEqual([colorScheme, r.disabled]);
