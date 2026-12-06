@@ -1,4 +1,4 @@
-# 020g — The guide's code paragraphs keep whole lines in WebKit
+# 020h — The guide's code paragraphs keep whole lines in WebKit
 
 - **Status:** specified 2026-12-06, not built. Ledgered meanwhile (`tests/fault-ledger.ts`, two Kuiper lines). Lane S (site chrome: the guide's prose code).
 - **Date:** 2026-12-06

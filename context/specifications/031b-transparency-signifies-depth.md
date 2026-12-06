@@ -845,7 +845,7 @@ Two reviews read the built change: the change review ([`../reviews/031b-transpar
 7. **Low, the glass root and swallowed errors (fixed, `3700d7b`).** `allowed()` fails container opacity, an `opacity()` filter and a blend mode on a glass root; the page's own read is no longer caught, only a child frame's. The second half has no seen-failing check: no page throws today.
 8. **Low, T17 (fixed, `86316f2`).** The pattern must match exactly once, and a third add must exit 0 and leave `app.css` byte-identical to the second. Written after the code (the review had run the third add by hand and seen it identical); not proven by mutation.
 9. **Low, the weight figures (corrected above).**
-10. **Low, `upgrade.spec.ts:299` in WebKit (ledgered, `540a5f3`).** Two Kuiper lines name `020g`, a lane-S small change specified and not built ([`020g`](020g-the-guides-code-paragraphs-keep-whole-lines-in-webkit.md)); its roadmap row is the coordinator's to add.
+10. **Low, `upgrade.spec.ts:299` in WebKit (ledgered, `540a5f3`).** Two Kuiper lines name `020h`, a lane-S small change specified and not built ([`020h`](020h-the-guides-code-paragraphs-keep-whole-lines-in-webkit.md)); its roadmap row is the coordinator's to add.
 
 **The visual review's findings:**
 

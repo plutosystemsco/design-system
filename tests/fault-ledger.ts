@@ -45,7 +45,7 @@ export const LEDGER: LedgerLine[] = [
     },
     EVERY,
   ),
-  // 020g: WebKit's line box around the guide's inline-block code chips is
+  // 020h: WebKit's line box around the guide's inline-block code chips is
   // a fraction of a pixel too tall, so long paragraphs drift off whole
   // lines (on release before 031b; 031b's review, finding 10).
   ...inProjects(
@@ -56,7 +56,7 @@ export const LEDGER: LedgerLine[] = [
       expect: { error: " lines" },
       finding:
         "In WebKit, paragraphs of the upgrade guide that hold inline code measure 0.02 to 0.04 lines off whole lines (14.03, 16.04, 13.03, 7.02, 12.03 and 7.02), growing with their length; Chromium and Firefox measure whole lines.",
-      change: "020g",
+      change: "020h",
     },
     ["webkit-light", "webkit-dark"],
   ),
