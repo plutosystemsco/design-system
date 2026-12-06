@@ -65,9 +65,24 @@
  * `restricted` block fails, and so does the component of a restricted
  * item: one whose own files, or whose registry dependencies' files, paint
  * a restricted role.
+ * 031b decision 15 adds the depth rules, L29 to L33 (the specification's D1
+ * to D5): "transparency always signifies depth" (the owner). L29, a
+ * translucent colour: a colour utility on a colour with an alpha modifier
+ * other than `/0` and `/100` (a line height such as `text-sm/6` is not
+ * one). L30, an opacity between 0 and 100, in any form, and the fading
+ * utilities (`scroll-fade*`, Tailwind's `mask-*` gradients). L31, a
+ * backdrop, and L33, a shadow other than `shadow-elevation`: L6 and L5, on
+ * the site. L32, a layer's paint off its layer: `bg-scrim` only in a file
+ * whose markup carries `data-layer="scrim"`, `shadow-elevation` only in one
+ * that carries `data-layer="surface"`, and no other `data-layer` value. An
+ * item file gets every rule; a site file (`src/lib/site`,
+ * `src/routes/(site)`, `src/routes/(example)`) gets L29 to L33 only, read
+ * from its markup's tags and its scripts, never its prose. In an item, L31
+ * and L33 are L6 and L5. 031b decision 11 also takes `surface-plain` off
+ * L22's list: it restores roles and paints nothing.
  * The CSS-variable form `-(--token)` is always allowed: its value is a token.
  */
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { isListed } from "../src/lib/site/items.ts";
 import { readTokens } from "./tokens.ts";
@@ -140,7 +155,8 @@ const EXPRESSIVE_CLASSES = new Set([
   "field-2",
   "field-3",
   "field-4",
-  "surface-plain",
+  // 031b decision 11: `surface-plain` paints nothing, so a productive item
+  // such as `card` may carry it.
   "glass",
   // 012 decision 5: the busy edge of a flat card.
   "busy-edge",
@@ -839,7 +855,7 @@ function classRule002(
   const tint = new RegExp(
     `^(?:${COLOUR_UTILITIES.join("|")})-([a-z][a-z0-9-]*)/(.+)$`,
   ).exec(utility);
-  if (tint && rules.colours.has(tint[1])) {
+  if (tint && rules.colours.has(tint[1]) && !/^(?:0|100)$/.test(tint[2])) {
     const allowed = SANCTIONED_TINTS[utility];
     if (allowed === undefined || variants.join(":") !== allowed)
       return "translucent tint";
@@ -1119,9 +1135,15 @@ export function lintText(
       add("expressive volume", match.index ?? 0, match[0]);
   }
 
+  // 031b decision 15, L32: the layers this file declares; any other value.
+  const { layers, bad } = declaredLayers(text);
+  for (const [index, match] of bad) add(DEPTH.layer, index, match);
+
   // Class-like tokens: split on whitespace, quotes and markup punctuation.
   for (const match of text.matchAll(TOKEN_PATTERN)) {
-    const rule = classViolation(match[0], rules, file);
+    const rule =
+      classViolation(match[0], rules, file) ??
+      depthRule(match[0].replace(/:$/, ""), rules, layers, false);
     if (rule) add(rule, match.index ?? 0, match[0]);
     // A class object's key (`{ glass: lit }`) ends in one colon: read it
     // without, so `glass:` is the utility, not an empty variant.
@@ -1226,6 +1248,174 @@ function forcedRule(token: string): string | undefined {
 /** Class-like tokens: split on whitespace, quotes and markup punctuation. */
 const TOKEN_PATTERN = /[^\s"'`{}<>=,;]+/g;
 
+/** 031b decision 15: the depth rules' names. */
+export const DEPTH = {
+  colour: "L29 translucent colour",
+  opacity: "L30 opacity or fade",
+  backdrop: "L31 backdrop",
+  layer: "L32 layer paint off its layer",
+  shadow: "L33 shadow",
+} as const;
+
+/** The colour utilities, longest first, so `border-x` is not read as `border`. */
+const COLOUR_PREFIX = [...COLOUR_UTILITIES].sort((a, b) => b.length - a.length);
+
+/** L29: true when a colour utility's value (before its `/`) is a colour. */
+function isColourValue(value: string, rules: Rules): boolean {
+  if (rules.colours.has(value)) return true;
+  if (
+    new RegExp(`^(?:(?:${rules.palettes.join("|")})-\\d{2,3}|black|white|current)$`).test(
+      value,
+    )
+  )
+    return true;
+  const variable = /^\((?:color:)?--[\w-]+\)$/.exec(value);
+  if (variable) return true;
+  const arbitrary = /^\[(.*)\]$/.exec(value);
+  if (arbitrary) {
+    const v = arbitrary[1]!;
+    if (/^(?:color:|#|var\()/.test(v)) return true;
+    COLOUR_FUNCTION.lastIndex = 0;
+    if (COLOUR_FUNCTION.test(v)) return true;
+    return NAMED_COLOURS.has(v.toLowerCase());
+  }
+  return false;
+}
+
+/** The layers a file's markup declares, and the `data-layer` values that are none. */
+function declaredLayers(text: string): { layers: Set<string>; bad: [number, string][] } {
+  const layers = new Set<string>();
+  const bad: [number, string][] = [];
+  for (const m of text.matchAll(
+    /\bdata-layer["'`]?\s*[=:]\s*(?:\{\s*)?["'`]?([\w-]*)/g,
+  )) {
+    const value = m[1] ?? "";
+    if (value === "scrim" || value === "surface") layers.add(value);
+    else bad.push([m.index ?? 0, m[0]]);
+  }
+  return { layers, bad };
+}
+
+/**
+ * 031b decision 15: the depth rule a class token breaks, or undefined.
+ * `site` adds L31 and L33, which an item reads as L6 and L5.
+ */
+function depthRule(
+  token: string,
+  rules: Rules,
+  layers: Set<string>,
+  site: boolean,
+): string | undefined {
+  const { variants: _variants, utility } = splitClass(token);
+  // L30: an opacity between 0 and 100, in any form, and the fades.
+  const opacity = /^opacity-(\d+)$/.exec(utility);
+  if (opacity && Number(opacity[1]) > 0 && Number(opacity[1]) < 100)
+    return DEPTH.opacity;
+  if (/^opacity-[[(]/.test(utility) || /^\[opacity:/.test(utility))
+    return DEPTH.opacity;
+  if (/^scroll-fade(?:-|$)/.test(utility)) return DEPTH.opacity;
+  if (/^mask-(?:[trblxy]-|linear-|radial-|conic-|\[|\(|image-)/.test(utility))
+    return DEPTH.opacity;
+  // L32: a layer's paint off its layer.
+  if (paintsWith(["scrim"]).test(utility) && !layers.has("scrim"))
+    return DEPTH.layer;
+  if (utility === "shadow-elevation" && !layers.has("surface"))
+    return DEPTH.layer;
+  // L29: a colour with an alpha.
+  const tint = new RegExp(`^(?:${COLOUR_PREFIX.join("|")})-(.+)/([^/]+)$`).exec(
+    utility,
+  );
+  if (
+    tint &&
+    !/^(?:0|100)$/.test(tint[2]!) &&
+    isColourValue(tint[1]!, rules)
+  )
+    return DEPTH.colour;
+  if (site) {
+    if (/^backdrop-/.test(utility)) return DEPTH.backdrop;
+    if (
+      /^(?:shadow|inset-shadow|drop-shadow|text-shadow)(?:-|$)/.test(utility) &&
+      utility !== "shadow-elevation"
+    )
+      return DEPTH.shadow;
+  }
+  return undefined;
+}
+
+/** 031b decision 15: the folders whose files the depth rules read on the site. */
+export const SITE_DIRS = ["src/lib/site", "src/routes/(site)", "src/routes/(example)"];
+
+/** The site's `.svelte` and `.ts` files, by path relative to `root`. */
+export function siteFiles(root: string = process.cwd()): string[] {
+  const out: string[] = [];
+  const walk = (dir: string) => {
+    const full = path.join(root, dir);
+    if (!existsSync(full)) return;
+    for (const entry of readdirSync(full, { withFileTypes: true })) {
+      const rel = path.join(dir, entry.name);
+      if (entry.isDirectory()) walk(rel);
+      else if (/\.(svelte|ts)$/.test(entry.name)) out.push(rel.split(path.sep).join("/"));
+    }
+  };
+  for (const dir of SITE_DIRS) walk(dir);
+  return out.sort();
+}
+
+/**
+ * The text a site file's classes can live in, blanked elsewhere so the
+ * lines keep their numbers: a `.svelte` file's tags and scripts, not its
+ * prose between tags; a `.ts` file's quoted strings. Inside those, a quoted
+ * string that reads as prose (a capital, or a sentence's end) is blanked
+ * too: an intro, a title or a label holds words, not classes.
+ */
+function siteClassText(text: string, file: string): string {
+  const keep = new Uint8Array(text.length);
+  const mark = (a: number, b: number, v = 1) =>
+    keep.fill(v, a, Math.min(b, text.length));
+  TS_STRING.lastIndex = 0;
+  const strings = [...text.matchAll(TS_STRING)];
+  if (file.endsWith(".svelte")) {
+    for (const m of text.matchAll(/<script\b[\s\S]*?<\/script\s*>/g))
+      mark(m.index ?? 0, (m.index ?? 0) + m[0].length);
+    for (const t of markupTags(text)) if (!t.close) mark(t.start, t.end);
+  } else for (const m of strings) mark(m.index ?? 0, (m.index ?? 0) + m[0].length);
+  for (const m of strings) {
+    const v = m[1] ?? m[2] ?? m[3] ?? "";
+    if (/[A-Z]|[.!?](?:\s|$)/.test(v))
+      mark(m.index ?? 0, (m.index ?? 0) + m[0].length, 0);
+  }
+  let out = "";
+  for (let i = 0; i < text.length; i++)
+    out += keep[i] || text[i] === "\n" ? text[i] : " ";
+  return out;
+}
+
+/** 031b decision 15: a site file, linted for L29 to L33 only. */
+export function lintSiteText(
+  text: string,
+  file = "<site>",
+  rules: Rules = loadRules(),
+): Violation[] {
+  const found: Violation[] = [];
+  const read = file.endsWith(".svelte") || file.endsWith(".ts")
+    ? siteClassText(text, file)
+    : "";
+  const { layers, bad } = declaredLayers(read);
+  for (const [index, match] of bad)
+    found.push({ file, line: lineOf(text, index), rule: DEPTH.layer, text: match });
+  for (const match of read.matchAll(TOKEN_PATTERN)) {
+    const rule = depthRule(match[0].replace(/:$/, ""), rules, layers, true);
+    if (rule)
+      found.push({
+        file,
+        line: lineOf(text, match.index ?? 0),
+        rule,
+        text: match[0],
+      });
+  }
+  return found.sort((a, b) => a.line - b.line);
+}
+
 /**
  * The utility of every class-like token in a text, read as the lint reads
  * it: variants and `!` dropped, and a class object's key (`{ glass: lit }`)
@@ -1273,12 +1463,17 @@ if (import.meta.main) {
     undefined,
     allowances,
   );
-  for (const v of violations)
+  // 031b decision 15: the site's files, for the depth rules alone.
+  const rules = loadRules();
+  const site = siteFiles().flatMap((f) =>
+    lintSiteText(readFileSync(f, "utf8"), f, rules),
+  );
+  for (const v of [...violations, ...site])
     console.log(`${v.file}:${v.line}  ${v.rule}  ${v.text}`);
   for (const a of allowances)
     console.log(`${a.file}:${a.line}  allowed by ${a.rule}  ${a.text}`);
   console.log(
-    `${violations.length} literal(s) in registry item files; ${allowances.length} allowance(s)`,
+    `${violations.length} literal(s) in registry item files; ${site.length} in site files (L29 to L33); ${allowances.length} allowance(s)`,
   );
-  process.exit(violations.length ? 1 : 0);
+  process.exit(violations.length + site.length ? 1 : 0);
 }

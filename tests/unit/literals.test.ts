@@ -743,7 +743,11 @@ describe("L25: a system colour only under forced colours, and only from the role
   });
 
   test("a word that names a system colour in a variant is not a colour", () => {
-    expect(rulesOf("group-data-[slot=field]:opacity-50")).toEqual([]);
+    // 031b decision 15: an opacity between 0 and 100 is L30's; the word in
+    // the variant is still no colour, so L25 says nothing.
+    expect(rulesOf("group-data-[slot=field]:opacity-50")).toEqual([
+      "L30 opacity or fade",
+    ]);
     expect(rulesOf("has-[[data-slot=menu]]:gap-2")).toEqual([]);
   });
 });
@@ -963,6 +967,9 @@ describe("031a test 12, L28: sunken only through surface-sunken, and nothing res
       "chart-3",
       "chart-4",
       "chart-5",
+      // 031b decision 11 (R3): a disabled control's text and edge.
+      "disabled-foreground",
+      "disabled-edge",
     ]);
     // The role's own forms only: a neighbour's name is not the role.
     for (const ok of [
@@ -1157,9 +1164,10 @@ describe("031b test 5: D1 to D5", () => {
       expect(
         run('<div data-layer="surface" class="bg-scrim"></div>'),
       ).toEqual(["L32 layer paint off its layer"]);
-      expect(run('<div data-layer="glass"></div>')).toEqual([
+      // In an item, `glass` is also L22's word.
+      expect(run('<div data-layer="glass"></div>')).toContain(
         "L32 layer paint off its layer",
-      ]);
+      );
     }
   });
 
