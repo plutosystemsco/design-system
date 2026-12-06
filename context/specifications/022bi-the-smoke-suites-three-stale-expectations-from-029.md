@@ -1,6 +1,6 @@
 # 022bi — The smoke suite's three stale expectations from `029`
 
-- **Status:** built 2026-12-05; awaiting its change review. Lane E.
+- **Status:** landed 2026-12-05, after its change review (lands). Lane E.
 - **Date:** 2026-12-05
 - **Author:** a lane-E builder
 - **Kind:** small change (`context/README.md`: a fix with no interface change, no new token or dependency). It changes smoke tests and their fixtures' `vite.config.ts` under `tests/smoke/`, and adds one export to the install guide's data, `src/lib/site/start/install.ts`. The page, its component (lane S) and its rendered output do not change; no fixture gains a package. No research memo of its own and no spec review. Each check is seen failing first, and the built change is reviewed by someone who did not write it (constitution §5).
@@ -60,3 +60,5 @@ Built in a lane-E worktree on `b7654ac` (`release/0.13.0`). macOS, Bun 1.4.4, sh
 - The first full smoke run gave 169 pass, 1 fail of 170, 11 files, 564 s. The one: `dev-loop.test.ts` "a token change rewrites src/app.css and kuiper-theme.json within 10 s", `ENOENT` on `static/r/styles/maia/kuiper-theme.json` inside its `until()` predicate: it read the file while the registry build was writing it. The file is not touched here; it passed 3 of 3 alone, and in the second full run, the gate's figure above. A race, not this change; it is reported to the design lead as a candidate small change (the predicate should take a missing file as "not yet").
 
 **The scorecard:** no row moves (a test change).
+
+**The change review** ([`../reviews/022bi-the-smoke-suites-three-stale-expectations-from-029-pr-2026-12-05.md`](../reviews/022bi-the-smoke-suites-three-stale-expectations-from-029-pr-2026-12-05.md)): lands, 0 High, 0 Medium, 4 Low; the full smoke suite 170 of 170. Low 1 and the review's outside note (the fixtures and the cost app declare and use the guide's `lightningcss` line) go to `022bp`; Low 2 (`kit3-node`'s copy unchecked), Low 3 (an assertion that cannot fail; `toBe(fixture)` does the work) and Low 4 (`029d` overtook the roadmap's "reuse 022bg's helper" clause) are notes here.
