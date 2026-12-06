@@ -15,8 +15,9 @@ test.describe("020 test 17: the guide", () => {
   // 026 decision 26 adds its section after 020's: six parts. 020d test 13:
   // the path from 0.11.0 follows 020's, fourth of seven. 029 decision 18
   // adds its section after 026's: eight parts. 031b decision 20 adds its
-  // section after 029's: nine parts.
-  test('it is titled "Upgrade to 0.13.0", in nine parts, in decision 12\'s order', async ({
+  // section after 029's: nine parts. 031 decision 18 adds its section
+  // after 031b's: ten parts.
+  test('it is titled "Upgrade to 0.13.0", in ten parts, in decision 12\'s order', async ({
     page,
   }) => {
     await page.goto(GUIDE);
@@ -34,6 +35,7 @@ test.describe("020 test 17: the guide", () => {
       "026: a toast of Kuiper's own",
       "029: light and dark on any element",
       "031b: transparency signifies depth",
+      "031: more contrast",
       "What keeps working until 0.14.0",
       "What did not change",
     ]);

@@ -359,7 +359,8 @@ describe("029 T5: the fallback is the hex sets", () => {
     ).toBeGreaterThan(0);
   });
 
-  test("its keys are decision 6's, in order: dark set, light set, the root with scripts off, ink, the modes", () => {
+  // 031 decision 3: the two high-contrast sets follow, last.
+  test("its keys are decision 6's, in order: dark set, light set, the root with scripts off, ink, the modes, then 031's two sets", () => {
     expect(Object.keys(fallback())).toEqual([
       DARK_SET,
       LIGHT_SET,
@@ -367,6 +368,8 @@ describe("029 T5: the fallback is the hex sets", () => {
       INK_FALLBACK,
       '[data-mode="productive"], .dark [data-mode="productive"], [data-mode="productive"].dark',
       '[data-mode="expressive"], .dark [data-mode="expressive"], [data-mode="expressive"].dark',
+      'html:root[data-contrast="more"]:is(.dark, [data-scheme="dark"]), html[data-contrast="more"] :is(.dark, [data-scheme="dark"], .surface-ink)',
+      'html:root[data-contrast="more"], html[data-contrast="more"] [data-scheme="light"]',
     ]);
   });
 

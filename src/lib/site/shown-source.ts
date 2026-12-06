@@ -16,6 +16,11 @@ export type ExampleMeta = {
   frameMinHeight?: number;
   /** `false` for an example that is code only. */
   live?: boolean;
+  /**
+   * What a switchless example changes on the page, said in its frame's
+   * note: the theme (the default), or, for `ContrastToggle`, the contrast.
+   */
+  changes?: "theme" | "contrast";
 };
 
 /**
@@ -53,7 +58,9 @@ export function exampleMeta(text: string): ExampleMeta {
         if (!ts.isPropertyAssignment(p)) continue;
         const key = p.name.getText(source);
         const v = p.initializer;
-        if (ts.isStringLiteralLike(v)) meta[key] = v.text;
+        if (ts.isAsExpression(v) && ts.isStringLiteralLike(v.expression))
+          meta[key] = v.expression.text;
+        else if (ts.isStringLiteralLike(v)) meta[key] = v.text;
         else if (ts.isNumericLiteral(v)) meta[key] = Number(v.text);
         else if (v.kind === ts.SyntaxKind.TrueKeyword) meta[key] = true;
         else if (v.kind === ts.SyntaxKind.FalseKeyword) meta[key] = false;
@@ -67,6 +74,7 @@ export function exampleMeta(text: string): ExampleMeta {
       ? { frameMinHeight: meta.frameMinHeight }
       : {}),
     ...(meta.live === false ? { live: false } : {}),
+    ...(meta.changes === "contrast" ? { changes: "contrast" as const } : {}),
   };
 }
 

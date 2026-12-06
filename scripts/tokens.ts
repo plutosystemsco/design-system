@@ -40,6 +40,24 @@ export const RESOLVER_SCHEMA =
 export const THEMES = ["light", "dark"] as const;
 export type Theme = (typeof THEMES)[number];
 
+/**
+ * 031 decision 13: the contrast, a second axis beside the scheme. `standard`
+ * is the scheme's own file; `more` reads its override file after it.
+ */
+export const CONTRASTS = ["standard", "more"] as const;
+export type Contrast = (typeof CONTRASTS)[number];
+/** 031 decision 13: each scheme's high-contrast override file, read after its scheme file. */
+export const MORE_FILES = {
+  light: "kuiper.light-more.tokens.json",
+  dark: "kuiper.dark-more.tokens.json",
+} as const;
+/** A resolver context: a scheme, or a scheme at high contrast. */
+export type Context = Theme | `${Theme}-more`;
+export const CONTEXTS: readonly Context[] = [
+  ...THEMES,
+  ...THEMES.map((t) => `${t}-more` as const),
+];
+
 export type Family = {
   variable: string;
   family: string;
@@ -155,6 +173,35 @@ export type Expressive = {
   glass: Record<Theme, GlassTheme> & { blur: number };
 };
 
+/** 031 decision 13: the contrast file's `more` section. */
+export type MoreSection = {
+  text: number;
+  nonText: number;
+  scrim: number;
+  /** Decision 7: each line role on each ground it sits on, at `nonText`. */
+  nonTextAdded: [string, string][];
+  /** Decision 9: the grounds the solid glass's edge is measured on. */
+  glassEdge: string[];
+  /** Decision 11: the syntax roles and the grounds they are read on, per scheme. */
+  code: { roles: string[]; grounds: Record<Theme, string[]> };
+  /** T16: each role in no row, with its reason. */
+  exempt: Record<string, string>;
+  /** Decision 6: every variable the block has carried in a release. */
+  shipped: string[];
+};
+
+/** 031 decision 5: how a high-contrast primitive was made. */
+export type Recipe =
+  | {
+      derived: {
+        from: string;
+        target: number;
+        direction: "darker" | "lighter";
+      };
+      adjusted?: string;
+    }
+  | { composite: { of: string; over: string; alpha: number } };
+
 export type Tokens = {
   primitives: Record<string, string>;
   themes: Record<Theme, Record<string, string>>;
@@ -208,6 +255,21 @@ export type Tokens = {
     field: FieldRow[];
     glass: GlassRow[];
     glassOverGlass: GlassOverGlassRow[];
+    /** 031 decision 13: the high-contrast section. */
+    more: MoreSection;
+  };
+  /**
+   * 031 decision 13: the high-contrast contexts' partial maps. A role, a
+   * field's fill or a glass colour the override file does not hold keeps
+   * its standard value. `recipes` records how each high-contrast primitive
+   * was made: derived from a source, or composited.
+   */
+  more: {
+    light: Record<string, string>;
+    dark: Record<string, string>;
+    field: Record<Theme, Record<string, string>>;
+    glass: Record<Theme, Partial<Pick<GlassTheme, "tint" | "edge">>>;
+    recipes: Record<string, Recipe>;
   };
   /** 021 decision 9: each role's and each code slot's job, its $description. */
   descriptions: { roles: Record<string, string>; code: Record<string, string> };
@@ -489,8 +551,13 @@ function refs(value: Json, at: string): string[] {
   });
 }
 
-/** 021 decision 7: the resolver's shape, and the files each scheme context reads, in order. */
-function contextFiles(resolver: Json): Record<Theme, string[]> {
+/**
+ * 021 decision 7: the resolver's shape, and the files each scheme context
+ * reads, in order. 031 decision 13: a context is a scheme, or a scheme
+ * followed by `-more`, which lists the scheme's own file and then its
+ * override file.
+ */
+function contextFiles(resolver: Json): Record<Context, string[]> {
   const at = RESOLVER_FILE;
   if (!isObject(resolver)) throw new TokenError(at, "must be a JSON object");
   if (
@@ -511,12 +578,32 @@ function contextFiles(resolver: Json): Record<Theme, string[]> {
   const scheme = modifiers.scheme;
   if (!isObject(scheme) || !isObject(scheme.contexts))
     throw new TokenError(`${at}: modifiers.scheme`, "must hold contexts");
-  for (const t of THEMES)
+  for (const t of CONTEXTS)
     if (!(t in scheme.contexts))
       throw new TokenError(
         `${at}: modifiers.scheme.contexts`,
         `must hold a "${t}" context`,
       );
+  for (const name of Object.keys(scheme.contexts))
+    if (!(CONTEXTS as readonly string[]).includes(name))
+      throw new TokenError(
+        `${at}: modifiers.scheme.contexts.${name}`,
+        "a context is a scheme, or a scheme followed by -more",
+      );
+  for (const t of THEMES) {
+    const k = `${at}: modifiers.scheme.contexts.${t}-more`;
+    const own = refs(
+      scheme.contexts[t],
+      `${at}: modifiers.scheme.contexts.${t}`,
+    );
+    const more = refs(scheme.contexts[`${t}-more`], k);
+    if (
+      more.length !== 2 ||
+      more[0] !== own.at(-1) ||
+      more[1] !== MORE_FILES[t]
+    )
+      throw new TokenError(k, `must list ${own.at(-1)}, then ${MORE_FILES[t]}`);
+  }
   if (
     typeof scheme.default !== "string" ||
     !(scheme.default in scheme.contexts)
@@ -531,8 +618,8 @@ function contextFiles(resolver: Json): Record<Theme, string[]> {
       `${at}: resolutionOrder`,
       "must list sets and modifiers",
     );
-  const out = {} as Record<Theme, string[]>;
-  for (const t of THEMES) {
+  const out = {} as Record<Context, string[]>;
+  for (const t of CONTEXTS) {
     const files: string[] = [];
     order.forEach((step, i) => {
       const ref = isObject(step) ? step.$ref : undefined;
@@ -577,7 +664,7 @@ function contextFiles(resolver: Json): Record<Theme, string[]> {
 /** Every file the resolver names, in first-seen order. */
 function namedFiles(resolver: Json): string[] {
   const contexts = contextFiles(resolver);
-  return [...new Set(THEMES.flatMap((t) => contexts[t]))];
+  return [...new Set(CONTEXTS.flatMap((t) => contexts[t]))];
 }
 
 /** Reads the resolver, the files it names and the contrast rules under `root`. Does not validate. */
@@ -817,6 +904,32 @@ function compositeHex(colour: string, ground: string, alpha: number): string {
 }
 
 /**
+ * A colour's OKLCH, `[L, C, h°]`: `oklch` in `scripts/contrast.ts`, which
+ * imports this file, so it is written here again, for the validator's hue
+ * rule (031 decision 5). `tests/unit/high-contrast.test.ts` checks the two
+ * agree on every primitive.
+ */
+export function oklchOf(hex: string): [number, number, number] {
+  const lin = (i: number) => {
+    const c = parseInt(hex.slice(1 + 2 * i, 3 + 2 * i), 16) / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  };
+  const [r, g, b] = [lin(0), lin(1), lin(2)];
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  const L = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s;
+  const a = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
+  const bb = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
+  const c = Math.hypot(a, bb);
+  return [
+    L,
+    c,
+    c < 1e-4 ? 0 : ((Math.atan2(bb, a) * 180) / Math.PI + 360) % 360,
+  ];
+}
+
+/**
  * The files' Kuiper rules, then the lowering (021 decisions 3 to 7 and 12).
  * Every rule of the old validator is kept, each with its reason, on the DTCG
  * paths.
@@ -824,7 +937,7 @@ function compositeHex(colour: string, ground: string, alpha: number): string {
 export function lowerTokens(files: TokenFiles): Tokens {
   const contexts = contextFiles(files[RESOLVER_FILE]);
   const checked = new Map<string, Located[]>();
-  for (const file of THEMES.flatMap((t) => contexts[t])) {
+  for (const file of CONTEXTS.flatMap((t) => contexts[t])) {
     if (checked.has(file)) continue;
     if (!(file in files))
       throw new TokenError(file, "is named by the resolver but not given");
@@ -904,6 +1017,7 @@ export function lowerTokens(files: TokenFiles): Tokens {
   const primitives: Record<string, string> = {};
   const seen = new Map<string, string>();
   const composites: [name: string, at: string, recipe: Json][] = [];
+  const derivations: [name: string, at: string, own: Node][] = [];
   for (const name of s.members("primitive")) {
     const p = `primitive.${name}`;
     const at = s.typed(p, "color");
@@ -924,6 +1038,7 @@ export function lowerTokens(files: TokenFiles): Tokens {
     primitives[name] = hex;
     const own = vendorOf(at.token, s.where(p), "color");
     if ("composite" in own) composites.push([name, s.where(p), own.composite]);
+    if ("derived" in own) derivations.push([name, s.where(p), own]);
   }
   // 029 decision 10: a primitive made by compositing one primitive over
   // another records how, and must equal that composite, so its value cannot
@@ -946,6 +1061,51 @@ export function lowerTokens(files: TokenFiles): Tokens {
         `must equal ${recipe.of} at ${alpha} over ${recipe.over}, ${made}`,
       );
   }
+  // 031 decision 5: a high-contrast primitive derived from a source records
+  // it, its target and its direction, and keeps the source's hue within
+  // max(1°, atan(0.0025 / C)), C its own OKLCH chroma. `adjusted`, the
+  // owner's words for a swatch moved by hand, holds it to the same rule.
+  const recipes: Record<string, Recipe> = {};
+  for (const [name, at, own] of derivations) {
+    const d = own.derived;
+    if (
+      !isObject(d) ||
+      typeof d.from !== "string" ||
+      !(d.from in primitives) ||
+      (d.target !== 7 && d.target !== 4.5) ||
+      (d.direction !== "darker" && d.direction !== "lighter")
+    )
+      throw new TokenError(
+        at,
+        "its derived record must name a primitive in from, a target of 7 or 4.5, and a direction, darker or lighter",
+      );
+    if (
+      "adjusted" in own &&
+      (typeof own.adjusted !== "string" || !own.adjusted)
+    )
+      throw new TokenError(at, "adjusted must be the owner's words");
+    const [, c, h] = oklchOf(primitives[name]);
+    const [, , h0] = oklchOf(primitives[d.from]);
+    const off = Math.abs(((h - h0 + 540) % 360) - 180);
+    const tolerance = Math.max(1, (Math.atan(0.0025 / c) * 180) / Math.PI);
+    if (off > tolerance)
+      throw new TokenError(
+        at,
+        `its hue is ${off.toFixed(2)}° from ${d.from}'s, past its ${tolerance.toFixed(2)}° tolerance`,
+      );
+    recipes[name] = {
+      derived: d as Extract<Recipe, { derived: unknown }>["derived"],
+      ...("adjusted" in own ? { adjusted: own.adjusted as string } : {}),
+    };
+  }
+  for (const [name, , recipe] of composites)
+    if (name.endsWith("-more"))
+      recipes[name] = {
+        composite: recipe as Extract<
+          Recipe,
+          { composite: unknown }
+        >["composite"],
+      };
 
   // role: each aliases a primitive, never a literal, in each scheme.
   const themes = { light: {}, dark: {} } as Record<
@@ -1130,6 +1290,82 @@ export function lowerTokens(files: TokenFiles): Tokens {
 
   const expressive = lowerExpressive(schemes, primitives, families);
 
+  // 031 decision 13: the high-contrast contexts. Each override file
+  // restates, whole, only the tokens high contrast changes: its paths are a
+  // subset of its scheme file's, in the same order, each with the scheme
+  // file's $type and $description. A role or a field's fill aliases a
+  // primitive, as a role does; the glass's tint and edge alias a primitive
+  // or the scheme's own glass.fallback.
+  const more: Tokens["more"] = {
+    light: {},
+    dark: {},
+    field: { light: {}, dark: {} },
+    glass: { light: {}, dark: {} },
+    recipes,
+  };
+  for (const t of THEMES) {
+    const moreFile = contexts[`${t}-more`].at(-1)!;
+    const schemeFile = contexts[t].at(-1)!;
+    const ownTokens = checked.get(moreFile)!;
+    const schemeTokens = checked.get(schemeFile)!;
+    let last = -1;
+    for (const l of ownTokens) {
+      const here = `${moreFile}: ${l.path}`;
+      const i = schemeTokens.findIndex((x) => x.path === l.path);
+      if (i < 0)
+        throw new TokenError(
+          here,
+          `is not a token of ${schemeFile}; an override file restates only its scheme file's tokens`,
+        );
+      if (i <= last)
+        throw new TokenError(
+          here,
+          `is out of order; an override file keeps ${schemeFile}'s order`,
+        );
+      last = i;
+      for (const key of ["$type", "$description"] as const)
+        if (l.token[key] !== schemeTokens[i].token[key])
+          throw new TokenError(here, `its ${key} must equal ${schemeFile}'s`);
+    }
+    const index: Index = new Map();
+    for (const file of contexts[`${t}-more`])
+      for (const l of checked.get(file)!) index.set(l.path, l);
+    checkAliases(index);
+    const scheme = new Scheme(t, index, files);
+    for (const { path: p, token } of ownTokens) {
+      const field = /^field\.(field-\d)\.fill$/.exec(p)?.[1];
+      if (p.startsWith("role.") && !p.slice(5).includes("."))
+        more[t][p.slice(5)] = scheme.alias(p, "color", "primitive.", PRIMITIVE);
+      else if (field)
+        more.field[t][field] = scheme.alias(
+          p,
+          "color",
+          "primitive.",
+          PRIMITIVE,
+        );
+      else if (p === "glass.tint" || p === "glass.edge") {
+        const target = lookupAlias(token);
+        const part = p.slice(6) as "tint" | "edge";
+        if (target === "glass.fallback")
+          more.glass[t][part] = expressive.glass[t].fallback;
+        else if (
+          target?.startsWith("primitive.") &&
+          target.slice(10) in primitives
+        )
+          more.glass[t][part] = target.slice(10);
+        else
+          throw new TokenError(
+            scheme.where(p),
+            "must alias a primitive or glass.fallback",
+          );
+      } else
+        throw new TokenError(
+          scheme.where(p),
+          "high contrast changes only roles, a field's fill, and the glass's tint and edge",
+        );
+    }
+  }
+
   // Kuiper's own contrast rules: every name they use is a role.
   const contrast = checkContrast(files[CONTRAST_FILE], semantic);
 
@@ -1170,6 +1406,7 @@ export function lowerTokens(files: TokenFiles): Tokens {
     elevation,
     expressive,
     contrast,
+    more,
     descriptions: { roles: roleWords, code: codeWords },
     expressiveDarkMarks: marks.dark,
   };
@@ -1366,6 +1603,7 @@ function checkContrast(raw: Json, semantic: Set<string>): Tokens["contrast"] {
     "field",
     "glass",
     "glassOverGlass",
+    "more",
   ])
     if (!(part in raw)) throw new TokenError(key(part), "is missing");
   const semanticName = (value: Json, k: string) => {
@@ -1491,6 +1729,64 @@ function checkContrast(raw: Json, semantic: Set<string>): Tokens["contrast"] {
     if (!(["background", ...FIELDS] as Json[]).includes(row.over))
       throw new TokenError(key(`${k}.over`), "must be background or a field");
   });
+  // 031 decision 13: the high-contrast section. Its targets, the line rows
+  // it adds, the glass edge's grounds, the code's roles and grounds, each
+  // exempt role with its reason, and every variable the block has shipped.
+  const more = object(raw.more, "more");
+  for (const part of [
+    "text",
+    "nonText",
+    "scrim",
+    "nonTextAdded",
+    "glassEdge",
+    "code",
+    "exempt",
+    "shipped",
+  ])
+    if (!(part in more))
+      throw new TokenError(key(`more.${part}`), "is missing");
+  for (const target of ["text", "nonText", "scrim"])
+    positive(more[target], `more.${target}`);
+  pairs(more.nonTextAdded, "more.nonTextAdded");
+  array(more.glassEdge, "more.glassEdge").forEach((g, i) =>
+    semanticName(g, `more.glassEdge[${i}]`),
+  );
+  const code = object(more.code, "more.code");
+  array(code.roles, "more.code.roles").forEach((r, i) =>
+    semanticName(r, `more.code.roles[${i}]`),
+  );
+  const grounds = object(code.grounds, "more.code.grounds");
+  if (Object.keys(grounds).sort().join() !== [...THEMES].sort().join())
+    throw new TokenError(
+      key("more.code.grounds"),
+      `must name the grounds of each scheme (${THEMES.join(", ")})`,
+    );
+  for (const t of THEMES)
+    array(grounds[t], `more.code.grounds.${t}`).forEach((g, i) =>
+      semanticName(g, `more.code.grounds.${t}[${i}]`),
+    );
+  for (const [name, why] of Object.entries(
+    object(more.exempt, "more.exempt"),
+  )) {
+    semanticName(name, `more.exempt.${name}`);
+    string(why, `more.exempt.${name}`);
+  }
+  const shipped = array(more.shipped, "more.shipped");
+  shipped.forEach((n, i) => {
+    const name = string(n, `more.shipped[${i}]`);
+    if (
+      !semantic.has(name) &&
+      !(FIELDS as readonly string[]).includes(name) &&
+      name !== "glass-tint" &&
+      name !== "glass-edge"
+    )
+      throw new TokenError(
+        key(`more.shipped[${i}]`),
+        `"${name}" is no role, field or glass variable`,
+      );
+  });
+  if (new Set(shipped).size !== shipped.length)
+    throw new TokenError(key("more.shipped"), "names a variable twice");
   return raw as unknown as Tokens["contrast"];
 }
 
@@ -1504,7 +1800,7 @@ export function validateTokens(files: TokenFiles): void {
  * base and the scheme's files merged token by token, the later winning,
  * aliases kept. The root's `$`-properties are the last file's.
  */
-export function flattenScheme(files: TokenFiles, theme: Theme): Node {
+export function flattenScheme(files: TokenFiles, theme: Context): Node {
   const order = contextFiles(files[RESOLVER_FILE])[theme];
   const root: Node = {};
   const groupsOut: Node = {};
@@ -1549,8 +1845,13 @@ export function resolveColor(
   tokens: Tokens,
   theme: Theme,
   name: string,
+  contrast: Contrast = "standard",
 ): string {
-  const primitive = tokens.themes[theme][name];
+  // 031 decision 13: at high contrast, the override's primitive, else the
+  // standard one.
+  const primitive =
+    (contrast === "more" ? tokens.more[theme][name] : undefined) ??
+    tokens.themes[theme][name];
   if (primitive === undefined)
     throw new TokenError(`themes.${theme}.${name}`, "is not defined");
   return tokens.primitives[primitive];

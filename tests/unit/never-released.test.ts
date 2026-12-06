@@ -230,13 +230,14 @@ describe("020d test 10: the guide is the path from 0.11.0", () => {
     expect(WHO[1]).toContain("#v0-13-0");
   });
 
-  test("the sections are 020's, from-0-11-0, then 026's, 029's and 031b's", () => {
+  test("the sections are 020's, from-0-11-0, then 026's, 029's, 031b's and 031's", () => {
     expect(SECTIONS.map((s) => s.id)).toEqual([
       "020",
       "from-0-11-0",
       "026",
       "029",
       "031b",
+      "031",
     ]);
     expect(section("from-0-11-0").spec).toBe("013");
     expect(section("from-0-11-0").title).toBe(

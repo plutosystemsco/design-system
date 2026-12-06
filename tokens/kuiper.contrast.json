@@ -333,5 +333,89 @@
       "scrim": "scrim",
       "min": 3
     }
-  ]
+  ],
+  "more": {
+    "text": 7,
+    "nonText": 4.5,
+    "scrim": 4.5,
+    "nonTextAdded": [
+      ["border", "background"],
+      ["border", "card"],
+      ["border", "muted"],
+      ["sidebar-border", "sidebar"],
+      ["sidebar-border", "sidebar-accent"],
+      ["groove-line", "background"],
+      ["groove-line", "card"],
+      ["groove-line", "muted"],
+      ["elevation-line", "background"],
+      ["elevation-line", "card"],
+      ["elevation-line", "muted"],
+      ["sunken-line", "sunken"]
+    ],
+    "glassEdge": ["background", "card", "muted"],
+    "code": {
+      "roles": [
+        "syntax-violet",
+        "syntax-blue",
+        "syntax-navy",
+        "syntax-green",
+        "syntax-yellow",
+        "syntax-orange",
+        "syntax-plum",
+        "syntax-red",
+        "syntax-grey",
+        "syntax-ink"
+      ],
+      "grounds": {
+        "light": ["syntax-ground", "syntax-active-line"],
+        "dark": ["syntax-ground", "syntax-active-line", "background"]
+      }
+    },
+    "exempt": {
+      "mark-1": "the logotype's dots: WCAG 1.4.3 and 1.4.6 exempt a logotype",
+      "mark-2": "the logotype's dots: WCAG 1.4.3 and 1.4.6 exempt a logotype",
+      "mark-3": "the logotype's dots: WCAG 1.4.3 and 1.4.6 exempt a logotype",
+      "mark-4": "the logotype's dots: WCAG 1.4.3 and 1.4.6 exempt a logotype",
+      "groove-light": "clear in both schemes: it paints nothing",
+      "elevation-shadow": "clear in both schemes: it paints nothing",
+      "raised": "a ground with card's primitive in both schemes, measured as card",
+      "disabled": "031b's disabled fill keeps its standard value under high contrast; WCAG 1.4.3 and 1.4.11 exempt an inactive control, and 031b's own check holds it in every context",
+      "disabled-foreground": "031b's disabled text keeps its standard value under high contrast (WCAG 1.4.3 exempts it); 031b's own check holds it at 3:1 on disabled, card, background and muted, in every context",
+      "disabled-edge": "031b's disabled edge keeps its standard value under high contrast (WCAG 1.4.11 exempts it); 031b's own check holds it at 1.5:1 on background, card, muted and disabled, in every context"
+    },
+    "shipped": [
+      "muted-foreground",
+      "primary",
+      "destructive",
+      "border",
+      "input",
+      "ring",
+      "chart-3",
+      "chart-4",
+      "sidebar-primary",
+      "sidebar-border",
+      "sidebar-ring",
+      "destructive-tint",
+      "success",
+      "success-fill",
+      "success-tint",
+      "caution-text",
+      "sunken-line",
+      "groove-line",
+      "elevation-line",
+      "scrim",
+      "syntax-violet",
+      "syntax-blue",
+      "syntax-green",
+      "syntax-yellow",
+      "syntax-orange",
+      "syntax-plum",
+      "syntax-red",
+      "syntax-grey",
+      "field-2",
+      "field-4",
+      "glass-tint",
+      "glass-edge"
+    ]
+  }
 }

@@ -8,6 +8,9 @@
    * before 0.13.0, `pluto-theme`, is carried over when the new key holds no
    * choice, and the old key is removed; the carry-over goes in 0.14.0. The
    * steps are `readStoredTheme`'s in `stored.ts`; the two must agree.
+   * Then the contrast, always written as `data-contrast` on
+   * <html>: a stored `more` or `standard` under `kuiper-contrast`, else the
+   * system's `prefers-contrast: more`, which `contrast.svelte.ts` follows.
    */
   export const THEME_SCRIPT = [
     "(function () {",
@@ -32,6 +35,14 @@
     "  var root = document.documentElement;",
     '  root.setAttribute("data-scheme", dark ? "dark" : "light");',
     '  root.classList.toggle("dark", dark);',
+    "  var more;",
+    "  try {",
+    '    var c = localStorage.getItem("kuiper-contrast");',
+    '    more = c === "more" || (c !== "standard" && matchMedia("(prefers-contrast: more)").matches);',
+    "  } catch (e) {",
+    '    more = matchMedia("(prefers-contrast: more)").matches;',
+    "  }",
+    '  root.setAttribute("data-contrast", more ? "more" : "standard");',
     "})();",
   ].join("\n");
 </script>

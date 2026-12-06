@@ -11,6 +11,14 @@
   rule.
 */
 @import "../app.css";
+/*
+  031 decision 17: the site's one breakpoint of its own, 360 px, from which
+  the bar's two toggles are 48 px; below it both are 32 px. Declared here,
+  in the stylesheet Tailwind compiles, so the bar's markup reads `xs:`.
+*/
+@theme {
+  --breakpoint-xs: 22.5rem;
+}
 @source not "../../context";
 @source not "../../tests";
 @source not "../../static";

@@ -92,13 +92,17 @@ const SEVEN = [
   "webkit-light",
   "webkit-dark",
   "perf",
+  // 031 T8: the AAA scan under more, one project per engine.
+  "chromium-more",
+  "firefox-more",
+  "webkit-more",
 ];
 
 describe("022 test 1: playwright.config.ts", () => {
   const local = ok(load("playwright.config.ts", {}));
   const ci = ok(load("playwright.config.ts", { CI: "1" }));
 
-  test("declares exactly the seven projects of decision 2", () => {
+  test("declares exactly the seven projects of decision 2, and 031's three -more projects", () => {
     expect(local.projects.map((p) => p.name).sort()).toEqual([...SEVEN].sort());
   });
 
@@ -128,10 +132,24 @@ describe("022 test 1: playwright.config.ts", () => {
   });
 
   test("build-output runs only in chromium-light; perf.spec.ts in no engine project", () => {
-    for (const p of local.projects.filter((x) => x.name !== "perf")) {
+    for (const p of local.projects.filter(
+      (x) => x.name !== "perf" && !x.name.endsWith("-more"),
+    )) {
+      expect(runs(p, "axe-more.spec.ts")).toBe(false);
       expect(runs(p, "build-output.spec.ts")).toBe(p.name === "chromium-light");
       expect(runs(p, "perf.spec.ts")).toBe(false);
       expect(runs(p, "axe.spec.ts")).toBe(true);
+    }
+  });
+
+  test("031 T8: each <engine>-more project runs axe-more.spec.ts alone, in its engine, under more", () => {
+    for (const engine of Object.keys(ENGINES)) {
+      const p = local.projects.find((x) => x.name === `${engine}-more`)!;
+      expect(p.use.defaultBrowserType).toBe(engine);
+      expect(p.use.contrast).toBe("more");
+      expect(runs(p, "axe-more.spec.ts")).toBe(true);
+      expect(runs(p, "axe.spec.ts")).toBe(false);
+      expect(runs(p, "theme.spec.ts")).toBe(false);
     }
   });
 

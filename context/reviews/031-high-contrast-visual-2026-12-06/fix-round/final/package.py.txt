@@ -1,0 +1,33 @@
+import json, os, subprocess
+from PIL import Image, ImageChops
+
+S = "/private/tmp/claude-501/s/010608717931/scratchpad/031/shots"
+OUT = "/Users/claygendron/Git/Repos/design-system/.claude/worktrees/agent-a95ba5f2b1f87d29b/context/reviews/031-high-contrast-visual-2026-12-06/fix-round/final"
+
+def webp(src, dst):
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    subprocess.run(["cwebp", "-quiet", "-lossless", "-z", "6", src, "-o", dst], check=True)
+
+for side in ["before", "after"]:
+    for f in sorted(os.listdir(f"{S}/final-{side}")):
+        if f.endswith(".png"):
+            webp(f"{S}/final-{side}/{f}", f"{OUT}/{side}/{f[:-4]}.webp")
+
+results = {}
+for f in sorted(os.listdir(f"{S}/final-after")):
+    if not f.endswith(".png"):
+        continue
+    b = f"{S}/final-before/{f}"
+    if not os.path.exists(b):
+        results[f[:-4]] = {"before": "none"}
+        continue
+    A, B = Image.open(f"{S}/final-after/{f}").convert("RGB"), Image.open(b).convert("RGB")
+    if A.size != B.size:
+        results[f[:-4]] = {"size": [list(B.size), list(A.size)]}
+        continue
+    d = ImageChops.difference(A, B)
+    bbox = d.getbbox()
+    n = sum(1 for p in d.getdata() if p != (0, 0, 0)) if bbox else 0
+    results[f[:-4]] = {"differing": n, "box": list(bbox) if bbox else None}
+json.dump({"note": "The fix round's last pass: before is 2b0dd7a's build, after is this pass's. Pixels differing, any channel by more than 0; a size pair means the page's height changed. A -more shot is taken with prefers-contrast: more emulated.", "pairs": results}, open(f"{OUT}/results.json", "w"), indent=1)
+print(len(results), "pairs")

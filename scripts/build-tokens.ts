@@ -23,6 +23,8 @@ import {
   resolveExpressive,
   THEMES,
   TOKENS_DIR,
+  CONTEXTS,
+  type Contrast,
   type Family,
   type Fluid,
   type Theme,
@@ -482,6 +484,142 @@ export const LEGACY_SELECTORS = {
 
 export const FALLBACK = "@supports not (color: light-dark(#000, #fff))";
 
+/** 031 decision 2: the high-contrast block's condition: an engine with `light-dark()`. */
+export const CONTRAST_SUPPORTS = "@supports (color: light-dark(#000, #fff))";
+export const CONTRAST_MEDIA = "@media (prefers-contrast: more)";
+/** 031 decision 1: high contrast is set on <html> alone, by hand or by the system. */
+const BY_HAND = 'html[data-contrast="more"]';
+const BY_SYSTEM = 'html:not([data-contrast="standard"])';
+
+/**
+ * 031 decision 6: a colour variable's hex in one scheme at a contrast: a
+ * role, a field's fill, or the glass's tint or edge.
+ */
+function variableHex(
+  tokens: Tokens,
+  theme: Theme,
+  name: string,
+  contrast: Contrast,
+): string {
+  const high = contrast === "more";
+  if ((FIELDS as readonly string[]).includes(name)) {
+    const fill =
+      (high ? tokens.more.field[theme][name] : undefined) ??
+      tokens.expressive.field[theme][name as (typeof FIELDS)[number]][0];
+    return tokens.primitives[fill].toLowerCase();
+  }
+  if (name === "glass-tint" || name === "glass-edge") {
+    const part = name.slice(6) as "tint" | "edge";
+    return resolveExpressive(
+      tokens,
+      (high ? tokens.more.glass[theme][part] : undefined) ??
+        tokens.expressive.glass[theme][part],
+    ).toLowerCase();
+  }
+  return resolveColor(tokens, theme, name, contrast).toLowerCase();
+}
+
+/**
+ * 031 decision 6: the variables the high-contrast block declares, in the
+ * token files' order (roles, the fields, the glass): every one whose pair
+ * differs at high contrast, and every one the `more` section's `shipped`
+ * lists. The CLI never removes a declaration, so a shipped variable stays
+ * in the block, at its standard pair if it no longer differs.
+ */
+export function contrastNames(tokens: Tokens): string[] {
+  const { shipped } = tokens.contrast.more;
+  const at = (name: string, contrast: Contrast) =>
+    pair(
+      variableHex(tokens, "light", name, contrast),
+      variableHex(tokens, "dark", name, contrast),
+    );
+  return [
+    ...Object.keys(tokens.themes.light),
+    ...FIELDS,
+    "glass-tint",
+    "glass-edge",
+  ].filter(
+    (name) =>
+      shipped.includes(name) || at(name, "more") !== at(name, "standard"),
+  );
+}
+
+/** 031 decision 2: each of the block's variables as its high-contrast pair. */
+function contrastPairs(tokens: Tokens): Vars {
+  return Object.fromEntries(
+    contrastNames(tokens).map((name) => [
+      `--${name}`,
+      pair(
+        variableHex(tokens, "light", name, "more"),
+        variableHex(tokens, "dark", name, "more"),
+      ),
+    ]),
+  );
+}
+
+/**
+ * 031 decision 2: the high-contrast block. `light-dark()` holds two values,
+ * so the contrast is not a third arm: it chooses which pair each variable
+ * holds, on <html>, and the scheme then picks the arm where each colour is
+ * painted. By hand with `data-contrast="more"`, or by the system unless
+ * the page says `standard`. Each rule lists `.dark` too, at (0,2,1), so the
+ * alias, which restates every standard pair, follows until 0.15.0. Inside
+ * the positive `@supports`, so an engine without `light-dark()` ignores it
+ * and reads decision 3's hex sets.
+ */
+export function contrastBlock(tokens: Tokens): CssTree {
+  const vars = contrastPairs(tokens);
+  return {
+    [CONTRAST_SUPPORTS]: {
+      [`${BY_HAND}, ${BY_HAND} .dark`]: vars,
+      [CONTRAST_MEDIA]: {
+        [`${BY_SYSTEM}, ${BY_SYSTEM} .dark`]: { ...vars },
+      },
+    },
+  };
+}
+
+/**
+ * 031 decision 9: under high contrast the glass is solid. Its tint and edge
+ * are in the block; this drops the backdrop filter, as the reduced
+ * transparency rule does. Outside the `@supports`, so the fallback engines
+ * get it too.
+ */
+function contrastGlassRule(): CssTree {
+  const none = { "-webkit-backdrop-filter": "none", "backdrop-filter": "none" };
+  return {
+    [`${BY_HAND} .glass`]: none,
+    [CONTRAST_MEDIA]: { [`${BY_SYSTEM} .glass`]: { ...none } },
+  };
+}
+
+/**
+ * 031 decision 3: the fallback's two high-contrast sets, printed after
+ * 029's: every variable of the block as its hex, then the copies, since a
+ * copy is fixed where it is declared in the fallback. Keyed on the
+ * attribute alone; the head script always writes it.
+ */
+function contrastFallbackSets(tokens: Tokens, theme = true): CssTree {
+  const set = (scheme: Theme): Vars => {
+    const out: Vars = {};
+    for (const name of contrastNames(tokens))
+      out[`--${name}`] = variableHex(tokens, scheme, name, "more");
+    for (const role of SCOPE_ROLES) out[`--surface-${role}`] = `var(--${role})`;
+    for (const [slot, semantic] of Object.entries(tokens.code))
+      out[`--code-${slot}`] = `var(--${semantic})`;
+    return out;
+  };
+  const dark = theme
+    ? '.dark, [data-scheme="dark"], .surface-ink'
+    : '.dark, [data-scheme="dark"]';
+  return {
+    [`html:root${BY_HAND.slice(4)}:is(.dark, [data-scheme="dark"]), ${BY_HAND} :is(${dark})`]:
+      set("dark"),
+    [`html:root${BY_HAND.slice(4)}, ${BY_HAND} [data-scheme="light"]`]:
+      set("light"),
+  };
+}
+
 /**
  * 029 decision 6: the CSS of a browser without `light-dark()`, in which
  * every pair is invalid. Each scheme's every variable as its hex, with the
@@ -522,7 +660,8 @@ function fallback(tokens: Tokens, theme = true): CssTree {
       ? { "color-scheme": "light", "--ink-ground": inkGrounds(tokens).light }
       : { "color-scheme": "light" },
   };
-  if (!theme) return { [FALLBACK]: out };
+  if (!theme)
+    return { [FALLBACK]: { ...out, ...contrastFallbackSets(tokens, false) } };
   // The legacy selectors are listed, so the fallback wins over their pairs,
   // which an older engine reads as invalid, by order at equal weight.
   out[`html .surface-ink, ${LEGACY_SELECTORS.ink}`] = {
@@ -534,6 +673,8 @@ function fallback(tokens: Tokens, theme = true): CssTree {
     ] = Object.fromEntries(
       [1, 2, 3, 4].map((n) => [`--mark-${n}`, `var(--_mark-${mode}-${n})`]),
     );
+  // 031 decision 3: the high-contrast sets, last.
+  Object.assign(out, contrastFallbackSets(tokens));
   return { [FALLBACK]: out };
 }
 
@@ -752,6 +893,9 @@ export function themeCss(tokens: Tokens): CssTree {
     },
     [LEGACY_SELECTORS.expressive]: markPairs(tokens, "expressive"),
     [LEGACY_SELECTORS.productive]: markPairs(tokens, "productive"),
+    // 031 decision 2: high contrast, after the data-scheme rules and the ink
+    // and mode rules, which it does not touch.
+    ...contrastBlock(tokens),
     ...fallback(tokens),
     // 031a decision 1b: a well, on the ground below the page, in any mode.
     // Items paint `sunken` only through it (the literal lint's L28).
@@ -863,6 +1007,8 @@ export function themeCss(tokens: Tokens): CssTree {
     "@media (forced-colors: active)": {
       ".glass": { ...glassOpaque(), "border-color": "CanvasText" },
     },
+    // 031 decision 9: solid under high contrast; its colours are the block's.
+    ...contrastGlassRule(),
     // 012 decision 5: a flat card answers a run with an edge drawn inside it,
     // in the primary, against its own ground; no shadow at rest. A utility,
     // since L3 bans ring-* classes.
@@ -1176,6 +1322,8 @@ export function kuiperCss(
     ' * "dark" on <html> or on any element sets the scheme of its subtree; the',
     " * dark class is an alias of the dark one until 0.15.0. With neither, the",
     " * page follows the reader's system.",
+    ' * Under prefers-contrast: more, or data-contrast="more" on <html>, every',
+    " * colour takes its high-contrast pair.",
     " * Import this file before any stylesheet that declares layers, such as",
     ` * Tailwind's, or put @layer ${SCOPE_LAYER}; at the top of your first stylesheet.`,
     " * Imported after them, its scope rule wins over their utilities.",
@@ -1211,6 +1359,9 @@ export function kuiperCss(
     "}",
     "",
     ...printTree(schemeRules(), ""),
+    "",
+    // 031 decision 14: the high-contrast block, values under a selector.
+    ...printTree(contrastBlock(tokens), ""),
     "",
     ...printTree({ [`@layer ${SCOPE_LAYER}`]: scope }, ""),
     "",
@@ -1270,8 +1421,9 @@ async function publishedFiles(
     REMOVED_FILE,
   ])
     out[file] = readFileSync(path.join(root, TOKENS_DIR, file), "utf8");
-  // Each scheme alone, for a tool that cannot read a resolver.
-  for (const theme of THEMES) {
+  // Each scheme alone, for a tool that cannot read a resolver; 031 decision
+  // 13: each at high contrast too.
+  for (const theme of CONTEXTS) {
     const file = `kuiper.flat-${theme}.tokens.json`;
     out[file] = await format(
       `${tokenJson(flattenScheme(files, theme))}\n`,

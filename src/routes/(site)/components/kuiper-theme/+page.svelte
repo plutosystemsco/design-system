@@ -11,6 +11,7 @@
   import * as inlineCode from "#lib/site/examples/kuiper-theme/inline-code.svelte";
   import * as measured from "#lib/site/examples/kuiper-theme/measured.svelte";
   import * as modes from "#lib/site/examples/kuiper-theme/modes.svelte";
+  import * as moreContrast from "#lib/site/examples/kuiper-theme/more-contrast.svelte";
   import * as motion from "#lib/site/examples/kuiper-theme/motion.svelte";
   import * as radius from "#lib/site/examples/kuiper-theme/radius.svelte";
   import * as spacing from "#lib/site/examples/kuiper-theme/spacing.svelte";
@@ -35,6 +36,7 @@
     "inline-code": inlineCode,
     surface,
     scopes,
+    "more-contrast": moreContrast,
     motion,
     display,
     modes,

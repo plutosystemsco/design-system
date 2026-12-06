@@ -1,0 +1,42 @@
+"""031's visual-review evidence: lossless WebP of every shot, and a pixel
+count of each before/after pair, after 031b's method. Run with python3 -I.
+Before is release/0.13.0 at 85d2d07; after is 031's branch."""
+import json, os, subprocess
+from PIL import Image, ImageChops
+
+S = "/private/tmp/claude-501/s/010608717931/scratchpad/031/shots"
+W = "/Users/claygendron/Git/Repos/design-system/.claude/worktrees/agent-a95ba5f2b1f87d29b"
+OUT = f"{W}/context/reviews/031-high-contrast-visual-2026-12-06"
+SIDES = {"before": "before", "after": "after", "before-firefox": "before/firefox",
+         "before-webkit": "before/webkit", "after-firefox": "after/firefox", "after-webkit": "after/webkit"}
+
+def webp(src, dst):
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    subprocess.run(["cwebp", "-quiet", "-lossless", "-z", "6", src, "-o", dst], check=True)
+
+for side, rel in SIDES.items():
+    for f in sorted(os.listdir(f"{S}/{side}")):
+        if f.endswith(".png"):
+            webp(f"{S}/{side}/{f}", f"{OUT}/{rel}/{f[:-4]}.webp")
+
+results = {}
+for side in ["after", "after-firefox", "after-webkit"]:
+    for f in sorted(os.listdir(f"{S}/{side}")):
+        if not f.endswith(".png"):
+            continue
+        key = f"{SIDES[side].replace('after', '').strip('/') or 'chromium'}/{f[:-4]}"
+        b = f"{S}/{side.replace('after', 'before')}/{f}"
+        if not os.path.exists(b):
+            results[key] = {"before": "none"}
+            continue
+        A, B = Image.open(f"{S}/{side}/{f}").convert("RGB"), Image.open(b).convert("RGB")
+        if A.size != B.size:
+            results[key] = {"size": [list(B.size), list(A.size)]}
+            continue
+        d = ImageChops.difference(A, B)
+        bbox = d.getbbox()
+        n = sum(1 for p in d.getdata() if p != (0, 0, 0)) if bbox else 0
+        results[key] = {"differing": n, "box": list(bbox) if bbox else None}
+
+json.dump({"note": "Pixels differing between before (85d2d07) and after (031's branch), any channel by more than 0. Box is [left, top, right, bottom] within the shot or tile. A size pair means the page's height changed. A -more shot is taken with prefers-contrast: more emulated; before, nothing read it.", "pairs": results}, open(f"{OUT}/results.json", "w"), indent=1)
+print(len(results), "pairs")

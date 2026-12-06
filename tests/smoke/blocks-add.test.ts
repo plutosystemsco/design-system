@@ -146,7 +146,7 @@ const EXPECTED_DEPS: Record<string, number> = {
   "alert-dialog": 13,
   // 006: the shell's and the chat's.
   "four-dot": 3,
-  theme: 5, // 020 decision 5: stored.ts
+  theme: 7, // 020 decision 5: stored.ts; 031 decision 4: the contrast store and toggle
   sheet: 11,
   sidebar: 25,
   "is-mobile": 1,
@@ -264,7 +264,7 @@ describe.each([
     );
   });
 
-  test(`2. ${FULL ? 266 : FILES.length} files land: the block files at their app paths and every dependency's`, () => {
+  test(`2. ${FULL ? 268 : FILES.length} files land: the block files at their app paths and every dependency's`, () => {
     if (FULL) {
       expect(BLOCK_FILES).toHaveLength(30);
       expect(
@@ -277,8 +277,8 @@ describe.each([
           number
         >,
       );
-      expect(DEP_FILES).toHaveLength(236);
-      expect(FILES).toHaveLength(266);
+      expect(DEP_FILES).toHaveLength(238);
+      expect(FILES).toHaveLength(268);
     }
     const missing = FILES.filter((f) => !existsSync(path.join(r.app, f)));
     expect(missing).toEqual([]);
@@ -411,7 +411,7 @@ describe.each([
     expect(Number(completed![1])).toBe(0);
   });
 
-  test(`8. our lint finds 0 violations in the ${FULL ? 266 : FILES.length} installed files`, () => {
+  test(`8. our lint finds 0 violations in the ${FULL ? 268 : FILES.length} installed files`, () => {
     expect(lintFiles(FILES, loadRules(REPO), r.app)).toEqual([]);
   });
 

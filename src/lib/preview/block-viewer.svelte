@@ -32,8 +32,9 @@
 
   /**
    * Copies the parent's scheme onto the frame's <html>: `data-scheme`, and
-   * the `dark` class while it is the alias (until 0.15.0). A copy that
-   * changes nothing writes nothing, so the two observers never loop.
+   * the `dark` class while it is the alias (until 0.15.0), and 031's
+   * `data-contrast`. A copy that changes nothing writes nothing, so the two
+   * observers never loop.
    */
   function copyTheme() {
     const root = frame?.contentDocument?.documentElement;
@@ -44,6 +45,11 @@
     else if (root.getAttribute("data-scheme") !== scheme)
       root.setAttribute("data-scheme", scheme);
     root.classList.toggle("dark", own.classList.contains("dark"));
+    // 031 decision 17: and the contrast, which only <html> takes.
+    const contrast = own.getAttribute("data-contrast");
+    if (contrast === null) root.removeAttribute("data-contrast");
+    else if (root.getAttribute("data-contrast") !== contrast)
+      root.setAttribute("data-contrast", contrast);
   }
 
   // 022c: the frame's own theme code may run after its `load`, as it does in
@@ -61,7 +67,7 @@
     frameObserver = new MutationObserver(copyTheme);
     frameObserver.observe(root, {
       attributes: true,
-      attributeFilter: ["class", "data-scheme"],
+      attributeFilter: ["class", "data-scheme", "data-contrast"],
     });
   }
 
@@ -71,7 +77,7 @@
     const observer = new MutationObserver(copyTheme);
     observer.observe(document.documentElement, {
       attributes: true,
-      attributeFilter: ["class", "data-scheme"],
+      attributeFilter: ["class", "data-scheme", "data-contrast"],
     });
     return () => {
       observer.disconnect();

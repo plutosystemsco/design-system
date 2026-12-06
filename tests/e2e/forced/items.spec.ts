@@ -13,10 +13,11 @@
  * Each test declares `item` and `check: "forced-colors"` in its details,
  * so it appears in Playwright's listing (`030` reads them).
  */
-import type { Locator, Page, TestInfo } from "@playwright/test";
+import type { BrowserContext, Locator, Page, TestInfo } from "@playwright/test";
 import { FORCED_SKIPS, FORCED_WEBKIT_GAP } from "../../status/interactive.ts";
 import { expect, test } from "../../test.ts";
 import { notIn, onlyProjects } from "../engines.ts";
+import { settled } from "../pages.ts";
 import { CASES, CHANGED_ITEMS } from "./cases.ts";
 import {
   changedPixels,
@@ -941,6 +942,76 @@ async function readRole(page: Page, r: Role): Promise<string | null> {
     : `G: ${r.name}: ${r.prop} is ${got.value}, not ${r.is} (${got.want})${r.set || r.within ? ` with ${JSON.stringify({ ...r.set, ...r.within })}` : ""}`;
 }
 
+/**
+ * Assertions A to F for one case, at each of its widths: the drawn check.
+ * 031 T9 runs it again with `prefers-contrast: more` beside forced colours.
+ */
+async function drawnFaults(
+  page: Page,
+  context: BrowserContext,
+  c: Case,
+): Promise<string[]> {
+  const scratch = await decoder(context);
+  const faults: string[] = [];
+  let focusables = 0;
+  for (const width of c.widths ?? [1280]) {
+    const at = (list: string[]) => list.map((f) => `${width}: ${f}`);
+    const first = await readPeersFirst(page, c, width);
+    await openCase(page, c, width);
+    const a = await assertFocus(page, c, scratch);
+    focusables += a.checked;
+    faults.push(...at(a.faults));
+    faults.push(...at(await assertStatics(page, c, width, first)));
+    faults.push(...at(await assertEdges(page, c)));
+    faults.push(...at(await assertGeometry(page, c)));
+    faults.push(...at(await assertFills(page, c, scratch)));
+    faults.push(...at(await assertBare(page, c)));
+    faults.push(...at(await assertUnpainted(page, c, scratch)));
+    faults.push(...at(await assertRingFits(page, c)));
+    faults.push(
+      ...at((await assertDisabled(page, scopeOf(c), c.marks ?? [])).faults),
+    );
+    if (!c.noIcons) faults.push(...at(await assertIcons(page, scopeOf(c))));
+    for (const layer of (c.layers ?? []).filter(
+      (l) => !l.width || l.width === width,
+    )) {
+      await openCase(page, c, width);
+      await steps(page, layer.open);
+      const content = visible(page, layer.content);
+      if (!(await content.count())) {
+        faults.push(`${width}: D: ${layer.name}: no visible ${layer.content}`);
+        continue;
+      }
+      faults.push(
+        ...at(
+          edgeFaults(
+            await content.evaluate(READ_EDGE),
+            layer.min ?? 2,
+            layer.name,
+          ),
+        ),
+      );
+      faults.push(
+        ...at(
+          (await assertDisabled(page, layer.content, c.marks ?? [])).faults,
+        ),
+      );
+      if (!c.noIcons)
+        faults.push(...at(await assertIcons(page, layer.content)));
+    }
+    if (c.flips?.length) {
+      await openCase(page, c, width);
+      faults.push(...at(await assertFlips(page, c, scratch)));
+    }
+  }
+  await scratch.close();
+  test.info().annotations.push({
+    type: "focusables",
+    description: String(focusables),
+  });
+  return faults;
+}
+
 test.describe("028: forced colours, drawn", () => {
   test.describe.configure({ timeout: 240_000 });
   notIn("webkit", FORCED_WEBKIT_GAP.reason);
@@ -951,71 +1022,129 @@ test.describe("028: forced colours, drawn", () => {
       `${c.item} under forced colours: focus, state and edges are drawn`,
       details(c.item),
       async ({ page, context }) => {
-        const scratch = await decoder(context);
-        const faults: string[] = [];
-        let focusables = 0;
-        for (const width of c.widths ?? [1280]) {
-          const at = (list: string[]) => list.map((f) => `${width}: ${f}`);
-          const first = await readPeersFirst(page, c, width);
-          await openCase(page, c, width);
-          const a = await assertFocus(page, c, scratch);
-          focusables += a.checked;
-          faults.push(...at(a.faults));
-          faults.push(...at(await assertStatics(page, c, width, first)));
-          faults.push(...at(await assertEdges(page, c)));
-          faults.push(...at(await assertGeometry(page, c)));
-          faults.push(...at(await assertFills(page, c, scratch)));
-          faults.push(...at(await assertBare(page, c)));
-          faults.push(...at(await assertUnpainted(page, c, scratch)));
-          faults.push(...at(await assertRingFits(page, c)));
-          faults.push(
-            ...at(
-              (await assertDisabled(page, scopeOf(c), c.marks ?? [])).faults,
-            ),
-          );
-          if (!c.noIcons)
-            faults.push(...at(await assertIcons(page, scopeOf(c))));
-          for (const layer of (c.layers ?? []).filter(
-            (l) => !l.width || l.width === width,
-          )) {
-            await openCase(page, c, width);
-            await steps(page, layer.open);
-            const content = visible(page, layer.content);
-            if (!(await content.count())) {
-              faults.push(
-                `${width}: D: ${layer.name}: no visible ${layer.content}`,
-              );
-              continue;
-            }
-            faults.push(
-              ...at(
-                edgeFaults(
-                  await content.evaluate(READ_EDGE),
-                  layer.min ?? 2,
-                  layer.name,
-                ),
-              ),
-            );
-            faults.push(
-              ...at(
-                (await assertDisabled(page, layer.content, c.marks ?? []))
-                  .faults,
-              ),
-            );
-            if (!c.noIcons)
-              faults.push(...at(await assertIcons(page, layer.content)));
-          }
-          if (c.flips?.length) {
-            await openCase(page, c, width);
-            faults.push(...at(await assertFlips(page, c, scratch)));
-          }
-        }
-        await scratch.close();
-        test.info().annotations.push({
-          type: "focusables",
-          description: String(focusables),
-        });
+        const faults = await drawnFaults(page, context, c);
         expect(faults, `${c.item}: ${faults.length} fault(s)`).toEqual([]);
+      },
+    );
+});
+
+/**
+ * 031 T9, decision 15: a Windows contrast theme matches forced colours and,
+ * by Media Queries 5, `prefers-contrast: more`, so both apply at once. The
+ * forced palette replaces every author colour, so Kuiper's high contrast
+ * does nothing there: every case's drawn check gives the forced-only run's
+ * result, 0 faults, in Chromium and Firefox. With `KUIPER_MUTATE=031-t9` a
+ * high-contrast rule drops the focus outline, which the check finds.
+ */
+test.describe("031 T9: forced colours with more contrast", () => {
+  test.describe.configure({ timeout: 240_000 });
+  test.use({ contrast: "more" });
+  notIn("webkit", FORCED_WEBKIT_GAP.reason);
+  onlyProjects(NOT_FIREFOX_DARK, FORCED_SKIPS["firefox-dark"]);
+
+  for (const c of CASES)
+    test(
+      `${c.item} under forced colours and more contrast: as under forced colours alone`,
+      details(c.item),
+      async ({ page, context }) => {
+        if (process.env.KUIPER_MUTATE === "031-t9")
+          await context.addInitScript(() =>
+            document.addEventListener("DOMContentLoaded", () => {
+              const style = document.createElement("style");
+              style.textContent =
+                'html[data-contrast="more"] :focus-visible { outline-style: none !important; }';
+              document.head.append(style);
+            }),
+          );
+        const faults = await drawnFaults(page, context, c);
+        expect(
+          await page.evaluate(() =>
+            document.documentElement.getAttribute("data-contrast"),
+          ),
+        ).toBe("more");
+        expect(faults, `${c.item}: ${faults.length} fault(s)`).toEqual([]);
+      },
+    );
+
+  // The change review's finding 2: forced colours win, element by element.
+  // Every visible element's computed colours under forced colours alone
+  // equal those under forced colours with more. With
+  // `KUIPER_MUTATE=031-t9-adjust`, a high-contrast rule lets author colours
+  // through (`forced-color-adjust: none`), which this finds.
+  for (const c of CASES)
+    test(
+      `${c.item} under forced colours and more contrast: every element's colours as under forced colours alone`,
+      details(c.item),
+      async ({ page, context }) => {
+        if (process.env.KUIPER_MUTATE === "031-t9-adjust")
+          await context.addInitScript(() =>
+            document.addEventListener("DOMContentLoaded", () => {
+              const style = document.createElement("style");
+              style.textContent =
+                'html[data-contrast="more"] * { forced-color-adjust: none !important; }';
+              document.head.append(style);
+            }),
+          );
+        const width = (c.widths ?? [1280])[0]!;
+        const snapshot = async (contrast: "no-preference" | "more") => {
+          await page.emulateMedia({ contrast });
+          await openCase(page, c, width);
+          await expect(page.locator("html")).toHaveAttribute(
+            "data-contrast",
+            contrast === "more" ? "more" : "standard",
+          );
+          await settled(page);
+          // Read until two reads 250 ms apart agree: hydration sets pressed
+          // states after load, and a read taken across it is neither.
+          let last = await read();
+          for (let i = 0; i < 8; i++) {
+            await page.waitForTimeout(250);
+            const next = await read();
+            if (next.join("\n") === last.join("\n")) return next;
+            last = next;
+          }
+          return last;
+        };
+        const read = async () => {
+          // An SVG's default `preserve-parent-color` keeps its parent's
+          // colour: it paints the parent's forced colour (`028`'s icon check
+          // reads its pixels), while its computed `color` reports the
+          // author's value from before forcing. So it is read through its
+          // parent, which is compared, and left out here.
+          return page.evaluate(() =>
+            [...document.body.querySelectorAll("*")]
+              .filter((e) => (e as HTMLElement).offsetParent !== null)
+              .filter(
+                (e) =>
+                  getComputedStyle(e).getPropertyValue(
+                    "forced-color-adjust",
+                  ) !== "preserve-parent-color",
+              )
+              .map((e) => {
+                const s = getComputedStyle(e);
+                return `${e.tagName.toLowerCase()}${e.getAttribute("data-slot") ? `[${e.getAttribute("data-slot")}]` : ""}: ${[
+                  s.color,
+                  s.backgroundColor,
+                  s.borderTopColor,
+                  s.borderRightColor,
+                  s.borderBottomColor,
+                  s.borderLeftColor,
+                  s.outlineColor,
+                  s.getPropertyValue("forced-color-adjust"),
+                ].join(" | ")}`;
+              }),
+          );
+        };
+        // Each element's kind and its colours, as a set: a page whose
+        // content moves (an editor's rows, a stream) draws a different count
+        // of the same kinds, but no colour that forced colours alone do not.
+        const alone = new Set(await snapshot("no-preference"));
+        const more = new Set(await snapshot("more"));
+        expect(alone.size).toBeGreaterThan(0);
+        expect(
+          [...more].filter((line) => !alone.has(line)).slice(0, 12),
+          c.item,
+        ).toEqual([]);
       },
     );
 });

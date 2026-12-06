@@ -18,6 +18,8 @@ const rules = loadRules();
 // a row of 002's rule table.
 
 /**
+ * 031 decision 4: 375 files, as theme gains contrast.svelte.ts and
+ * contrast-toggle.svelte.
  * 027b test 4: 373 files, as pagination (3), search-field (2) and tag (3) add 8.
  * 027a test 4: 359 files, as link, button-group and progress add 2 each.
  * 026 decision 1, test 40: 365 files, merged after 027a, as toast adds its six.
@@ -34,7 +36,7 @@ const rules = loadRules();
  * 006 decision 13: 300 files, 005's 286 plus the 14 of app-shell (9) and
  * chat (5).
  */
-const FILE_COUNT = 373;
+const FILE_COUNT = 375;
 
 describe("the item files", () => {
   const files = itemFiles();

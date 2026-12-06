@@ -83,7 +83,7 @@ export const SECTIONS: readonly UpgradeSection[] = [
         text: "Delete the four dead `@keyframes pluto-…` rules from `app.css`. The command adds the new rules and never deletes the old ones, and nothing uses them now.",
       },
       {
-        text: "If your app allows the theme's head script by a Content Security Policy hash, update the hash: `THEME_SCRIPT` changed. An app that passes `nonce` to `ThemeScript` has nothing to do.",
+        text: "If your app allows the theme's head script by a Content Security Policy hash, update the hash once, for the whole release: `THEME_SCRIPT` changed three times: for the rename, for `data-scheme` and for `data-contrast`. An app that passes `nonce` to `ThemeScript` has nothing to do.",
       },
       {
         text: "If a tool reads the token file from `main`, read `tokens/kuiper.tokens.json`. A URL at a release tag keeps the old path.",
@@ -264,6 +264,38 @@ export const SECTIONS: readonly UpgradeSection[] = [
       },
     ],
   },
+  // 031 decision 18: high contrast. After 031b's section, since it updates
+  // the same two items; its hash step is 020's.
+  {
+    spec: "031",
+    id: "031",
+    title: "031: more contrast",
+    summary:
+      'Each scheme has a high-contrast form. A reader who asks their system for more contrast, `prefers-contrast: more`, now gets text at 7:1 on every ground and lines, edges and focus at 4.5:1, and solid glass; `data-contrast="more"` on `<html>` sets it by hand. Who sees it: every app with `kuiper-theme`, for readers who ask for more. What did not change: every colour at standard contrast, every name, and the theme store\'s interface.',
+    renames: [],
+    steps: [
+      {
+        text: "Update `kuiper-theme` and `theme` together. If you allow the head script by a Content Security Policy hash, see 020's step: update it once for this release.",
+        command: `${addCommand("kuiper-theme theme")} -o`,
+        language: "bash",
+      },
+      {
+        text: "Readers who ask for more contrast now get it. With the theme item alone, the page follows `prefers-contrast: more`. Nothing else is needed.",
+      },
+      {
+        text: "To let readers choose, add `<ContrastToggle />` beside `<ThemeToggle />`, or build a menu from `contrast.set`.",
+      },
+      {
+        text: 'To hold a page at standard contrast, do it only for a reason, such as a brand screenshot: a reader asked for more. With the `theme` item, call `contrast.set("standard")`; markup is overwritten. For a capture, set the tool\'s emulation (Playwright: `contrast: "no-preference"`). Without the `theme` item, set `data-contrast="standard"` on `<html>` in the markup.',
+      },
+      {
+        text: "Your own colours do not follow. A colour from a role does. A literal colour, or an app's own token, stays as it was. Use roles.",
+      },
+      {
+        text: "Set `data-contrast` on `<html>` only. A subtree with it changes nothing.",
+      },
+    ],
+  },
 ];
 
 /** 4. What keeps working until 0.14.0, and what does not. */
@@ -286,7 +318,7 @@ export const UNCHANGED = {
     ["THEME_KEY", "`kuiper-theme`"],
     [
       "THEME_SCRIPT",
-      "the head script, which carries the old key over and writes `data-scheme`",
+      "the head script, which carries the old key over and writes `data-scheme` and `data-contrast`",
     ],
     ["FIELD_CONTEXT_KEY", "`kuiper:field`"],
     ["FIELD_SET_CONTEXT_KEY", "`kuiper:field-set`"],

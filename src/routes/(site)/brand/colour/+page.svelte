@@ -2,6 +2,7 @@
   import { pointerLight } from "#lib/registry/ui/liquid-glass";
   import Page from "#lib/site/brand/page.svelte";
   import Section from "#lib/site/brand/section.svelte";
+  import Swatch from "#lib/site/foundations/swatch.svelte";
   import type { PageProps } from "./$types";
 
   let { data }: PageProps = $props();
@@ -15,8 +16,17 @@
   ];
 </script>
 
+<!-- One caption line, each fact kept whole (the visual re-check's n3). -->
+{#snippet facts(label: string, fill: string, legend: string, ratio: number)}
+  <span data-fact class="whitespace-nowrap">{label}</span>
+  <span data-fact class="whitespace-nowrap">{fill},</span>
+  <span data-fact class="whitespace-nowrap">text {legend},</span>
+  <span data-fact class="whitespace-nowrap">{ratio.toFixed(2)}:1</span>
+{/snippet}
+
 <Page path="/brand/colour/">
-  <div class="mt-16 grid">
+  <!-- The four bands are one height, the tallest's (the visual re-check's n2). -->
+  <div class="mt-16 grid auto-rows-fr">
     {#each data.fields as fd, i (fd.field)}
       <section
         data-slot="colour-band"
@@ -34,16 +44,40 @@
             <ul class="grid gap-1 font-mono text-sm">
               <!-- source: tokens/kuiper.light.tokens.json and tokens/kuiper.dark.tokens.json, field; 016 decision 5 for the yellow -->
               <li data-claim="settled">
-                Light: {fd.light.fill}, text {fd.light.legend}, {fd.light.ratio.toFixed(
-                  2,
-                )}:1
+                {@render facts(
+                  "Light:",
+                  fd.light.fill,
+                  fd.light.legend,
+                  fd.light.ratio,
+                )}
               </li>
               <!-- source: tokens/kuiper.light.tokens.json and tokens/kuiper.dark.tokens.json, field; 011 decision 11, fieldRows -->
               <li data-claim="settled">
-                Dark: {fd.dark.fill}, text {fd.dark.legend}, {fd.dark.ratio.toFixed(
-                  2,
-                )}:1
+                {@render facts(
+                  "Dark:",
+                  fd.dark.fill,
+                  fd.dark.legend,
+                  fd.dark.ratio,
+                )}
               </li>
+              {#each fd.more as m (m.theme)}
+                <!-- source: tokens/kuiper.light-more.tokens.json, field; 031 decision 12, the field that darkens so its legend reads 7:1 -->
+                <li data-claim="settled">
+                  {@render facts(
+                    `More contrast, ${m.theme}:`,
+                    m.fill,
+                    m.legend,
+                    m.ratio,
+                  )}
+                </li>
+              {:else}
+                <!-- source: tokens/kuiper.light-more.tokens.json and tokens/kuiper.dark-more.tokens.json, field; 031 decision 12, the fields that keep their fill -->
+                <li data-claim="settled">
+                  <span data-fact class="whitespace-nowrap">More contrast:</span
+                  >
+                  <span data-fact class="whitespace-nowrap">unchanged</span>
+                </li>
+              {/each}
             </ul>
             <!-- source: decisions.md, "A yellower yellow, in code and in the brand"; 011 decision 6, the four fields; tokens/kuiper.light.tokens.json, the roles role.primary, role.ring, role.destructive and role.success -->
             <p data-claim="settled">{JOBS[i]}</p>
@@ -87,6 +121,45 @@
       error's red sits beside what went wrong, with words that say what
       happened.
     </p>
+  </Section>
+
+  <Section id="more-contrast" title="More contrast">
+    <!-- source: 031 decision 5 and Q1, the 25 swatches as derived (the design lead's ruling, confirmed by the owner 2026-12-04); tokens/kuiper.tokens.json, each -more primitive and its record -->
+    <p data-claim="settled">
+      A reader who asks for more contrast gets new shades of the same hues: each
+      moves in lightness alone, the least that reads 7:1 for text and 4.5:1 for
+      a line, on every ground it sits on. Light grows darker and dark grows
+      lighter. The canvas, graphite, and the blue and yellow fields do not
+      change. In light, the red and green fields darken to <code>red-more</code>
+      and <code>green-more</code>, so their legends read 7:1, as each band above
+      says; and a success mark's fill darkens to <code>green-text</code>.
+    </p>
+    <ul data-slot="more-swatches" class="grid gap-3 text-sm">
+      {#each data.more as s (s.name)}
+        <!-- source: tokens/kuiper.tokens.json, each -more primitive and its record; 031 decision 5, measured by swatchRows and contrastRatio on the contrast file's rows -->
+        <li
+          data-more-swatch={s.name}
+          data-claim="settled"
+          class="grid gap-1 groove-b pb-3"
+        >
+          <span class="flex flex-wrap items-center gap-x-3 gap-y-1">
+            {#if s.source.hex}<code>{s.source.name}</code>
+              <Swatch value={s.source.hex} />{:else}<span
+                class="text-muted-foreground">{s.source.name}</span
+              >{/if}
+            <span aria-hidden="true">→</span>
+            <code>{s.name}</code>
+            <Swatch value={s.hex} />
+          </span>
+          <span class="text-muted-foreground">
+            {s.theme === "light" ? "Light" : "Dark"}: {s.binding.label},
+            {#if s.binding.before !== null}{s.binding.before.toFixed(2)}:1 to{" "}
+            {/if}<span data-ratio>{s.binding.ratio.toFixed(2)}</span>:1, against
+            {s.binding.min}:1
+          </span>
+        </li>
+      {/each}
+    </ul>
     <div class="pb-16"></div>
   </Section>
 </Page>

@@ -53,6 +53,9 @@ describe("021 T7: the lowering returns today's object", () => {
       "paper-line-input-half",
     ])
       delete t.primitives[p];
+    // 031 decision 5: the 25 high-contrast swatches, each named -more.
+    for (const p of Object.keys(t.primitives))
+      if (p.endsWith("-more")) delete t.primitives[p];
     // 031b decision 7: the hairline was 10% ink and 10% paper; it is solid.
     t.primitives.line = "#0B0F171A";
     t.primitives["paper-line"] = "#F3F0E81A";
@@ -75,6 +78,9 @@ describe("021 T7: the lowering returns today's object", () => {
     );
     delete t.contrast.restricted;
     delete (t.contrast as Record<string, unknown>).line;
+    // 031 decision 13: the contrast file's more section, and the lowering's more.
+    delete (t.contrast as Record<string, unknown>).more;
+    delete (t as Record<string, unknown>).more;
     return t as unknown as Record<string, unknown>;
   };
 

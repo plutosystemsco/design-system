@@ -1397,8 +1397,9 @@ describe("the built registry", () => {
     const sidebar = built("sidebar");
     expect(sidebar.files).toHaveLength(25);
     expect(JSON.stringify(sidebar)).not.toContain("sidebar-rail.svelte");
-    // 020 decision 5: stored.ts joins the theme item.
-    expect(built("theme").files).toHaveLength(5);
+    // 020 decision 5: stored.ts joins the theme item. 031 decision 4: the
+    // contrast store and its toggle join it.
+    expect(built("theme").files).toHaveLength(7);
     expect(built("message-log").files).toHaveLength(3);
     expect(built("composer").files).toHaveLength(2);
   });
@@ -2167,11 +2168,11 @@ describe("020d: the folded 0.13.0 entry", () => {
       "`kuiper-theme`",
       ' See also the code-map `kuiper-theme` bullet under "Also since 0.11.0", below.',
     );
-    // The rename's, the DTCG source's, 029's, 031a's and 029d's, and 031b's
-    // four.
+    // The rename's, the DTCG source's, 029's, 031a's and 029d's, 031b's
+    // four, and 031's.
     expect(
       bulletsOf(first).filter((b) => headOf(b) === "`kuiper-theme`"),
-    ).toHaveLength(9);
+    ).toHaveLength(10);
     const docs = bulletsOf(first).filter((b) => b.startsWith("- `utils`, "));
     expect(docs).toHaveLength(1);
     expect(docs[0]).toEndWith(
@@ -3087,5 +3088,120 @@ describe("031b test 15: the changelog and the guide", () => {
       "`border-border`",
     ])
       expect(text, word).toContain(word);
+  });
+});
+
+/**
+ * 031 T7, the unit half: the head script names the contrast key and writes
+ * the attribute, and the theme item exports the four new names beside the
+ * old ones. T14: the changelog's three bullets, the guide's six steps, and
+ * one Content Security Policy hash step, in 020's section.
+ */
+describe("031 T7: the theme item carries the contrast", () => {
+  const dir = "src/lib/registry/ui/theme";
+  const script = readFileSync(`${dir}/theme-script.svelte`, "utf8");
+  const index = readFileSync(`${dir}/index.ts`, "utf8");
+
+  test("THEME_SCRIPT holds kuiper-contrast, the system's query and data-contrast", () => {
+    for (const word of [
+      'localStorage.getItem("kuiper-contrast")',
+      "(prefers-contrast: more)",
+      'setAttribute("data-contrast"',
+    ])
+      expect(script, word).toContain(word);
+  });
+
+  test("index.ts exports contrast, CONTRAST_KEY, ContrastToggle and the two types, beside the old names", () => {
+    for (const name of [
+      "theme",
+      "ThemeScript",
+      "ThemeToggle",
+      "THEME_KEY",
+      "THEME_SCRIPT",
+      "contrast",
+      "CONTRAST_KEY",
+      "ContrastToggle",
+      "type ContrastPreference",
+      "type ResolvedContrast",
+    ])
+      expect(index, name).toMatch(
+        new RegExp(`\\b${name.replace(" ", "\\s+")}\\b`),
+      );
+  });
+
+  test("the item ships the store and the toggle: seven files", () => {
+    const item = registryRaw.items.find(
+      (i: { name: string }) => i.name === "theme",
+    );
+    expect(item.files.map((f: { path: string }) => f.path)).toEqual(
+      expect.arrayContaining([
+        `${dir}/contrast.svelte.ts`,
+        `${dir}/contrast-toggle.svelte`,
+      ]),
+    );
+    expect(item.files).toHaveLength(7);
+  });
+});
+
+describe("031 T14: the changelog and the guide", () => {
+  const entry = foldedParts(readFileSync("CHANGELOG.md", "utf8")).first;
+  const bullets = entry.split("\n").filter((l) => l.startsWith("- "));
+  const OPENINGS = [
+    "- `kuiper-theme`: **interface change.** A high-contrast form of each scheme",
+    "- `theme`: **interface change.** The head script writes `data-contrast`",
+    "- Tokens: 25 high-contrast primitives",
+  ];
+  const ours = () =>
+    OPENINGS.map((o) => bullets.filter((b) => b.startsWith(o)));
+
+  test("the three bullets are there, once each, each an interface change", () => {
+    expect(ours().map((found) => found.length)).toEqual([1, 1, 1]);
+  });
+
+  test("together they name the attribute, the query, the script, the toggle and the override file", () => {
+    const text = ours().flat().join("\n");
+    for (const word of [
+      "`data-contrast`",
+      "`prefers-contrast: more`",
+      "`THEME_SCRIPT`",
+      "`ContrastToggle`",
+      "`kuiper.light-more.tokens.json`",
+    ])
+      expect(text, word).toContain(word);
+  });
+
+  test("the guide's section, after 031b's, holds its six steps in order", async () => {
+    const { SECTIONS } = await import("../../src/lib/site/upgrade/0.13.0.ts");
+    const ids = SECTIONS.map((s) => s.id);
+    expect(ids.indexOf("031")).toBe(ids.indexOf("031b") + 1);
+    const section = SECTIONS.find((s) => s.id === "031")!;
+    expect(section.title).toBe("031: more contrast");
+    const steps = section.steps.map((s) => s.text);
+    expect(steps).toHaveLength(6);
+    const starts = [
+      "Update `kuiper-theme` and `theme` together",
+      "Readers who ask for more contrast now get it",
+      "To let readers choose",
+      "To hold a page at standard contrast",
+      "Your own colours do not follow",
+      "Set `data-contrast` on `<html>` only",
+    ];
+    starts.forEach((s, i) => expect(steps[i], s).toStartWith(s));
+  });
+
+  test("020's section holds the one hash step, naming the three changes to THEME_SCRIPT; no other section holds one", async () => {
+    const { SECTIONS } = await import("../../src/lib/site/upgrade/0.13.0.ts");
+    const hashSteps = SECTIONS.flatMap((s) =>
+      s.steps
+        .filter((step) => /update the hash/i.test(step.text))
+        .map((step) => ({ id: s.id, text: step.text })),
+    );
+    expect(hashSteps.map((h) => h.id)).toEqual(["020"]);
+    for (const word of ["rename", "`data-scheme`", "`data-contrast`"])
+      expect(hashSteps[0]?.text, word).toContain(word);
+    for (const s of SECTIONS.filter((s) => s.id !== "020"))
+      for (const step of s.steps)
+        if (/Content Security Policy hash/.test(step.text))
+          expect(step.text, s.id).toContain("020's step");
   });
 });

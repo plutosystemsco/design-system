@@ -167,8 +167,13 @@
   {#if example.live !== false}
     {#if !example.switch}
       <p data-slot="frame-note" class="px-5 pt-4 text-sm text-muted-foreground">
-        This example changes the page's theme, so it shows in the page's theme.
-        Use the theme switch in the bar to see the other.
+        {#if example.changes === "contrast"}
+          This example changes the page's contrast, so it shows at the page's
+          contrast. Use the contrast toggle in the bar to see the other.
+        {:else}
+          This example changes the page's theme, so it shows in the page's
+          theme. Use the theme switch in the bar to see the other.
+        {/if}
       </p>
     {/if}
     <div

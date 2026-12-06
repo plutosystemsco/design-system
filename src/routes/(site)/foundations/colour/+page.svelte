@@ -73,6 +73,9 @@
   });
   const light = $derived(data.contrast.filter((r) => r.theme === "light"));
   const dark = $derived(data.contrast.filter((r) => r.theme === "dark"));
+  // 031 decision 17: the two high-contrast contexts.
+  const lightMore = $derived(data.more.filter((r) => r.theme === "light"));
+  const darkMore = $derived(data.more.filter((r) => r.theme === "dark"));
 </script>
 
 <!-- Wide: at desktop the role tables take the whole width, so each shows
@@ -182,7 +185,16 @@
         ratio they read.
       </p>
     </div>
-    {#each [{ theme: "Light", rows: light }, { theme: "Dark", rows: dark }] as t (t.theme)}
+    {#each [{ theme: "Light", rows: light, id: "light" }, { theme: "Dark", rows: dark, id: "dark" }, { theme: "Light, more contrast", rows: lightMore, id: "light-more" }, { theme: "Dark, more contrast", rows: darkMore, id: "dark-more" }] as t (t.id)}
+      {#if t.id === "light-more"}
+        <p class="mt-10">
+          At more contrast, under <code>prefers-contrast: more</code> or
+          <code>data-contrast="more"</code> on <code>html</code>, text needs
+          {data.targets.text}:1 and every line, edge and graphic
+          {data.targets.nonText}:1, on every ground it sits on. No pair is an
+          exception, and a restricted pair stays restricted.
+        </p>
+      {/if}
       <h3 class="site-h3 mt-10">{t.theme}</h3>
       <Table
         label="Contrast, {t.theme.toLowerCase()}"
@@ -199,7 +211,11 @@
               >
             </tr>
           {/if}
-          <tr data-contrast-row="{r.theme}:{r.label}">
+          <tr
+            data-contrast-row="{t.id.endsWith('-more')
+              ? `${r.theme}-more`
+              : r.theme}:{r.label}"
+          >
             <td><code>{r.label}</code></td>
             <td>{r.kind === "text" ? "Text" : "Non-text"}</td>
             <td class="tabular-nums">{r.ratio.toFixed(2)}:1</td>

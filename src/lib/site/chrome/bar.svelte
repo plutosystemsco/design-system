@@ -4,7 +4,7 @@
   import { Lockup } from "#lib/registry/ui/four-dot";
   import { pointerLight } from "#lib/registry/ui/liquid-glass";
   import * as Sheet from "#lib/registry/ui/sheet";
-  import { ThemeToggle } from "#lib/registry/ui/theme";
+  import { ContrastToggle, ThemeToggle } from "#lib/registry/ui/theme";
   import { DOORS, type DoorId } from "../doors.ts";
   import { SITE_NAME } from "../site.ts";
   import DoorLink from "./door-link.svelte";
@@ -49,8 +49,8 @@
   page at all times (019a). It is the one layer above the page, so it alone
   is translucent; everything inside it is solid or clear. Its text is the
   foreground and the primary only, so it reads over anything that scrolls
-  under it. The banner holds the lockup; the doors, search and the theme
-  sit in the site's navigation beside it. Below md the doors fold into a
+  under it. The banner holds the lockup; the doors, search, the theme
+  and the contrast sit in the site's navigation beside it. Below md the doors fold into a
   sheet behind "Menu".
 -->
 <div
@@ -91,7 +91,20 @@
         </ul>
         <div class="ms-auto flex items-center gap-1">
           <Search shortcut />
-          <ThemeToggle />
+          <!--
+            031 decision 17: the scheme and the contrast, side by side. From
+            360 px (the site's xs) each is 48 px; below it both are 32 px,
+            so the bar fits at 320 and both stay one press away; from md to lg,
+            where the doors join the bar, both are 40 px.
+          -->
+          <ThemeToggle
+            size="icon-sm"
+            class="xs:size-12 md:size-10 lg:size-12"
+          />
+          <ContrastToggle
+            size="icon-sm"
+            class="xs:size-12 md:size-10 lg:size-12"
+          />
           <!-- Below md: every page, by door (018 decision 2). -->
           <Sheet.Root bind:open={menuOpen}>
             <Sheet.Trigger>

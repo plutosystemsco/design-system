@@ -319,7 +319,31 @@ describe("020 test 13: the alias installs the theme", () => {
     expect(viaAlias.css).toBe(direct.css);
     expect(viaAlias.css).toContain("@keyframes kuiper-enter");
   });
+
+  // 031 T12: a fresh install holds the high-contrast block as nested
+  // at-rules: the positive @supports, its attribute rule, and its @media.
+  test("031 T12: a fresh app.css holds the @supports block with its nested @media", () => {
+    expectContrastBlock(direct.css);
+  });
 });
+
+/** 031 T12: the high-contrast block, once, written as nested at-rules. */
+function expectContrastBlock(css: string): void {
+  const top = blocks(css);
+  const supports = top.filter(
+    (b) => b.prelude === "@supports (color: light-dark(#000, #fff))",
+  );
+  expect(supports).toHaveLength(1);
+  const inner = blocks(supports[0]!.body).map((b) => b.prelude);
+  expect(inner).toEqual([
+    'html[data-contrast="more"], html[data-contrast="more"] .dark',
+    "@media (prefers-contrast: more)",
+  ]);
+  expect(supports[0]!.body.toLowerCase()).toContain(
+    "--primary: light-dark(#1d2ab8, #95b2ff)",
+  );
+  expect(css).toMatch(/html\[data-contrast="more"\] \.glass\s*\{/);
+}
 
 /**
  * 029 T17: an app installed at v0.11.0 (the last release published before 0.13.0,
@@ -514,6 +538,17 @@ export default defineConfig({
     expect(r.built).toMatch(
       /@supports not \(color:\s*light-dark\(#000,\s*#fff\)\)/,
     );
+  });
+
+  // 031 T12: the upgraded app holds the block, and its production build
+  // keeps it, its media query and its pairs unlowered.
+  test("031 T12: app.css holds the high-contrast block; the build keeps @supports, prefers-contrast: more and the pairs", () => {
+    expectContrastBlock(r.css);
+    expect(r.built).toMatch(
+      /@supports \(color:\s*light-dark\(#000,\s*#fff\)\)/,
+    );
+    expect(r.built).toMatch(/prefers-contrast:\s*more/);
+    expect(r.built).toMatch(/--primary:\s*light-dark\(#1d2ab8,\s*#95b2ff\)/);
   });
 
   test("the built CSS holds .bg-destructive-tint, which alert paints", () => {
