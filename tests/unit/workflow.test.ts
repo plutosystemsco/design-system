@@ -591,9 +591,59 @@ describe("022as: VoiceOver's tests recorded", () => {
   });
 
   test("the nvda job uploads no video and excludes nothing", () => {
-    const n = uploads(wf.jobs.nvda!);
+    // 022af adds NVDA's own log, on a probe run only (below).
+    const n = uploads(wf.jobs.nvda!).filter((s) =>
+      String(s.with?.name).startsWith("sr-nvda-"),
+    );
     expect(n).toHaveLength(1);
     expect(paths(n[0]!)).toEqual(["blob-report/", "test-results/"]);
+  });
+});
+
+describe("022af criterion 8: NVDA's own log on a probe run", () => {
+  const PROBING = "${{ always() && inputs.probe && inputs.probe != 'none' }}";
+  const nvda = () => steps(wf.jobs.nvda!);
+  const testAt = () => nvda().findIndex((x) => (x.run ?? "").includes("test:sr"));
+  const LOG = "nvda-log-${{ matrix.browser }}-${{ matrix.shard }}";
+
+  test("after the tests, on a probe run only, the job copies NVDA's log out of %TEMP% and uploads it for 14 days", () => {
+    const copy = nvda().findIndex((s) => (s.run ?? "").includes("nvda.log"));
+    expect(copy).toBeGreaterThan(testAt());
+    const c = nvda()[copy]!;
+    expect(c.if).toBe(PROBING);
+    expect(c.shell).toBe("pwsh");
+    expect(c.run).toContain("$env:TEMP");
+    expect(c.run).toContain("nvda.log");
+    expect(c.run).toContain("nvda-old.log");
+    const up = nvda().filter(
+      (s) =>
+        s.uses?.startsWith("actions/upload-artifact@") && s.with?.name === LOG,
+    );
+    expect(up).toHaveLength(1);
+    expect(up[0]!.if).toBe(PROBING);
+    expect(String(up[0]!.with?.path).trim()).toBe("nvda-log/");
+    expect(up[0]!.with?.["retention-days"]).toBe(14);
+    expect(nvda().indexOf(up[0]!)).toBeGreaterThan(copy);
+  });
+
+  test("a normal run uploads nothing new: both steps are skipped without a probe set", () => {
+    const ev = (inputs: Record<string, unknown>) =>
+      nvda()
+        .filter((s) => s.if === PROBING)
+        .map((s) => !!githubExpression(s.if!.replace("always() && ", ""), inputs));
+    expect(ev({}).length).toBe(2);
+    expect(ev({})).toEqual([false, false]);
+    expect(ev({ probe: "none" })).toEqual([false, false]);
+    expect(ev({ probe: "019f" })).toEqual([true, true]);
+    // report never downloads it: its name matches neither blob-* nor sr-*.
+    expect(new Bun.Glob("sr-*").match("nvda-log-chromium-1")).toBe(false);
+    expect(new Bun.Glob("blob-*").match("nvda-log-chromium-1")).toBe(false);
+    // VoiceOver uploads no NVDA log.
+    expect(
+      steps(wf.jobs.voiceover!).some((s) =>
+        String(s.with?.name ?? "").startsWith("nvda-log-"),
+      ),
+    ).toBe(false);
   });
 });
 

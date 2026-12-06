@@ -8,6 +8,11 @@
  *   for that part, or for the whole item (`toast`);
  * - a patch that names only an item (`sheet`) matches any `hears` entry for
  *   that item, whole or part.
+ *
+ * 022af decision 8: a cell a reader line holds, which a patch reaches, has
+ * no expected entry. It is listed in `held`, and a mutation run skips it
+ * (`tests/sr/fixtures.ts`): the patch would break the test, its reader
+ * line would see an unnamed fault, and nothing would be proven there.
  */
 import type { Declared } from "../declared.ts";
 
@@ -42,11 +47,16 @@ export type Entry = Pair & {
 /** A pair where a patch's fault was shown unprovable, with the run that showed it. */
 export type NotProvable = Pair & { patch: string; run: string };
 
+/** One test in one pair (022af's _cell_). */
+export type Cell = Pair & { file: string; title: string };
+
 export type Expected = {
   set: string;
   patches: { patch: string; target: string; fault: string }[];
   expected: Entry[];
   notProvable: NotProvable[];
+  /** 022af decision 8: the cells reader lines hold that a patch of the set reaches. */
+  held: Cell[];
 };
 
 /** Does a `hears` entry match a patch's target? */
@@ -76,18 +86,24 @@ function checkParts(tests: Declared[]): void {
 const key = (e: { file: string; title: string } & Pair) =>
   `${e.file} › ${e.title} @ ${e.reader}-${e.browser}`;
 
-/** The set's expected.json. */
+/**
+ * The set's expected.json. `held` is the cells reader lines hold
+ * (`readerCells(LEDGER)`, `tests/ledger.ts`).
+ */
 export function derive(
   set: string,
   patches: Patch[],
   tests: Declared[],
   notProvable: NotProvable[],
+  held: Cell[] = [],
 ): Expected {
   checkParts(tests);
   const mine = patches.filter((p) => p.set === set);
   const skip = new Set(
     notProvable.map((n) => `${n.patch} ${n.reader}-${n.browser}`),
   );
+  const isHeld = new Set(held.map(key));
+  const reached = new Map<string, Cell>();
   const expected: Entry[] = [];
   for (const p of mine)
     for (const t of tests) {
@@ -95,6 +111,11 @@ export function derive(
       if (!t.hears.some((h) => reaches(p.target, h))) continue;
       for (const pair of PAIRS) {
         if (skip.has(`${p.patch} ${pair.reader}-${pair.browser}`)) continue;
+        const cell = { file: t.file, title: t.title, ...pair };
+        if (isHeld.has(key(cell))) {
+          reached.set(key(cell), cell);
+          continue;
+        }
         expected.push({
           patch: p.patch,
           file: t.file,
@@ -112,17 +133,24 @@ export function derive(
     patches: mine.map(({ patch, target, fault }) => ({ patch, target, fault })),
     expected,
     notProvable,
+    held: [...reached.values()].sort((a, b) => key(a).localeCompare(key(b))),
   };
 }
 
-/** Each patch's witness, under every pair not ruled unprovable: why it is missing. */
+/**
+ * Each patch's witness, under every pair not ruled unprovable: why it is
+ * missing. 022af decision 8: a witness whose cell a reader line holds is
+ * not a fault here; `heldWitnesses()` names it.
+ */
 export function witnessFaults(
   set: string,
   patches: Patch[],
   tests: Declared[],
   notProvable: NotProvable[],
+  held: Cell[] = [],
 ): string[] {
-  const { expected } = derive(set, patches, tests, notProvable);
+  const { expected } = derive(set, patches, tests, notProvable, held);
+  const isHeld = new Set(held.map(key));
   const faults: string[] = [];
   for (const p of patches.filter((x) => x.set === set))
     for (const pair of PAIRS) {
@@ -136,6 +164,7 @@ export function witnessFaults(
       )
         continue;
       const w = { ...p.witness, ...pair };
+      if (isHeld.has(key(w))) continue;
       const mine = expected.find(
         (e) => e.patch === p.patch && key(e) === key(w),
       );
@@ -153,6 +182,41 @@ export function witnessFaults(
     }
   return faults;
 }
+
+/**
+ * 022af decision 8: each patch's witness whose cell a reader line holds,
+ * named with its line, as `019b` decision 9 recorded by hand. `report`
+ * prints them on a mutation run.
+ */
+export function heldWitnesses(
+  set: string,
+  patches: Patch[],
+  held: Cell[],
+): string[] {
+  const isHeld = new Set(held.map(key));
+  const out: string[] = [];
+  for (const p of patches.filter((x) => x.set === set))
+    for (const pair of PAIRS) {
+      const w = { ...p.witness, ...pair };
+      if (isHeld.has(key(w)))
+        out.push(
+          `${p.patch}: its witness ${key(w)} is held by its reader line; unprovable here while the reader line stands (022af)`,
+        );
+    }
+  return out;
+}
+
+/**
+ * 022af decision 8: the cells a mutation run skips under one reader:
+ * exactly `expected.held`, in that reader's pairs. `fixtures.ts` skips
+ * each, before the test body runs.
+ */
+export function mutationSkips(expected: Expected, reader: string): Cell[] {
+  return (expected.held ?? []).filter((c) => c.reader === reader);
+}
+
+/** 022af decision 8: why `fixtures.ts` skips a held cell on a mutation run. */
+export const HELD_SKIP = "held by a reader line; unprovable here (022af)";
 
 /**
  * A mutation run's expected failures as ledger lines, for one reader and
@@ -220,7 +284,11 @@ export function verdict(
   const want = new Map<string, string[]>();
   for (const e of expected.expected)
     want.set(key(e), [...(want.get(key(e)) ?? []), e.fault]);
+  // 022af decision 8: a held cell is skipped on a mutation run; its reader
+  // line, not the set, judges it.
+  const held = new Set((expected.held ?? []).map(key));
   for (const r of results) {
+    if (held.has(key(r))) continue;
     const faults = want.get(key(r));
     if (!faults) {
       if (!r.ok) out.push(`${key(r)} failed, and no patch expects it`);

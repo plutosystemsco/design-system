@@ -15,42 +15,213 @@
  * Setting `testInfo.expectedStatus` after `use()` is undocumented. It works
  * in Playwright 1.64.1 by its source: test-scoped fixtures are torn down
  * before the worker sends the expected status to the runner. Criterion 19's
- * third case is re-run whenever Playwright is bumped.
+ * third case is re-run whenever Playwright is bumped, and so is `022af`'s
+ * criterion 11: a reader line's held fault fails the test in the `sr`
+ * fixture's teardown, which the ledger fixture, made first and torn down
+ * last, sees in `info.errors`.
+ *
+ * 022af: a line has a `kind`. A Kuiper line (`kind` absent or "kuiper") is
+ * Kuiper's own fault, waiting for its small change. A reader line
+ * (`kind: "reader"`) is a fault in the screen reader or its browser,
+ * shown with evidence (decisions 2 and 3); it names its rule faults
+ * exactly (decision 6), and `Sr` holds them to the test's end (decision 7).
  */
 import type { TestInfo } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { LEDGER } from "./fault-ledger.ts";
+import { sameText, type Spoken } from "./sr/rules.ts";
 
 export type Where =
   { project: string } | { reader: "voiceover" | "nvda"; browser: string };
 
-/** The failure a line accepts: one of the three. */
+/** 022af decision 2: the product a reader line blames. */
+export type Culprit = "voiceover" | "nvda" | "chromium" | "firefox" | "webkit";
+
+/** 022af decision 3: one piece of a reader line's evidence. */
+export type Evidence = {
+  kind: "source" | "tracker" | "probe" | "pairing";
+  /** A URL, or a section of the line's memo, such as "§3". */
+  at: string;
+  /** When it was read or run: YYYY-MM-DD. */
+  on: string;
+  /** tracker: the maintainers' label or comment that confirms it. */
+  confirmed?: string;
+  /** probe: the channel for the probe's window: NVDA's own log lines, or, under VoiceOver, the kept caption frames (decision 3, amended 2026-12-05). */
+  channel?: string;
+};
+
+/** The failure a line accepts. */
 export type Expect =
   /** A substring of every error's message. */
   | { error: string }
   /** The one axe rule id the reported violations name. */
   | { axeRule: string }
   /** The one rule fault id (`tests/sr/rules.ts`) the test's faults hold. */
-  | { fault: string };
+  | { fault: string }
+  /** A reader line's only form (022af decision 6). */
+  | { faults: { rule: string; says: string }[] };
 
-export type LedgerLine = {
+/** A test's reader, browser and OS, as the run read them (022af decision 9). */
+export type Versions = { reader: string; browser: string; os: string };
+
+export type KuiperLine = {
+  kind?: "kuiper";
   /** The spec file, relative to its suite's folder. */
   file: string;
   /** The title path below the file: describes and title, joined by " › ". */
   title: string;
   where: Where;
-  expect: Expect;
+  expect: Exclude<Expect, { faults: unknown }>;
   finding: string;
   /** The small change that fixes it, such as "022a". */
   change: string;
 };
+
+/** 022af decision 2: a fault in the reader or its browser, not in Kuiper. */
+export type ReaderLine = {
+  kind: "reader";
+  file: string;
+  title: string;
+  where: { reader: "voiceover" | "nvda"; browser: string };
+  expect: { faults: { rule: string; says: string }[] };
+  finding: string;
+  culprit: Culprit;
+  reason: string;
+  versions: Versions;
+  evidence: Evidence[];
+  memo: string;
+  agreedIn: string;
+  upstream?: string;
+  intermittent?: true;
+  since: string;
+  checked: string;
+  reviewBy: string;
+  shown: string;
+};
+
+export type LedgerLine = KuiperLine | ReaderLine;
+
+/** Whether a line is a reader line (022af decision 1). */
+export const isReader = (l: LedgerLine): l is ReaderLine => l.kind === "reader";
+
+/**
+ * 022af decision 3: whether one piece of evidence is strong. `source`;
+ * `tracker` with `confirmed`; `probe` with a `channel`. Under an NVDA pair
+ * the channel names NVDA's log lines. Under a VoiceOver pair it must name
+ * one or more kept frames (`.png`), every one of which exists in the line's
+ * memo folder (`frameExists`, given the frame's name). Whether the frames
+ * show what decision 3 asks is the agreeing review's to read.
+ */
+export function strong(
+  e: Evidence,
+  line: Pick<ReaderLine, "where">,
+  frameExists: (frame: string) => boolean,
+): boolean {
+  if (e.kind === "source") return true;
+  if (e.kind === "tracker") return !!e.confirmed?.trim();
+  if (e.kind !== "probe" || !e.channel?.trim()) return false;
+  if (line.where.reader !== "voiceover") return true;
+  const frames = e.channel.match(/[^\s,;()]+\.png\b/g) ?? [];
+  return frames.length > 0 && frames.every(frameExists);
+}
+
+/** The cells reader lines hold: each line's test, in its pair (022af decision 8). */
+export function readerCells(lines: LedgerLine[]): {
+  file: string;
+  title: string;
+  reader: "voiceover" | "nvda";
+  browser: string;
+}[] {
+  return lines.filter(isReader).map((l) => ({
+    file: l.file,
+    title: l.title,
+    reader: l.where.reader,
+    browser: l.where.browser,
+  }));
+}
+
+/** The fields of a rule fault the matcher reads (`tests/sr/rules.ts`, `Fault`). */
+export type LedgerFault = {
+  rule: string;
+  message?: string;
+  text?: Spoken;
+  after?: string;
+  call?: number;
+  held?: boolean;
+};
+
+/**
+ * 022af decision 7: the error the `sr` fixture fails a test with, at its
+ * end, when a reader line held a fault in it.
+ */
+export const HELD_AT_END = "a reader's own fault, held to the test's end (022af)";
+
+/**
+ * 022af decision 6: whether a reader line holds a fault, one predicate for
+ * `Sr` and the matcher. A fault that is not an X0 is held when its rule is
+ * an entry's and its message holds that entry's `says` quoted, as the rules
+ * quote each spoken form. A follow-on X0 is held when its `after` rule has
+ * a fault in `sameCall` that the line holds, about the same text
+ * (`sameText`). Any other X0 is never held.
+ */
+export function heldBy(
+  line: ReaderLine,
+  fault: LedgerFault,
+  sameCall: LedgerFault[],
+): boolean {
+  if (fault.rule === "X0") {
+    if (!fault.after) return false;
+    return sameCall.some(
+      (g) =>
+        g !== fault &&
+        g.rule === fault.after &&
+        g.rule !== "X0" &&
+        heldBy(line, g, sameCall) &&
+        sameText(g.text, fault.text),
+    );
+  }
+  return line.expect.faults.some(
+    (e) =>
+      e.rule === fault.rule && (fault.message ?? "").includes(`"${e.says}"`),
+  );
+}
+
+/**
+ * 022af decision 9: whether the run's version of a reader line's culprit
+ * differs from the line's: for a browser, `browser`; for NVDA, `reader`;
+ * for VoiceOver, `reader` and `os`. "unknown" on either side counts as
+ * moved. Each moved field, with both values; none when the pin held.
+ */
+export function pinMoved(
+  line: Pick<ReaderLine, "culprit" | "versions">,
+  run: Versions | null | undefined,
+): string[] {
+  const fields: (keyof Versions)[] =
+    line.culprit === "voiceover"
+      ? ["reader", "os"]
+      : line.culprit === "nvda"
+        ? ["reader"]
+        : ["browser"];
+  const moved: string[] = [];
+  for (const k of fields) {
+    const was = line.versions[k];
+    const now = run?.[k] ?? "unknown";
+    if (was === "unknown" || now === "unknown" || was !== now)
+      moved.push(`${k} ${JSON.stringify(was)} in the line, ${JSON.stringify(now)} in the run`);
+  }
+  return moved;
+}
 
 /** Where a running test is: its project, or its reader and browser. */
 export type Context = { project: string } | { reader: string; browser: string };
 
 export const ANNOTATION_LEDGER = "ledger";
 export const ANNOTATION_MISMATCH = "ledger-mismatch";
+/** 022af decision 9: beside `ledger`, for a reader line: "{culprit}; review by {reviewBy}". */
+export const ANNOTATION_READER = "ledger-reader";
+/** 022af decision 9: every speech test's `{ reader, browser, os }`, as JSON. */
+export const ANNOTATION_VERSIONS = "versions";
 
 const strip = (s: string) => s.replace(/\u001b\[[0-9;]*m/g, "");
 
@@ -85,14 +256,16 @@ export function axeRules(message: string): string[] {
 
 /**
  * Why a ledgered test's failure does not match its line, or null when it
- * does. `faults` are a screen-reader test's rule faults (`faults.json`).
+ * does. `faults` are a screen-reader test's rule faults, from its last
+ * `faults.json` (022af decision 6).
  */
 export function mismatch(
   line: LedgerLine,
   errors: { message?: string }[],
-  faults: { rule: string }[] = [],
+  faults: LedgerFault[] = [],
 ): string | null {
   if (!errors.length) return null; // a pass: test.fail() already turns it red
+  if (isReader(line)) return readerMismatch(line, errors, faults);
   const ex = line.expect;
   if ("error" in ex) {
     const bad = errors.find((e) => !strip(e.message ?? "").includes(ex.error));
@@ -116,6 +289,7 @@ export function mismatch(
     const other = ids.filter((i) => i !== ex.axeRule);
     return other.length ? `axe also reported ${other.join(", ")}` : null;
   }
+  if (!("fault" in ex)) return "a Kuiper line names no faults list";
   const rules = [...new Set(faults.map((f) => f.rule))];
   if (!rules.includes(ex.fault))
     return `no ${ex.fault} fault${rules.length ? `; the faults were ${rules.join(", ")}` : "; the test failed before its rules ran"}`;
@@ -146,9 +320,41 @@ export function receivedEntries(message: string): string[] {
   }
 }
 
-/** A screen-reader test's faults, from its `faults.json` attachment. */
-function faultsOf(info: TestInfo): { rule: string }[] {
-  const a = info.attachments.find((x) => x.name === "faults.json");
+/**
+ * 022af decision 6, the matcher for a reader line, in order: every fault
+ * of the last `faults.json` is marked held by `Sr`, and `heldBy` holds it
+ * over its own call's faults; at least one held fault is not an X0; and
+ * every error of the test is decision 7's held-at-end failure.
+ */
+function readerMismatch(
+  line: ReaderLine,
+  errors: { message?: string }[],
+  faults: LedgerFault[],
+): string | null {
+  const said = (f: LedgerFault) =>
+    `${f.rule}${f.message ? ` (${f.message})` : ""}`;
+  for (const f of faults) {
+    const call = faults.filter((g) => g.call === f.call);
+    if (!f.held || !heldBy(line, f, call))
+      return `the reader line does not hold a fault: ${said(f)}`;
+  }
+  if (!faults.some((f) => f.rule !== "X0"))
+    return "no fault the reader line holds, other than X0, was recorded";
+  const bad = errors.find(
+    (e) => !strip(e.message ?? "").includes(HELD_AT_END),
+  );
+  if (bad)
+    return `an error other than the held reader's fault: ${strip(bad.message ?? "").split("\n")[0]}`;
+  return null;
+}
+
+/**
+ * A screen-reader test's faults, from its **last** `faults.json`
+ * attachment: each `judge()` call attaches the cumulative list anew
+ * (022af decision 6).
+ */
+export function faultsOf(info: TestInfo): LedgerFault[] {
+  const a = info.attachments.findLast((x) => x.name === "faults.json");
   if (!a) return [];
   try {
     const text = a.body
@@ -189,8 +395,15 @@ export function ledgerFixture(
     if (!line) return use();
     info.annotations.push({
       type: ANNOTATION_LEDGER,
-      description: `${line.change}: ${line.finding}`,
+      description: isReader(line)
+        ? `${line.culprit}'s own (022af): ${line.finding}`
+        : `${line.change}: ${line.finding}`,
     });
+    if (isReader(line))
+      info.annotations.push({
+        type: ANNOTATION_READER,
+        description: `${line.culprit}; review by ${line.reviewBy}`,
+      });
     info.fail();
     await use();
     const why = mismatch(line, info.errors, faultsOf(info));
@@ -198,7 +411,7 @@ export function ledgerFixture(
       info.expectedStatus = "passed";
       info.annotations.push({
         type: ANNOTATION_MISMATCH,
-        description: `a ledgered test failed for a reason the ledger does not name (${line.change}): ${why}`,
+        description: `a ledgered test failed for a reason the ledger does not name (${isReader(line) ? `${line.culprit}'s own, 022af` : line.change}): ${why}`,
       });
     }
   };
