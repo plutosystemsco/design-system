@@ -27,6 +27,15 @@ const built = (file: string) =>
   path.join(copy, "static", "r", "styles", "maia", file);
 let server: ReturnType<typeof startDevServer> | undefined;
 
+/**
+ * 022bo: how long a watch waits for the rebuild to arrive. Each wait returns
+ * as soon as its change is seen, so the bound costs time only when the dev
+ * loop is broken. It proves the watcher rebuilds, not how fast: at load 100
+ * to 125 on 10 cores a rebuild took 1.8 to 6.3 s, and at load 155 it ran past
+ * 10 s. Each test's own limit is its watches plus 5 s.
+ */
+const WATCH_MS = 30_000;
+
 beforeAll(async () => {
   // The files git does not ignore, committed or not.
   const listed = await run(
@@ -63,16 +72,16 @@ afterAll(async () => {
   rmSync(scratch, { recursive: true, force: true });
 });
 
-test("touching registry.json rewrites index.json within 10 s", async () => {
+test("touching registry.json rewrites index.json within 30 s", async () => {
   const before = statSync(built("index.json")).mtimeMs;
   const file = path.join(copy, "registry.json");
   writeFileSync(file, readFileSync(file));
   expect(
-    await until(() => statSync(built("index.json")).mtimeMs > before, 10_000),
+    await until(() => statSync(built("index.json")).mtimeMs > before, WATCH_MS),
   ).toBe(true);
-}, 15_000);
+}, 35_000);
 
-test("a token change rewrites src/app.css and kuiper-theme.json within 10 s", async () => {
+test("a token change rewrites src/app.css and kuiper-theme.json within 30 s", async () => {
   const css = () => readFileSync(path.join(copy, "src", "app.css"), "utf8");
   const theme = () => readFileSync(built("kuiper-theme.json"), "utf8");
   const cssBefore = css();
@@ -85,12 +94,12 @@ test("a token change rewrites src/app.css and kuiper-theme.json within 10 s", as
   tokens.motion.micro.$value.value = 250;
   writeFileSync(tokensFile, JSON.stringify(tokens, null, 2));
 
-  expect(await until(() => css() !== cssBefore, 10_000)).toBe(true);
+  expect(await until(() => css() !== cssBefore, WATCH_MS)).toBe(true);
   expect(css()).toContain("--motion-micro: 250ms");
   expect(
     await until(
       () => theme() !== themeBefore && theme().includes("250ms"),
-      10_000,
+      WATCH_MS,
     ),
   ).toBe(true);
-}, 25_000);
+}, 65_000);
