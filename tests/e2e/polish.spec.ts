@@ -145,17 +145,51 @@ test.describe("028e: the lane-I batch's polish", () => {
     );
   });
 
-  test("search-field: the disabled field's label is disabled with it", async ({
+  test("search-field: the disabled field's label is disabled with it, in the disabled colour", async ({
     page,
   }) => {
     await open(page, "/components/search-field/");
     const label = page.getByText("Search the archive", { exact: true });
     await expect(label).toHaveCount(1);
-    // Greyed with its control in normal mode, as a disabled Field's label is.
-    expect(
-      await label.evaluate((el) => Number(getComputedStyle(el).opacity)),
-    ).toBe(0.5);
     await expect(page.getByLabel("Search the archive")).toBeDisabled();
+    // 028f: since 031b a disabled Field's label is drawn in the disabled
+    // text role at full opacity, not faded: in `disabled-foreground` in each
+    // scheme, and in `GrayText` under forced colours. Each is read against a
+    // probe painted beside the label, so the colour is resolved where the
+    // label is, and the label's colour must differ from its enabled one.
+    const read = () =>
+      label.evaluate((el) => {
+        const probe = (color: string) => {
+          const p = document.createElement("span");
+          p.style.color = color;
+          el.parentElement!.append(p);
+          const c = getComputedStyle(p).color;
+          p.remove();
+          return c;
+        };
+        const s = getComputedStyle(el);
+        return {
+          colour: s.color,
+          opacity: s.opacity,
+          disabled: probe("var(--disabled-foreground)"),
+          enabled: probe("var(--foreground)"),
+          grayText: probe("GrayText"),
+        };
+      });
+    for (const colorScheme of ["light", "dark"] as const) {
+      await page.emulateMedia({ colorScheme, forcedColors: "none" });
+      const r = await read();
+      expect([colorScheme, r.opacity]).toEqual([colorScheme, "1"]);
+      expect([colorScheme, r.colour]).toEqual([colorScheme, r.disabled]);
+      expect(r.colour, colorScheme).not.toBe(r.enabled);
+      await page.emulateMedia({ colorScheme, forcedColors: "active" });
+      const f = await read();
+      expect([colorScheme, "forced", f.colour]).toEqual([
+        colorScheme,
+        "forced",
+        f.grayText,
+      ]);
+    }
   });
 });
 
