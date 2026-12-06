@@ -16,8 +16,17 @@
   ];
 </script>
 
+<!-- One caption line, each fact kept whole (the visual re-check's n3). -->
+{#snippet facts(label: string, fill: string, legend: string, ratio: number)}
+  <span data-fact class="whitespace-nowrap">{label}</span>
+  <span data-fact class="whitespace-nowrap">{fill},</span>
+  <span data-fact class="whitespace-nowrap">text {legend},</span>
+  <span data-fact class="whitespace-nowrap">{ratio.toFixed(2)}:1</span>
+{/snippet}
+
 <Page path="/brand/colour/">
-  <div class="mt-16 grid">
+  <!-- The four bands are one height, the tallest's (the visual re-check's n2). -->
+  <div class="mt-16 grid auto-rows-fr">
     {#each data.fields as fd, i (fd.field)}
       <section
         data-slot="colour-band"
@@ -35,22 +44,38 @@
             <ul class="grid gap-1 font-mono text-sm">
               <!-- source: tokens/kuiper.light.tokens.json and tokens/kuiper.dark.tokens.json, field; 016 decision 5 for the yellow -->
               <li data-claim="settled">
-                Light: {fd.light.fill}, text {fd.light.legend}, {fd.light.ratio.toFixed(
-                  2,
-                )}:1
+                {@render facts(
+                  "Light:",
+                  fd.light.fill,
+                  fd.light.legend,
+                  fd.light.ratio,
+                )}
               </li>
               <!-- source: tokens/kuiper.light.tokens.json and tokens/kuiper.dark.tokens.json, field; 011 decision 11, fieldRows -->
               <li data-claim="settled">
-                Dark: {fd.dark.fill}, text {fd.dark.legend}, {fd.dark.ratio.toFixed(
-                  2,
-                )}:1
+                {@render facts(
+                  "Dark:",
+                  fd.dark.fill,
+                  fd.dark.legend,
+                  fd.dark.ratio,
+                )}
               </li>
               {#each fd.more as m (m.theme)}
                 <!-- source: tokens/kuiper.light-more.tokens.json, field; 031 decision 12, the field that darkens so its legend reads 7:1 -->
                 <li data-claim="settled">
-                  More contrast, {m.theme}: {m.fill}, text {m.legend}, {m.ratio.toFixed(
-                    2,
-                  )}:1
+                  {@render facts(
+                    `More contrast, ${m.theme}:`,
+                    m.fill,
+                    m.legend,
+                    m.ratio,
+                  )}
+                </li>
+              {:else}
+                <!-- source: tokens/kuiper.light-more.tokens.json and tokens/kuiper.dark-more.tokens.json, field; 031 decision 12, the fields that keep their fill -->
+                <li data-claim="settled">
+                  <span data-fact class="whitespace-nowrap">More contrast:</span
+                  >
+                  <span data-fact class="whitespace-nowrap">unchanged</span>
                 </li>
               {/each}
             </ul>

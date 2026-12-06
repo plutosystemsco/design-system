@@ -489,3 +489,33 @@ test.describe("031 T15: the fields and the glass under more are named", () => {
     expect([...new Set(rows)].sort()).toEqual([...new Set(want)].sort());
   });
 });
+
+/**
+ * 031, the visual re-check's n2 and n3: Brand › Colour's four bands are one
+ * height at standard and at more, and every caption keeps each fact whole.
+ */
+test.describe("031: Brand › Colour's bands even, their facts whole", () => {
+  for (const width of [1440, 390])
+    for (const contrast of ["no-preference", "more"] as const)
+      test(`at ${width}, ${contrast}: the four bands are one height, and no fact breaks across a line`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width, height: 900 });
+        await page.emulateMedia({ contrast });
+        await page.goto("/brand/colour/");
+        const bands = page.locator('[data-slot="colour-band"]');
+        await expect(bands).toHaveCount(4);
+        const heights = await bands.evaluateAll((els) =>
+          els.map((e) => Math.round(e.getBoundingClientRect().height)),
+        );
+        expect(new Set(heights).size, heights.join(", ")).toBe(1);
+        const facts = bands.locator("[data-fact]");
+        expect(await facts.count()).toBeGreaterThanOrEqual(4 * 3 * 3);
+        const broken = await facts.evaluateAll((els) =>
+          els
+            .filter((e) => e.getClientRects().length !== 1)
+            .map((e) => e.textContent),
+        );
+        expect(broken).toEqual([]);
+      });
+});
