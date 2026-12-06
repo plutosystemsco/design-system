@@ -144,31 +144,31 @@ export const MACOS_WEBKIT: MacosWebkit[] = [
   {
     file: "keyboard.spec.ts",
     title:
-      "at 1280 × 900 › /changelog/: the bar's 8 stops come first, in order, each with the ring",
+      "at 1280 × 900 › /changelog/: the bar's 9 stops come first, in order, each with the ring",
     cause: "tab-to-links",
   },
   {
     file: "keyboard.spec.ts",
     title:
-      "at 1280 × 900 › /components/button/: the bar's 8 stops come first, in order, each with the ring",
+      "at 1280 × 900 › /components/button/: the bar's 9 stops come first, in order, each with the ring",
     cause: "tab-to-links",
   },
   {
     file: "keyboard.spec.ts",
     title:
-      "at 1280 × 900 › /start/: the bar's 8 stops come first, in order, each with the ring",
+      "at 1280 × 900 › /start/: the bar's 9 stops come first, in order, each with the ring",
     cause: "tab-to-links",
   },
   {
     file: "keyboard.spec.ts",
     title:
-      "at 1280 × 900 › the Components landing: Tab visits its 207 stops in order, each with the ring unclipped",
+      "at 1280 × 900 › the Components landing: Tab visits its 208 stops in order, each with the ring unclipped",
     cause: "tab-to-links",
   },
   {
     file: "keyboard.spec.ts",
     title:
-      "at 1280 × 900 › the home page: Tab visits its 86 stops in order, each with the ring unclipped",
+      "at 1280 × 900 › the home page: Tab visits its 87 stops in order, each with the ring unclipped",
     cause: "tab-to-links",
   },
   {
