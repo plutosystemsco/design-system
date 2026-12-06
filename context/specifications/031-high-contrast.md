@@ -1,6 +1,6 @@
 # 031 — High contrast
 
-- **Status:** Ready to build, in wave 3 after `029`, `028`, `031a` and `031b`'s token edit. The specification review's 9 findings are answered ("Review response"), and its re-check found it ready (R1 and R2 applied). The owner answered Q2 to Q5 on 2026-11-15. Q1, the swatches, was ruled by the design lead under the owner's overnight delegation after the re-derivation on a public `sunken` (Landing notes). `031a`'s reviewer checked the three lane-T specs agree, 2026-11-15. Not built.
+- **Status:** Ready to build, in wave 3 after `029`, `028`, `031a` and `031b`'s token edit. The specification review's 9 findings are answered ("Review response"), and its re-check found it ready (R1 and R2 applied). The owner answered Q2 to Q5 on 2026-11-15. Q1, the swatches, was ruled by the design lead under the owner's overnight delegation after the re-derivation on a public `sunken` (Landing notes). `031a`'s reviewer checked the three lane-T specs agree, 2026-11-15. Built 2026-12-06 on `worktree-agent-a95ba5f2b1f87d29b`, from `release/0.13.0` at `85d2d07`; waits for its change review, its visual review and the design lead's checkpoint look (Landing notes, "The build, 2026-12-06").
 - **Date:** 2026-11-15
 - **Author:** the spec author for `031`, for the design lead
 - **Kind:** a feature in lane T (tokens, the theme item, the `theme` item). **Interface changes**, all additive; nothing is renamed or removed:
@@ -760,7 +760,7 @@ The review's agreements stand: the mechanism, the CLI, the builds, the weight, f
 
 Decision 7's "no test needs changing" was about the second-modifier route, which this spec did not take; with extra contexts, T1 and `refs()` read the new files.
 
-Not landed.
+Done in the build (below): `contextFiles` reads all four contexts and refuses any other name, `readTokenFiles` and the published files read the override files, the group rules apply to the scheme files alone, and T1 holds a test that a context naming a missing file fails, naming it.
 
 ### Owner answers, 2026-11-15
 
@@ -792,3 +792,75 @@ From `decisions.md` at `beeb67e` and `roadmap.md` §6 Q4, quoted in the header: 
 - **`028`'s manual Edge run before 1.0:** add one pass with Kuiper's high contrast set by hand, under the Aquatic theme.
 
 **Confirmed by the owner, 2026-12-04.** Every ruling the design lead made here under the overnight delegation of 2026-11-15 to 16 stands, as written above ("Confirm them all", asked at the morning status). The owner's yes also covers Q1's 25 high-contrast swatches as an identity change (palette), for constitution §5's visual gate.
+
+### The build, 2026-12-06
+
+Built on the worktree branch `worktree-agent-a95ba5f2b1f87d29b`, from `release/0.13.0` at `85d2d07` (`028`, `029`, `029d`, `031a`, `031b` and the polish batch landed). Not landed: it waits for its change review, its visual review and the design lead's checkpoint look (criterion 14). macOS, Bun 1.4.4, Playwright 1.64.1.
+
+**The fit with what landed since this specification was written** (the coordinator's brief: stop if it no longer fits). It fits; nothing was built around it, and no amendment is proposed.
+
+- `029`: the block is one function per block in the generator; the pairs choose which pair each variable holds, the scheme picks the arm, and every `data-scheme` part follows with no rule of its own (T6, ten levels, three engines' worth in Chromium on the preview). `.dark` declares its 10 `--surface-*` and 16 `--code-*` copies as `var()`s (T4); the copies are 10, not 8, since `031b` adds three to `SURFACE_ROLES`. The fallback gains its two sets last.
+- `029d`: the block adds no colour name, so `cssVars.theme`'s `initial` lines are unchanged (84 colours).
+- `028`: forced colours wins. No rule here names a system colour or sits under `forced-colors`. T9 runs `028`'s drawn check with `prefers-contrast: more` beside forced colours: 162 of 162 pass in `chromium-light`, `chromium-dark` and `firefox-light`, as the forced-only run does.
+- `031a`: `sunken`'s allowed rows join the `more` rows, read from the contrast file; its restricted block holds in all four contexts (T3); `restrictedRows` measures in each context, and Colour lists them last under each table.
+- `031b`: its four roles are covered as decision 6 says. `sunken-line` and the three solid hairline roles take the line swatches, measured on every ground (`nonTextAdded`, 12 rows, at 4.5:1); the three disabled roles keep their standard values, exempt in the `more` section, and `031b`'s floors hold under `more` (T3). The glass going solid agrees with `031b`'s layer rule: the glass is a layer, which may be translucent and need not be; solid, it still casts its shadow and draws its edge, now at 4.5:1. The depth lint and `depth-css.test.ts` pass: the block's translucent values are `--scrim` and `--glass-*` declarations, the allowed places. `031b`'s `line` section (four rows at 1.1:1) is the standard floor; the `more` section's line rows are `031`'s.
+- **The swatches.** `palette.ts`, re-run on the landed tree (the scheme files and the contrast file in place of `tree.draft.json`'s drafts, `more.draft.json` for the section), gives the same 25 swatches the design lead approved at Q1 and the owner confirmed, to the byte: 220 rows, 0 below target, nothing unclassified. So Q1's answer stands with no difference to show.
+
+**What was built:** decisions 1 to 20, the design, the scope and T1 to T16, as written but for the rulings below.
+
+**Rulings at the build** (the builder, under the owner's delegation of choices among a specification's options, `roadmap.md` §2; the design lead may reverse any):
+
+1. **T8 runs in three projects, `chromium-more`, `firefox-more` and `webkit-more`, not one `axe-more`.** CI's browser job runs `--project="<engine>-*"`; a project named `axe-more` would never run there. Each runs `axe-more.spec.ts` alone, at 1280, both schemes in each test; Firefox and WebKit skip all but the component pages, as the spec says. The six engine projects ignore the file. `matrix.test.ts` pins the ten projects.
+2. **The scan reads `color-contrast` and `color-contrast-enhanced` only**, not every AAA rule: the AA scan is `axe.spec.ts`'s. Each test declares `item` and `check: "contrast-more"`, as `028`'s declare theirs.
+3. **The site's breakpoint is in `src/routes/layout.css`, not `site.css`.** `site.css` is plain CSS that Tailwind does not compile, so an `@theme` there would make no `xs:` variant. `layout.css` is the site's Tailwind entry (020a); `--breakpoint-xs: 22.5rem` is declared once there, and the bar reads `xs:size-12` on two `icon-sm` toggles.
+4. **The flattened files are `kuiper.flat-light-more.tokens.json` and `kuiper.flat-dark-more.tokens.json`**, after `021`'s names for the two that exist (`kuiper.flat-light.tokens.json`), where decision 13 wrote `kuiper.light-more.json`.
+5. **The override files' glass tint aliases `{glass.fallback}`** (decision 9), so the validator allows a glass colour to alias a primitive or the scheme's own `glass.fallback`; roles and a field's fill alias a primitive, as decision 13 says.
+6. **The lowering's `more` also carries `recipes`**, each `-more` primitive's derived or composite record, which `swatchRows` needs to move a tint with its text. Decision 13 named the four partial maps only.
+7. **T1, T2, T3, T4, T5 and T16 live in `tests/unit/high-contrast.test.ts`**, T11 in `tokens-published.test.ts`, T7's unit half and T14 in `registry.test.ts`. The new modules are read as namespaces there, so each test failed at its own assertion before the code, not at the file's import.
+8. **`glassRows` under `more` is one row per text role, on the solid glass** (the fallback colour): with the glass solid, every ground under it reads the same. So the 3 glass rows per scheme of decision 6's count.
+9. **The theme page's toggle example is its own, "More contrast", second on the page** (T7 and decision 17). Added to "Variants", it pushed the page's picture's labels out of the photographed frame; on its own, the page's picture, its first example, does not change.
+10. **The theme page's "More contrast" example frames `scopes`, the theme page's "A part of the page in the other scheme"**, at `?theme=light&contrast=more` and `?theme=dark&contrast=more`: the `029` sampler in spirit, the parts a scope must get right. They are stacked, so each has the column's width, and load with the page: a lazy frame off screen never loads, and `031b`'s depth walk waited for it. Each carries `data-own-url`, and the page's axe scans exclude it, as they exclude the block viewer's frame: inside the page its `main` would be a second main landmark, and T15 scans each at its own URL.
+11. **T9's mutation drops the focus outline**, where the spec's dotted outline was named. `028`'s drawn check reads an outline that is `none`, not one that is dotted, and a dotted outline under forced colours passed it (8 of 8). With `outline-style: none` under `data-contrast="more"`, 8 of 8 fail, each on A. The finding for `028`'s check is in "For the change review", below.
+12. **The bench's `contrastPairs` leaves the `more` section out**, so the standard count stays comparable across runs; `theming.dataContrast` counts the attribute in `src/app.css`.
+13. **The changelog's `kuiper-theme` bullet ends with the code-map pointer** every first-part `kuiper-theme` bullet carries (`020d` test 16), and links no address (`020` test 1's count of the brand's name in the entry).
+
+**Tests first.** Evidence in the session scratchpad, `031/logs/`.
+
+- **Seen failing on `85d2d07`'s code, with the token data in place:** the unit half, 51 of 77 in `high-contrast.test.ts` and `tokens-published.test.ts` (`unit-before.log`): T1 (no contexts read; no `more` in the lowering), T2 (no `deriveForContrast`, `swatchRows`, `hueWithin`; the validator accepted a broken record and a moved hue), T3 (no `highContrastRows`, no `more` table), T4 (no block, no glass rule), T5 (no sets), T11 (seven blocks), T16 (no `unclassifiedRoles`). T7's unit half and T14, 7 of 7 failing before the theme item and the ledger changed.
+- **Browser tests on the base build** (`85d2d07`, served as the preview serves it; `e2e-before.log`): 35 of 36 of T6, T7, T10 and T15 fail in `chromium-light`: no `/view/high-contrast/`, no attribute, no toggle, no frames' contrast, no docs. The one that passes, T7's "a page without the theme item, `standard` in its markup", reads standard on the base because nothing reads more there; **proven by mutation**: with `:not([data-contrast="standard"])` made `:not([data-contrast="never"])` in the served CSS, it reads `rgb(29, 42, 184)`, the high-contrast blue, and fails. T8 on the base: 220 of 220 fail (`axe-more-before.log`), at the attribute; and **its teeth, by mutation**: on this build, with the block's selectors made to match nothing in the served CSS, 8 of 8 scans fail, with 1,131 `color-contrast-enhanced` nodes (`axe-more-mutant.log`). T13: the base's built CSS holds no `prefers-contrast` and no `data-contrast`. T12 is the smoke run's.
+- **T9 passes today, proven by mutation** (ruling 11).
+
+**The gate, on `60a5b57`, 2026-12-06** (macOS, Bun 1.4.4; the preview on its own port, `E2E_PORT=4231`, so other lanes' servers were not disturbed):
+
+- `bun run check`: 0 errors, 0 warnings, 2,524 files. `bun run lint`: clean. The literal lint: 0 in item files, 0 in site files (L29 to L33), 2 allowances (L24, L27).
+- `bun run test:unit`: **2,885 pass, 0 fail**, 89 files.
+- `bun scripts/site/release-check.ts --before-ci`: exit 0. It skips, by name, the fault ledger, a green `matrix` run of HEAD, CI's LCP figures and the tag's cost run.
+- `bun run build`: exit 0.
+- **031's browser tests and `031a`'s and `031b`'s suites, in all six projects and the three `-more` projects** (`high-contrast`, `theme`, `site`, `frames`, `build-output`, `forced/`, `axe-more`; `index-cards`, `sunken-pairs`, `tokens-fit`; `depth`, `bar-glass`, `specimens`, `forced-colors`): **6,568 passed, 2 failed, 1,049 skipped** (28.1 min). The 2 were T7's follow-the-system case in `firefox-light` and `firefox-dark`: Playwright's Firefox sets an emulated contrast's `matches` and fires no `change` (a probe: `matches` true, 0 events, where Chromium and WebKit fire one). It is ledgered in `ENGINE_ONLY` (`notIn("firefox", …)`); re-run, it passes in Chromium and WebKit and is skipped in Firefox. T8 in all three engines: 220 Chromium scans and the 83 component pages, both schemes, in Firefox and WebKit, 0 violations.
+- **The full Chromium suite** (`chromium-light`, `chromium-dark`, `chromium-more`): **5,924 passed, 25 failed, 126 skipped** (19.0 min). 4 are `code.spec.ts` E6 at full height and E7, as allowed. 2 are `polish.spec.ts:147`, `028e`'s "the disabled field's label is disabled with it", which reads opacity 0.5 that `031b` removed; **it fails the same on `85d2d07`** (run against the base build, `chromium-light`: expected 0.5, received 1), so it is not this change's, and it is for `028e`'s owner. The other 19 were this change's own pins, fixed in `501a076` and `60a5b57`: the bar's ninth stop in the keyboard walks (6), the theme page's scans meeting the More contrast frames' own `main` (10; the frames now carry `data-own-url` and the page scans exclude them, as the block viewer's frame is excluded, each being scanned at its own URL by T15), Colour's four tables in `031c`'s p1 (1), and the guide's tenth part (2). Their re-run: **1,160 passed, 2 failed**, the two `028e` failures above.
+- **Smoke**, `bun run test:smoke` after the build: **172 pass, 0 fail**, 11 files. (The first run, before `9fb5860`, had 3 failures, the smoke apps' count of the theme item's files, 5 to 7.)
+- **Ledgers regenerated, never hand-merged:** `bun run build:registry`; `bun run cost --sizes-only` ("every figure is fresh"); the thumbnail script: `theme` re-photographed, then its picture restored when the toggle got an example of its own (ruling 9), and `--hash-only` for the rest, since no standard colour moved. No picture changes.
+
+**Weight (criterion 11).** Gzipped at level 9 by Bun's zlib, `85d2d07` → this branch: the shared site stylesheet 28,090 → 28,739 bytes (+649; raw 155,018 → 161,683); the theme item's chunk, which now holds the store, the toggle and its icon, 3,269 → 4,333 (+1,064); the head script inline in every page, 339 → 414 (+75), the home page's HTML 6,822 → 7,084 (+262, the script and the bar's second button). About +2.0 kB per page in all, above decision 16's estimate of 1.0 to 1.4: the toggle's chunk is twice what was inferred. Every template keeps more than 30 kB of `024`'s headroom (`031b`'s figures, +2 kB). `budgets.test.ts` passes. The theme page alone also loads its two More contrast frames, two prerendered example documents whose scripts and styles it has already fetched. The perf project's measured transfer is the tag's quiet-machine run.
+
+**The visual review's evidence:** [`../reviews/031-high-contrast-visual-2026-12-06/`](../reviews/031-high-contrast-visual-2026-12-06/). `before/` is `release/0.13.0` at `85d2d07`, `after/` this branch's head. Chromium, full height in 8,000 px tiles, no cap, the bar and every sticky layer hidden, every lazy picture loaded, lossless WebP (`capture.ts`, `package.py`):
+
+- the page set (home, `/components/`, Button, Dialog, Foundations › Type and › Colour) and every page 031 changes or that shows it hardest (the theme page, the `theme` page, `read-token`, `/start/light-and-dark/`, Foundations › Accessibility and › Tokens, Brand › Colour, the changelog and the upgrade guide; and Table, Sidebar, Code block, Alert, Chart and Liquid glass), at 1440 and 390, light and dark, each at standard (`<page>-<width>-<scheme>`) and with `prefers-contrast: more` emulated (`-more`);
+- `bar-<width>-<scheme>[-more]`: the bar itself, not hidden, at 320, 360, 390 and 1440;
+- `-forced`: Button and the theme page under forced colours, with and without `more`, 1440;
+- `before/firefox`, `before/webkit`, `after/firefox`, `after/webkit`: home, Button and the theme page at 1440, light and dark, standard and more, for the design lead's look;
+- `results.json` counts each pair's differing pixels.
+
+**For the checkpoint look (criterion 14):** the test view `/view/high-contrast/`, the theme page's "More contrast" example, `/brand/colour/`'s "More contrast" section and the bar, in both schemes at both contrasts, at 1440, 390 and 320; a dense page (Table, Sidebar) for the heavier lines; and a well painted `sunken` (the index's cards, `/components/`). What to look at:
+
+- every line, the hairline included, is a 4.5:1 line under more: tables, the sidebar, the footer's groove and the cards' edges read heavier, as Q4 answered;
+- the bar's glass is solid under more, with a 4.5:1 edge, and the two toggles sit side by side, 32 px at 320;
+- the light caution text and the third chart series read olive-brown, as Q1 said;
+- the standard shots should match the before shots everywhere but the bar (hidden in the page shots), the pages whose text or tables grew, and the build's footer.
+
+**For the change review:**
+
+- `028`'s drawn check (assertion A) reads `outline-style: none`, not a dotted or dashed one; a rule that thinned the focus outline under forced colours would pass it. Not `031`'s to change; noted for `028`'s owner (ruling 11).
+- The `-more` projects add 220 Chromium scans and 332 in Firefox and WebKit (the 83 component pages, both schemes) to CI's engine shards.
+
+**Not run here:** the scorecard (criterion 15) runs after the landing; the design lead's checkpoint look (criterion 14) is owed on the evidence above.
