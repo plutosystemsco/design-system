@@ -41,8 +41,13 @@ PLAN = [
     ("vo-chr-i-second-r2-3.00s.png", CHR_I2_R2, "second", 3.00),
     ("vo-chr-only1-r0-0.10s.png", CHR_A1, "after", 0.10),
     ("vo-chr-only1-r0-2.00s.png", CHR_A1, "after", 2.00),
+    # The change review, Low 2: the page under the caption, so the form
+    # (?only=1, a link) is seen in the frame, not only in cut.txt.
+    ("vo-chr-only1-r0-2.00s-full.png", CHR_A1, "after", 2.00),
     ("vo-chr-only3-r0-0.10s.png", CHR_A3, "after", 0.10),
     ("vo-chr-only3-r0-2.00s.png", CHR_A3, "after", 2.00),
+    # The same for ?only=3, a button named by its text.
+    ("vo-chr-only3-r0-2.00s-full.png", CHR_A3, "after", 2.00),
     ("vo-wk-i-insertion-r0-0.10s.png", WK_I, "after", 0.10),
     ("vo-wk-i-insertion-r0-1.00s.png", WK_I, "after", 1.00),
     ("vo-wk-i-insertion-r0-3.00s.png", WK_I, "after", 3.00),

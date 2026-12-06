@@ -56,9 +56,24 @@ VO chr, alert-names.html, one form alone, the after window
 ?only=1 (a link named by its text), r0  window 29362-42189 ms; change 0.60
     vo-chr-only1-r0-0.10s.png   "You are currently on a button. To click this button, press Control-Option-Space."
     vo-chr-only1-r0-2.00s.png   "There is a problem • Alpha message one Alpha message one"
+    vo-chr-only1-r0-2.00s-full.png   the same moment, whole (added 2026-12-06,
+        the change review's Low 2): the address
+        127.0.0.1:4173/probe/022ak/alert-names.html?only=1, the heading
+        "There is a problem" and one underlined link, "Alpha message one",
+        under the caption.
 ?only=3 (a button named by its text), r0  window 24593-36693 ms; change 0.43
     vo-chr-only3-r0-0.10s.png   "You are currently on a button. To click this button, press Control-Option-Space."
     vo-chr-only3-r0-2.00s.png   "There is a problem • Charlie message three"
+    vo-chr-only3-r0-2.00s-full.png   the same moment, whole (added 2026-12-06):
+        the address ...alert-names.html?only=3, the heading and one button,
+        "Charlie message three", under the caption.
+
+Crops that are byte-identical across clips (the opening hints, "Error
+summary, group", the doubled page I caption) are expected: the panel is
+static between redraws and draws the same words in the same place, so a
+crop of it cut from another clip is the same pixels. Re-cutting every
+frame from the run's clips with cut.py on 2026-12-06 gave 22 of 22
+byte-identical to the kept ones (MD5), as the change review also found.
 
 VoiceOver with WebKit (VO wk), for contrast: the same pages
 -----------------------------------------------------------

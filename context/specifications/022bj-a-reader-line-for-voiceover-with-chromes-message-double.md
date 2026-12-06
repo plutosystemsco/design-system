@@ -1,6 +1,6 @@
 # 022bj — A reader line for VoiceOver with Chrome's message double
 
-- **Status:** built 2026-12-06, awaiting its change review. That review is also the lines' agreement (`022af` decision 4): until it exists at the path each line's `agreedIn` names, `fault-ledger.test.ts` fails, by design (Landing notes).
+- **Status:** built 2026-12-06; its change review ([`../reviews/022bj-a-reader-line-for-voiceover-with-chromes-message-double-pr-2026-12-06.md`](../reviews/022bj-a-reader-line-for-voiceover-with-chromes-message-double-pr-2026-12-06.md)) lands it with fixes and agrees to the lines (`022af` decision 4). The fixes are built (Landing notes, "The fix round"), with [`022br`](./022br-a-mismatch-in-any-attempt-is-red.md) for its High. Awaiting the design lead's landing.
 - **Date:** 2026-12-06
 - **Author:** a lane-E builder
 - **Kind:** small change (`context/README.md`: no interface change, no token, no dependency; one item's tests, the error summary's). It adds five reader lines to `tests/fault-ledger.ts` in `022af`'s shape, their memo, the mutation sets' `expected.json` as `022af` decision 8 derives them, and one unit check. No item, token, test body or site page changes. No spec review. Its check is seen failing first, and a reviewer who did not write it reviews the built change and agrees to the lines, or not.
@@ -25,7 +25,7 @@ Each `says` is the string literal its test file judges. The constitution §4.4, 
 
 One `doubled()` line per test in `tests/fault-ledger.ts`: `kind: "reader"`, `where: { reader: "voiceover", browser: "chromium" }`, `culprit: "chromium"`, `expect.faults` one `{ rule: "L3", says }` per message, `versions` `{ reader: "VoiceOver (macOS 26.7.2)", browser: "156.0.8078.4", os: "26.7.2" }` (the probe run's VO chr jobs), `since` and `checked` 2026-12-06, `reviewBy` 2027-03-06, no `upstream`. `shown`: "With VoiceOver in Chrome on macOS, each message in an error summary is read twice in a row."
 
-Nothing else passes under it. A held fault must be an L3 about one of those texts (`022af` decision 6). The title's L1, a lost message's L1 and its follow-on X0, an L2, a focus fault or a lone X0 is thrown, and the run is red.
+Nothing else passes under it. A held fault must be an L3 about one of those texts (`022af` decision 6). The title's L1, a lost message's L1 and its follow-on X0, an L2, a focus fault or a lone X0 is not held: the attempt is marked `ledger-mismatch`. With `022br`, a mismatch in any attempt makes the test unexpected and the run red, even when a retry then fails as the line says. *Corrected 2026-12-06 (the change review, Medium 2):* this paragraph first said "is thrown, and the run is red", which held only with no retries.
 
 ## Its evidence
 
@@ -71,4 +71,24 @@ Built in a lane-E worktree on `09881a9` (`release/0.13.0`), macOS 26.5.2, Bun 1.
 - Under Node, `bunx playwright test --config playwright.sr.config.ts --list`, with and without `MUTATE=true`: 270 tests in 32 files each.
 - The scorecard, `bun scripts/bench/kuiper.ts` against `--rev 09881a9`: one count moves, specifications 121 to 122. No row moves. Row 3's (h) still waits for a run whose reader jobs are green.
 
-**What the next push run must show.** The five tests, under VO chr, are "expected" (not failed) in the summary's "The readers' own faults: these do not block the tag (5)" list, each with culprit chromium and review date 2027-03-06, and `ledgered.json` holds five `kind: "reader"` entries, `outcome: "expected"`, `passed: 0`, `versions.browser` "156.0.8078.4". No `ledger-mismatch` on any of them. Their `voiceover (chromium, *)` shards then fail only for other tests. If an attempt loses a message, as run B's sign-in retry 2 did, that test shows `ledger-mismatch` and the run is red: that is the line working, not a fault in it (*the memo* §6). The mutation dispatch, the owner's, skips the five cells.
+**What the next push run must show.** The five tests, under VO chr, are "expected" (not failed) in the summary's "The readers' own faults: these do not block the tag (5)" list, each with culprit chromium and review date 2027-03-06, and `ledgered.json` holds five `kind: "reader"` entries, `outcome: "expected"`, `passed: 0`, `versions.browser` "156.0.8078.4". No `ledger-mismatch` on any of them. Their `voiceover (chromium, *)` shards then fail only for other tests. The mutation dispatch, the owner's, skips the five cells. *Corrected 2026-12-06* (the change review, Medium 2; the fix round below): this paragraph first said a lost message on an attempt shows `ledger-mismatch` and turns the run red. As built, a loss on attempt 1 followed by a held retry ended `expected`. With `022br` it is red.
+
+### The fix round (2026-12-06)
+
+The change review (`7e4ddba`): lands with fixes, 1 High, 2 Medium, 3 Low. It agrees to the five lines. Each finding, and what was done:
+
+1. **High, a retry erases a mismatch: fixed by [`022br`](./022br-a-mismatch-in-any-attempt-is-red.md)** (`1c407db`), its own small change, a 0.13.0 tag blocker in the roadmap. `report.ts` reads `ledger-mismatch` from any attempt's annotations and writes the test `unexpected`, so the summary, `ledgered.json`, the `report` job and the release check all see it.
+2. **Medium, the lost-message account and rate: answered by the design lead's ruling, and corrected.** *The design lead's ruling (2026-12-06), the review's option (a): a mismatch in any attempt is red.* With `022br`, a message lost on attempt 1 turns the run red: about one push run in four (1 − (19/20)⁵ ≈ 23%), until `022bf`'s landing 2 reads captions. That is honest, not a fault in the line: a lost message looks the same whether VoiceOver or Kuiper dropped it, and each red run's attempt names it. Landing 2 lowers the rate only where a loss was the capture's; a message VoiceOver itself did not say, as in run B, stays red. Under `test.fail()`, a clean attempt 1 is expected and nothing retries. The spec's "The line" and the push-run paragraph above, and *the memo* §6, are corrected with dated notes.
+3. **Medium, "the run is red" asserted without retries: fixed.** `022br`'s real-Playwright case runs `--retries=2` (attempt 1 loses a message, attempt 2 doubles cleanly) and feeds the report through `report.ts`: before, `expected` and exit 0; after, `unexpected` and exit 1. It is a fifth `022af` criterion 11 case, re-run on every Playwright bump (`022af`'s Landing notes, dated; `tests/ledger.ts`'s header).
+4. **Low, memo §7's contingency: corrected** with a dated note. By `022af` decision 5, if Chromium closes the report as intended, the evidence no longer holds: the lines fall due and become Kuiper lines, which block the tag. A renewal could argue `voiceover` as culprit on the same clip evidence. When filed, the report frames the double as the two products meeting, and asks Chromium to restore "never both" for links named by their content.
+5. **Low, the `alert-names` frames do not show the form: fixed.** `cut.py` keeps `vo-chr-only1-r0-2.00s-full.png` (the address `…alert-names.html?only=1` and one link) and `vo-chr-only3-r0-2.00s-full.png` (`?only=3` and one button), cut from run 47527081539's clips before they expire on 2026-12-19. `captions.txt` names them, and notes that crops byte-identical across clips are expected. Every frame re-cut with `cut.py`: 22 of 22 byte-identical to the kept ones, and the two new.
+6. **Low, the unit gate's load timeouts: recorded.** The review's run on this shared machine timed out `thumbnails.test.ts`'s two "stales every example item" cases at bun's 5 s. Unrelated: this change touches no site file. Re-run alone at `--timeout 30000`, they pass (the review: 16 of 16; this round's figures below).
+
+**The fix round's gates** (the same shared machine, after `022br` and these fixes):
+
+- `bun run check`: 2,506 files, 0 errors, 0 warnings. `bun run lint`: clean.
+- `bun run test:unit`: **2,680 pass, 0 fail** of 2,680, 86 files (the review's record in place, and `022br`'s two report cases). No case timed out this time, so none needed `--timeout 30000`.
+- `bun scripts/site/release-check.ts --before-ci`: exit 0. The release check's cases, `release-check.test.ts` with `report.test.ts`: 43 of 43; the four "022bj" cases: 4 of 4.
+- `SR_DRY=1 bun run test:sr --project=chromium --project=webkit`: **180 of 180** (2.8 min).
+- Under Node, `bunx playwright test --config playwright.sr.config.ts --list`, with and without `MUTATE=true`: 270 tests in 32 files each.
+- The scorecard: one more specification (`022br`); no row moves.
