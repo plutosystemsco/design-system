@@ -116,9 +116,9 @@
     "outputHash": "6ff719419d55594f1bb9ce292f7248aa1be8ca3a29affa9fca785095234d6090"
   },
   "catalogue": {
-    "js": 381374,
-    "css": 18114,
-    "sumOfAlone": { "js": 1134657, "css": 70064 }
+    "js": 381403,
+    "css": 18146,
+    "sumOfAlone": { "js": 1134686, "css": 70103 }
   },
   "items": {
     "utils": {
@@ -2527,16 +2527,16 @@
       "cases": {}
     },
     "search-field": {
-      "hash": "5cf73613cf95c0add6511b4f156a08efecb33b8ee37c40a5c539512a5a5d43aa",
+      "hash": "a2c33c9b65712a8fd58d863945447eb7250b30c676aae87af709f44142d081e9",
       "runtimeHash": "4e8b59e329390f651f0aaaabda86e3e1b58f3cf5ae06af2607e9b7d91757655c",
-      "outputHash": "8476bb86cf15d0fffa0b79e4d704a93bdf333294ec7bc174311ed1610219ded9",
+      "outputHash": "2d7e29bf7476c6d8bc39a763459960ae8652cd4cf2fe5bab975fc5b77408d203",
       "run": "2026-11-16T10:13:18.680Z",
       "size": {
-        "js": 13648,
-        "css": 1901,
+        "js": 13677,
+        "css": 1940,
         "lazy": 0,
         "assets": 0,
-        "brotli": { "js": 12115, "css": 1675 }
+        "brotli": { "js": 12184, "css": 1703 }
       },
       "hydrate": { "ms": 27, "spread": [25.9, 29.9], "settledMs": null },
       "interaction": {
@@ -2554,10 +2554,10 @@
         { "source": "package:tailwind-variants", "js": 4186 },
         { "source": "runtime", "js": 4164 },
         { "source": "package:phosphor-svelte", "js": 2226 },
-        { "source": "own", "js": 844 },
+        { "source": "own", "js": 874 },
         { "source": "item:input-group", "js": 791 },
         { "source": "item:button", "js": 621 },
-        { "source": "item:input", "js": 382 },
+        { "source": "item:input", "js": 381 },
         { "source": "item:spinner", "js": 267 },
         { "source": "item:status", "js": 167 }
       ],

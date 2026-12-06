@@ -157,8 +157,16 @@
   cancel button is hidden with display: none: Linux WebKit draws it as a
   mask that appearance: none leaves in place (022n).
 -->
-<InputGroup.Root data-search-field="" class={className}>
-  <InputGroup.Addon align="inline-start">
+<!-- Under forced colours a disabled field's edge and magnifier are GrayText,
+     from its input's own state, as its value is. -->
+<InputGroup.Root
+  data-search-field=""
+  class="forced-colors:has-[[data-slot=input-group-control]:disabled]:border-[GrayText] {className}"
+>
+  <InputGroup.Addon
+    align="inline-start"
+    class="forced-colors:group-has-[[data-slot=input-group-control]:disabled]/input-group:text-[GrayText]"
+  >
     <MagnifyingGlass data-slot="search-field-icon" aria-hidden="true" />
   </InputGroup.Addon>
   <InputGroup.Input

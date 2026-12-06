@@ -730,6 +730,21 @@ export const CASES: Case[] = [
     bare: [slot("input-group-control")],
     noState:
       "its examples hold no invalid field; a disabled one is read by E, and input-group's case holds the rules",
+    // 028c: a disabled field's edge and magnifier are GrayText, as its value.
+    roles: [
+      {
+        name: "disabled: the group's GrayText edge",
+        at: `${slot("input-group")}:has(${slot("input-group-control")}:disabled)`,
+        prop: "border-top-color",
+        is: "GrayText",
+      },
+      {
+        name: "disabled: the GrayText magnifier",
+        at: `${slot("input-group")}:has(${slot("input-group-control")}:disabled) ${slot("search-field-icon")}`,
+        prop: "color",
+        is: "GrayText",
+      },
+    ],
   },
   {
     item: "code-block",
