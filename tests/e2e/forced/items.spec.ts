@@ -17,6 +17,7 @@ import type { BrowserContext, Locator, Page, TestInfo } from "@playwright/test";
 import { FORCED_SKIPS, FORCED_WEBKIT_GAP } from "../../status/interactive.ts";
 import { expect, test } from "../../test.ts";
 import { notIn, onlyProjects } from "../engines.ts";
+import { settled } from "../pages.ts";
 import { CASES, CHANGED_ITEMS } from "./cases.ts";
 import {
   changedPixels,
@@ -1062,6 +1063,88 @@ test.describe("031 T9: forced colours with more contrast", () => {
           ),
         ).toBe("more");
         expect(faults, `${c.item}: ${faults.length} fault(s)`).toEqual([]);
+      },
+    );
+
+  // The change review's finding 2: forced colours win, element by element.
+  // Every visible element's computed colours under forced colours alone
+  // equal those under forced colours with more. With
+  // `KUIPER_MUTATE=031-t9-adjust`, a high-contrast rule lets author colours
+  // through (`forced-color-adjust: none`), which this finds.
+  for (const c of CASES)
+    test(
+      `${c.item} under forced colours and more contrast: every element's colours as under forced colours alone`,
+      details(c.item),
+      async ({ page, context }) => {
+        if (process.env.KUIPER_MUTATE === "031-t9-adjust")
+          await context.addInitScript(() =>
+            document.addEventListener("DOMContentLoaded", () => {
+              const style = document.createElement("style");
+              style.textContent =
+                'html[data-contrast="more"] * { forced-color-adjust: none !important; }';
+              document.head.append(style);
+            }),
+          );
+        const width = (c.widths ?? [1280])[0]!;
+        const snapshot = async (contrast: "no-preference" | "more") => {
+          await page.emulateMedia({ contrast });
+          await openCase(page, c, width);
+          await expect(page.locator("html")).toHaveAttribute(
+            "data-contrast",
+            contrast === "more" ? "more" : "standard",
+          );
+          await settled(page);
+          // Read until two reads 250 ms apart agree: hydration sets pressed
+          // states after load, and a read taken across it is neither.
+          let last = await read();
+          for (let i = 0; i < 8; i++) {
+            await page.waitForTimeout(250);
+            const next = await read();
+            if (next.join("\n") === last.join("\n")) return next;
+            last = next;
+          }
+          return last;
+        };
+        const read = async () => {
+          // An SVG's default `preserve-parent-color` keeps its parent's
+          // colour: it paints the parent's forced colour (`028`'s icon check
+          // reads its pixels), while its computed `color` reports the
+          // author's value from before forcing. So it is read through its
+          // parent, which is compared, and left out here.
+          return page.evaluate(() =>
+            [...document.body.querySelectorAll("*")]
+              .filter((e) => (e as HTMLElement).offsetParent !== null)
+              .filter(
+                (e) =>
+                  getComputedStyle(e).getPropertyValue(
+                    "forced-color-adjust",
+                  ) !== "preserve-parent-color",
+              )
+              .map((e) => {
+                const s = getComputedStyle(e);
+                return `${e.tagName.toLowerCase()}${e.getAttribute("data-slot") ? `[${e.getAttribute("data-slot")}]` : ""}: ${[
+                  s.color,
+                  s.backgroundColor,
+                  s.borderTopColor,
+                  s.borderRightColor,
+                  s.borderBottomColor,
+                  s.borderLeftColor,
+                  s.outlineColor,
+                  s.getPropertyValue("forced-color-adjust"),
+                ].join(" | ")}`;
+              }),
+          );
+        };
+        // Each element's kind and its colours, as a set: a page whose
+        // content moves (an editor's rows, a stream) draws a different count
+        // of the same kinds, but no colour that forced colours alone do not.
+        const alone = new Set(await snapshot("no-preference"));
+        const more = new Set(await snapshot("more"));
+        expect(alone.size).toBeGreaterThan(0);
+        expect(
+          [...more].filter((line) => !alone.has(line)).slice(0, 12),
+          c.item,
+        ).toEqual([]);
       },
     );
 });
