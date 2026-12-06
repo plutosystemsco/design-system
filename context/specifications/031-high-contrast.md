@@ -403,7 +403,7 @@ The owner's depth rule: transparency signifies depth, so only a layer above cont
   - A second modifier would need per-scheme high-contrast values reachable from one `more` file. That means a `role-more` group in each scheme file, present in the standard contexts too, doubling the roles every reader sees (`021` decision 7's second way).
   - Primer does the same: an override file per scheme (*hc* §1). It is the Resolver module's own example.
 - **The cost:** `scheme` now has contexts that are not `data-scheme` values. So the rule becomes: every context name is a `THEMES` value, or a `THEMES` value followed by `-more`. `029`'s T1 still holds unchanged. `scripts/tokens.ts` gains `CONTRASTS = ["standard", "more"]`.
-- **The flattened files** (`021` decision 13) gain two: `kuiper.light-more.json` and `kuiper.dark-more.json`, published beside the others at `/r/tokens/`.
+- **The flattened files** (`021` decision 13) gain two: `kuiper.flat-light-more.tokens.json` and `kuiper.flat-dark-more.tokens.json`, published beside the others at `/r/tokens/`. *Amended 2026-12-06 (the design lead's ruling at the build, ruling 4): `021`'s naming, where this read `kuiper.light-more.json` and `kuiper.dark-more.json`.*
 - **The lowering** (`021` decision 3) adds one top-level field to `Tokens`: `more: { light: Record<role, primitive>, dark: Record<role, primitive>, field: { light, dark }, glass: { light, dark } }`, the partial maps. Nothing else in the object changes. `Theme` stays `"light" | "dark"`.
 - **The validator** gains these rules:
   - an override file's token paths are a subset of its scheme file's, in the same order;
@@ -864,3 +864,16 @@ Built on the worktree branch `worktree-agent-a95ba5f2b1f87d29b`, from `release/0
 - The `-more` projects add 220 Chromium scans and 332 in Firefox and WebKit (the 83 component pages, both schemes) to CI's engine shards.
 
 **Not run here:** the scorecard (criterion 15) runs after the landing; the design lead's checkpoint look (criterion 14) is owed on the evidence above.
+
+### The design lead's rulings on the build, 2026-12-06
+
+Given by the coordinator, on the build's rulings and the points put for a ruling:
+
+1. **T8 runs in the three `-more` projects** (ruling 1): accepted.
+2. **The `xs:` breakpoint in `src/routes/layout.css`** (ruling 3): accepted.
+3. **The theme page's two More contrast frames load with the page** (ruling 10): accepted.
+4. **`021`'s file naming for the flattened files** (ruling 4): accepted. Decision 13's names are amended with a dated line.
+5. **T9's mutation drops the focus outline** (ruling 11): accepted. That `028`'s drawn check does not catch a dotted outline is queued as `028g` (`roadmap.md`).
+6. **`ContrastToggle`'s own example on the theme page** (ruling 9): accepted.
+
+`028e`'s `polish.spec.ts:147`, which failed on `85d2d07` as on this branch, is fixed by `028f`, a small change built in this worktree before the merge ([`028f`](028f-the-disabled-search-fields-label-in-its-disabled-colour.md)).
