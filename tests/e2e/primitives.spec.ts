@@ -783,6 +783,64 @@ test.describe("status", () => {
     await expect(hidden).toHaveCSS("overflow", "hidden");
     expect((await box(visible)).width).toBeGreaterThan(1);
   });
+
+  // 022ac: a repeat ends in U+00A0, the next drops it, so each write is a
+  // change; VoiceOver with Chrome says it (the 022be probe run's W2).
+  test("S4. Announce, Clear, Announce, Clear, Announce: each region holds the message, then the message and U+00A0, then the message", async ({
+    page,
+    browserName,
+  }) => {
+    await open(page, componentPath("status"));
+    const MESSAGE = "Copied to the clipboard";
+    const NBSP = "\u00a0";
+    const regions = page
+      .getByTestId("status-specimens")
+      .locator('[data-slot="status"]');
+    const fixture = page.getByTestId("keyboard-fixture");
+    const announce = fixture.getByRole("button", { name: "Announce" });
+    const clear = fixture.getByRole("button", { name: "Clear" });
+    const texts = () =>
+      regions.evaluateAll((all) => all.map((r) => r.textContent ?? ""));
+    const seen: string[][] = [];
+    for (const [i, press] of [
+      announce,
+      clear,
+      announce,
+      clear,
+      announce,
+    ].entries()) {
+      await press.click();
+      const want = i % 2 ? "" : MESSAGE;
+      await expect
+        .poll(async () => (await texts()).map((t) => t.trim()))
+        .toEqual([want, want]);
+      seen.push(await texts());
+      // In Chromium, the engine's own tree keeps the space on the repeat:
+      // the text a reader compares is not the text it last read.
+      if (browserName === "chromium" && i === 2) {
+        const cdp = await page.context().newCDPSession(page);
+        const { nodes } = (await cdp.send("Accessibility.getFullAXTree")) as {
+          nodes: { role?: { value: string }; name?: { value: string } }[];
+        };
+        await cdp.detach();
+        const statics = nodes
+          .filter((n) => n.role?.value === "StaticText")
+          .map((n) => n.name?.value ?? "")
+          .filter((t) => t.startsWith(MESSAGE));
+        expect(statics, "the tree's texts on the repeat").toEqual([
+          MESSAGE + NBSP,
+          MESSAGE + NBSP,
+        ]);
+      }
+    }
+    expect(seen).toEqual([
+      [MESSAGE, MESSAGE],
+      ["", ""],
+      [MESSAGE + NBSP, MESSAGE + NBSP],
+      ["", ""],
+      [MESSAGE, MESSAGE],
+    ]);
+  });
 });
 
 /** 003 decision 9: the error-summary item. */

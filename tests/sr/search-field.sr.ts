@@ -8,7 +8,7 @@
  * speak an older query's count.
  */
 import type { Page } from "@playwright/test";
-import { declared, test } from "./fixtures.ts";
+import { appears, declared, test } from "./fixtures.ts";
 import { F1, L1, L2, L3, U1 } from "./rules.ts";
 
 /** The search field's parts a test may hear (027 decision 11). */
@@ -17,6 +17,9 @@ export const PARTS = ["status", "input"];
 const FILTER = "/example/search-field/filter/";
 const box = (page: Page) =>
   page.getByRole("searchbox", { name: "Search projects", exact: true });
+/** The field's hidden status, where the count is said. */
+const status = (page: Page) =>
+  page.locator('[data-slot="search-field-status"]').first();
 
 test(
   "S1 the count: typing des speaks 3 results after the pause, once, and not before",
@@ -42,7 +45,18 @@ test(
     await sr.open(FILTER);
     await box(page).focus();
     await sr.after(() => page.keyboard.type("des"), "first");
+    // Outside any window: the first count has been written (a dry window
+    // is shorter than the pause), so "i" asks for a repeat.
+    const count = status(page).filter({ hasText: "3 results" });
+    await appears(count, "the first count", { state: "attached" });
     const second = await sr.after(() => page.keyboard.type("i"), "second");
+    await appears(count, "the second count", { state: "attached" });
+    // 022ac: the repeat ends in a no-break space, so it is a change every
+    // pair reads (the 022be probe run's W2).
+    sr.fact(
+      'the second count is "3 results" and U+00A0',
+      (await status(page).textContent()) === "3 results\u00a0",
+    );
     await sr.judge(L1(second, "3 results"));
   },
 );
