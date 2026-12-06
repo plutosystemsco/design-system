@@ -54,12 +54,28 @@ export const RULE_IDS: RuleId[] = [
  * that must come after. `Sr.judge()` adds `window`, the window the rule
  * judged, and with it `without` and `dom`, when the array the rule was
  * given is one `Sr` returned (`judgedOf`).
+ *
+ * 022af decision 6: every fault about one spoken text says it, as `text`,
+ * whatever its rule. A follow-on X0, one a rule returns because another
+ * rule did not hold, says that rule as `after`: L2's and L3's "L1 does not
+ * hold", L4's "L1 did not hold on the first trigger" and C2's "C1 does not
+ * hold". No other X0 has `after`, and none is ever held. `Sr.judge()`
+ * writes `call`, its call's number from 1, and `held`, on a fault a reader
+ * line holds (`tests/ledger.ts`, `heldBy`).
+ *
+ * The change review of 2026-12-06, finding 1: `focus` marks a fault about
+ * where focus is (O3's, O3s's and T2's), a DOM fact and Kuiper's, which no
+ * reader line ever holds.
  */
 export type Fault = {
   rule: RuleId;
   message: string;
   text?: Spoken;
   then?: Spoken;
+  after?: RuleId;
+  call?: number;
+  held?: true;
+  focus?: true;
   window?: string;
   without?: string[];
   dom?: { fact: string; holds: boolean }[];
@@ -124,6 +140,21 @@ export type Spoken = string | readonly string[];
 
 const formsOf = (text: Spoken): string[] =>
   typeof text === "string" ? [text] : [...text];
+
+/**
+ * 022af decision 6: the one definition of "the same text". Two texts are
+ * the same when they have a spoken form in common, compared after
+ * `normalise()`, as the rules compare speech. A missing text is never the
+ * same as anything.
+ */
+export function sameText(
+  a: Spoken | undefined,
+  b: Spoken | undefined,
+): boolean {
+  if (a === undefined || b === undefined) return false;
+  const bs = new Set(formsOf(b).map(normalise));
+  return formsOf(a).some((f) => bs.has(normalise(f)));
+}
 const shown = (text: Spoken): string =>
   formsOf(text)
     .map((f) => `"${f}"`)
@@ -194,6 +225,15 @@ export function joinCaptures(action: string[], wait: string[]): string[] {
 const nonEmpty = (w: string[]) => w.some((p) => normalise(p) !== "");
 const x0 = (why: string): Fault[] => [{ rule: "X0", message: why }];
 const fault = (rule: RuleId, message: string): Fault[] => [{ rule, message }];
+/** 022af decision 6: mark each fault with the one text it is about. */
+const about = (faults: Fault[], text: Spoken): Fault[] => {
+  for (const f of faults) f.text = text;
+  return faults;
+};
+/** 022af decision 6: a follow-on X0, which says the rule it follows and its text. */
+const followOn = (why: string, after: RuleId, text: Spoken): Fault[] => [
+  { rule: "X0", message: why, after, text },
+];
 
 /** L1. The message, in any of its spoken forms, is spoken whole (after). */
 export function L1(after: string[], message: Spoken): Fault[] {
@@ -215,11 +255,16 @@ export function L2(
   message: Spoken,
 ): Fault[] {
   if (!nonEmpty(after) || !spokenWhole(after, message))
-    return x0(
+    return followOn(
       "L2: L1 does not hold, so the reader's silence before proves nothing",
+      "L1",
+      message,
     );
   return spokenWhole(before, message)
-    ? fault("L2", `${shown(message)} was spoken before the action`)
+    ? about(
+        fault("L2", `${shown(message)} was spoken before the action`),
+        message,
+      )
     : [];
 }
 
@@ -287,18 +332,24 @@ const heldTwice = (entry: string, message: Spoken): boolean => {
  */
 export function L3(after: string[], message: Spoken): Fault[] {
   if (!nonEmpty(after) || !spokenWhole(after, message))
-    return x0("L3: L1 does not hold");
+    return followOn("L3: L1 does not hold", "L1", message);
   for (let i = 1; i < after.length; i++)
     if (holdsWhole(after[i - 1]!, message) && holdsWhole(after[i]!, message))
-      return fault(
-        "L3",
-        `${shown(message)} was read twice in a row (phrases ${i} and ${i + 1})`,
+      return about(
+        fault(
+          "L3",
+          `${shown(message)} was read twice in a row (phrases ${i} and ${i + 1})`,
+        ),
+        message,
       );
   const twice = after.findIndex((p) => heldTwice(p, message));
   if (twice >= 0)
-    return fault(
-      "L3",
-      `${shown(message)} was read twice within phrase ${twice + 1}`,
+    return about(
+      fault(
+        "L3",
+        `${shown(message)} was read twice within phrase ${twice + 1}`,
+      ),
+      message,
     );
   return [];
 }
@@ -309,13 +360,17 @@ export function L4(
   message: Spoken,
   firstHeld: boolean,
 ): Fault[] {
-  if (!firstHeld) return x0("L4: L1 did not hold on the first trigger");
+  if (!firstHeld)
+    return followOn("L4: L1 did not hold on the first trigger", "L1", message);
   if (!nonEmpty(second)) return x0("L4: the second after window is empty");
   return spokenWhole(second, message)
     ? []
-    : fault(
-        "L4",
-        `${shown(message)} was not spoken again on the second trigger`,
+    : about(
+        fault(
+          "L4",
+          `${shown(message)} was not spoken again on the second trigger`,
+        ),
+        message,
       );
 }
 
@@ -537,8 +592,9 @@ export function O3(
     out.push({
       rule: "O3",
       message: `focus is not on the trigger "${triggerName}"`,
+      focus: true,
     });
-  return out;
+  return about(out, triggerName);
 }
 
 /** O3s. A sub-menu's Escape speaks its parent item's name, and focus is on it. */
@@ -558,8 +614,9 @@ export function O3s(
     out.push({
       rule: "O3s",
       message: `focus is not on the parent item "${parentName}"`,
+      focus: true,
     });
-  return out;
+  return about(out, parentName);
 }
 
 /** T1. Focusing a tooltip's trigger speaks its name and the tooltip's text, each whole. */
@@ -574,11 +631,13 @@ export function T1(
     out.push({
       rule: "T1",
       message: `the trigger "${triggerName}" was not spoken whole`,
+      text: triggerName,
     });
   if (!spokenWhole(after, tipText))
     out.push({
       rule: "T1",
       message: `the tooltip "${tipText}" was not spoken whole`,
+      text: tipText,
     });
   return out;
 }
@@ -596,7 +655,8 @@ export function T2(dom: {
       rule: "T2",
       message: "the tooltip is still in the DOM after Escape",
     });
-  if (!dom.focused) out.push({ rule: "T2", message: "focus left the trigger" });
+  if (!dom.focused)
+    out.push({ rule: "T2", message: "focus left the trigger", focus: true });
   return out;
 }
 
@@ -651,9 +711,12 @@ export function C1(steps: string[], inOrder: string[]): Fault[] {
   if (!nonEmpty(steps)) return x0("C1: the steps are empty");
   const r = inOrderAt(steps, inOrder);
   if ("missing" in r)
-    return fault(
-      "C1",
-      `"${inOrder[r.missing]}" was not spoken whole${r.missing ? " after the one before it" : ""}`,
+    return about(
+      fault(
+        "C1",
+        `"${inOrder[r.missing]}" was not spoken whole${r.missing ? " after the one before it" : ""}`,
+      ),
+      inOrder[r.missing]!,
     );
   return [];
 }
@@ -677,7 +740,8 @@ export function C2(
   // first header; with fewer than three there is none.
   if (inOrder.length < 3) return x0("C2: no header to bound the walk");
   const r = nonEmpty(steps) ? inOrderAt(steps, inOrder) : { missing: 0 };
-  if ("missing" in r) return x0("C2: C1 does not hold");
+  if ("missing" in r)
+    return followOn("C2: C1 does not hold", "C1", inOrder[r.missing]!);
   const header = r.found[r.found.length - 1]!;
   const before = [
     ...steps.slice(0, header.phrase),
@@ -688,6 +752,7 @@ export function C2(
     .map((t) => ({
       rule: "C2" as const,
       message: `the pointer tooltip's "${t}" was spoken`,
+      text: t,
     }));
 }
 
@@ -703,6 +768,7 @@ export function U1(window: string[], phrase: Spoken): Fault[] {
     .map((p) => ({
       rule: "U1" as const,
       message: `${shown(phrase)} was spoken: "${p}"`,
+      text: phrase,
     }));
 }
 

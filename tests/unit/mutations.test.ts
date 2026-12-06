@@ -9,14 +9,22 @@ import path from "node:path";
 import { declaredTests, type Declared } from "../sr/declared.ts";
 import {
   derive,
+  HELD_SKIP,
+  heldWitnesses,
   mutationLines,
+  mutationSkips,
   patchFiles,
   PAIRS,
+  strayHeld,
+  verdict,
   witnessFaults,
+  type Cell,
   type Expected,
   type Patch,
 } from "../sr/mutations/derive.ts";
 import { PATCHES, SETS } from "../sr/mutations/table.ts";
+import { LEDGER } from "../fault-ledger.ts";
+import { readerCells } from "../ledger.ts";
 
 const DIR = "tests/sr/mutations";
 const TESTS = declaredTests();
@@ -119,9 +127,16 @@ describe("022 test 6: expected.json is derived", () => {
       const file = JSON.parse(
         readFileSync(path.join(DIR, set, "expected.json"), "utf8"),
       ) as Expected;
-      const derived = derive(set, PATCHES, TESTS, file.notProvable);
+      // 022af decision 8: derived with the reader lines' cells.
+      const held = readerCells(LEDGER);
+      const derived = derive(set, PATCHES, TESTS, file.notProvable, held);
       expect(file).toEqual(derived);
-      expect(witnessFaults(set, PATCHES, TESTS, file.notProvable)).toEqual([]);
+      // The change review, finding 6: held may name a cell only a reader
+      // line holds; the equality above is the guard.
+      for (const c of file.held) expect(held).toContainEqual(c);
+      expect(
+        witnessFaults(set, PATCHES, TESTS, file.notProvable, held),
+      ).toEqual([]);
       expect(derived.expected.length).toBeGreaterThan(0);
     });
 
@@ -278,5 +293,151 @@ describe("022 test 6: the derivation itself (fixture tables)", () => {
     expect(witnessFaults("main", patches, tests, []).join("\n")).toContain(
       "no expected entry",
     );
+  });
+});
+
+// 022af criterion 5: a reader line's cell in the mutation sets.
+describe("022af criterion 5: held cells in the mutation sets", () => {
+  const t = (
+    file: string,
+    item: string,
+    rules: string[],
+    hears: string[],
+    title = "t",
+  ): Declared => ({
+    file,
+    title,
+    item,
+    rules,
+    hears,
+    parts: [],
+  });
+  const patches: Patch[] = [
+    {
+      set: "main",
+      patch: "x.patch",
+      target: "alert",
+      fault: "L1",
+      witness: { file: "alert.sr.ts", title: "w" },
+    },
+  ];
+  const tests = [
+    t("alert.sr.ts", "alert", ["L1"], ["alert"], "w"),
+    t("alert.sr.ts", "alert", ["L1"], ["alert"], "v"),
+    t("sheet.sr.ts", "sheet", ["O2"], ["sheet"], "s"),
+  ];
+  // The witness, in one pair; and a held cell no patch reaches.
+  const witness: Cell = {
+    file: "alert.sr.ts",
+    title: "w",
+    reader: "voiceover",
+    browser: "chromium",
+  };
+  const unreached: Cell = {
+    file: "sheet.sr.ts",
+    title: "s",
+    reader: "nvda",
+    browser: "firefox",
+  };
+  const held = [witness, unreached];
+  const ex = derive("main", patches, tests, [], held);
+
+  test("derive() leaves the held witness cell out and lists it in held; a held cell no patch reaches is not listed", () => {
+    expect(ex.held).toEqual([witness]);
+    expect(
+      ex.expected.some(
+        (e) =>
+          e.file === witness.file &&
+          e.title === witness.title &&
+          e.reader === witness.reader &&
+          e.browser === witness.browser,
+      ),
+    ).toBe(false);
+    // The other three pairs of the witness, and both pairs of "v", stay.
+    expect(ex.expected).toHaveLength(PAIRS.length * 2 - 1);
+  });
+
+  test("witnessFaults() reports no fault for the held witness, and heldWitnesses() names it", () => {
+    expect(witnessFaults("main", patches, tests, [], held)).toEqual([]);
+    // Without the held cell, the same witness is missing its entry.
+    const bare = derive("main", patches, tests, []);
+    expect(bare.held).toEqual([]);
+    const names = heldWitnesses("main", patches, held);
+    expect(names).toHaveLength(1);
+    expect(names[0]).toContain("x.patch");
+    expect(names[0]).toContain("alert.sr.ts › w @ voiceover-chromium");
+    expect(names[0]).toContain("unprovable here while the reader line stands");
+  });
+
+  test("verdict() raises nothing for the held cell, and still raises an unheld failure", () => {
+    const r = (
+      file: string,
+      title: string,
+      reader: "voiceover" | "nvda",
+      browser: string,
+      ok: boolean,
+    ) => ({
+      file,
+      title,
+      reader,
+      browser,
+      ok,
+      faults: ok ? [] : ["L1"],
+    });
+    const results = [
+      ...ex.expected.map((e) => r(e.file, e.title, e.reader, e.browser, false)),
+      // The held witness, skipped on the run: "ok" is false.
+      r(witness.file, witness.title, witness.reader, witness.browser, false),
+      r("sheet.sr.ts", "s", "voiceover", "webkit", false),
+    ];
+    expect(verdict(ex, results)).toEqual([
+      "sheet.sr.ts › s @ voiceover-webkit failed, and no patch expects it",
+    ]);
+  });
+
+  test("under MUTATE=true, the cells handed to the skip are exactly expected.held", () => {
+    const skipped = (["voiceover", "nvda"] as const).flatMap((reader) =>
+      mutationSkips(ex, reader, held),
+    );
+    expect(skipped).toEqual(ex.held);
+    expect(skipped).not.toContainEqual(unreached);
+    expect(mutationSkips(ex, "nvda", held)).toEqual([]);
+    const src = readFileSync("tests/sr/fixtures.ts", "utf8");
+    expect(src).toContain(
+      "mutationSkips(MUTATION, READER, readerCells(LEDGER))",
+    );
+    expect(src).toContain("info.skip(held, HELD_SKIP)");
+    expect(HELD_SKIP).toBe("held by a reader line; unprovable here (022af)");
+  });
+});
+
+// The change review (2026-12-06), finding 3: on a mutation run, `checks`
+// does not run, so the skip and the report each check `held` against the
+// reader lines themselves.
+describe("022af criterion 5, the review's finding 3: held is checked where the skip runs", () => {
+  const cell: Cell = {
+    file: "alert.sr.ts",
+    title: "w",
+    reader: "voiceover",
+    browser: "chromium",
+  };
+  const ex: Expected = {
+    set: "main",
+    patches: [],
+    expected: [],
+    notProvable: [],
+    held: [cell],
+  };
+  test("a held cell no reader line holds is not skipped", () => {
+    expect(mutationSkips(ex, "voiceover", [])).toEqual([]);
+    expect(mutationSkips(ex, "voiceover", [cell])).toEqual([cell]);
+  });
+  test("strayHeld() names each held cell no reader line holds, and report fails on it", () => {
+    expect(strayHeld(ex, [])).toEqual([
+      "alert.sr.ts › w @ voiceover-chromium is in expected.json's held, but no reader line holds it",
+    ]);
+    expect(strayHeld(ex, [cell])).toEqual([]);
+    const src = readFileSync("scripts/ci/report.ts", "utf8");
+    expect(src).toContain("strayHeld(expected, readerCells(LEDGER))");
   });
 });

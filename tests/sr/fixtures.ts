@@ -18,6 +18,11 @@
  *   `recording`'s teardown), each recorded window's focus names (`sr`),
  *   and, on a probe run, the caption panel's text asked of System Events
  *   once (`sr`'s teardown). None changes a verdict.
+ * - 022af: a test's reader line, handed to `Sr`, which holds the faults it
+ *   names; a test that held one fails at its end (decision 7). Every test's
+ *   `versions` annotation (decision 9). On a mutation run, each cell a
+ *   reader line holds that a patch reaches is skipped (decision 8). On a
+ *   probe run, NVDA logs its speech (decision 3).
  *
  * Every test declares `item`, `rules` and `hears` statically, through
  * `declared()` in its details. None is added at run time.
@@ -35,8 +40,22 @@ import { expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { LEDGER } from "../fault-ledger.ts";
-import { ledgerFixture, type LedgerLine } from "../ledger.ts";
-import { mutationLines, PAIRS, type Expected } from "./mutations/derive.ts";
+import {
+  ANNOTATION_VERSIONS,
+  identify,
+  isReader,
+  ledgerFixture,
+  readerCells,
+  lineFor,
+  type LedgerLine,
+} from "../ledger.ts";
+import {
+  HELD_SKIP,
+  mutationLines,
+  mutationSkips,
+  PAIRS,
+  type Expected,
+} from "./mutations/derive.ts";
 import { reader } from "./reader.ts";
 import { probeSet } from "./probe.ts";
 import {
@@ -59,7 +78,10 @@ import {
   Sr,
   START_RESERVE_MS,
   startWithRetry,
+  failHeld,
 } from "./sr.ts";
+import { nvdaLog, readVersions, swVers } from "./versions.ts";
+import os from "node:os";
 
 export { appears, expect, focusArrives, READY, Sr };
 
@@ -113,26 +135,37 @@ const READER = reader();
  * faults with `expected.json`. 022ay: `import.meta.dirname`, which Node
  * and Bun both give, so the suite lists under `bunx playwright` (Node).
  */
-const MUTATION_LINES: LedgerLine[] =
+const MUTATION: Expected | null =
   process.env.MUTATE === "true"
-    ? PAIRS.filter((p) => p.reader === READER).flatMap((p) =>
-        mutationLines(
-          JSON.parse(
-            readFileSync(
-              path.join(
-                import.meta.dirname,
-                "mutations",
-                process.env.MUTATION_SET || "main",
-                "expected.json",
-              ),
-              "utf8",
-            ),
-          ) as Expected,
-          p.reader,
-          p.browser,
+    ? (JSON.parse(
+        readFileSync(
+          path.join(
+            import.meta.dirname,
+            "mutations",
+            process.env.MUTATION_SET || "main",
+            "expected.json",
+          ),
+          "utf8",
         ),
-      )
-    : [];
+      ) as Expected)
+    : null;
+const MUTATION_LINES: LedgerLine[] = MUTATION
+  ? PAIRS.filter((p) => p.reader === READER).flatMap((p) =>
+      mutationLines(MUTATION, p.reader, p.browser),
+    )
+  : [];
+
+/** The lines the ledger fixture and `sr` read: the ledger's, and a mutation run's. */
+const LINES: LedgerLine[] = [...LEDGER, ...MUTATION_LINES];
+
+/**
+ * 022af decision 8: on a mutation run, the cells reader lines hold that a
+ * patch reaches (`expected.held`), skipped: the patch is meant to break
+ * them, so nothing is proven there.
+ */
+const HELD_SKIPS = MUTATION
+  ? mutationSkips(MUTATION, READER, readerCells(LEDGER))
+  : [];
 
 /**
  * Orca only, for the container rehearsal (022 Q9), never evidence:
@@ -164,11 +197,28 @@ const PROBE = probeSet(process.env) !== null;
 type StartRetry = { note: string | null };
 
 export const test = screenReaderTest.extend<{
+  heldSkip: void;
   recording: Attempt | null;
   startRetry: StartRetry;
   ledger: void;
   sr: Sr;
 }>({
+  // 022af decision 8: first, so a held cell on a mutation run is skipped
+  // before anything else of this suite's is set up.
+  heldSkip: [
+    async ({}: object, use: (r: void) => Promise<void>, info) => {
+      const { file, title } = identify(info);
+      const held = HELD_SKIPS.some(
+        (c) =>
+          c.file === file &&
+          c.title === title &&
+          c.browser === info.project.name,
+      );
+      info.skip(held, HELD_SKIP);
+      await use();
+    },
+    { auto: true },
+  ],
   // 022aw: automatic, so it is set up before guidepup's `screenReader`
   // fixture calls `start()`. Under VoiceOver, that one call goes through
   // `startWithRetry()`: "VoiceOver cannot be started" by osascript's
@@ -233,11 +283,19 @@ export const test = screenReaderTest.extend<{
   // on, its default. guidepup's NVDA `start()` merges `settings` into the
   // session's nvda.ini, so the mode is spoken. VoiceOver's `start()` would
   // write `settings` to its own preferences, so they go to NVDA only.
+  //
+  // 022af decision 3: on a probe run, NVDA also logs what it speaks, at
+  // its IO level (`general.loggingLevel`, "IO"; NVDA 2026.3's
+  // `config/configSpec.py:28–29`, and `speech/speech.py:1199`, which logs
+  // "Speaking [...]" at IO), for the `nvda` job to upload.
   screenReaderStartOptions:
     READER === "nvda"
       ? {
           capture: true,
-          settings: { virtualBuffers: { passThroughAudioIndication: false } },
+          settings: {
+            virtualBuffers: { passThroughAudioIndication: false },
+            ...(PROBE ? { general: { loggingLevel: "IO" } } : {}),
+          },
         }
       : { capture: true },
   ...(DRY
@@ -250,7 +308,7 @@ export const test = screenReaderTest.extend<{
     : {}),
   ledger: ledgerFixture(
     (info) => ({ reader: READER, browser: info.project.name }),
-    [...LEDGER, ...MUTATION_LINES],
+    LINES,
   ),
   // 022ad: a restart of VoiceOver inside `open()` starts it as this fixture did.
   sr: async (
@@ -258,6 +316,13 @@ export const test = screenReaderTest.extend<{
     use,
     info,
   ) => {
+    // 022af decision 7: the test's reader line, read from the lines the
+    // ledger fixture reads.
+    const { file, title } = identify(info);
+    const line = lineFor(LINES, file, title, {
+      reader: READER,
+      browser: info.project.name,
+    });
     const sr = new Sr(page, screenReader, info, {
       reader: READER,
       dry: DRY,
@@ -265,6 +330,22 @@ export const test = screenReaderTest.extend<{
       // 022bf decision 6: a recorded attempt's windows say what was
       // focused as each opened (read under VoiceOver only, never dry).
       focusNames: recording !== null,
+      line: line && isReader(line) ? line : undefined,
+    });
+    // 022af decision 9: every speech test's versions, once its reader runs.
+    info.annotations.push({
+      type: ANNOTATION_VERSIONS,
+      description: JSON.stringify(
+        readVersions({
+          reader: READER,
+          dry: DRY,
+          platform: process.platform,
+          browser: page.context().browser()?.version() ?? null,
+          swVers,
+          release: () => os.release(),
+          nvdaLog,
+        }),
+      ),
     });
     // 022aw: a start retried once keeps its first error beside the windows.
     if (startRetry.note) sr.windows["start: retry"] = [startRetry.note];
@@ -293,5 +374,7 @@ export const test = screenReaderTest.extend<{
       ),
       contentType: "application/json",
     });
+    // 022af decision 7: last, so the phrases are attached first.
+    failHeld(sr);
   },
 });

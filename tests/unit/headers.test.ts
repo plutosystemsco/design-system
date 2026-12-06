@@ -101,9 +101,9 @@ describe("the site's address", () => {
     expect(re.test(`${SITE_ORIGIN}/components/button/`)).toBe(true);
   });
 
-  // From 022 the full release check also needs an empty ledger and a green
-  // matrix run of HEAD, read through `gh`, so it exits 1 before push B by
-  // design. The address step is checked as a pure function, and the script
+  // From 022 the full release check also needs no Kuiper line and no due
+  // reader line in the fault ledger (022af), and a green matrix run of
+  // HEAD, read through `gh`, so it exits 1 before push B by design. The address step is checked as a pure function, and the script
   // only with `--before-ci`, which makes no network call (022's review,
   // finding 9). 025's cost step is skipped by name too, never by an ambient
   // variable (025's change review, finding 3).
@@ -124,7 +124,9 @@ describe("the site's address", () => {
     const out = r.stdout.toString();
     expect(r.exitCode).toBe(0);
     expect(out).toContain("release-check: SITE_ORIGIN is https://");
-    expect(out).toContain("skipped (--before-ci): the fault ledger");
+    expect(out).toContain(
+      "release-check: skipped (--before-ci): the fault ledger's Kuiper lines and due reader lines, which the tag checks (022 Q3, as 022af amends it).",
+    );
     expect(out).toContain("skipped (--before-ci): a green matrix push run");
     expect(out).toContain("skipped (--before-ci): the cost run");
   });

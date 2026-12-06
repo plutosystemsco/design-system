@@ -9,6 +9,7 @@ import { NVDAKeyCodeCommands } from "@guidepup/guidepup";
 import type { ScreenReaderPlaywright } from "@guidepup/playwright";
 import type { Locator, Page, TestInfo } from "@playwright/test";
 import { expect } from "@playwright/test";
+import { HELD_AT_END, heldBy, type ReaderLine } from "../ledger.ts";
 import { layCover, liftCover } from "./cover.ts";
 import type { WindowTime } from "./record.ts";
 import {
@@ -413,7 +414,22 @@ export type SrOptions = {
    * recorded; it is read only under VoiceOver, and never in a dry run.
    */
   focusNames?: boolean;
+  /**
+   * 022af decision 7: the test's reader line, in this pair, if it has one.
+   * `judge()` then holds the faults the line names (`heldBy`), and throws
+   * only on the rest.
+   */
+  line?: ReaderLine;
 };
+
+/**
+ * 022af decision 7: at the test's end, a test whose reader line held a
+ * fault fails, so its line's `test.fail()` is met. The `sr` fixture calls
+ * this last in its teardown.
+ */
+export function failHeld(sr: Sr): void {
+  if (sr.faults.some((f) => f.held)) throw new Error(HELD_AT_END);
+}
 
 /**
  * 022bf decision 6: the window's _focus names_, read from the page as the
@@ -467,6 +483,8 @@ type Tag = { window: string; without?: string[] };
 export class Sr {
   readonly windows: Record<string, string[]> = {};
   readonly faults: Fault[] = [];
+  /** 022af decision 6: `judge()`'s calls so far; each fault says its call. */
+  private calls = 0;
   /**
    * 022as: each window's wall times, in order, for `recording.json`, so a
    * reader of the attempt's clip seeks straight to it. A window that throws
@@ -857,7 +875,10 @@ export class Sr {
       // action threw keeps its X0, attached, and the action's error is
       // thrown on.
       if (this.late.length) {
-        this.faults.push(...this.late.splice(0));
+        const call = ++this.calls;
+        this.faults.push(
+          ...this.late.splice(0).map((f) => Object.assign(f, { call })),
+        );
         await this.info.attach("faults.json", {
           body: JSON.stringify(this.faults, null, 2),
           contentType: "application/json",
@@ -1125,12 +1146,21 @@ export class Sr {
   /**
    * Record the faults of some rules, attach them, and fail on any. A dry run
    * judges no speech; it fails only on a DOM fact that does not hold.
+   *
+   * 022af decisions 6 and 7: each call is numbered from 1, and each of its
+   * faults says its `call`. Under a reader line, the faults the line holds
+   * (`heldBy`, over this call's faults) are marked `held` and do not
+   * throw; every fault, held or not, is attached; any other fault throws
+   * at once, as without a line.
    */
   async judge(...faults: Fault[][]): Promise<void> {
+    const call = ++this.calls;
+    const mine = faults.flat();
     // 022bf decision 6: a presence fault on a window `Sr` returned says
     // which, with what was taken out of it and the DOM facts recorded so
     // far (decision 8's condition 7). A derived window says nothing.
-    for (const f of faults.flat()) {
+    for (const f of mine) {
+      f.call = call;
       const judged = judgedOf(f);
       const tag = judged && this.tags.get(judged);
       if (!tag) continue;
@@ -1138,7 +1168,10 @@ export class Sr {
       if (tag.without) f.without = [...tag.without];
       f.dom = this.dom.map((d) => ({ ...d }));
     }
-    this.faults.push(...faults.flat());
+    const line = this.options.line;
+    if (line && !this.options.dry)
+      for (const f of mine) if (heldBy(line, f, mine)) f.held = true;
+    this.faults.push(...mine);
     await this.info.attach("faults.json", {
       body: JSON.stringify(this.faults, null, 2),
       contentType: "application/json",
@@ -1148,7 +1181,7 @@ export class Sr {
       return;
     }
     expect(
-      this.faults,
+      this.faults.filter((f) => !f.held),
       `rule faults (phrases: ${JSON.stringify(this.windows)})`,
     ).toEqual([]);
   }
