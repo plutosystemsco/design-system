@@ -117,7 +117,13 @@
       <Table label={g.title} head={["Role", "Its job", "Light", "Dark"]}>
         {#each g.rows as r (r.id)}
           <tr data-role-row={r.name}>
-            <td><code>{r.name}</code></td>
+            <td>
+              <code
+                class={/^[^-]+(?:-[^-]+)?$/.test(r.name)
+                  ? "whitespace-nowrap"
+                  : undefined}>{r.name}</code
+              >
+            </td>
             <td>{r.words}</td>
             {#each ["light", "dark"] as const as theme (theme)}
               <td

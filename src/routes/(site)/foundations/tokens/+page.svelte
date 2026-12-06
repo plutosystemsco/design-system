@@ -63,7 +63,7 @@
     <Table
       label="Theme roles"
       head={["Role", "Light, then dark", "Its job"]}
-      widths={["md:min-w-44", "", "md:min-w-56"]}
+      widths={["md:min-w-44", "", "md:min-w-48"]}
     >
       {#each roles as r (r.id)}
         <tr id={r.id} data-token-row={r.id}>
