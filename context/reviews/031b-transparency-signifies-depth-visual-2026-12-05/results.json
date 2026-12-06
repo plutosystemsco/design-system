@@ -1,0 +1,2815 @@
+{
+ "note": "Pixels differing between before (05df82a) and after (031b's branch), any channel by more than 0. Box is [left, top, right, bottom] within the shot or tile. A size pair means the page's height changed.",
+ "pairs": {
+  "accordion-1440-dark": {
+   "differing": 60939,
+   "box": [
+    0,
+    266,
+    1440,
+    6692
+   ]
+  },
+  "accordion-1440-light": {
+   "differing": 61817,
+   "box": [
+    0,
+    266,
+    1440,
+    6692
+   ]
+  },
+  "accordion-390-dark-t1": {
+   "differing": 45343,
+   "box": [
+    0,
+    271,
+    390,
+    7140
+   ]
+  },
+  "accordion-390-dark-t2": {
+   "differing": 468,
+   "box": [
+    88,
+    50,
+    148,
+    68
+   ]
+  },
+  "accordion-390-light-t1": {
+   "differing": 46071,
+   "box": [
+    0,
+    271,
+    390,
+    7140
+   ]
+  },
+  "accordion-390-light-t2": {
+   "differing": 490,
+   "box": [
+    88,
+    50,
+    148,
+    68
+   ]
+  },
+  "alert-1440-dark": {
+   "differing": 61146,
+   "box": [
+    0,
+    266,
+    1440,
+    6564
+   ]
+  },
+  "alert-1440-light": {
+   "differing": 62191,
+   "box": [
+    0,
+    266,
+    1440,
+    6564
+   ]
+  },
+  "alert-390-dark-t1": {
+   "differing": 45536,
+   "box": [
+    0,
+    271,
+    390,
+    7960
+   ]
+  },
+  "alert-390-dark-t2": {
+   "differing": 0,
+   "box": null
+  },
+  "alert-390-light-t1": {
+   "differing": 46572,
+   "box": [
+    0,
+    271,
+    390,
+    7960
+   ]
+  },
+  "alert-390-light-t2": {
+   "differing": 0,
+   "box": null
+  },
+  "alert-dialog-1440-dark-t1": {
+   "differing": 110180,
+   "box": [
+    392,
+    266,
+    1000,
+    7966
+   ]
+  },
+  "alert-dialog-1440-dark-t2": {
+   "differing": 8868,
+   "box": [
+    0,
+    12,
+    1440,
+    1326
+   ]
+  },
+  "alert-dialog-1440-light-t1": {
+   "differing": 111952,
+   "box": [
+    392,
+    266,
+    1000,
+    7966
+   ]
+  },
+  "alert-dialog-1440-light-t2": {
+   "differing": 8862,
+   "box": [
+    0,
+    12,
+    1440,
+    1326
+   ]
+  },
+  "alert-dialog-390-dark-t1": {
+   "differing": 77698,
+   "box": [
+    16,
+    271,
+    374,
+    7877
+   ]
+  },
+  "alert-dialog-390-dark-t2": {
+   "differing": 10013,
+   "box": [
+    0,
+    206,
+    390,
+    2753
+   ]
+  },
+  "alert-dialog-390-light-t1": {
+   "differing": 79388,
+   "box": [
+    16,
+    271,
+    374,
+    7877
+   ]
+  },
+  "alert-dialog-390-light-t2": {
+   "differing": 10003,
+   "box": [
+    0,
+    206,
+    390,
+    2753
+   ]
+  },
+  "avatar-1440-dark": {
+   "differing": 58835,
+   "box": [
+    0,
+    266,
+    1440,
+    5720
+   ]
+  },
+  "avatar-1440-light": {
+   "differing": 59769,
+   "box": [
+    0,
+    266,
+    1440,
+    5720
+   ]
+  },
+  "avatar-390-dark": {
+   "differing": 42989,
+   "box": [
+    0,
+    271,
+    390,
+    6913
+   ]
+  },
+  "avatar-390-light": {
+   "differing": 43886,
+   "box": [
+    0,
+    271,
+    390,
+    6913
+   ]
+  },
+  "brand-colour-1440-dark": {
+   "differing": 3960,
+   "box": [
+    0,
+    2597,
+    1440,
+    3194
+   ]
+  },
+  "brand-colour-1440-light": {
+   "differing": 3940,
+   "box": [
+    0,
+    2597,
+    1440,
+    3194
+   ]
+  },
+  "brand-colour-390-dark": {
+   "differing": 2542,
+   "box": [
+    0,
+    3137,
+    390,
+    4253
+   ]
+  },
+  "brand-colour-390-light": {
+   "differing": 2522,
+   "box": [
+    0,
+    3137,
+    390,
+    4253
+   ]
+  },
+  "brand-surfaces-1440-dark": {
+   "differing": 4245,
+   "box": [
+    0,
+    564,
+    1440,
+    2587
+   ]
+  },
+  "brand-surfaces-1440-light": {
+   "differing": 4232,
+   "box": [
+    0,
+    564,
+    1440,
+    2587
+   ]
+  },
+  "brand-surfaces-390-dark": {
+   "differing": 2825,
+   "box": [
+    0,
+    527,
+    390,
+    3414
+   ]
+  },
+  "brand-surfaces-390-light": {
+   "differing": 2812,
+   "box": [
+    0,
+    527,
+    390,
+    3414
+   ]
+  },
+  "button-1440-dark-forced": {
+   "differing": 314,
+   "box": [
+    213,
+    7717,
+    256,
+    7728
+   ]
+  },
+  "button-1440-dark": {
+   "differing": 73427,
+   "box": [
+    0,
+    292,
+    1440,
+    7732
+   ]
+  },
+  "button-1440-light-forced": {
+   "differing": 314,
+   "box": [
+    213,
+    7717,
+    256,
+    7728
+   ]
+  },
+  "button-1440-light": {
+   "differing": 74497,
+   "box": [
+    0,
+    292,
+    1440,
+    7732
+   ]
+  },
+  "button-390-dark-t1": {
+   "differing": 57870,
+   "box": [
+    16,
+    322,
+    374,
+    7966
+   ]
+  },
+  "button-390-dark-t2": {
+   "differing": 7194,
+   "box": [
+    0,
+    14,
+    390,
+    1815
+   ]
+  },
+  "button-390-light-t1": {
+   "differing": 58971,
+   "box": [
+    16,
+    322,
+    374,
+    7966
+   ]
+  },
+  "button-390-light-t2": {
+   "differing": 7174,
+   "box": [
+    0,
+    14,
+    390,
+    1815
+   ]
+  },
+  "button-group-1440-dark": {
+   "differing": 37359,
+   "box": [
+    0,
+    393,
+    1440,
+    5661
+   ]
+  },
+  "button-group-1440-light": {
+   "differing": 37993,
+   "box": [
+    0,
+    393,
+    1440,
+    5661
+   ]
+  },
+  "button-group-390-dark": {
+   "differing": 29119,
+   "box": [
+    0,
+    410,
+    390,
+    7074
+   ]
+  },
+  "button-group-390-light": {
+   "differing": 29706,
+   "box": [
+    0,
+    410,
+    390,
+    7074
+   ]
+  },
+  "card-1440-dark": {
+   "differing": 81035,
+   "box": [
+    0,
+    266,
+    1440,
+    7053
+   ]
+  },
+  "card-1440-light": {
+   "differing": 82423,
+   "box": [
+    0,
+    266,
+    1440,
+    7053
+   ]
+  },
+  "card-390-dark-t1": {
+   "differing": 59008,
+   "box": [
+    0,
+    271,
+    390,
+    7602
+   ]
+  },
+  "card-390-dark-t2": {
+   "differing": 468,
+   "box": [
+    88,
+    511,
+    148,
+    529
+   ]
+  },
+  "card-390-light-t1": {
+   "differing": 60280,
+   "box": [
+    0,
+    271,
+    390,
+    7602
+   ]
+  },
+  "card-390-light-t2": {
+   "differing": 490,
+   "box": [
+    88,
+    511,
+    148,
+    529
+   ]
+  },
+  "chart-1440-dark-t1": {
+   "differing": 81563,
+   "box": [
+    392,
+    266,
+    1000,
+    7981
+   ]
+  },
+  "chart-1440-dark-t2": {
+   "differing": 5285,
+   "box": [
+    0,
+    27,
+    1440,
+    1059
+   ]
+  },
+  "chart-1440-light-t1": {
+   "differing": 86501,
+   "box": [
+    392,
+    266,
+    1000,
+    7981
+   ]
+  },
+  "chart-1440-light-t2": {
+   "differing": 5279,
+   "box": [
+    0,
+    27,
+    1440,
+    1059
+   ]
+  },
+  "chart-390-dark-t1": {
+   "differing": 60228,
+   "box": [
+    16,
+    296,
+    376,
+    7999
+   ]
+  },
+  "chart-390-dark-t2": {
+   "differing": 6736,
+   "box": [
+    0,
+    0,
+    390,
+    2397
+   ]
+  },
+  "chart-390-light-t1": {
+   "differing": 63567,
+   "box": [
+    16,
+    296,
+    376,
+    7999
+   ]
+  },
+  "chart-390-light-t2": {
+   "differing": 6771,
+   "box": [
+    0,
+    0,
+    390,
+    2397
+   ]
+  },
+  "checkbox-1440-dark-forced": {
+   "differing": 810,
+   "box": [
+    213,
+    1342,
+    449,
+    5030
+   ]
+  },
+  "checkbox-1440-dark": {
+   "differing": 36669,
+   "box": [
+    0,
+    266,
+    1440,
+    5034
+   ]
+  },
+  "checkbox-1440-light-forced": {
+   "differing": 810,
+   "box": [
+    213,
+    1342,
+    449,
+    5030
+   ]
+  },
+  "checkbox-1440-light": {
+   "differing": 37166,
+   "box": [
+    0,
+    266,
+    1440,
+    5034
+   ]
+  },
+  "checkbox-390-dark": {
+   "differing": 28808,
+   "box": [
+    0,
+    271,
+    390,
+    6190
+   ]
+  },
+  "checkbox-390-light": {
+   "differing": 29234,
+   "box": [
+    0,
+    271,
+    390,
+    6190
+   ]
+  },
+  "code-block-1440-dark-t1": {
+   "differing": 99842,
+   "box": [
+    392,
+    292,
+    1000,
+    8000
+   ]
+  },
+  "code-block-1440-dark-t2": {
+   "differing": 34371,
+   "box": [
+    0,
+    0,
+    1440,
+    3442
+   ]
+  },
+  "code-block-1440-light-t1": {
+   "differing": 101682,
+   "box": [
+    392,
+    292,
+    1000,
+    8000
+   ]
+  },
+  "code-block-1440-light-t2": {
+   "differing": 35073,
+   "box": [
+    0,
+    0,
+    1440,
+    3442
+   ]
+  },
+  "code-block-390-dark-t1": {
+   "differing": 64440,
+   "box": [
+    16,
+    322,
+    374,
+    8000
+   ]
+  },
+  "code-block-390-dark-t2": {
+   "differing": 36573,
+   "box": [
+    0,
+    0,
+    390,
+    5508
+   ]
+  },
+  "code-block-390-light-t1": {
+   "differing": 65891,
+   "box": [
+    16,
+    322,
+    374,
+    8000
+   ]
+  },
+  "code-block-390-light-t2": {
+   "differing": 37607,
+   "box": [
+    0,
+    0,
+    390,
+    5508
+   ]
+  },
+  "components-1440-dark-t1": {
+   "differing": 119225,
+   "box": [
+    401,
+    201,
+    1288,
+    8000
+   ]
+  },
+  "components-1440-dark-t2": {
+   "differing": 32952,
+   "box": [
+    0,
+    0,
+    1440,
+    5144
+   ]
+  },
+  "components-1440-light-t1": {
+   "differing": 140670,
+   "box": [
+    401,
+    201,
+    1288,
+    8000
+   ]
+  },
+  "components-1440-light-t2": {
+   "differing": 107367,
+   "box": [
+    0,
+    0,
+    1440,
+    5144
+   ]
+  },
+  "components-390-dark-t1": {
+   "differing": 48964,
+   "box": [
+    16,
+    419,
+    374,
+    7978
+   ]
+  },
+  "components-390-dark-t2": {
+   "differing": 31245,
+   "box": [
+    0,
+    88,
+    390,
+    6831
+   ]
+  },
+  "components-390-light-t1": {
+   "differing": 50865,
+   "box": [
+    16,
+    419,
+    374,
+    7978
+   ]
+  },
+  "components-390-light-t2": {
+   "differing": 43974,
+   "box": [
+    0,
+    88,
+    390,
+    6831
+   ]
+  },
+  "dialog-1440-dark-t1": {
+   "differing": 93133,
+   "box": [
+    392,
+    266,
+    1000,
+    8000
+   ]
+  },
+  "dialog-1440-dark-t2": {
+   "differing": 2504,
+   "box": [
+    0,
+    0,
+    1440,
+    575
+   ]
+  },
+  "dialog-1440-light-t1": {
+   "differing": 94519,
+   "box": [
+    392,
+    266,
+    1000,
+    8000
+   ]
+  },
+  "dialog-1440-light-t2": {
+   "differing": 2520,
+   "box": [
+    0,
+    0,
+    1440,
+    575
+   ]
+  },
+  "dialog-390-dark-t1": {
+   "differing": 63440,
+   "box": [
+    16,
+    296,
+    374,
+    7965
+   ]
+  },
+  "dialog-390-dark-t2": {
+   "differing": 5361,
+   "box": [
+    0,
+    32,
+    390,
+    1803
+   ]
+  },
+  "dialog-390-light-t1": {
+   "differing": 64631,
+   "box": [
+    16,
+    296,
+    374,
+    7965
+   ]
+  },
+  "dialog-390-light-t2": {
+   "differing": 5351,
+   "box": [
+    0,
+    32,
+    390,
+    1803
+   ]
+  },
+  "dropdown-menu-1440-dark-t1": {
+   "differing": 108497,
+   "box": [
+    392,
+    292,
+    1000,
+    8000
+   ]
+  },
+  "dropdown-menu-1440-dark-t2": {
+   "differing": 53702,
+   "box": [
+    0,
+    0,
+    1440,
+    4694
+   ]
+  },
+  "dropdown-menu-1440-light-t1": {
+   "differing": 110158,
+   "box": [
+    392,
+    292,
+    1000,
+    8000
+   ]
+  },
+  "dropdown-menu-1440-light-t2": {
+   "differing": 54258,
+   "box": [
+    0,
+    0,
+    1440,
+    4694
+   ]
+  },
+  "dropdown-menu-390-dark-t1": {
+   "differing": 68036,
+   "box": [
+    16,
+    296,
+    374,
+    8000
+   ]
+  },
+  "dropdown-menu-390-dark-t2": {
+   "differing": 51324,
+   "box": [
+    0,
+    0,
+    390,
+    6420
+   ]
+  },
+  "dropdown-menu-390-light-t1": {
+   "differing": 69390,
+   "box": [
+    16,
+    296,
+    374,
+    8000
+   ]
+  },
+  "dropdown-menu-390-light-t2": {
+   "differing": 52316,
+   "box": [
+    0,
+    0,
+    390,
+    6420
+   ]
+  },
+  "error-summary-1440-dark": {
+   "differing": 42481,
+   "box": [
+    0,
+    393,
+    1440,
+    7093
+   ]
+  },
+  "error-summary-1440-light": {
+   "differing": 43378,
+   "box": [
+    0,
+    393,
+    1440,
+    7093
+   ]
+  },
+  "error-summary-390-dark-t1": {
+   "differing": 34369,
+   "box": [
+    16,
+    435,
+    374,
+    8000
+   ]
+  },
+  "error-summary-390-dark-t2": {
+   "differing": 1258,
+   "box": [
+    0,
+    0,
+    390,
+    1043
+   ]
+  },
+  "error-summary-390-light-t1": {
+   "differing": 35205,
+   "box": [
+    16,
+    435,
+    374,
+    8000
+   ]
+  },
+  "error-summary-390-light-t2": {
+   "differing": 1273,
+   "box": [
+    0,
+    0,
+    390,
+    1043
+   ]
+  },
+  "field-1440-dark-t1": {
+   "differing": 75914,
+   "box": [
+    392,
+    266,
+    1000,
+    8000
+   ]
+  },
+  "field-1440-dark-t2": {
+   "differing": 89240,
+   "box": [
+    0,
+    0,
+    1440,
+    6486
+   ]
+  },
+  "field-1440-light-t1": {
+   "differing": 77450,
+   "box": [
+    392,
+    266,
+    1000,
+    8000
+   ]
+  },
+  "field-1440-light-t2": {
+   "differing": 91232,
+   "box": [
+    0,
+    0,
+    1440,
+    6486
+   ]
+  },
+  "field-390-dark-t1": {
+   "differing": 48203,
+   "box": [
+    16,
+    296,
+    374,
+    8000
+   ]
+  },
+  "field-390-dark-t2": {
+   "differing": 78368,
+   "box": [
+    0,
+    0,
+    390,
+    7356
+   ]
+  },
+  "field-390-dark-t3": {
+   "differing": 468,
+   "box": [
+    88,
+    266,
+    148,
+    284
+   ]
+  },
+  "field-390-light-t1": {
+   "differing": 49395,
+   "box": [
+    16,
+    296,
+    374,
+    8000
+   ]
+  },
+  "field-390-light-t2": {
+   "differing": 80370,
+   "box": [
+    0,
+    0,
+    390,
+    7356
+   ]
+  },
+  "field-390-light-t3": {
+   "differing": 490,
+   "box": [
+    88,
+    266,
+    148,
+    284
+   ]
+  },
+  "foundations-colour-1440-dark-t1": {
+   "differing": 140740,
+   "box": [
+    392,
+    411,
+    1000,
+    8000
+   ]
+  },
+  "foundations-colour-1440-dark-t2": {
+   "differing": 1229933,
+   "box": [
+    392,
+    0,
+    1000,
+    8000
+   ]
+  },
+  "foundations-colour-1440-dark-t3": {
+   "size": [
+    [
+     1440,
+     2279
+    ],
+    [
+     1440,
+     3098
+    ]
+   ]
+  },
+  "foundations-colour-1440-light-t1": {
+   "differing": 139676,
+   "box": [
+    392,
+    411,
+    1000,
+    8000
+   ]
+  },
+  "foundations-colour-1440-light-t2": {
+   "differing": 1230240,
+   "box": [
+    392,
+    0,
+    1000,
+    8000
+   ]
+  },
+  "foundations-colour-1440-light-t3": {
+   "size": [
+    [
+     1440,
+     2279
+    ],
+    [
+     1440,
+     3098
+    ]
+   ]
+  },
+  "foundations-colour-390-dark-t1": {
+   "differing": 51256,
+   "box": [
+    16,
+    414,
+    374,
+    8000
+   ]
+  },
+  "foundations-colour-390-dark-t2": {
+   "differing": 72718,
+   "box": [
+    16,
+    0,
+    374,
+    7942
+   ]
+  },
+  "foundations-colour-390-dark-t3": {
+   "differing": 413632,
+   "box": [
+    16,
+    32,
+    374,
+    8000
+   ]
+  },
+  "foundations-colour-390-dark-t4": {
+   "differing": 473954,
+   "box": [
+    16,
+    0,
+    374,
+    8000
+   ]
+  },
+  "foundations-colour-390-dark-t5": {
+   "differing": 499682,
+   "box": [
+    16,
+    0,
+    374,
+    8000
+   ]
+  },
+  "foundations-colour-390-dark-t6": {
+   "size": [
+    [
+     390,
+     4710
+    ],
+    [
+     390,
+     6811
+    ]
+   ]
+  },
+  "foundations-colour-390-light-t1": {
+   "differing": 52205,
+   "box": [
+    16,
+    414,
+    374,
+    8000
+   ]
+  },
+  "foundations-colour-390-light-t2": {
+   "differing": 71913,
+   "box": [
+    16,
+    0,
+    374,
+    7942
+   ]
+  },
+  "foundations-colour-390-light-t3": {
+   "differing": 414907,
+   "box": [
+    16,
+    32,
+    374,
+    8000
+   ]
+  },
+  "foundations-colour-390-light-t4": {
+   "differing": 474479,
+   "box": [
+    16,
+    0,
+    374,
+    8000
+   ]
+  },
+  "foundations-colour-390-light-t5": {
+   "differing": 500142,
+   "box": [
+    16,
+    0,
+    374,
+    8000
+   ]
+  },
+  "foundations-colour-390-light-t6": {
+   "size": [
+    [
+     390,
+     4710
+    ],
+    [
+     390,
+     6811
+    ]
+   ]
+  },
+  "foundations-tokens-1440-dark-t1": {
+   "differing": 941151,
+   "box": [
+    392,
+    387,
+    1000,
+    8000
+   ]
+  },
+  "foundations-tokens-1440-dark-t2": {
+   "size": [
+    [
+     1440,
+     5033
+    ],
+    [
+     1440,
+     5965
+    ]
+   ]
+  },
+  "foundations-tokens-1440-light-t1": {
+   "differing": 943912,
+   "box": [
+    392,
+    387,
+    1000,
+    8000
+   ]
+  },
+  "foundations-tokens-1440-light-t2": {
+   "size": [
+    [
+     1440,
+     5033
+    ],
+    [
+     1440,
+     5965
+    ]
+   ]
+  },
+  "foundations-tokens-390-dark-t1": {
+   "differing": 107832,
+   "box": [
+    16,
+    366,
+    374,
+    8000
+   ]
+  },
+  "foundations-tokens-390-dark-t2": {
+   "differing": 862048,
+   "box": [
+    16,
+    0,
+    374,
+    8000
+   ]
+  },
+  "foundations-tokens-390-dark-t3": {
+   "size": [
+    [
+     390,
+     5604
+    ],
+    [
+     390,
+     7037
+    ]
+   ]
+  },
+  "foundations-tokens-390-light-t1": {
+   "differing": 109011,
+   "box": [
+    16,
+    366,
+    374,
+    8000
+   ]
+  },
+  "foundations-tokens-390-light-t2": {
+   "differing": 865383,
+   "box": [
+    16,
+    0,
+    374,
+    8000
+   ]
+  },
+  "foundations-tokens-390-light-t3": {
+   "size": [
+    [
+     390,
+     5604
+    ],
+    [
+     390,
+     7037
+    ]
+   ]
+  },
+  "home-1440-dark": {
+   "differing": 19392,
+   "box": [
+    0,
+    722,
+    1440,
+    2662
+   ]
+  },
+  "home-1440-light": {
+   "differing": 19449,
+   "box": [
+    0,
+    722,
+    1440,
+    2662
+   ]
+  },
+  "home-390-dark": {
+   "differing": 19279,
+   "box": [
+    0,
+    471,
+    390,
+    5212
+   ]
+  },
+  "home-390-light": {
+   "differing": 19331,
+   "box": [
+    0,
+    471,
+    390,
+    5212
+   ]
+  },
+  "input-1440-dark-forced": {
+   "differing": 314,
+   "box": [
+    213,
+    6249,
+    256,
+    6260
+   ]
+  },
+  "input-1440-dark": {
+   "differing": 83622,
+   "box": [
+    0,
+    266,
+    1440,
+    6264
+   ]
+  },
+  "input-1440-light-forced": {
+   "differing": 314,
+   "box": [
+    213,
+    6249,
+    256,
+    6260
+   ]
+  },
+  "input-1440-light": {
+   "differing": 84307,
+   "box": [
+    0,
+    266,
+    1440,
+    6264
+   ]
+  },
+  "input-390-dark": {
+   "differing": 61700,
+   "box": [
+    0,
+    271,
+    390,
+    7400
+   ]
+  },
+  "input-390-light": {
+   "differing": 62368,
+   "box": [
+    0,
+    271,
+    390,
+    7400
+   ]
+  },
+  "input-group-1440-dark-t1": {
+   "differing": 89012,
+   "box": [
+    392,
+    266,
+    1000,
+    7989
+   ]
+  },
+  "input-group-1440-dark-t2": {
+   "differing": 3541,
+   "box": [
+    0,
+    37,
+    1440,
+    731
+   ]
+  },
+  "input-group-1440-light-t1": {
+   "differing": 90762,
+   "box": [
+    392,
+    266,
+    1000,
+    7989
+   ]
+  },
+  "input-group-1440-light-t2": {
+   "differing": 3521,
+   "box": [
+    0,
+    37,
+    1440,
+    731
+   ]
+  },
+  "input-group-390-dark-t1": {
+   "differing": 59737,
+   "box": [
+    16,
+    296,
+    374,
+    7811
+   ]
+  },
+  "input-group-390-dark-t2": {
+   "differing": 10013,
+   "box": [
+    0,
+    36,
+    390,
+    2487
+   ]
+  },
+  "input-group-390-light-t1": {
+   "differing": 61284,
+   "box": [
+    16,
+    296,
+    374,
+    7811
+   ]
+  },
+  "input-group-390-light-t2": {
+   "differing": 10003,
+   "box": [
+    0,
+    36,
+    390,
+    2487
+   ]
+  },
+  "input-otp-1440-dark": {
+   "differing": 78054,
+   "box": [
+    0,
+    266,
+    1440,
+    7136
+   ]
+  },
+  "input-otp-1440-light": {
+   "differing": 79127,
+   "box": [
+    0,
+    266,
+    1440,
+    7136
+   ]
+  },
+  "input-otp-390-dark-t1": {
+   "differing": 61788,
+   "box": [
+    0,
+    271,
+    390,
+    7512
+   ]
+  },
+  "input-otp-390-dark-t2": {
+   "differing": 468,
+   "box": [
+    88,
+    422,
+    148,
+    440
+   ]
+  },
+  "input-otp-390-light-t1": {
+   "differing": 62778,
+   "box": [
+    0,
+    271,
+    390,
+    7512
+   ]
+  },
+  "input-otp-390-light-t2": {
+   "differing": 490,
+   "box": [
+    88,
+    422,
+    148,
+    440
+   ]
+  },
+  "kuiper-theme-1440-dark-t1": {
+   "differing": 1153964,
+   "box": [
+    392,
+    393,
+    1000,
+    8000
+   ]
+  },
+  "kuiper-theme-1440-dark-t2": {
+   "differing": 3136110,
+   "box": [
+    392,
+    0,
+    1000,
+    8000
+   ]
+  },
+  "kuiper-theme-1440-dark-t3": {
+   "differing": 2495618,
+   "box": [
+    392,
+    0,
+    1000,
+    7999
+   ]
+  },
+  "kuiper-theme-1440-dark-t4": {
+   "size": [
+    [
+     1440,
+     6922
+    ],
+    [
+     1440,
+     7467
+    ]
+   ]
+  },
+  "kuiper-theme-1440-light-t1": {
+   "differing": 1119872,
+   "box": [
+    392,
+    393,
+    1000,
+    8000
+   ]
+  },
+  "kuiper-theme-1440-light-t2": {
+   "differing": 3376200,
+   "box": [
+    392,
+    0,
+    1000,
+    8000
+   ]
+  },
+  "kuiper-theme-1440-light-t3": {
+   "differing": 2420655,
+   "box": [
+    392,
+    0,
+    1000,
+    8000
+   ]
+  },
+  "kuiper-theme-1440-light-t4": {
+   "size": [
+    [
+     1440,
+     7282
+    ],
+    [
+     1440,
+     7826
+    ]
+   ]
+  },
+  "kuiper-theme-390-dark-t1": {
+   "differing": 459071,
+   "box": [
+    16,
+    435,
+    374,
+    8000
+   ]
+  },
+  "kuiper-theme-390-dark-t2": {
+   "differing": 1702648,
+   "box": [
+    16,
+    0,
+    374,
+    8000
+   ]
+  },
+  "kuiper-theme-390-dark-t3": {
+   "differing": 1958212,
+   "box": [
+    16,
+    0,
+    374,
+    8000
+   ]
+  },
+  "kuiper-theme-390-dark-t4": {
+   "differing": 1263156,
+   "box": [
+    15,
+    0,
+    374,
+    7998
+   ]
+  },
+  "kuiper-theme-390-dark-t5": {
+   "size": [
+    [
+     390,
+     5901
+    ],
+    [
+     390,
+     6458
+    ]
+   ]
+  },
+  "kuiper-theme-390-light-t1": {
+   "differing": 410646,
+   "box": [
+    16,
+    435,
+    374,
+    8000
+   ]
+  },
+  "kuiper-theme-390-light-t2": {
+   "differing": 1634653,
+   "box": [
+    16,
+    0,
+    374,
+    8000
+   ]
+  },
+  "kuiper-theme-390-light-t3": {
+   "differing": 2098683,
+   "box": [
+    16,
+    0,
+    374,
+    8000
+   ]
+  },
+  "kuiper-theme-390-light-t4": {
+   "differing": 1233299,
+   "box": [
+    15,
+    0,
+    374,
+    8000
+   ]
+  },
+  "kuiper-theme-390-light-t5": {
+   "size": [
+    [
+     390,
+     6261
+    ],
+    [
+     390,
+     6818
+    ]
+   ]
+  },
+  "label-1440-dark": {
+   "differing": 25097,
+   "box": [
+    0,
+    240,
+    1440,
+    3969
+   ]
+  },
+  "label-1440-light": {
+   "differing": 25312,
+   "box": [
+    0,
+    240,
+    1440,
+    3969
+   ]
+  },
+  "label-390-dark": {
+   "differing": 19577,
+   "box": [
+    0,
+    271,
+    390,
+    5057
+   ]
+  },
+  "label-390-light": {
+   "differing": 19825,
+   "box": [
+    0,
+    271,
+    390,
+    5057
+   ]
+  },
+  "liquid-glass-1440-dark": {
+   "differing": 22940,
+   "box": [
+    0,
+    419,
+    1440,
+    4446
+   ]
+  },
+  "liquid-glass-1440-light": {
+   "differing": 23215,
+   "box": [
+    0,
+    419,
+    1440,
+    4446
+   ]
+  },
+  "liquid-glass-390-dark": {
+   "differing": 19165,
+   "box": [
+    0,
+    461,
+    390,
+    5741
+   ]
+  },
+  "liquid-glass-390-light": {
+   "differing": 19455,
+   "box": [
+    0,
+    461,
+    390,
+    5741
+   ]
+  },
+  "native-select-1440-dark": {
+   "differing": 74483,
+   "box": [
+    0,
+    266,
+    1440,
+    6353
+   ]
+  },
+  "native-select-1440-light": {
+   "differing": 75400,
+   "box": [
+    0,
+    266,
+    1440,
+    6353
+   ]
+  },
+  "native-select-390-dark": {
+   "differing": 54902,
+   "box": [
+    0,
+    271,
+    390,
+    7531
+   ]
+  },
+  "native-select-390-light": {
+   "differing": 55756,
+   "box": [
+    0,
+    271,
+    390,
+    7531
+   ]
+  },
+  "popover-1440-dark": {
+   "differing": 81356,
+   "box": [
+    0,
+    266,
+    1440,
+    7696
+   ]
+  },
+  "popover-1440-light": {
+   "differing": 82639,
+   "box": [
+    0,
+    266,
+    1440,
+    7696
+   ]
+  },
+  "popover-390-dark-t1": {
+   "differing": 57910,
+   "box": [
+    0,
+    296,
+    390,
+    7969
+   ]
+  },
+  "popover-390-dark-t2": {
+   "differing": 469,
+   "box": [
+    88,
+    879,
+    148,
+    897
+   ]
+  },
+  "popover-390-light-t1": {
+   "differing": 59001,
+   "box": [
+    0,
+    296,
+    390,
+    7969
+   ]
+  },
+  "popover-390-light-t2": {
+   "differing": 490,
+   "box": [
+    88,
+    879,
+    148,
+    897
+   ]
+  },
+  "radio-group-1440-dark": {
+   "differing": 45802,
+   "box": [
+    0,
+    266,
+    1440,
+    5772
+   ]
+  },
+  "radio-group-1440-light": {
+   "differing": 46394,
+   "box": [
+    0,
+    266,
+    1440,
+    5772
+   ]
+  },
+  "radio-group-390-dark": {
+   "differing": 35600,
+   "box": [
+    0,
+    271,
+    390,
+    6843
+   ]
+  },
+  "radio-group-390-light": {
+   "differing": 36101,
+   "box": [
+    0,
+    271,
+    390,
+    6843
+   ]
+  },
+  "search-field-1440-dark": {
+   "differing": 69491,
+   "box": [
+    0,
+    393,
+    1440,
+    7818
+   ]
+  },
+  "search-field-1440-light": {
+   "differing": 70458,
+   "box": [
+    0,
+    393,
+    1440,
+    7818
+   ]
+  },
+  "search-field-390-dark-t1": {
+   "differing": 47749,
+   "box": [
+    16,
+    435,
+    374,
+    7869
+   ]
+  },
+  "search-field-390-dark-t2": {
+   "differing": 4330,
+   "box": [
+    0,
+    30,
+    390,
+    1541
+   ]
+  },
+  "search-field-390-light-t1": {
+   "differing": 48712,
+   "box": [
+    16,
+    435,
+    374,
+    7869
+   ]
+  },
+  "search-field-390-light-t2": {
+   "differing": 4310,
+   "box": [
+    0,
+    30,
+    390,
+    1541
+   ]
+  },
+  "separator-1440-dark": {
+   "differing": 29600,
+   "box": [
+    0,
+    266,
+    1440,
+    4492
+   ]
+  },
+  "separator-1440-light": {
+   "differing": 29988,
+   "box": [
+    0,
+    266,
+    1440,
+    4492
+   ]
+  },
+  "separator-390-dark": {
+   "differing": 23090,
+   "box": [
+    0,
+    271,
+    390,
+    5525
+   ]
+  },
+  "separator-390-light": {
+   "differing": 23442,
+   "box": [
+    0,
+    271,
+    390,
+    5525
+   ]
+  },
+  "sheet-1440-dark-t1": {
+   "differing": 92953,
+   "box": [
+    392,
+    266,
+    1000,
+    7962
+   ]
+  },
+  "sheet-1440-dark-t2": {
+   "differing": 3922,
+   "box": [
+    0,
+    10,
+    1440,
+    704
+   ]
+  },
+  "sheet-1440-light-t1": {
+   "differing": 94486,
+   "box": [
+    392,
+    266,
+    1000,
+    7962
+   ]
+  },
+  "sheet-1440-light-t2": {
+   "differing": 3902,
+   "box": [
+    0,
+    10,
+    1440,
+    704
+   ]
+  },
+  "sheet-390-dark-t1": {
+   "differing": 62690,
+   "box": [
+    16,
+    296,
+    374,
+    7982
+   ]
+  },
+  "sheet-390-dark-t2": {
+   "differing": 7507,
+   "box": [
+    0,
+    49,
+    390,
+    2080
+   ]
+  },
+  "sheet-390-light-t1": {
+   "differing": 64015,
+   "box": [
+    16,
+    296,
+    374,
+    7982
+   ]
+  },
+  "sheet-390-light-t2": {
+   "differing": 7497,
+   "box": [
+    0,
+    49,
+    390,
+    2080
+   ]
+  },
+  "sidebar-1440-dark-t1": {
+   "differing": 78429,
+   "box": [
+    392,
+    292,
+    1000,
+    8000
+   ]
+  },
+  "sidebar-1440-dark-t2": {
+   "differing": 150531,
+   "box": [
+    392,
+    0,
+    1000,
+    8000
+   ]
+  },
+  "sidebar-1440-dark-t3": {
+   "differing": 48183,
+   "box": [
+    0,
+    0,
+    1440,
+    4679
+   ]
+  },
+  "sidebar-1440-light-t1": {
+   "differing": 79512,
+   "box": [
+    392,
+    292,
+    1000,
+    8000
+   ]
+  },
+  "sidebar-1440-light-t2": {
+   "differing": 154118,
+   "box": [
+    392,
+    0,
+    1000,
+    8000
+   ]
+  },
+  "sidebar-1440-light-t3": {
+   "differing": 48656,
+   "box": [
+    0,
+    0,
+    1440,
+    4679
+   ]
+  },
+  "sidebar-390-dark-t1": {
+   "differing": 61780,
+   "box": [
+    16,
+    322,
+    374,
+    8000
+   ]
+  },
+  "sidebar-390-dark-t2": {
+   "differing": 104561,
+   "box": [
+    16,
+    0,
+    374,
+    8000
+   ]
+  },
+  "sidebar-390-dark-t3": {
+   "differing": 33161,
+   "box": [
+    0,
+    0,
+    390,
+    5776
+   ]
+  },
+  "sidebar-390-light-t1": {
+   "differing": 63130,
+   "box": [
+    16,
+    322,
+    374,
+    8000
+   ]
+  },
+  "sidebar-390-light-t2": {
+   "differing": 107866,
+   "box": [
+    16,
+    0,
+    374,
+    8000
+   ]
+  },
+  "sidebar-390-light-t3": {
+   "differing": 33556,
+   "box": [
+    0,
+    0,
+    390,
+    5776
+   ]
+  },
+  "switch-1440-dark-forced": {
+   "differing": 2185,
+   "box": [
+    213,
+    1344,
+    489,
+    4971
+   ]
+  },
+  "switch-1440-dark": {
+   "differing": 37458,
+   "box": [
+    0,
+    240,
+    1440,
+    4975
+   ]
+  },
+  "switch-1440-light-forced": {
+   "differing": 2186,
+   "box": [
+    213,
+    1344,
+    489,
+    4971
+   ]
+  },
+  "switch-1440-light": {
+   "differing": 37938,
+   "box": [
+    0,
+    240,
+    1440,
+    4975
+   ]
+  },
+  "switch-390-dark": {
+   "differing": 30113,
+   "box": [
+    0,
+    271,
+    390,
+    6107
+   ]
+  },
+  "switch-390-light": {
+   "differing": 30558,
+   "box": [
+    0,
+    271,
+    390,
+    6107
+   ]
+  },
+  "table-1440-dark": {
+   "differing": 84257,
+   "box": [
+    0,
+    266,
+    1440,
+    7351
+   ]
+  },
+  "table-1440-light": {
+   "differing": 85681,
+   "box": [
+    0,
+    266,
+    1440,
+    7351
+   ]
+  },
+  "table-390-dark-t1": {
+   "differing": 59781,
+   "box": [
+    0,
+    296,
+    390,
+    7719
+   ]
+  },
+  "table-390-dark-t2": {
+   "differing": 468,
+   "box": [
+    88,
+    629,
+    148,
+    647
+   ]
+  },
+  "table-390-light-t1": {
+   "differing": 61159,
+   "box": [
+    0,
+    296,
+    390,
+    7719
+   ]
+  },
+  "table-390-light-t2": {
+   "differing": 490,
+   "box": [
+    88,
+    629,
+    148,
+    647
+   ]
+  },
+  "tabs-1440-dark": {
+   "differing": 53794,
+   "box": [
+    0,
+    266,
+    1440,
+    6315
+   ]
+  },
+  "tabs-1440-light": {
+   "differing": 54540,
+   "box": [
+    0,
+    266,
+    1440,
+    6315
+   ]
+  },
+  "tabs-390-dark": {
+   "differing": 39728,
+   "box": [
+    0,
+    271,
+    390,
+    7420
+   ]
+  },
+  "tabs-390-light": {
+   "differing": 40486,
+   "box": [
+    0,
+    271,
+    390,
+    7420
+   ]
+  },
+  "textarea-1440-dark": {
+   "differing": 64449,
+   "box": [
+    0,
+    240,
+    1440,
+    5548
+   ]
+  },
+  "textarea-1440-light": {
+   "differing": 64994,
+   "box": [
+    0,
+    240,
+    1440,
+    5548
+   ]
+  },
+  "textarea-390-dark": {
+   "differing": 47730,
+   "box": [
+    0,
+    271,
+    390,
+    6714
+   ]
+  },
+  "textarea-390-light": {
+   "differing": 48249,
+   "box": [
+    0,
+    271,
+    390,
+    6714
+   ]
+  },
+  "toast-1440-dark-t1": {
+   "differing": 72577,
+   "box": [
+    392,
+    419,
+    1000,
+    8000
+   ]
+  },
+  "toast-1440-dark-t2": {
+   "differing": 48032,
+   "box": [
+    0,
+    0,
+    1440,
+    4581
+   ]
+  },
+  "toast-1440-light-t1": {
+   "differing": 73801,
+   "box": [
+    392,
+    419,
+    1000,
+    8000
+   ]
+  },
+  "toast-1440-light-t2": {
+   "differing": 49159,
+   "box": [
+    0,
+    0,
+    1440,
+    4581
+   ]
+  },
+  "toast-390-dark-t1": {
+   "differing": 40979,
+   "box": [
+    16,
+    461,
+    374,
+    8000
+   ]
+  },
+  "toast-390-dark-t2": {
+   "differing": 53412,
+   "box": [
+    0,
+    0,
+    390,
+    6847
+   ]
+  },
+  "toast-390-light-t1": {
+   "differing": 41770,
+   "box": [
+    16,
+    461,
+    374,
+    8000
+   ]
+  },
+  "toast-390-light-t2": {
+   "differing": 54896,
+   "box": [
+    0,
+    0,
+    390,
+    6847
+   ]
+  },
+  "toggle-1440-dark-forced": {
+   "differing": 314,
+   "box": [
+    213,
+    4747,
+    256,
+    4758
+   ]
+  },
+  "toggle-1440-dark": {
+   "differing": 37125,
+   "box": [
+    0,
+    240,
+    1440,
+    4762
+   ]
+  },
+  "toggle-1440-light-forced": {
+   "differing": 314,
+   "box": [
+    213,
+    4747,
+    256,
+    4758
+   ]
+  },
+  "toggle-1440-light": {
+   "differing": 37692,
+   "box": [
+    0,
+    240,
+    1440,
+    4762
+   ]
+  },
+  "toggle-390-dark": {
+   "differing": 29908,
+   "box": [
+    0,
+    271,
+    390,
+    6053
+   ]
+  },
+  "toggle-390-light": {
+   "differing": 30380,
+   "box": [
+    0,
+    271,
+    390,
+    6053
+   ]
+  },
+  "toggle-group-1440-dark": {
+   "differing": 52906,
+   "box": [
+    0,
+    266,
+    1440,
+    6164
+   ]
+  },
+  "toggle-group-1440-light": {
+   "differing": 53750,
+   "box": [
+    0,
+    266,
+    1440,
+    6164
+   ]
+  },
+  "toggle-group-390-dark": {
+   "differing": 43389,
+   "box": [
+    0,
+    271,
+    390,
+    7543
+   ]
+  },
+  "toggle-group-390-light": {
+   "differing": 42702,
+   "box": [
+    0,
+    271,
+    390,
+    7543
+   ]
+  },
+  "tooltip-1440-dark": {
+   "differing": 61065,
+   "box": [
+    0,
+    266,
+    1440,
+    6705
+   ]
+  },
+  "tooltip-1440-light": {
+   "differing": 61835,
+   "box": [
+    0,
+    266,
+    1440,
+    6705
+   ]
+  },
+  "tooltip-390-dark": {
+   "differing": 44326,
+   "box": [
+    0,
+    296,
+    390,
+    7799
+   ]
+  },
+  "tooltip-390-light": {
+   "differing": 44953,
+   "box": [
+    0,
+    296,
+    390,
+    7799
+   ]
+  },
+  "firefox/button-1440-dark": {
+   "differing": 75077,
+   "box": [
+    0,
+    292,
+    1440,
+    7726
+   ]
+  },
+  "firefox/button-1440-light": {
+   "differing": 75020,
+   "box": [
+    0,
+    292,
+    1440,
+    7726
+   ]
+  },
+  "firefox/card-1440-dark": {
+   "differing": 83739,
+   "box": [
+    0,
+    267,
+    1440,
+    7059
+   ]
+  },
+  "firefox/card-1440-light": {
+   "differing": 83490,
+   "box": [
+    0,
+    267,
+    1440,
+    7059
+   ]
+  },
+  "firefox/home-1440-dark": {
+   "differing": 19442,
+   "box": [
+    0,
+    722,
+    1440,
+    2664
+   ]
+  },
+  "firefox/home-1440-light": {
+   "differing": 19441,
+   "box": [
+    0,
+    722,
+    1440,
+    2664
+   ]
+  },
+  "firefox/kuiper-theme-1440-dark-t1": {
+   "differing": 1153622,
+   "box": [
+    392,
+    393,
+    1000,
+    8000
+   ]
+  },
+  "firefox/kuiper-theme-1440-dark-t2": {
+   "differing": 3107378,
+   "box": [
+    392,
+    0,
+    1000,
+    8000
+   ]
+  },
+  "firefox/kuiper-theme-1440-dark-t3": {
+   "differing": 2485145,
+   "box": [
+    392,
+    0,
+    1000,
+    8000
+   ]
+  },
+  "firefox/kuiper-theme-1440-dark-t4": {
+   "size": [
+    [
+     1440,
+     6823
+    ],
+    [
+     1440,
+     7367
+    ]
+   ]
+  },
+  "firefox/kuiper-theme-1440-light-t1": {
+   "differing": 1122879,
+   "box": [
+    392,
+    393,
+    1000,
+    8000
+   ]
+  },
+  "firefox/kuiper-theme-1440-light-t2": {
+   "differing": 3348284,
+   "box": [
+    392,
+    0,
+    1000,
+    8000
+   ]
+  },
+  "firefox/kuiper-theme-1440-light-t3": {
+   "differing": 2429246,
+   "box": [
+    392,
+    0,
+    1000,
+    8000
+   ]
+  },
+  "firefox/kuiper-theme-1440-light-t4": {
+   "size": [
+    [
+     1440,
+     7183
+    ],
+    [
+     1440,
+     7727
+    ]
+   ]
+  },
+  "firefox/switch-1440-dark": {
+   "differing": 38221,
+   "box": [
+    0,
+    241,
+    1440,
+    4962
+   ]
+  },
+  "firefox/switch-1440-light": {
+   "differing": 38187,
+   "box": [
+    0,
+    241,
+    1440,
+    4962
+   ]
+  },
+  "webkit/button-1440-dark": {
+   "differing": 74996,
+   "box": [
+    0,
+    292,
+    1440,
+    7668
+   ]
+  },
+  "webkit/button-1440-light": {
+   "differing": 74893,
+   "box": [
+    0,
+    292,
+    1440,
+    7668
+   ]
+  },
+  "webkit/card-1440-dark": {
+   "differing": 83150,
+   "box": [
+    0,
+    267,
+    1440,
+    6948
+   ]
+  },
+  "webkit/card-1440-light": {
+   "differing": 83202,
+   "box": [
+    0,
+    267,
+    1440,
+    6948
+   ]
+  },
+  "webkit/home-1440-dark": {
+   "differing": 19441,
+   "box": [
+    0,
+    722,
+    1440,
+    2662
+   ]
+  },
+  "webkit/home-1440-light": {
+   "differing": 19466,
+   "box": [
+    0,
+    722,
+    1440,
+    2662
+   ]
+  },
+  "webkit/kuiper-theme-1440-dark-t1": {
+   "differing": 1156719,
+   "box": [
+    392,
+    393,
+    1000,
+    8000
+   ]
+  },
+  "webkit/kuiper-theme-1440-dark-t2": {
+   "differing": 3136666,
+   "box": [
+    392,
+    0,
+    1000,
+    8000
+   ]
+  },
+  "webkit/kuiper-theme-1440-dark-t3": {
+   "differing": 2488435,
+   "box": [
+    392,
+    0,
+    1000,
+    8000
+   ]
+  },
+  "webkit/kuiper-theme-1440-dark-t4": {
+   "size": [
+    [
+     1440,
+     6928
+    ],
+    [
+     1440,
+     7473
+    ]
+   ]
+  },
+  "webkit/kuiper-theme-1440-light-t1": {
+   "differing": 1124229,
+   "box": [
+    392,
+    393,
+    1000,
+    8000
+   ]
+  },
+  "webkit/kuiper-theme-1440-light-t2": {
+   "differing": 3378431,
+   "box": [
+    392,
+    0,
+    1000,
+    8000
+   ]
+  },
+  "webkit/kuiper-theme-1440-light-t3": {
+   "differing": 2417039,
+   "box": [
+    392,
+    0,
+    1000,
+    8000
+   ]
+  },
+  "webkit/kuiper-theme-1440-light-t4": {
+   "size": [
+    [
+     1440,
+     7288
+    ],
+    [
+     1440,
+     7833
+    ]
+   ]
+  },
+  "webkit/switch-1440-dark": {
+   "differing": 38184,
+   "box": [
+    0,
+    241,
+    1440,
+    4955
+   ]
+  },
+  "webkit/switch-1440-light": {
+   "differing": 36443,
+   "box": [
+    0,
+    241,
+    1440,
+    4955
+   ]
+  }
+ }
+}
