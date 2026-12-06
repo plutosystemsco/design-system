@@ -64,3 +64,6 @@ A built byte that differs, the theme floor's first `--background`: before `--bac
 **For `040`.** The fixtures now declare what they import, so a pnpm app built from them no longer meets the phantom import `022bi`'s Low 1 foresaw. `040` still proves the npm and pnpm paths itself.
 
 **The scorecard:** no row moves (test and measuring apps only; the cost figures move, not the system).
+
+**The change review** ([`../reviews/022bo-022bp-pr-2026-12-06.md`](../reviews/022bo-022bp-pr-2026-12-06.md)): lands, no High or Medium. Low 4, applied at landing by the design lead: the unit test also reads each lock's own `"lightningcss": "1.33.0"` declaration, so a lock that lost it fails.
+

@@ -60,6 +60,9 @@ describe("022bp: the fixtures and the cost app take the guide's lightningcss lin
       expect(
         lockVersions(path.resolve(dir, "bun.lock")).get("lightningcss"),
       ).toBe(pinned);
+      // The lock's own workspace declaration, not only a resolved package
+      // (022bp's review, Low 4).
+      expect(read(dir, "bun.lock")).toContain(`"lightningcss": "${pinned}"`);
     });
 
   test("kit3-node's vite.config.ts holds every line of the guide's block, in order, with its adapter", () => {

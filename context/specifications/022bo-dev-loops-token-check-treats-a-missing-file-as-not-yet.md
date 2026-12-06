@@ -53,3 +53,6 @@ Built in a lane-E worktree on `6585883` (`release/0.13.0`). macOS (Darwin 25.5.0
 **The gate:** run once, on `022bp`'s commit, which follows this one in the same worktree; its figures are in `022bp`'s landing notes. The full smoke suite there: 170 pass, 0 fail of 170, `dev-loop.test.ts` included.
 
 **The scorecard:** no row moves (a test change).
+
+**The change review** ([`../reviews/022bo-022bp-pr-2026-12-06.md`](../reviews/022bo-022bp-pr-2026-12-06.md)): lands, no High or Medium. Applied at landing by the design lead: Low 1, the `app.css` wait asks for the new value, so a half-written file cannot end it; Low 2, each wait names its file when it fails. Low 3: the 10 s bound also stands in `001`'s test plan and the toolchain memo, and its misses are on record in `022` (10.05 s, 10.1 s, 9.3 s) and `027` (two load failures), the strongest evidence for 30 s; those earlier records stay as written, as the practice is.
+

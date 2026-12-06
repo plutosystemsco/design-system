@@ -78,6 +78,7 @@ test("touching registry.json rewrites index.json within 30 s", async () => {
   writeFileSync(file, readFileSync(file));
   expect(
     await until(() => statSync(built("index.json")).mtimeMs > before, WATCH_MS),
+    "static/r/index.json was not rebuilt",
   ).toBe(true);
 }, 35_000);
 
@@ -94,12 +95,16 @@ test("a token change rewrites src/app.css and kuiper-theme.json within 30 s", as
   tokens.motion.micro.$value.value = 250;
   writeFileSync(tokensFile, JSON.stringify(tokens, null, 2));
 
-  expect(await until(() => css() !== cssBefore, WATCH_MS)).toBe(true);
-  expect(css()).toContain("--motion-micro: 250ms");
+  // The whole write, not a half-written file (022bo's review, Low 1).
+  expect(
+    await until(() => css().includes("--motion-micro: 250ms"), WATCH_MS),
+    "src/app.css was not rewritten with the new token",
+  ).toBe(true);
   expect(
     await until(
       () => theme() !== themeBefore && theme().includes("250ms"),
       WATCH_MS,
     ),
+    "kuiper-theme.json was not rewritten with the new token",
   ).toBe(true);
 }, 65_000);
