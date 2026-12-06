@@ -114,15 +114,28 @@ async function logs(server: DevServer): Promise<string> {
   return `--- vite dev log\n${await read(server.log)}--- vite dev stderr\n${await read(`${server.log}.err`)}`;
 }
 
-/** Polls `check` until it returns true, or returns false after `ms`. */
+/**
+ * Polls `check` until it returns true, or returns false after `ms`. A check
+ * that throws ENOENT read a file while a build was replacing it (the registry
+ * build removes its folder, then renames the new one in): that is "not yet",
+ * not a failure (022bo). Any other throw is the check's own, and propagates.
+ */
 export async function until(
   check: () => boolean,
   ms: number,
 ): Promise<boolean> {
+  const look = () => {
+    try {
+      return check();
+    } catch (error) {
+      if ((error as { code?: unknown } | null)?.code === "ENOENT") return false;
+      throw error;
+    }
+  };
   const deadline = Date.now() + ms;
   while (Date.now() < deadline) {
-    if (check()) return true;
+    if (look()) return true;
     await sleep(100);
   }
-  return check();
+  return look();
 }
