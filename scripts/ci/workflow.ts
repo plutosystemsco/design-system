@@ -13,6 +13,7 @@ export type Step = {
   "continue-on-error"?: boolean;
   uses?: string;
   run?: string;
+  shell?: string;
   if?: string;
   with?: Record<string, unknown>;
   env?: Record<string, string>;

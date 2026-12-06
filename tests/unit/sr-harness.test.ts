@@ -1604,7 +1604,9 @@ describe("022af criterion 4: holding a reader's own fault", () => {
     const first = await sr.after(async () => undefined, "first");
     await sr.judge(L1(first, TITLE), L3(first, MSG));
     const second = await sr.after(async () => undefined, "second");
-    await expect(sr.judge(L2(["Saved"], second.concat("Saved"), "Saved"))).rejects.toThrow();
+    await expect(
+      sr.judge(L2(["Saved"], second.concat("Saved"), "Saved")),
+    ).rejects.toThrow();
     const got = last() as Record<string, unknown>[];
     expect(got.map((f) => [f.rule, f.call, f.held])).toEqual([
       ["L1", 1, true],
@@ -1618,7 +1620,11 @@ describe("022af criterion 4: holding a reader's own fault", () => {
     const first = await sr.after(async () => undefined, "first");
     await expect(
       sr.judge(L1(first, TITLE), [
-        { rule: "X0", message: "O2: the overlay has no inside text to prove the reader got in" },
+        {
+          rule: "X0",
+          message:
+            "O2: the overlay has no inside text to prove the reader got in",
+        },
       ]),
     ).rejects.toThrow();
   });
@@ -1643,9 +1649,9 @@ describe("022af criterion 4: holding a reader's own fault", () => {
     const { sr, last } = build([MSG]);
     const after = await sr.after(async () => undefined);
     await expect(sr.judge(L1(after, TITLE))).rejects.toThrow();
-    expect((last() as Record<string, unknown>[]).map((f) => [f.call, f.held])).toEqual([
-      [1, undefined],
-    ]);
+    expect(
+      (last() as Record<string, unknown>[]).map((f) => [f.call, f.held]),
+    ).toEqual([[1, undefined]]);
   });
 });
 
@@ -1662,13 +1668,26 @@ describe("022af decision 9: the versions annotation's sources", () => {
   test("NVDA's version from its log's start line; the OS from os.release() off macOS", () => {
     expect(
       readVersions({ ...base, reader: "nvda", dry: false, platform: "win32" }),
-    ).toEqual({ reader: "2026.3.0.12345", browser: "156.0.1", os: "10.0.26100" });
+    ).toEqual({
+      reader: "2026.3.0.12345",
+      browser: "156.0.1",
+      os: "10.0.26100",
+    });
     expect(nvdaVersion("nothing here")).toBeNull();
   });
   test("VoiceOver is its macOS, from sw_vers", () => {
     expect(
-      readVersions({ ...base, reader: "voiceover", dry: false, platform: "darwin" }),
-    ).toEqual({ reader: "VoiceOver (macOS 26.5)", browser: "156.0.1", os: "26.5" });
+      readVersions({
+        ...base,
+        reader: "voiceover",
+        dry: false,
+        platform: "darwin",
+      }),
+    ).toEqual({
+      reader: "VoiceOver (macOS 26.5)",
+      browser: "156.0.1",
+      os: "26.5",
+    });
   });
   test('a dry run writes reader "unknown"; anything unread is "unknown"', () => {
     expect(
@@ -1686,7 +1705,13 @@ describe("022af decision 9: the versions annotation's sources", () => {
       }),
     ).toEqual({ reader: "unknown", browser: "unknown", os: "unknown" });
     expect(
-      readVersions({ ...base, reader: "nvda", dry: false, platform: "win32", nvdaLog: () => null }).reader,
+      readVersions({
+        ...base,
+        reader: "nvda",
+        dry: false,
+        platform: "win32",
+        nvdaLog: () => null,
+      }).reader,
     ).toBe("unknown");
   });
 });

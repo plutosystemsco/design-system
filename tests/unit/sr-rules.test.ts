@@ -891,9 +891,9 @@ describe("022af criterion 4: after, text and sameText", () => {
 
   test("sameText: a form in common, after normalise(); none in common is not the same", () => {
     expect(sameText("There is a problem", "there is a problem.")).toBe(true);
-    expect(sameText(["a", "There, is a problem"], ["b", "there is a problem"])).toBe(
-      true,
-    );
+    expect(
+      sameText(["a", "There, is a problem"], ["b", "there is a problem"]),
+    ).toBe(true);
     expect(sameText(["Problem", "Errors"], "There is a problem")).toBe(false);
     expect(sameText(undefined, "x")).toBe(false);
     expect(sameText("x", undefined)).toBe(false);

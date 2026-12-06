@@ -12,6 +12,11 @@
  *   with the set's `expected.json` (decision 15), exit 1 on any difference;
  * - 022bf: the summary's "VoiceOver's capture faults" section, marks only:
  *   it changes no verdict and no exit code.
+ * - 022af decision 9: the summary tells Kuiper lines from reader lines, and
+ *   marks a reader line past its review date, whose culprit's pin moved, or
+ *   whose test passed on an attempt; `matrix-report/ledgered.json`, one
+ *   entry per ledgered test, which the release check reads; and, on a
+ *   mutation run, each witness a reader line holds (decision 8).
  *
  * The record functions are pure; the file reading is at the bottom.
  */
@@ -23,7 +28,25 @@ import {
   appendFileSync,
 } from "node:fs";
 import path from "node:path";
-import { verdict, type Expected } from "../../tests/sr/mutations/derive.ts";
+import {
+  heldWitnesses,
+  verdict,
+  type Expected,
+} from "../../tests/sr/mutations/derive.ts";
+import { PATCHES } from "../../tests/sr/mutations/table.ts";
+import { LEDGER } from "../../tests/fault-ledger.ts";
+import {
+  ANNOTATION_LEDGER,
+  ANNOTATION_MISMATCH,
+  ANNOTATION_READER,
+  ANNOTATION_VERSIONS,
+  isReader,
+  lineFor,
+  pinMoved,
+  type LedgerLine,
+  type ReaderLine,
+  type Versions,
+} from "../../tests/ledger.ts";
 import {
   PRESENCE,
   resolves,
@@ -111,54 +134,147 @@ const config = (r: Record_) =>
   r.reader ? `${r.reader}-${r.project}` : r.project;
 const at = (r: Record_) => `[${config(r)}] ${r.file} › ${r.title}`;
 
-/** The job summary, as Markdown. */
-export function summary(rs: Record_[]): string {
+const has = (r: Record_, type: string) =>
+  r.annotations.some((a) => a.type === type);
+const isLedgered = (r: Record_) => has(r, ANNOTATION_LEDGER);
+/** 022af decision 9: a reader line's test carries `ledger-reader` beside `ledger`. */
+const isReaderLedgered = (r: Record_) =>
+  isLedgered(r) && has(r, ANNOTATION_READER);
+
+/** 022af decision 9: the test's `versions` annotation, the last attempt's, or null. */
+export function versionsOf(r: Record_): Versions | null {
+  const a = r.annotations.findLast((x) => x.type === ANNOTATION_VERSIONS);
+  if (!a?.description) return null;
+  try {
+    const v = JSON.parse(a.description) as Partial<Versions>;
+    return {
+      reader: v.reader ?? "unknown",
+      browser: v.browser ?? "unknown",
+      os: v.os ?? "unknown",
+    };
+  } catch {
+    return null;
+  }
+}
+
+/** How many of the test's attempts passed. */
+const passedAttempts = (r: Record_) =>
+  r.results.filter((x) => x.status === "passed").length;
+
+/** The reader line a record's test has, from the ledger. */
+function readerLineOf(r: Record_, lines: LedgerLine[]): ReaderLine | null {
+  if (!r.reader) return null;
+  const l = lineFor(lines, r.file, r.title, {
+    reader: r.reader,
+    browser: r.project,
+  });
+  return l && isReader(l) ? l : null;
+}
+
+/**
+ * The job summary, as Markdown. 022af decision 9: `today`, the run's
+ * date (YYYY-MM-DD, UTC), is passed in, so the function stays pure; the
+ * reader lines' own fields come from `lines`.
+ */
+export function summary(
+  rs: Record_[],
+  today: string,
+  lines: LedgerLine[] = LEDGER,
+): string {
   const by = new Map<string, Record_[]>();
   for (const r of rs) by.set(config(r), [...(by.get(config(r)) ?? []), r]);
-  const lines = [
+  const out = [
     "## matrix",
     "",
-    "| Configuration | Passed | Failed | Flaky | Skipped | Ledgered | Test time |",
-    "|---|---|---|---|---|---|---|",
+    "| Configuration | Passed | Failed | Flaky | Skipped | Ledgered, Kuiper's | The reader's own | Test time |",
+    "|---|---|---|---|---|---|---|---|",
   ];
   for (const [c, list] of [...by].sort()) {
     const n = (s: string) => list.filter((r) => r.status === s).length;
     // A ledgered test that failed as its line says is "expected"; one that
     // did not is "unexpected" and counts as failed (the review's write-in 5).
-    const ledgered = list.filter(
-      (r) =>
-        r.status === "expected" &&
-        r.annotations.some((a) => a.type === "ledger"),
-    ).length;
+    const expected = list.filter(
+      (r) => r.status === "expected" && isLedgered(r),
+    );
+    const reader = expected.filter(isReaderLedgered).length;
+    const kuiper = expected.length - reader;
     const minutes = (list.reduce((m, r) => m + r.duration, 0) / 60_000).toFixed(
       1,
     );
-    lines.push(
-      `| ${c} | ${n("expected") - ledgered} | ${n("unexpected")} | ${n("flaky")} | ${n("skipped")} | ${ledgered} | ${minutes} min |`,
+    out.push(
+      `| ${c} | ${n("expected") - expected.length} | ${n("unexpected")} | ${n("flaky")} | ${n("skipped")} | ${kuiper} | ${reader} | ${minutes} min |`,
     );
   }
   const flaky = rs.filter((r) => r.status === "flaky");
-  lines.push(
+  out.push(
     "",
     `### Flaky (${flaky.length})`,
     "",
     ...flaky.map((r) => `- ${at(r)}`),
   );
-  const ledgered = rs.filter((r) =>
-    r.annotations.some((a) => a.type === "ledger"),
+  const asLined = (r: Record_) =>
+    r.status === "expected" && !has(r, ANNOTATION_MISMATCH)
+      ? "failed as its line says"
+      : "**did not fail as its line says**";
+  const kuipers = rs.filter((r) => isLedgered(r) && !isReaderLedgered(r));
+  out.push(
+    "",
+    `### Kuiper's faults: these block the tag (${kuipers.length})`,
+    "",
+    ...kuipers.map((r) => `- ${asLined(r)}: ${at(r)}`),
   );
-  lines.push("", `### Ledgered (${ledgered.length})`, "");
-  for (const r of ledgered) {
-    const ok =
-      r.status === "expected" &&
-      !r.annotations.some((a) => a.type === "ledger-mismatch");
-    lines.push(
-      `- ${ok ? "failed as its line says" : "**did not fail as its line says**"}: ${at(r)}`,
+  const readers = rs.filter(isReaderLedgered);
+  out.push(
+    "",
+    `### The readers' own faults: these do not block the tag (${readers.length})`,
+    "",
+  );
+  for (const r of readers) {
+    const line = readerLineOf(r, lines);
+    const run = versionsOf(r);
+    const marks: string[] = [];
+    let about = "its line is not in this commit's ledger";
+    if (line) {
+      if (today > line.reviewBy) marks.push("**past its review date**");
+      const moved = pinMoved(line, run);
+      if (moved.length) marks.push(`**a pin moved** (${moved.join("; ")})`);
+      if (passedAttempts(r) > 0 && !line.intermittent)
+        marks.push("**passed on an attempt; its line must be reviewed**");
+      about = `culprit ${line.culprit}; review by ${line.reviewBy}; versions ${JSON.stringify(line.versions)} in the line, ${run ? JSON.stringify(run) : "none"} in the run`;
+    }
+    out.push(
+      `- ${asLined(r)}: ${at(r)}: ${about}${marks.length ? `: ${marks.join(", ")}` : ""}`,
     );
   }
   if (rs.some((r) => r.reader === "voiceover"))
-    lines.push("", ...captureSection(rs));
-  return lines.join("\n") + "\n";
+    out.push("", ...captureSection(rs));
+  return out.join("\n") + "\n";
+}
+
+/** 022af decision 9: one entry of `matrix-report/ledgered.json`. */
+export type LedgeredEntry = {
+  kind: "kuiper" | "reader";
+  file: string;
+  title: string;
+  /** The configuration: a browser project, or `{reader}-{browser}`. */
+  pair: string;
+  outcome: Record_["status"];
+  /** How many attempts passed. */
+  passed: number;
+  versions: Versions | null;
+};
+
+/** 022af decision 9: `ledgered.json`'s entries, one per ledgered test. */
+export function ledgered(rs: Record_[]): LedgeredEntry[] {
+  return rs.filter(isLedgered).map((r) => ({
+    kind: isReaderLedgered(r) ? "reader" : "kuiper",
+    file: r.file,
+    title: r.title,
+    pair: config(r),
+    outcome: r.status,
+    passed: passedAttempts(r),
+    versions: versionsOf(r),
+  }));
 }
 
 /** 022bf decision 10: a presence fault whose text a caption shows as new speech. */
@@ -274,15 +390,19 @@ function captureSection(rs: Record_[]): string[] {
 /** Every test that failed for a reason the ledger does not name. */
 export function mismatches(rs: Record_[]): string[] {
   return rs
-    .filter((r) => r.annotations.some((a) => a.type === "ledger-mismatch"))
+    .filter((r) => has(r, ANNOTATION_MISMATCH))
     .map(
       (r) =>
-        `${at(r)}: ${r.annotations.find((a) => a.type === "ledger-mismatch")!.description}`,
+        `${at(r)}: ${r.annotations.find((a) => a.type === ANNOTATION_MISMATCH)!.description}`,
     );
 }
 
+/**
+ * 022af decision 6: an attempt's **last** attachment of `name`: each
+ * `judge()` call attaches `faults.json` anew, cumulatively.
+ */
 function attachment(r: Result | undefined, name: string): unknown {
-  return parsed(r?.attachments?.find((x) => x.name === name));
+  return lastAttachment(r, name);
 }
 
 /** 022bf: an attempt's last attachment of `name`: each `judge()` attaches `faults.json` anew. */
@@ -332,7 +452,8 @@ if (import.meta.main) {
   const rs = records(report);
   let ok = true;
 
-  const md = summary(rs);
+  // 022af decision 9: the run's date, in UTC, for the review-date mark.
+  const md = summary(rs, new Date().toISOString().slice(0, 10));
   console.log(md);
   if (process.env.GITHUB_STEP_SUMMARY)
     appendFileSync(process.env.GITHUB_STEP_SUMMARY, md);
@@ -349,6 +470,15 @@ if (import.meta.main) {
     writeFileSync(file, JSON.stringify(list, null, 2) + "\n");
   }
   console.log(`sr-logs: ${grouped.size} files`);
+
+  // 022af decision 9: the release check reads this from the qualifying run.
+  const entries = ledgered(rs);
+  mkdirSync("matrix-report", { recursive: true });
+  writeFileSync(
+    "matrix-report/ledgered.json",
+    JSON.stringify(entries, null, 2) + "\n",
+  );
+  console.log(`ledgered.json: ${entries.length} ledgered tests`);
 
   const bad = mismatches(rs);
   if (bad.length) {
@@ -371,6 +501,9 @@ if (import.meta.main) {
       ok: l.result === "passed",
       faults: l.faults.map((f) => f.rule).filter((f) => f !== "X0"),
     }));
+    // 022af decision 8: the witnesses a reader line holds, unprovable here.
+    for (const w of heldWitnesses(set, PATCHES, expected.held ?? []))
+      console.log(`mutation ${set}: ${w}`);
     const diff = verdict(expected, results);
     if (diff.length) {
       ok = false;

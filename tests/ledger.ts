@@ -155,7 +155,8 @@ export type LedgerFault = {
  * 022af decision 7: the error the `sr` fixture fails a test with, at its
  * end, when a reader line held a fault in it.
  */
-export const HELD_AT_END = "a reader's own fault, held to the test's end (022af)";
+export const HELD_AT_END =
+  "a reader's own fault, held to the test's end (022af)";
 
 /**
  * 022af decision 6: whether a reader line holds a fault, one predicate for
@@ -208,7 +209,9 @@ export function pinMoved(
     const was = line.versions[k];
     const now = run?.[k] ?? "unknown";
     if (was === "unknown" || now === "unknown" || was !== now)
-      moved.push(`${k} ${JSON.stringify(was)} in the line, ${JSON.stringify(now)} in the run`);
+      moved.push(
+        `${k} ${JSON.stringify(was)} in the line, ${JSON.stringify(now)} in the run`,
+      );
   }
   return moved;
 }
@@ -340,9 +343,7 @@ function readerMismatch(
   }
   if (!faults.some((f) => f.rule !== "X0"))
     return "no fault the reader line holds, other than X0, was recorded";
-  const bad = errors.find(
-    (e) => !strip(e.message ?? "").includes(HELD_AT_END),
-  );
+  const bad = errors.find((e) => !strip(e.message ?? "").includes(HELD_AT_END));
   if (bad)
     return `an error other than the held reader's fault: ${strip(bad.message ?? "").split("\n")[0]}`;
   return null;

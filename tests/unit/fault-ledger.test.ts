@@ -74,9 +74,7 @@ describe("the ledger's matcher (the review's finding 3)", () => {
     const f = (rule: string) => ({ rule, message: "m" });
     expect(mismatch(l, [{ message: "e" }], [f("L1"), f("X0")])).toBeNull();
     expect(mismatch(l, [{ message: "e" }], [f("X0")])).toContain("no L1");
-    expect(mismatch(l, [{ message: "e" }], [f("L1"), f("O2")])).toContain(
-      "O2",
-    );
+    expect(mismatch(l, [{ message: "e" }], [f("L1"), f("O2")])).toContain("O2");
   });
 });
 
@@ -174,7 +172,11 @@ function readerFaults(line: ReaderLine, files: Files): string[] {
   const ex = (line.expect ?? {}) as Record<string, unknown>;
   const list = ex.faults as { rule?: unknown; says?: unknown }[] | undefined;
   const source = sourceOf(line.file);
-  if (Object.keys(ex).join() !== "faults" || !Array.isArray(list) || !list.length)
+  if (
+    Object.keys(ex).join() !== "faults" ||
+    !Array.isArray(list) ||
+    !list.length
+  )
     faults.push(
       `${at}: a reader line's expect is { faults: [{ rule, says }, …] }, at least one`,
     );
@@ -216,19 +218,13 @@ function readerFaults(line: ReaderLine, files: Files): string[] {
     !!memo && existsSync(path.join(memo.replace(/\.md$/, ""), frame));
   for (const e of line.evidence ?? [])
     if (day(e.on) === null)
-      faults.push(
-        `${at}: evidence's on ${JSON.stringify(e.on)} is not a date`,
-      );
+      faults.push(`${at}: evidence's on ${JSON.stringify(e.on)} is not a date`);
   if (!(line.evidence ?? []).some((e) => strong(e, line, frameExists)))
     faults.push(
       `${at}: no strong evidence (source; tracker with confirmed; probe with a channel)`,
     );
   // memo: under context/research/, and it names the line's file.
-  if (
-    !line.memo?.startsWith("context/research/") ||
-    !memo ||
-    !existsSync(memo)
-  )
+  if (!line.memo?.startsWith("context/research/") || !memo || !existsSync(memo))
     faults.push(
       `${at}: memo ${line.memo} does not exist under context/research/`,
     );
@@ -283,10 +279,7 @@ function readerFaults(line: ReaderLine, files: Files): string[] {
   }
   const shown = line.shown?.trim() ?? "";
   if (!shown) faults.push(`${at}: no shown`);
-  else if (
-    (shown.match(/[.!?]/g) ?? []).length !== 1 ||
-    !/[.!?]$/.test(shown)
-  )
+  else if ((shown.match(/[.!?]/g) ?? []).length !== 1 || !/[.!?]$/.test(shown))
     faults.push(
       `${at}: shown is not one sentence (one terminal mark, at the end)`,
     );
@@ -532,33 +525,128 @@ describe("022af criterion 1: a reader line's shape", () => {
     on: "2026-12-01",
     ...o,
   });
-  const cases: [string, Partial<ReaderLine> & Record<string, unknown>, string][] =
+  const cases: [
+    string,
+    Partial<ReaderLine> & Record<string, unknown>,
+    string,
+  ][] = [
     [
-      ["a culprit outside the pair", { culprit: "firefox" }, "not the line's own reader or browser"],
-      ["a reviewBy 91 days after checked", { reviewBy: "2027-03-03" }, "more than 90 days"],
-      ["a reviewBy before checked", { reviewBy: "2026-12-01" }, "reviewBy is not after checked"],
-      ["evidence of kind pairing only", { evidence: [{ kind: "pairing", at: "§2", on: "2026-12-01" }] }, "no strong evidence"],
-      ["a tracker with no confirmed, alone", { evidence: [{ kind: "tracker", at: "https://issues.chromium.org/1", on: "2026-12-01" }] }, "no strong evidence"],
-      ["a probe with no channel, alone", { evidence: [probe({})] }, "no strong evidence"],
-      ["a VoiceOver probe whose channel names no kept frame", { evidence: [probe({ channel: "frame-9.png" })] }, "no strong evidence"],
-      ["a VoiceOver probe whose channel names no frame at all", { evidence: [probe({ channel: "§3's captions" })] }, "no strong evidence"],
-      ["an evidence date that is not a date", { evidence: [{ kind: "source", at: "https://x", on: "2026-13-01" }] }, "is not a date"],
-      ["a memo that does not exist", { memo: "context/research/2026-12-01-none.md" }, "does not exist under context/research/"],
-      ["a memo that does not name the line's file", { memo: "context/research/2026-12-01-names-another-file.md" }, "does not name error-summary.sr.ts"],
-      ["an agreedIn that does not exist", { agreedIn: "context/reviews/none-pr-2026-12-03.md" }, "does not exist under context/reviews/"],
-      ["an agreedIn that does not name the pair", { agreedIn: "context/reviews/a-fixture-no-pair-pr-2026-12-03.md" }, "does not name the line's pair"],
-      ["an agreedIn dated before checked", { since: "2026-12-01", checked: "2026-12-04", reviewBy: "2027-03-01" }, "is not dated on or after checked"],
-      ["an X0 in expect.faults", { expect: { faults: [{ rule: "X0", says: "Enter a project name" }] } }, "an X0 in expect.faults"],
-      ["an empty says", { expect: { faults: [{ rule: "L3", says: "" }] } }, "an empty says"],
-      ["a says that is not a literal in the test file", { expect: { faults: [{ rule: "L3", says: "was read twice" }] } }, "is not a string literal"],
-      ["a browser project as where", { where: { project: "chromium-light" } as never }, "never a browser project"],
-      ["an upstream that is not https://", { upstream: "http://issues.chromium.org/1" }, "upstream is not an https:// URL"],
-      ["a change", { change: "022a" }, "a reader line has no change"],
-      ["a shown of two sentences", { shown: "Each message is said twice. Its title is not." }, "shown is not one sentence"],
-      ["no reason", { reason: " " }, "no reason"],
-      ["an empty version", { versions: { reader: "", browser: "156", os: "26.5" } }, "versions.reader is empty"],
-      ["since after checked", { since: "2026-12-03" }, "since is after checked"],
-    ];
+      "a culprit outside the pair",
+      { culprit: "firefox" },
+      "not the line's own reader or browser",
+    ],
+    [
+      "a reviewBy 91 days after checked",
+      { reviewBy: "2027-03-03" },
+      "more than 90 days",
+    ],
+    [
+      "a reviewBy before checked",
+      { reviewBy: "2026-12-01" },
+      "reviewBy is not after checked",
+    ],
+    [
+      "evidence of kind pairing only",
+      { evidence: [{ kind: "pairing", at: "§2", on: "2026-12-01" }] },
+      "no strong evidence",
+    ],
+    [
+      "a tracker with no confirmed, alone",
+      {
+        evidence: [
+          {
+            kind: "tracker",
+            at: "https://issues.chromium.org/1",
+            on: "2026-12-01",
+          },
+        ],
+      },
+      "no strong evidence",
+    ],
+    [
+      "a probe with no channel, alone",
+      { evidence: [probe({})] },
+      "no strong evidence",
+    ],
+    [
+      "a VoiceOver probe whose channel names no kept frame",
+      { evidence: [probe({ channel: "frame-9.png" })] },
+      "no strong evidence",
+    ],
+    [
+      "a VoiceOver probe whose channel names no frame at all",
+      { evidence: [probe({ channel: "§3's captions" })] },
+      "no strong evidence",
+    ],
+    [
+      "an evidence date that is not a date",
+      { evidence: [{ kind: "source", at: "https://x", on: "2026-13-01" }] },
+      "is not a date",
+    ],
+    [
+      "a memo that does not exist",
+      { memo: "context/research/2026-12-01-none.md" },
+      "does not exist under context/research/",
+    ],
+    [
+      "a memo that does not name the line's file",
+      { memo: "context/research/2026-12-01-names-another-file.md" },
+      "does not name error-summary.sr.ts",
+    ],
+    [
+      "an agreedIn that does not exist",
+      { agreedIn: "context/reviews/none-pr-2026-12-03.md" },
+      "does not exist under context/reviews/",
+    ],
+    [
+      "an agreedIn that does not name the pair",
+      { agreedIn: "context/reviews/a-fixture-no-pair-pr-2026-12-03.md" },
+      "does not name the line's pair",
+    ],
+    [
+      "an agreedIn dated before checked",
+      { since: "2026-12-01", checked: "2026-12-04", reviewBy: "2027-03-01" },
+      "is not dated on or after checked",
+    ],
+    [
+      "an X0 in expect.faults",
+      { expect: { faults: [{ rule: "X0", says: "Enter a project name" }] } },
+      "an X0 in expect.faults",
+    ],
+    [
+      "an empty says",
+      { expect: { faults: [{ rule: "L3", says: "" }] } },
+      "an empty says",
+    ],
+    [
+      "a says that is not a literal in the test file",
+      { expect: { faults: [{ rule: "L3", says: "was read twice" }] } },
+      "is not a string literal",
+    ],
+    [
+      "a browser project as where",
+      { where: { project: "chromium-light" } as never },
+      "never a browser project",
+    ],
+    [
+      "an upstream that is not https://",
+      { upstream: "http://issues.chromium.org/1" },
+      "upstream is not an https:// URL",
+    ],
+    ["a change", { change: "022a" }, "a reader line has no change"],
+    [
+      "a shown of two sentences",
+      { shown: "Each message is said twice. Its title is not." },
+      "shown is not one sentence",
+    ],
+    ["no reason", { reason: " " }, "no reason"],
+    [
+      "an empty version",
+      { versions: { reader: "", browser: "156", os: "26.5" } },
+      "versions.reader is empty",
+    ],
+    ["since after checked", { since: "2026-12-03" }, "since is after checked"],
+  ];
   for (const [name, change, why] of cases)
     test(`refused: ${name}`, () => {
       const got = lineFaults({ ...READER, ...change } as ReaderLine, FIXTURES);
@@ -576,7 +664,11 @@ describe("022af criterion 1: a reader line's shape", () => {
       strong({ kind: "tracker", at: "u", on: "d", confirmed: "c" }, READER, no),
     ).toBe(true);
     expect(
-      strong({ kind: "probe", at: "u", on: "d", channel: "a.png" }, READER, yes),
+      strong(
+        { kind: "probe", at: "u", on: "d", channel: "a.png" },
+        READER,
+        yes,
+      ),
     ).toBe(true);
     expect(
       strong({ kind: "probe", at: "u", on: "d", channel: "a.png" }, READER, no),

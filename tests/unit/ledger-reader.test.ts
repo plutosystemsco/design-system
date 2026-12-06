@@ -81,8 +81,9 @@ describe("022af criterion 3: the reader line's matcher", () => {
       text: "Choose who can see the project",
     };
     expect(mismatch(LINE, HELD, [L1, L3, other])).toContain("does not hold");
-    expect(mismatch(LINE, HELD, [L1, L3, { ...other, held: undefined }]))
-      .not.toBeNull();
+    expect(
+      mismatch(LINE, HELD, [L1, L3, { ...other, held: undefined }]),
+    ).not.toBeNull();
   });
 
   test('a says of "was read twice" matches no L3 fault', () => {

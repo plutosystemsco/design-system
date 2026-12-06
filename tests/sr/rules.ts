@@ -142,7 +142,10 @@ const formsOf = (text: Spoken): string[] =>
  * `normalise()`, as the rules compare speech. A missing text is never the
  * same as anything.
  */
-export function sameText(a: Spoken | undefined, b: Spoken | undefined): boolean {
+export function sameText(
+  a: Spoken | undefined,
+  b: Spoken | undefined,
+): boolean {
   if (a === undefined || b === undefined) return false;
   const bs = new Set(formsOf(b).map(normalise));
   return formsOf(a).some((f) => bs.has(normalise(f)));
@@ -253,7 +256,10 @@ export function L2(
       message,
     );
   return spokenWhole(before, message)
-    ? about(fault("L2", `${shown(message)} was spoken before the action`), message)
+    ? about(
+        fault("L2", `${shown(message)} was spoken before the action`),
+        message,
+      )
     : [];
 }
 

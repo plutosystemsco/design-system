@@ -603,7 +603,8 @@ describe("022as: VoiceOver's tests recorded", () => {
 describe("022af criterion 8: NVDA's own log on a probe run", () => {
   const PROBING = "${{ always() && inputs.probe && inputs.probe != 'none' }}";
   const nvda = () => steps(wf.jobs.nvda!);
-  const testAt = () => nvda().findIndex((x) => (x.run ?? "").includes("test:sr"));
+  const testAt = () =>
+    nvda().findIndex((x) => (x.run ?? "").includes("test:sr"));
   const LOG = "nvda-log-${{ matrix.browser }}-${{ matrix.shard }}";
 
   test("after the tests, on a probe run only, the job copies NVDA's log out of %TEMP% and uploads it for 14 days", () => {
@@ -630,7 +631,9 @@ describe("022af criterion 8: NVDA's own log on a probe run", () => {
     const ev = (inputs: Record<string, unknown>) =>
       nvda()
         .filter((s) => s.if === PROBING)
-        .map((s) => !!githubExpression(s.if!.replace("always() && ", ""), inputs));
+        .map(
+          (s) => !!githubExpression(s.if!.replace("always() && ", ""), inputs),
+        );
     expect(ev({}).length).toBe(2);
     expect(ev({})).toEqual([false, false]);
     expect(ev({ probe: "none" })).toEqual([false, false]);

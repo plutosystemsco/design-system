@@ -295,7 +295,13 @@ describe("022 test 6: the derivation itself (fixture tables)", () => {
 
 // 022af criterion 5: a reader line's cell in the mutation sets.
 describe("022af criterion 5: held cells in the mutation sets", () => {
-  const t = (file: string, item: string, rules: string[], hears: string[], title = "t"): Declared => ({
+  const t = (
+    file: string,
+    item: string,
+    rules: string[],
+    hears: string[],
+    title = "t",
+  ): Declared => ({
     file,
     title,
     item,
@@ -361,7 +367,13 @@ describe("022af criterion 5: held cells in the mutation sets", () => {
   });
 
   test("verdict() raises nothing for the held cell, and still raises an unheld failure", () => {
-    const r = (file: string, title: string, reader: "voiceover" | "nvda", browser: string, ok: boolean) => ({
+    const r = (
+      file: string,
+      title: string,
+      reader: "voiceover" | "nvda",
+      browser: string,
+      ok: boolean,
+    ) => ({
       file,
       title,
       reader,

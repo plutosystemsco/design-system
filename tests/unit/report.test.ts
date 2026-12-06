@@ -320,7 +320,11 @@ describe("022bf 1.7: the summary's marks", () => {
 // 022af criterion 7: the summary tells the kinds apart, and ledgered.json.
 describe("022af criterion 7: the summary's two lists and ledgered.json", () => {
   const TODAY = "2026-12-06";
-  const RUN = { reader: "VoiceOver (macOS 26.5)", browser: "156.0.1", os: "26.5" };
+  const RUN = {
+    reader: "VoiceOver (macOS 26.5)",
+    browser: "156.0.1",
+    os: "26.5",
+  };
   const line = (title: string, o: Partial<ReaderLine> = {}): ReaderLine => ({
     kind: "reader",
     file: "error-summary.sr.ts",
@@ -379,7 +383,10 @@ describe("022af criterion 7: the summary's two lists and ledgered.json", () => {
       last: results.at(-1),
       annotations: [
         { type: "ledger", description: "chromium's own (022af): f" },
-        { type: "ledger-reader", description: `chromium; review by ${l.reviewBy}` },
+        {
+          type: "ledger-reader",
+          description: `chromium; review by ${l.reviewBy}`,
+        },
         { type: "versions", description: JSON.stringify(RUN) },
       ],
       ...o,
@@ -407,11 +414,17 @@ describe("022af criterion 7: the summary's two lists and ledgered.json", () => {
       "| Configuration | Passed | Failed | Flaky | Skipped | Ledgered, Kuiper's | The reader's own | Test time |",
     );
     expect(md).toMatch(/\| chromium-light \| 0 \| 0 \| 0 \| 0 \| 1 \| 0 \|/);
-    expect(md).toMatch(/\| voiceover-chromium \| 0 \| 0 \| 1 \| 0 \| 0 \| 3 \|/);
+    expect(md).toMatch(
+      /\| voiceover-chromium \| 0 \| 0 \| 1 \| 0 \| 0 \| 3 \|/,
+    );
     expect(md).toContain("### Kuiper's faults: these block the tag (1)");
-    expect(md).toContain("### The readers' own faults: these do not block the tag (4)");
+    expect(md).toContain(
+      "### The readers' own faults: these do not block the tag (4)",
+    );
     const item = (t: string) =>
-      md.split("\n").find((x) => x.includes(`error-summary.sr.ts › ${t}`))!;
+      md
+        .split("\n")
+        .find((x) => x.includes(`error-summary.sr.ts › ${t}: culprit`))!;
     expect(item("not due")).toContain("culprit chromium");
     expect(item("not due")).toContain("review by 2027-02-01");
     expect(item("not due")).not.toContain("**");
@@ -428,10 +441,12 @@ describe("022af criterion 7: the summary's two lists and ledgered.json", () => {
 
   test("an intermittent line's flaky outcome is not marked", () => {
     const lines = LINES.map((l) =>
-      l.title === "flaky" ? { ...(l as ReaderLine), intermittent: true as const } : l,
+      l.title === "flaky"
+        ? { ...(l as ReaderLine), intermittent: true as const }
+        : l,
     );
     const md = summary(RS, TODAY, lines);
-    const item = md.split("\n").find((x) => x.includes("› flaky"))!;
+    const item = md.split("\n").find((x) => x.includes("› flaky: culprit"))!;
     expect(item).not.toContain("passed on an attempt");
   });
 

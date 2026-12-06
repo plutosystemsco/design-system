@@ -228,7 +228,11 @@ describe("022af criterion 6: reader lines at the tag", () => {
     finding: "f",
     culprit: "chromium",
     reason: "r",
-    versions: { reader: "VoiceOver (macOS 26.5)", browser: "156.0.1", os: "26.5" },
+    versions: {
+      reader: "VoiceOver (macOS 26.5)",
+      browser: "156.0.1",
+      os: "26.5",
+    },
     evidence: [{ kind: "source", at: "https://x", on: "2026-12-01" }],
     memo: "context/research/2026-12-06-x.md",
     agreedIn: "context/reviews/x.md",
@@ -245,10 +249,14 @@ describe("022af criterion 6: reader lines at the tag", () => {
     pair: "voiceover-chromium",
     outcome: "expected",
     passed: 0,
-    versions: { reader: "VoiceOver (macOS 26.5)", browser: "156.0.1", os: "26.5" },
+    versions: {
+      reader: "VoiceOver (macOS 26.5)",
+      browser: "156.0.1",
+      os: "26.5",
+    },
     ...o,
   });
-  const run = (entries: LedgeredEntry[] | null = [entry()]) => ({
+  const run = (entries: LedgeredEntry[] = [entry()]) => ({
     run: "4242",
     entries,
   });
@@ -268,20 +276,32 @@ describe("022af criterion 6: reader lines at the tag", () => {
   });
 
   test("a reviewBy the day before today: refused, naming it; on today: allowed", () => {
-    const past = ledgerCheck([reader({ reviewBy: "2026-12-05" })], TODAY, run());
+    const past = ledgerCheck(
+      [reader({ reviewBy: "2026-12-05" })],
+      TODAY,
+      run(),
+    );
     expect(past.ok).toBe(false);
     expect(text(past)).toContain("past its review date, 2026-12-05");
     expect(text(past)).toContain("error-summary.sr.ts › the insertion");
-    expect(
-      ledgerCheck([reader({ reviewBy: TODAY })], TODAY, run()).ok,
-    ).toBe(true);
+    expect(ledgerCheck([reader({ reviewBy: TODAY })], TODAY, run()).ok).toBe(
+      true,
+    );
   });
 
   test("the culprit's version moved in the run: refused, naming both", () => {
     const c = ledgerCheck(
       [reader()],
       TODAY,
-      run([entry({ versions: { reader: "VoiceOver (macOS 26.5)", browser: "157.0.2", os: "26.5" } })]),
+      run([
+        entry({
+          versions: {
+            reader: "VoiceOver (macOS 26.5)",
+            browser: "157.0.2",
+            os: "26.5",
+          },
+        }),
+      ]),
     );
     expect(c.ok).toBe(false);
     expect(text(c)).toContain("a pin of its culprit moved");
@@ -290,10 +310,18 @@ describe("022af criterion 6: reader lines at the tag", () => {
     // VoiceOver's own pin is its macOS: a browser move does not touch a VoiceOver line.
     const vo = reader({ culprit: "voiceover" });
     expect(
-      ledgerCheck([vo], TODAY, run([entry({ versions: { ...vo.versions, browser: "157" } })])).ok,
+      ledgerCheck(
+        [vo],
+        TODAY,
+        run([entry({ versions: { ...vo.versions, browser: "157" } })]),
+      ).ok,
     ).toBe(true);
     expect(
-      ledgerCheck([vo], TODAY, run([entry({ versions: { ...vo.versions, os: "26.6" } })])).ok,
+      ledgerCheck(
+        [vo],
+        TODAY,
+        run([entry({ versions: { ...vo.versions, os: "26.6" } })]),
+      ).ok,
     ).toBe(false);
   });
 
@@ -301,17 +329,41 @@ describe("022af criterion 6: reader lines at the tag", () => {
     const inRun = ledgerCheck(
       [reader()],
       TODAY,
-      run([entry({ versions: { reader: "unknown", browser: "unknown", os: "unknown" } })]),
+      run([
+        entry({
+          versions: { reader: "unknown", browser: "unknown", os: "unknown" },
+        }),
+      ]),
     );
     expect(inRun.ok).toBe(false);
     expect(text(inRun)).toContain("a pin of its culprit moved");
     const inLine = ledgerCheck(
-      [reader({ versions: { reader: "VoiceOver (macOS 26.5)", browser: "unknown", os: "26.5" } })],
+      [
+        reader({
+          versions: {
+            reader: "VoiceOver (macOS 26.5)",
+            browser: "unknown",
+            os: "26.5",
+          },
+        }),
+      ],
       TODAY,
-      run([entry({ versions: { reader: "VoiceOver (macOS 26.5)", browser: "unknown", os: "26.5" } })]),
+      run([
+        entry({
+          versions: {
+            reader: "VoiceOver (macOS 26.5)",
+            browser: "unknown",
+            os: "26.5",
+          },
+        }),
+      ]),
     );
     expect(inLine.ok).toBe(false);
-    const none = ledgerCheck([reader()], TODAY, run([entry({ versions: null })]));
+    const none = ledgerCheck(
+      [reader()],
+      TODAY,
+      run([entry({ versions: null })]),
+    );
     expect(none.ok).toBe(false);
   });
 
@@ -320,14 +372,22 @@ describe("022af criterion 6: reader lines at the tag", () => {
     const c = ledgerCheck([reader()], TODAY, flaky);
     expect(c.ok).toBe(false);
     expect(text(c)).toContain("passed on an attempt");
-    expect(ledgerCheck([reader({ intermittent: true })], TODAY, flaky).ok).toBe(true);
+    expect(ledgerCheck([reader({ intermittent: true })], TODAY, flaky).ok).toBe(
+      true,
+    );
   });
 
   test("a reader line and no ledgered.json: refused, naming the owner's remedy", () => {
-    const c = ledgerCheck([reader()], TODAY, { run: "4242", entries: null, why: "the artifact has expired" });
+    const c = ledgerCheck([reader()], TODAY, {
+      run: "4242",
+      entries: null,
+      why: "the artifact has expired",
+    });
     expect(c.ok).toBe(false);
     expect(text(c)).toContain("ledgered.json");
-    expect(text(c)).toContain("re-run all jobs of run 4242, or push; the owner's");
+    expect(text(c)).toContain(
+      "re-run all jobs of run 4242, or push; the owner's",
+    );
     expect(text(c)).toContain("the artifact has expired");
     const noRun = ledgerCheck([reader()], TODAY, null);
     expect(noRun.ok).toBe(false);
@@ -335,7 +395,11 @@ describe("022af criterion 6: reader lines at the tag", () => {
   });
 
   test("a reader line with no entry in ledgered.json: refused, no record of its test in the run", () => {
-    const c = ledgerCheck([reader()], TODAY, run([entry({ title: "another" })]));
+    const c = ledgerCheck(
+      [reader()],
+      TODAY,
+      run([entry({ title: "another" })]),
+    );
     expect(c.ok).toBe(false);
     expect(text(c)).toContain("no record of the line's test in run 4242");
   });
@@ -358,12 +422,19 @@ describe("022af criterion 6: reader lines at the tag", () => {
   test("due() returns each reason, or none", () => {
     expect(due(reader(), TODAY, run())).toEqual([]);
     expect(
-      due(reader({ reviewBy: "2026-12-01" }), TODAY, run([entry({ outcome: "flaky", passed: 2 })])),
+      due(
+        reader({ reviewBy: "2026-12-01" }),
+        TODAY,
+        run([entry({ outcome: "flaky", passed: 2 })]),
+      ),
     ).toHaveLength(2);
   });
 
   test("readerWarnings() names a line past its review date, and nothing else", () => {
-    const w = readerWarnings([reader({ reviewBy: "2026-12-05" }), reader({ title: "fresh" })], TODAY);
+    const w = readerWarnings(
+      [reader({ reviewBy: "2026-12-05" }), reader({ title: "fresh" })],
+      TODAY,
+    );
     expect(w).toHaveLength(1);
     expect(w[0]).toContain("the insertion");
     expect(w[0]).toContain("2026-12-05");
