@@ -451,6 +451,9 @@ test.describe("031b test 13, f: disabled colours hold", () => {
         for (let i = 0; i < n; i++) {
           const el = controls.nth(i);
           if (!(await el.isVisible())) continue;
+          const group = el.locator(
+            'xpath=ancestor::*[@data-slot="input-group"][1]',
+          );
           const role = async (name: string) => cssColour(el, `--${name}`);
           const [fg, edge, fill, card, ground] = await Promise.all(
             [
@@ -484,6 +487,26 @@ test.describe("031b test 13, f: disabled colours hold", () => {
             const clear = f.length === 9 && f.endsWith("00");
             if (!clear && ![fill, fg, edge, card, ground].includes(f))
               faults.push(`${name} ${when}: fill ${f}, not disabled ${fill}`);
+            // The change review's finding 1: inside an input-group the group
+            // draws the control's box, so the group takes the disabled fill
+            // and edge, and the control paints nothing of its own.
+            if (await group.count()) {
+              if (!clear)
+                faults.push(
+                  `${name} ${when}: fill ${f} inside its group; the group draws the fill`,
+                );
+              const g = await drawn(group);
+              const gf = hex(g.fill);
+              if (gf !== fill)
+                faults.push(
+                  `${name} ${when}: its group's fill ${gf}, not disabled ${fill}`,
+                );
+              const ge = g.edges.map(hex).filter((c) => c !== edge);
+              if (!g.edges.length || ge.length)
+                faults.push(
+                  `${name} ${when}: its group's edge ${ge.join(", ") || "none"}, not disabled-edge ${edge}`,
+                );
+            }
           };
           await check("at rest");
           await el.hover({ force: true, timeout: 2000 }).catch(() => undefined);
