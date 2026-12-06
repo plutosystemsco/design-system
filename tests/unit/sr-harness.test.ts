@@ -1724,7 +1724,8 @@ describe("022bf 2.1 and 2.4: a presence fault held for the captions", () => {
     fs.map((f) => [f.rule, f.pending ?? null]);
 
   test("a call of presence faults alone is held, not thrown, and marked pending; the test goes on", async () => {
-    const { sr, last } = build(["Something else", "Saved"]);
+    // Two captures a window under VoiceOver: the action's and the wait's.
+    const { sr, last } = build(["Something else", "Other", "Saved", ""]);
     const after = await sr.after(async () => undefined);
     sr.fact("focus on the target", true);
     await sr.judge(

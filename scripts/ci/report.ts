@@ -55,7 +55,11 @@ import {
   type CaptionWindow,
   type JudgedFault,
 } from "../../tests/sr/captions-match.ts";
-import type { Spoken } from "../../tests/sr/rules.ts";
+import {
+  standing,
+  type Resolved,
+  type Spoken,
+} from "../../tests/sr/rules.ts";
 
 type Attachment = {
   name: string;
@@ -317,6 +321,17 @@ export type NotRead = {
   why: string;
 };
 
+/** 022bf decision 11: a held fault the captions resolved, as its attempt's last `faults.json` records it. */
+export type ResolvedMark = {
+  file: string;
+  title: string;
+  browser: string;
+  attempt: number;
+  rule: string;
+  text: Spoken;
+  resolved: Resolved;
+};
+
 const FAILED = new Set(["failed", "timedOut", "interrupted"]);
 
 /**
@@ -324,25 +339,41 @@ const FAILED = new Set(["failed", "timedOut", "interrupted"]);
  * failed VoiceOver attempt with a `captions.json`, each presence fault of
  * its **last** `faults.json` (read here by name, whatever `attachment()`
  * reads) that decision 8 would resolve, by `resolves()`, the one rule
- * landing 2 will use. And each failed attempt whose captions were not
- * read, or not all, with why. Pure: no verdict changes.
+ * landing 2 uses. And each failed attempt whose captions were not read,
+ * or not all, with why. Pure: no verdict changes.
+ *
+ * 022bf decision 11 (landing 2): each fault an attempt's `recording`
+ * fixture resolved, in any attempt, passed or failed, is listed as
+ * `resolved`, from its own record; it is not marked again.
  */
 export function captureMarks(rs: Record_[]): {
   marks: Mark[];
   notRead: NotRead[];
+  resolved: ResolvedMark[];
 } {
   const marks: Mark[] = [];
   const notRead: NotRead[] = [];
+  const resolved: ResolvedMark[] = [];
   for (const r of rs) {
     if (r.reader !== "voiceover") continue;
     r.results.forEach((res, i) => {
-      if (!FAILED.has(res.status)) return;
       const where = {
         file: r.file,
         title: r.title,
         browser: r.project,
         attempt: i + 1,
       };
+      const all =
+        (lastAttachment(res, "faults.json") as JudgedFault[] | undefined) ?? [];
+      for (const f of all)
+        if (f.resolved && f.text !== undefined)
+          resolved.push({
+            ...where,
+            rule: f.rule,
+            text: f.text,
+            resolved: f.resolved,
+          });
+      if (!FAILED.has(res.status)) return;
       const captions = lastAttachment(res, "captions.json") as
         { windows?: CaptionWindow[]; notRead?: string | null } | undefined;
       if (!captions) {
@@ -351,8 +382,7 @@ export function captureMarks(rs: Record_[]): {
       }
       if (captions.notRead) notRead.push({ ...where, why: captions.notRead });
       const windows = captions.windows ?? [];
-      const faults =
-        (lastAttachment(res, "faults.json") as JudgedFault[] | undefined) ?? [];
+      const faults = standing(all);
       const phrases =
         (
           lastAttachment(res, "phrases.json") as
@@ -378,12 +408,17 @@ export function captureMarks(rs: Record_[]): {
       }
     });
   }
-  return { marks, notRead };
+  return { marks, notRead, resolved };
 }
 
-/** 022bf decision 10: the summary's section, after "Ledgered". */
+/**
+ * 022bf decision 10: the summary's section, after "Ledgered". Landing 2
+ * (decision 11) lists each resolved fault too, "resolved: capture", with
+ * its caption's and the opening caption's frames; its count joins the
+ * heading's.
+ */
 function captureSection(rs: Record_[]): string[] {
-  const { marks, notRead } = captureMarks(rs);
+  const { marks, notRead, resolved } = captureMarks(rs);
   const head = (x: {
     file: string;
     title: string;
@@ -394,14 +429,26 @@ function captureSection(rs: Record_[]): string[] {
     typeof t === "string"
       ? JSON.stringify(t)
       : t.map((f) => JSON.stringify(f)).join(" or ");
+  const at = (c: { atMs: number; text: string; frame: string | null }) =>
+    `${(c.atMs / 1000).toFixed(2)} s (${JSON.stringify(c.text)}), frame ${c.frame}`;
   return [
-    `### VoiceOver's capture faults (${marks.length})`,
+    `### VoiceOver's capture faults (${marks.length + resolved.length})`,
     "",
     "A presence fault whose text a caption shows as new speech in its window (022bf decision 8), and the log lacks. The verdict stands.",
+    ...(resolved.length
+      ? [
+          "",
+          "A held fault the captions resolved is listed as resolved: its attempt passed on it (022bf decision 11).",
+        ]
+      : []),
     "",
     ...marks.map(
       (m) =>
-        `- capture: ${head(m)}: ${m.rule} ${shown(m.text)}, captioned at ${(m.caption.atMs / 1000).toFixed(2)} s (${JSON.stringify(m.caption.text)}), frame ${m.caption.frame}`,
+        `- capture: ${head(m)}: ${m.rule} ${shown(m.text)}, captioned at ${at(m.caption)}`,
+    ),
+    ...resolved.map(
+      (m) =>
+        `- resolved: capture: ${head(m)}: ${m.rule} ${shown(m.text)}, captioned at ${at(m.resolved.caption)}${m.resolved.then ? `; then at ${at(m.resolved.then)}` : ""}; opening ${JSON.stringify(m.resolved.opening.text)}, frame ${m.resolved.opening.frame}`,
     ),
     ...notRead.map((n) => `- captions not read: ${head(n)}: ${n.why}`),
   ];
@@ -440,28 +487,38 @@ function parsed(a: Attachment | undefined): unknown {
   return undefined;
 }
 
-/** The screen-reader records, each with its item, phrases and faults. */
+/**
+ * The screen-reader records, each with its item, phrases and faults. 022bf
+ * decision 11: `faults` are read through `standing()`; a fault the
+ * captions resolved is kept apart, in `resolved`.
+ */
 export function srLogs(rs: Record_[]) {
   return rs
     .filter((r) => r.reader)
-    .map((r) => ({
-      reader: r.reader!,
-      browser: r.project,
-      item:
-        r.annotations.find((a) => a.type === "item")?.description ?? "unknown",
-      file: r.file,
-      title: r.title,
-      status: r.status,
-      // The last attempt's own result: on a mutation run an expected
-      // failure is ledgered, so its status reads "expected" (finding 1).
-      result: r.last?.status ?? "",
-      phrases: attachment(r.last, "phrases.json") ?? null,
-      faults:
-        (attachment(r.last, "faults.json") as { rule: string }[] | undefined) ??
-        [],
-      // 022bf decision 10: the last attempt's captions, or null.
-      captions: attachment(r.last, "captions.json") ?? null,
-    }));
+    .map((r) => {
+      const all =
+        (attachment(r.last, "faults.json") as
+          | { rule: string; resolved?: unknown }[]
+          | undefined) ?? [];
+      return {
+        reader: r.reader!,
+        browser: r.project,
+        item:
+          r.annotations.find((a) => a.type === "item")?.description ??
+          "unknown",
+        file: r.file,
+        title: r.title,
+        status: r.status,
+        // The last attempt's own result: on a mutation run an expected
+        // failure is ledgered, so its status reads "expected" (finding 1).
+        result: r.last?.status ?? "",
+        phrases: attachment(r.last, "phrases.json") ?? null,
+        faults: standing(all),
+        resolved: all.filter((f) => f.resolved),
+        // 022bf decision 10: the last attempt's captions, or null.
+        captions: attachment(r.last, "captions.json") ?? null,
+      };
+    });
 }
 
 if (import.meta.main) {
@@ -516,7 +573,8 @@ if (import.meta.main) {
       file: l.file,
       title: l.title,
       ok: l.result === "passed",
-      faults: l.faults.map((f) => f.rule).filter((f) => f !== "X0"),
+      // 022bf decision 11: verdict() reads them through standing(), X0 left out.
+      faults: l.faults,
     }));
     // The change review (2026-12-06), finding 3: held names only cells a
     // reader line holds; checks, which tests it, does not run here.

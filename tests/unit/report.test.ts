@@ -295,7 +295,7 @@ describe("022bf 1.7: the summary's marks", () => {
   test("NVDA's attempts are never marked or listed", () => {
     const nvda = tests().map((t) => ({ ...t, reader: "nvda" }));
     const r = captureMarks(records(report(nvda)));
-    expect(r).toEqual({ marks: [], notRead: [] });
+    expect(r).toEqual({ marks: [], notRead: [], resolved: [] });
   });
 
   test("the per-configuration table is the same with and without captions", () => {

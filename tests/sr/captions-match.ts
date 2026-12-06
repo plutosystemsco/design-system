@@ -2,10 +2,17 @@
  * 022bf decisions 7 and 8: when a caption holds a text, and when a caption
  * resolves a presence fault. Landing 1's marks in the run summary and
  * landing 2's resolution call these functions, so they cannot drift.
+ * Amended 2026-12-06 (`022bn`): for F1, the text begins the caption, after
+ * `without` and a leading run of lead words (`LEADS`, `begins()`).
  *
  * This file imports only `rules.ts`, so the report reads it alone.
  */
-import { normalise, type Spoken } from "./rules.ts";
+import {
+  normalise,
+  type Resolved,
+  type Shown,
+  type Spoken,
+} from "./rules.ts";
 
 const formsOf = (text: Spoken): string[] =>
   typeof text === "string" ? [text] : [...text];
@@ -143,6 +150,63 @@ export function holds(
 }
 
 /**
+ * 022bf decision 8, condition 2, amended 2026-12-06 (`022bn`): the words
+ * VoiceOver may say before a focused name, as it enters a landmark or
+ * names a role first. A closed list: each entry cites a caption that
+ * shows it, and an entry is added only with such a caption. A unit check
+ * fails if an entry's words begin any text in `judged.json`. A lead word
+ * is a role, not a name, so setting it aside cannot let another element's
+ * name begin a caption.
+ */
+export const LEADS: readonly { word: string; seen: string; at: string }[] =
+  [
+    {
+      word: "main",
+      seen: "main Error summary There is a problem group",
+      at: "the 022ak probe run, §3.8 (VO chr's log, the panel agreeing); T3's caption, main, list Filters 1 item",
+    },
+    {
+      word: "list",
+      seen: "main, list Filters 1 item",
+      at: "T3 (tag.sr.ts), captions.tsv",
+    },
+    {
+      word: "link",
+      seen: "link, Skip to content, banner",
+      at: "the marketing bar's skip link, captions.tsv (6 captions)",
+    },
+  ];
+
+const LEAD_WORDS = new Set(LEADS.map((l) => l.word));
+
+/**
+ * 022bf decision 8, condition 2, amended (`022bn`): whether a text begins
+ * a caption. The caption's words as decision 7 makes them (normalised, a
+ * lone leading glyph dropped, each `without` text taken out), a leading
+ * run of lead words set aside, each whole and exact; then the words of
+ * one of the text's forms match the caption's first words, in order, by
+ * decision 7's step 4. F1's alone.
+ */
+export function begins(
+  caption: string,
+  text: Spoken,
+  without: readonly string[] = [],
+): boolean {
+  const words = takeOut(wordsOf(cleanCaption(caption)), without);
+  let at = 0;
+  while (at < words.length && LEAD_WORDS.has(words[at]!)) at++;
+  const rest = words.slice(at);
+  return formsOf(text).some((f) => {
+    const want = wordsOf(normalise(f));
+    return (
+      want.length > 0 &&
+      want.length <= rest.length &&
+      want.every((w, k) => wordsMatch(rest[k]!, w))
+    );
+  });
+}
+
+/**
  * The runs of a caption's words that hold a text, as text: what the guard
  * reads by eye (criterion 1.4), and checks against the other judged texts.
  */
@@ -185,7 +249,7 @@ export type CaptionWindow = {
   captions: CaptionRecord[];
 };
 
-/** What decision 8 reads of a fault (`faults.json`). */
+/** What decision 8 reads of a fault (`faults.json`), and landing 2's marks on it. */
 export type JudgedFault = {
   rule: string;
   text?: Spoken;
@@ -193,6 +257,9 @@ export type JudgedFault = {
   window?: string;
   without?: string[];
   dom?: { fact: string; holds: boolean }[];
+  pending?: "captions";
+  resolved?: Resolved;
+  unresolved?: string;
 };
 
 /** A caption read as no text while its band has ink; or one never read. */
@@ -254,9 +321,13 @@ export function resolves(
     (c) => c.atMs >= 0 && c.atMs <= w.endMs - w.startMs,
   );
 
-  /** Conditions 1 to 6 for one text: the first caption that resolves it, or why none does. */
+  /**
+   * Conditions 1 to 6 for one text: the first caption that resolves it, or
+   * why none does. `begin`: condition 2's begin rule, F1's alone (022bn).
+   */
   const resolving = (
     x: Spoken,
+    begin = false,
   ): { caption: CaptionRecord } | { why: string } => {
     const shown = JSON.stringify(x);
     if (holds(opening.text!, x))
@@ -272,17 +343,25 @@ export function resolves(
       return { why: `an earlier window's log holds ${shown}` };
     if (w.focusNames!.some((n) => holds(n, x)))
       return { why: `a focus name holds ${shown}` };
-    const c = inWindow.find(
-      (c) =>
-        !unread(c) && c.sameAs === null && holds(c.text!, x, f.without ?? []),
+    // Conditions 1, 2 and 4, caption by caption: the first new caption in
+    // the window that meets them all. 022bn: for F1, the text must begin
+    // the caption; one that holds it only further in is passed over.
+    const fresh = inWindow.filter((c) => !unread(c) && c.sameAs === null);
+    const without = f.without ?? [];
+    const c = fresh.find((c) =>
+      begin ? begins(c.text!, x, without) : holds(c.text!, x, without),
     );
-    return c
-      ? { caption: c }
+    if (c) return { caption: c };
+    const further = begin && fresh.find((c) => holds(c.text!, x, without));
+    return further
+      ? {
+          why: `no new caption in the window begins with ${shown} (F1's begin rule, 022bn): one holds it further in, at ${further.atMs} ms`,
+        }
       : { why: `no new caption in the window holds ${shown}` };
   };
 
   if (f.rule !== "B1") {
-    const r = resolving(f.text);
+    const r = resolving(f.text, f.rule === "F1");
     return "why" in r ? r : { caption: r.caption, opening };
   }
   // B1: `then` resolves; `first` resolves no later than it, or in the same
@@ -318,4 +397,54 @@ export function resolves(
   if (upTo.some((c) => holds(c.text!, f.then!)))
     return { why: "then is captioned before first" };
   return { caption: first.caption, opening, then: then.caption };
+}
+
+const shownOf = (c: CaptionRecord): Shown => ({
+  atMs: c.atMs,
+  text: c.text ?? "",
+  frame: c.frame,
+});
+
+/**
+ * 022bf decision 11 (landing 2): a held fault decided from its attempt's
+ * `captions.json` and log, by decision 8 (`resolves()`). It is resolved
+ * only in its own window, read: a derived window, no record, a window not
+ * read, or a window's name used twice, and it stays. A reason is followed
+ * by why the captions were not all read, when they were not. One function
+ * for the `recording` fixture and the replay (criterion 2.2).
+ */
+export function decide(
+  f: JudgedFault,
+  captions: { windows?: CaptionWindow[]; notRead?: string | null } | null,
+  phrases: Record<string, string[]>,
+): { resolved: Resolved } | { unresolved: string } {
+  if (!f.window)
+    return { unresolved: "the window is derived: no caption can resolve it" };
+  if (!captions) return { unresolved: "no captions.json" };
+  const windows = captions.windows ?? [];
+  const named = windows.filter((w) => w.name === f.window);
+  if (named.length > 1)
+    return {
+      unresolved: `its window's name, ${JSON.stringify(f.window)}, names two windows`,
+    };
+  const w = named[0];
+  if (!w)
+    return {
+      unresolved: `its window was not read: ${captions.notRead ?? "it is not in captions.json"}`,
+    };
+  const got = resolves(w, f, { windows, phrases });
+  if ("why" in got)
+    return {
+      unresolved: captions.notRead
+        ? `${got.why} (the captions were not all read: ${captions.notRead})`
+        : got.why,
+    };
+  return {
+    resolved: {
+      by: "captions",
+      caption: shownOf(got.caption),
+      opening: { text: got.opening.text ?? "", frame: got.opening.frame },
+      ...(got.then ? { then: shownOf(got.then) } : {}),
+    },
+  };
 }
