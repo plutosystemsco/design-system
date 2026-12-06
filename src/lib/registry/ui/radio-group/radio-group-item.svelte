@@ -18,7 +18,8 @@
   data-slot="radio-group-item"
   class={cn(
     // Under forced colours the dot is Highlight, invalid widens the
-    // edge, and disabled is GrayText at full opacity, dot included.
+    // edge, and disabled is GrayText, dot included. Outside the mode,
+    // disabled draws the disabled edge and dot at full opacity.
     "group/radio-group-item peer relative flex size-6 shrink-0 items-center justify-center rounded-full border border-input bg-card transition-[border-color] group-aria-[invalid=true]/radio-group:border-destructive disabled:cursor-not-allowed disabled:border-disabled-edge data-checked:border-primary forced-colors:data-checked:border-[Highlight] forced-colors:group-aria-[invalid=true]/radio-group:border-[CanvasText] forced-colors:group-aria-[invalid=true]/radio-group:border-(length:--focus-width) forced-colors:disabled:border-[GrayText] forced-colors:disabled:text-[GrayText]",
     className,
   )}

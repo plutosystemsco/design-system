@@ -763,9 +763,8 @@ test.describe("031b test 14: the built CSS is translucent only in its layers", (
       .join("\n");
 
   test("every translucent rule is a layer's, LayerChart's, preflight's placeholder or .shimmer", async () => {
-    const { inTheLayers, translucentIn } = await import(
-      "../helpers/depth-css.ts"
-    );
+    const { inTheLayers, translucentIn } =
+      await import("../helpers/depth-css.ts");
     const found = translucentIn(css()).filter((f) => !inTheLayers(f));
     const selector = (p: string[]) =>
       p.filter((s) => !s.startsWith("@")).at(-1) ?? "";

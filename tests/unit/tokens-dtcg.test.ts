@@ -832,9 +832,7 @@ describe("031b test 2: the hairline, stage-line and disabled primitives are comp
   test.each(Object.entries(ROLES))(
     "role.%s aliases its primitives in both schemes, with the same words, from 0.13.0",
     (role, [light, dark]) => {
-      const l = (read(SCHEME_FILE("light")).role as Record<string, Json>)[
-        role
-      ];
+      const l = (read(SCHEME_FILE("light")).role as Record<string, Json>)[role];
       const d = (read(SCHEME_FILE("dark")).role as Record<string, Json>)[role];
       expect(l?.$value, `light ${role}`).toBe(`{primitive.${light}}`);
       expect(d?.$value, `dark ${role}`).toBe(`{primitive.${dark}}`);
@@ -875,7 +873,11 @@ describe("031b test 2: the hairline, stage-line and disabled primitives are comp
     const app = readFileSync("src/app.css", "utf8");
     const sunken = await declarations(app, (n) => {
       const a = n as { type: string; name?: string; params?: string };
-      return a.type === "atrule" && a.name === "utility" && a.params === "surface-sunken";
+      return (
+        a.type === "atrule" &&
+        a.name === "utility" &&
+        a.params === "surface-sunken"
+      );
     });
     expect(sunken.slice(-6)).toEqual([
       ["background-color", "var(--sunken)"],
@@ -886,9 +888,16 @@ describe("031b test 2: the hairline, stage-line and disabled primitives are comp
       ["--sidebar-border", "var(--sunken-line)"],
     ]);
     const bare = await declarations(app, (n) => {
-      const a = n as { type: string; name?: string; params?: string; selector?: string };
+      const a = n as {
+        type: string;
+        name?: string;
+        params?: string;
+        selector?: string;
+      };
       return (
-        (a.type === "atrule" && a.name === "utility" && a.params === "bg-sunken") ||
+        (a.type === "atrule" &&
+          a.name === "utility" &&
+          a.params === "bg-sunken") ||
         (a.type === "rule" && /\.bg-sunken\b/.test(a.selector ?? ""))
       );
     });

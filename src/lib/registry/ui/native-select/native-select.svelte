@@ -52,10 +52,7 @@
 </script>
 
 <div
-  class={cn(
-    "group/native-select relative w-full",
-    className,
-  )}
+  class={cn("group/native-select relative w-full", className)}
   data-slot="native-select-wrapper"
 >
   <select

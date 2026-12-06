@@ -49,7 +49,9 @@
   track border. On is blue and the thumb moves to the end. Under forced
   colours the track draws a 1 px edge and fills Highlight when on; the
   thumb is ButtonText at rest and HighlightText on, and travels two edges
-  less; disabled is GrayText at full opacity, on a Canvas track.
+  less; disabled is GrayText on a Canvas track, and on a GrayText track
+  under a Canvas thumb when on. Outside the mode, a disabled track is
+  disabled-edge when off and disabled-foreground when on, at full opacity.
 -->
 <SwitchPrimitive.Root
   bind:ref

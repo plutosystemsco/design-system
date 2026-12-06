@@ -84,16 +84,19 @@ export const line = (f: Finding) =>
 export async function settled(target: Page | Frame): Promise<void> {
   await target.evaluate(async () => {
     for (let round = 0; round < 20; round++) {
+      // A running animation only: a paused one never finishes.
       const finite = document.getAnimations().filter((a) => {
         const timing = a.effect?.getComputedTiming();
         return (
-          a.playState !== "finished" &&
-          a.playState !== "idle" &&
+          a.playState === "running" &&
           (timing ? timing.iterations !== Infinity : true)
         );
       });
       if (finite.length === 0) return;
-      await Promise.all(finite.map((a) => a.finished.catch(() => undefined)));
+      await Promise.race([
+        Promise.all(finite.map((a) => a.finished.catch(() => undefined))),
+        new Promise((r) => setTimeout(r, 5000)),
+      ]);
     }
   });
 }

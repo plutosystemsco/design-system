@@ -625,7 +625,11 @@
       "$extensions": {
         "co.plutosystems.kuiper": {
           "since": "0.13.0",
-          "composite": { "of": "paper-line-input", "over": "ink-raised", "alpha": 0.5 }
+          "composite": {
+            "of": "paper-line-input",
+            "over": "ink-raised",
+            "alpha": 0.5
+          }
         }
       }
     }

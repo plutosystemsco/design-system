@@ -1091,8 +1091,14 @@ describe("031b test 5: D1 to D5", () => {
       lint as unknown as { siteFiles?: () => string[] }
     ).siteFiles?.();
     expect(files?.length ?? 0).toBeGreaterThan(10);
-    expect(files).toContain("src/lib/site/examples/kuiper-theme/elevation.svelte");
-    expect(files?.filter((f) => !/^src\/(?:lib\/site|routes\/\((?:site|example)\))\//.test(f))).toEqual([]);
+    expect(files).toContain(
+      "src/lib/site/examples/kuiper-theme/elevation.svelte",
+    );
+    expect(
+      files?.filter(
+        (f) => !/^src\/(?:lib\/site|routes\/\((?:site|example)\))\//.test(f),
+      ),
+    ).toEqual([]);
   });
 
   test.each([
@@ -1152,18 +1158,18 @@ describe("031b test 5: D1 to D5", () => {
   test("D4: a scrim or an elevation passes only on its declared layer", () => {
     for (const run of [item, site]) {
       expect(run(cls("bg-scrim"))).toEqual(["L32 layer paint off its layer"]);
-      expect(
-        run('<div data-layer="scrim" class="bg-scrim"></div>'),
-      ).toEqual([]);
+      expect(run('<div data-layer="scrim" class="bg-scrim"></div>')).toEqual(
+        [],
+      );
       expect(run(cls("shadow-elevation"))).toEqual([
         "L32 layer paint off its layer",
       ]);
       expect(
         run('<div data-layer="surface" class="shadow-elevation"></div>'),
       ).toEqual([]);
-      expect(
-        run('<div data-layer="surface" class="bg-scrim"></div>'),
-      ).toEqual(["L32 layer paint off its layer"]);
+      expect(run('<div data-layer="surface" class="bg-scrim"></div>')).toEqual([
+        "L32 layer paint off its layer",
+      ]);
       // A braced value declares the layers its literals name.
       expect(
         run(

@@ -18,8 +18,7 @@ function argsAt(value: string, open: number): string {
   let depth = 0;
   for (let i = open; i < value.length; i++) {
     if (value[i] === "(") depth++;
-    else if (value[i] === ")" && --depth === 0)
-      return value.slice(open + 1, i);
+    else if (value[i] === ")" && --depth === 0) return value.slice(open + 1, i);
   }
   return value.slice(open + 1);
 }
@@ -115,7 +114,11 @@ export type Finding = {
 
 function pathOf(decl: Declaration): string[] {
   const out: string[] = [];
-  for (let n: Container | undefined = decl.parent; n; n = n.parent) {
+  for (
+    let n = decl.parent as Container | undefined;
+    n;
+    n = n.parent as Container | undefined
+  ) {
     if (n.type === "rule")
       out.unshift((n as unknown as { selector: string }).selector);
     else if (n.type === "atrule") {

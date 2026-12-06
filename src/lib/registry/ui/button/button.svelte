@@ -42,7 +42,8 @@
       },
       {
         variant: "secondary",
-        class: "disabled:border-disabled-edge aria-disabled:border-disabled-edge",
+        class:
+          "disabled:border-disabled-edge aria-disabled:border-disabled-edge",
       },
     ],
     defaultVariants: {

@@ -88,7 +88,10 @@ describe("031b test 4: the theme is translucent only in its layers", () => {
     ["color", "rgb(0 0 0 / 0.2)"],
     ["color", "oklch(0.5 0.1 200 / 0.3)"],
     ["color", "oklch(from currentColor l c h / calc(alpha * .2))"],
-    ["--border", "color-mix(in srgb, var(--field-1-foreground) 24%, transparent)"],
+    [
+      "--border",
+      "color-mix(in srgb, var(--field-1-foreground) 24%, transparent)",
+    ],
     ["mask-image", "linear-gradient(to bottom, black, transparent)"],
     ["backdrop-filter", "blur(2px)"],
     ["-webkit-backdrop-filter", "blur(2px)"],
@@ -105,8 +108,14 @@ describe("031b test 4: the theme is translucent only in its layers", () => {
     ["color", "rgb(0 0 0 / 1)"],
     ["color", "rgba(0, 0, 0, 0)"],
     ["color", "transparent"],
-    ["--border", "color-mix(in srgb, var(--field-1-foreground) 24%, var(--field-1))"],
-    ["mask", "linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0)"],
+    [
+      "--border",
+      "color-mix(in srgb, var(--field-1-foreground) 24%, var(--field-1))",
+    ],
+    [
+      "mask",
+      "linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0)",
+    ],
     ["backdrop-filter", "none"],
     ["opacity", "0"],
     ["opacity", "1"],
@@ -116,8 +125,8 @@ describe("031b test 4: the theme is translucent only in its layers", () => {
   });
 
   test("an opacity inside @keyframes is motion, not depth", () => {
-    expect(
-      translucentIn("@keyframes x { from { opacity: 0.5 } }").length,
-    ).toBe(0);
+    expect(translucentIn("@keyframes x { from { opacity: 0.5 } }").length).toBe(
+      0,
+    );
   });
 });

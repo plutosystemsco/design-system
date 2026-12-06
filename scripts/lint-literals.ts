@@ -1264,9 +1264,9 @@ const COLOUR_PREFIX = [...COLOUR_UTILITIES].sort((a, b) => b.length - a.length);
 function isColourValue(value: string, rules: Rules): boolean {
   if (rules.colours.has(value)) return true;
   if (
-    new RegExp(`^(?:(?:${rules.palettes.join("|")})-\\d{2,3}|black|white|current)$`).test(
-      value,
-    )
+    new RegExp(
+      `^(?:(?:${rules.palettes.join("|")})-\\d{2,3}|black|white|current)$`,
+    ).test(value)
   )
     return true;
   const variable = /^\((?:color:)?--[\w-]+\)$/.exec(value);
@@ -1344,11 +1344,7 @@ function depthRule(
   const tint = new RegExp(`^(?:${COLOUR_PREFIX.join("|")})-(.+)/([^/]+)$`).exec(
     utility,
   );
-  if (
-    tint &&
-    !/^(?:0|100)$/.test(tint[2]!) &&
-    isColourValue(tint[1]!, rules)
-  )
+  if (tint && !/^(?:0|100)$/.test(tint[2]!) && isColourValue(tint[1]!, rules))
     return DEPTH.colour;
   if (site) {
     if (/^backdrop-/.test(utility)) return DEPTH.backdrop;
@@ -1362,7 +1358,11 @@ function depthRule(
 }
 
 /** 031b decision 15: the folders whose files the depth rules read on the site. */
-export const SITE_DIRS = ["src/lib/site", "src/routes/(site)", "src/routes/(example)"];
+export const SITE_DIRS = [
+  "src/lib/site",
+  "src/routes/(site)",
+  "src/routes/(example)",
+];
 
 /** The site's `.svelte` and `.ts` files, by path relative to `root`. */
 export function siteFiles(root: string = process.cwd()): string[] {
@@ -1373,7 +1373,8 @@ export function siteFiles(root: string = process.cwd()): string[] {
     for (const entry of readdirSync(full, { withFileTypes: true })) {
       const rel = path.join(dir, entry.name);
       if (entry.isDirectory()) walk(rel);
-      else if (/\.(svelte|ts)$/.test(entry.name)) out.push(rel.split(path.sep).join("/"));
+      else if (/\.(svelte|ts)$/.test(entry.name))
+        out.push(rel.split(path.sep).join("/"));
     }
   };
   for (const dir of SITE_DIRS) walk(dir);
@@ -1397,7 +1398,8 @@ function siteClassText(text: string, file: string): string {
     for (const m of text.matchAll(/<script\b[\s\S]*?<\/script\s*>/g))
       mark(m.index ?? 0, (m.index ?? 0) + m[0].length);
     for (const t of markupTags(text)) if (!t.close) mark(t.start, t.end);
-  } else for (const m of strings) mark(m.index ?? 0, (m.index ?? 0) + m[0].length);
+  } else
+    for (const m of strings) mark(m.index ?? 0, (m.index ?? 0) + m[0].length);
   for (const m of strings) {
     const v = m[1] ?? m[2] ?? m[3] ?? "";
     if (/[A-Z]|[.!?](?:\s|$)/.test(v))
@@ -1416,12 +1418,18 @@ export function lintSiteText(
   rules: Rules = loadRules(),
 ): Violation[] {
   const found: Violation[] = [];
-  const read = file.endsWith(".svelte") || file.endsWith(".ts")
-    ? siteClassText(text, file)
-    : "";
+  const read =
+    file.endsWith(".svelte") || file.endsWith(".ts")
+      ? siteClassText(text, file)
+      : "";
   const { layers, bad } = declaredLayers(read);
   for (const [index, match] of bad)
-    found.push({ file, line: lineOf(text, index), rule: DEPTH.layer, text: match });
+    found.push({
+      file,
+      line: lineOf(text, index),
+      rule: DEPTH.layer,
+      text: match,
+    });
   for (const match of read.matchAll(TOKEN_PATTERN)) {
     const rule = depthRule(match[0].replace(/:$/, ""), rules, layers, true);
     if (rule)
