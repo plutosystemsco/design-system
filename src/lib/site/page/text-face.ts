@@ -24,7 +24,10 @@
  * shares the line with the stylesheet, so it costs first-paint time. Hence
  * only where a face moved a page. Other pages shift on Linux too (024j
  * landing notes); a fallback face matched to each face's metrics holds all
- * of them still at no cost, and is `024g`'s. The heading face (IBM Plex
+ * of them still at no cost, and is `024g`'s. A page added to this table was
+ * measured in the Linux replica (024j landing notes); a page that wraps
+ * there and is not listed shifts on Linux until `024g`, and `024k`'s sweep
+ * finds it. The heading face (IBM Plex
  * Sans) is not here: its swap moves a title by a few pixels, and its preload
  * on the landings is `024h`'s.
  *
@@ -52,7 +55,8 @@ export const CODE_FACE =
  */
 export const FACES_BY_ROUTE: { route: RegExp; faces: readonly string[] }[] = [
   // 024j: JetBrains Mono re-wrapped the facts line's `<code>` on the two
-  // component pages whose stock name is longest.
+  // component pages whose facts line sits within 2 px of a row in DejaVu
+  // Sans Mono (024j's Linux sweep).
   {
     route: /^\/\(site\)\/components\/(native-select|dropdown-menu)$/,
     faces: [TEXT_FACE, CODE_FACE],

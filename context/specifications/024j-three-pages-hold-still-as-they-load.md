@@ -1,10 +1,10 @@
 # 024j — Three pages hold still as they load
 
-- **Status:** built; awaiting its change review, and the design lead's ruling on `leaf`'s LCP (Landing notes, "The question"). No settled pixel moves, so there is no visual review (Landing notes, "Pixels").
+- **Status:** built; change-reviewed (`reviews/024j-three-pages-hold-still-as-they-load-pr-2026-12-06.md`, land with fixes). The owner chose option 1 (2026-12-06), and the review's fixes are applied (Landing notes). `release/0.13.0` merged in at `dc34b89`. Awaiting the landing. No settled pixel moves, so there is no visual review (Landing notes, "Pixels").
 - **Date:** 2026-12-06
 - **Author:** the lane-S builder
-- **Kind:** small change (AGENTS.md: a fix with no interface change, no new token or dependency). It touches four pages (the three probes and `dropdown-menu`, which has `native-select`'s facts line), through the one hook `024c` added. No research memo and no spec review. Its check is seen failing first, and the built change is reviewed by someone who did not write it (constitution §5).
-- **Depends on:** `024c` (the hook and `text-face.ts`). Lane S: `src/lib/site/page/text-face.ts`, `src/hooks.server.ts`, `tests/e2e/build-output.spec.ts`.
+- **Kind:** small change (AGENTS.md: a fix with no interface change, no new token or dependency). It touches four pages (the three probes and `dropdown-menu`, which has `native-select`'s facts line), through the one hook `024c` added. By the owner's ruling it also moves one budget figure, `leaf`'s LCP (the change review's finding 1). No research memo and no spec review. Its check is seen failing first, and the built change is reviewed by someone who did not write it (constitution §5).
+- **Depends on:** `024c` (the hook and `text-face.ts`). Lane S: `src/lib/site/page/text-face.ts`, `src/hooks.server.ts`, `tests/e2e/build-output.spec.ts`; at the ruling, `tests/e2e/budgets.ts` and `tests/unit/budgets.test.ts` (`leaf`'s LCP figure), and a roadmap row, `024k`.
 - **Found by:** the `perf` job of push runs 47602820289 and 47675993018, 2026-12-06 (`roadmap.md`, row `024j`).
 
 ## The defect
@@ -60,7 +60,7 @@ SvelteKit writes font preloads before its module preloads, so each face is among
 2. **The perf job on Linux.** The replica above: 3 failed before the fix, 26 passed after.
 3. After the fix, check 1 passes. `check`, `lint`, the literal lint, unit, `release-check --before-ci` and the three pages' Chromium tests stay green. The perf project's local LCP is the question below.
 
-No budget, probe or harness file changes.
+No probe or harness file changes. One budget figure moves: `leaf`'s LCP, by the owner's ruling (Landing notes, "The owner's answer").
 
 ## Landing notes
 
@@ -105,6 +105,40 @@ The fix costs about 120 to 185 ms of LCP on the four pages it touches, under the
 2. **Hold this and build `024g` first.** It costs no LCP, and it holds every page that Linux moves, not only these. It is a lane-T spec with owner choices (it changes `--font-sans`, `--font-mono` and the theme that apps install). The `perf` job stays red until it lands.
 3. **Land the other three pages now, and leave `/changelog/` to `024g`.** The `perf` job stays red on one probe until then.
 
+### The owner's answer (2026-12-06)
+
+**Option 1:** land the fix on all four pages, and raise `leaf`'s LCP budget by the measured cost. The coordinator relayed it, with the change review's finding 1 as its condition: measure `/changelog/` back to back on a quiet machine first, as `029` did, and write that figure, with `024`'s stated margin, into `budgets.ts` in the same landing.
+
+### `leaf`'s figure, measured back to back
+
+Built twice from the merged tree: the base with `dc34b89`'s `text-face.ts` and `hooks.server.ts`, and the head as it stands. Then the perf project's own probe, `024 paint: leaf: /changelog/` (three throttled loads a side), base then head, twice. The run waited for the 1-minute load to fall under 8 (EXECUTED; `sysctl vm.loadavg` before and after each side):
+
+| Round | Side | Load, 1 min (before → after) | LCP, ms (3 loads) | Median |
+|---|---|---|---|---|
+| 1 | base | 7.30 → 6.24 | 1,204, 1,176, 1,212 | 1,204 |
+| 1 | head | 6.24 → 5.52 | 1,384, 1,380, 1,372 | 1,380 |
+| 2 | base | 5.63 → 6.95 | 1,200, 1,208, 1,220 | 1,208 |
+| 2 | head | 7.43 → 6.84 | 1,396, 1,384, 1,384 | 1,384 |
+
+- **The cost is +176 ms** in both rounds. The review measured +168, and the builder's pairs +184.
+- **The base is already over `leaf`'s budget:** 1,204 and 1,208 against 1,160. `/changelog/` has grown since `029` measured 1,120 (353.0 kB unthrottled now, against 348.1 at `abec4d2`). So the probe failed on both sides.
+- **The figure is 1,384 ms,** the higher head median. The six head loads spread 1.7% (1,372 to 1,396), so the margin is `024` decision 1's 10%, not a widened one. The budget is 1,384 × 1.1, rounded up to 10 ms: **1,530 ms**.
+- **What it replaces.** `029`'s ruling widened `leaf`'s margin to 0.15 on the sweep's figure of 1,008, to reach 1,160 without re-measuring the figure. A measured figure makes that widening unneeded, so the margin returns to 10%. `budgets.ts`'s comment says so. The `ruling` names this note: "LCP's figure 1,384 at 024j, 024j landing notes, the owner's ruling of 2026-12-06, with its back-to-back medians".
+- `budgets.test.ts`: `029`'s test keeps `component-live`'s 1,050. A new test, "024j: the leaf's LCP figure the owner raised", reads the figure (1,384, margin 0.1), the budget (1,530) and the ruling.
+- This loosens the guard on all 14 `leaf` pages (the review's option analysis). The re-base after `024g` takes the fall back without a ruling, once the preloads go (`024` decision 4).
+
+### The change review's fixes
+
+- **Finding 1 (Medium):** the owner's answer and the measurement above. The Kind and "Depends on" lines and the check's last line now say that a budget figure moves.
+- **Finding 2 (Low):** `build-output.spec.ts`, new: "024j: … › each page named above is still in the sitemap, and FACES_BY_ROUTE gives it those faces". For each of `/start/`, `native-select`, `dropdown-menu` and `/changelog/`, it checks that the path is in `SITEMAP`. It also checks that `facesFor` of its route gives the faces the test writes out. **Seen failing** by mutation: with `"/components/dropdown-menus/"` in the list, it fails with "024j: /components/dropdown-menus/ left the sitemap; move its row in FACES_BY_ROUTE" (EXECUTED; reverted).
+- **Finding 3 (Low):** `roadmap.md` row **`024k`, a Linux CLS sweep before the tag**. It lists the nine pages and `/brand/` at exactly 0.02. `text-face.ts`'s header now says how a page joins the table, and that `024k`'s sweep finds one that should.
+- **Finding 4 (Low):** "Pixels" above.
+- **Finding 5 (Low):** the table's comment now names the cause: the facts line sits within 2 px of a row in DejaVu Sans Mono. It no longer says the stock name is the longest.
+
+### The merge of `release/0.13.0` at `dc34b89`
+
+A clean merge, with no conflicts and no ledger file touched by both sides. `022bv` and the context commits came in. `bun install --frozen-lockfile` made no changes.
+
 ### Nine more pages shift on Linux
 
 They are not probes, so the `perf` job does not see them. The release sweep runs on macOS, so it does not see them either. Under the replica, one throttled load each of all 110 pages (EXECUTED, before the fix), the pages over 0.02 besides the three: `/foundations/tokens/` 0.136, `/brand/products/` 0.116, `/components/dropdown-menu/` 0.085 (held still by this change), `/start/theme/` 0.073, `/changelog/0.13.0/upgrade/` 0.070, `/foundations/accessibility/` 0.067, `/foundations/colour/` 0.042, `/start/modes/` 0.033, `/start/light-and-dark/` 0.030. After the fix, all but `dropdown-menu` read the same (EXECUTED). Each is a Geist or JetBrains Mono swap. A reader on Linux sees them jump. This is evidence for `024g`, and for a sweep on Linux before a tag.
@@ -113,9 +147,9 @@ They are not probes, so the `perf` job does not see them. The release sweep runs
 
 ### Pixels
 
-No settled pixel moves. The three pages, at 1440 and 390, light and dark, were screenshotted after `document.fonts.ready`, from the build before the fix and the build after it. All twelve are **byte for byte the same** (EXECUTED). What changes is the frames before the faces arrive, which is the fix. So there is no visual review, and no screenshots are kept in `reviews/`.
+No settled pixel moves. The three pages, at 1440 and 390, light and dark, were screenshotted after `document.fonts.ready`, from the build before the fix and the build after it. All twelve are **byte for byte the same** (EXECUTED). What changes is the frames before the faces arrive, which is the fix. So there is no visual review, and no screenshots are kept in `reviews/`. The change review shot all four pages, `dropdown-menu` too, from both builds: **16 of 16 the same** over the whole page (its finding 4). That makes twelve shots by the builder and sixteen by the review.
 
-### The gate
+### The gate, at the build (before the review)
 
 - `bun run check`: **0 errors, 0 warnings**, 2,506 files. `bun run lint`: clean. `bun scripts/lint-literals.ts`: 0 literals, 2 allowances.
 - `bun test ./tests/unit`: **2,680 pass, 0 fail**. An earlier run, at higher load, timed out 4 thumbnail-hash tests at 5 s. `bun test ./tests/unit/thumbnails.test.ts --timeout 30000` then passed 16 of 16.
@@ -124,3 +158,17 @@ No settled pixel moves. The three pages, at 1440 and 390, light and dark, were s
 - The perf project: above. Green on Linux; locally, the LCP question.
 - Not run: Firefox, WebKit, smoke and the screen-reader suites. The change is font `<link>`s in four pages' heads.
 - **The scorecard** was not re-run by the builder: no item, count or page text changed. Row 8 reads Button, which this change does not touch. The landing re-runs it (AGENTS.md).
+
+### The gate, after the merge and the fixes
+
+On the merged tree (`dc34b89` and this branch), with a fresh `bun run build` (exit 0, 110 twins):
+
+- `bun run check`: **0 errors, 0 warnings**, 2,512 files. `bun run lint`: clean. `bun scripts/lint-literals.ts`: 0 literals in item files, 0 in site files, 2 allowances.
+- `bun test ./tests/unit`: **2,846 pass, 0 fail**, with no timeouts.
+- `bun scripts/site/release-check.ts --before-ci`: **exit 0**, with its four named skips.
+- `E2E_PREBUILT=1 bun --bun playwright test --project=chromium-light tests/e2e/build-output.spec.ts`: **36 passed**. That includes `024c`'s on-disk test and `024j`'s three.
+- **The perf project:**
+  - `E2E_PREBUILT=1 bun --bun playwright test --project=perf --no-deps`, started once the 1-minute load fell under 8 (3.64 at the start, 2.21 at the end): **26 passed** (5.6 min). `/changelog/` read 1,360, 1,364 and 1,360 against `leaf`'s new 1,530. `/start/` read 960 against 1,090, `native-select` 1,124 against 1,270, and `sidebar` 1,168 against 1,270. CLS was 0 on every probe.
+  - An earlier run, at load 13 to 15, had **25 passed, 1 failed**: `code-languages` at 1,056 against 1,050. That page is not in the table. Back to back afterwards, under load 8: base 1,036 and 1,008, head 1,024 and 1,028. So that miss was the machine's load.
+- **Not re-run: the Linux replica on the merged tree.** Docker's daemon had stopped, and starting Docker Desktop on the owner's machine while they use it is not the builder's to do. The merge does not touch what the fix depends on. `leaf.svelte` gains a `wide` mode that `/changelog/` does not use. `app.css` changes no face, size or gap. The fix works by timing: both faces now arrive before the first paint (INFERRED). The next push run's `perf` job is the evidence.
+- Not run: Firefox, WebKit, smoke, and the screen-reader suites (none run on this machine while the owner uses it).

@@ -16,7 +16,11 @@ import { filesYouOwn } from "../../src/lib/site/files.ts";
 import { isPairFile, shownSource } from "../../src/lib/site/shown-source.ts";
 import { SITE_ORIGIN } from "../../src/lib/site/site.ts";
 import { SITEMAP } from "../../src/lib/site/sitemap.ts";
-import { CODE_FACE, TEXT_FACE } from "../../src/lib/site/page/text-face.ts";
+import {
+  CODE_FACE,
+  facesFor,
+  TEXT_FACE,
+} from "../../src/lib/site/page/text-face.ts";
 
 const BUILD = path.resolve("build");
 
@@ -738,6 +742,21 @@ test.describe("024j: three pages hold still as they load", () => {
     }
     expect(wrong).toEqual([]);
     expect(component).toBeGreaterThan(70);
+  });
+
+  // The change review's finding 2: the test above walks `SITEMAP`, so a
+  // renamed page would drop out of it and lose its preload unseen.
+  test("each page named above is still in the sitemap, and FACES_BY_ROUTE gives it those faces", () => {
+    const paths = SITEMAP.map((s) => s.path);
+    for (const p of [...CODE_PAGES, "/start/"]) {
+      expect(
+        paths,
+        `024j: ${p} left the sitemap; move its row in FACES_BY_ROUTE`,
+      ).toContain(p);
+      expect(facesFor(`/(site)${p.replace(/\/$/, "")}`), p).toEqual(
+        expected(p),
+      );
+    }
   });
 });
 

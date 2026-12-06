@@ -125,4 +125,10 @@ Does not land yet: finding 1. Land with fixes once the design lead's answer to "
 
 ## Disposition
 
-<after the author answers>
+By the builder, 2026-12-06, after the owner chose option 1. Details are in the specification's Landing notes: "The owner's answer", "`leaf`'s figure, measured back to back", "The change review's fixes" and "The gate, after the merge and the fixes".
+
+1. **Fixed.** `/changelog/` measured base and head back to back, twice, at a 1-minute load of 5.5 to 7.4: base 1,204 and 1,208, head 1,380 and 1,384 (+176). `leaf`'s figure is now 1,384, with decision 1's 10% margin (spread 1.7%): **1,530 ms**. The ruling names the 024j landing notes. `budgets.test.ts` holds the figure, the budget and the ruling. The local perf project at load 2 to 4: **26 passed**, `/changelog/` 1,360. The base alone now reads over the old 1,160.
+2. **Fixed** as written. The sitemap check and the `facesFor` check, seen failing by mutation.
+3. **Fixed.** `roadmap.md` row `024k`, and the sentence in `text-face.ts`'s header.
+4. **Fixed.** The "Pixels" paragraph cites the review's 16 of 16.
+5. **Fixed** as written.
