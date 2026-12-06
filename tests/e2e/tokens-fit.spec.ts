@@ -12,6 +12,9 @@ for (const width of [1440, 1024, 390])
   test(`at ${width}: no cell on Tokens is narrower than its longest word`, async ({
     page,
   }) => {
+    // 031b: the page holds ten more token rows; WebKit reads every cell's
+    // words in about 28 s of the default 30, and timed out under load.
+    test.slow();
     await page.setViewportSize({ width, height: 900 });
     await open(page, "/foundations/tokens/");
     const narrow = await page.locator("table td").evaluateAll((cells) => {

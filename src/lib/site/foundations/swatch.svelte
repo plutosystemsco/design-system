@@ -54,14 +54,14 @@
     {#if translucent(value)}
       <span
         aria-hidden="true"
-        class="relative inline-block size-4 shrink-0 overflow-hidden rounded-full border border-border forced-color-adjust-none"
+        class="relative inline-block size-4 shrink-0 overflow-hidden rounded-full forced-color-adjust-none"
       >
         {@render ground("")}
         <span
           data-slot="swatch"
           data-value={value}
           data-layer="scrim"
-          class="absolute inset-0"
+          class="absolute inset-0 rounded-full border border-border"
           style:background-color={value}
         ></span>
       </span>
@@ -84,14 +84,14 @@
         <span
           data-md="skip"
           aria-hidden="true"
-          class="relative size-14 shrink-0 overflow-hidden rounded border border-border forced-color-adjust-none"
+          class="relative size-14 shrink-0 overflow-hidden rounded forced-color-adjust-none"
         >
           {@render ground("")}
           <span
             data-slot="swatch"
             data-value={value}
             data-layer="scrim"
-            class="absolute inset-0"
+            class="absolute inset-0 rounded border border-border"
             style:background-color={value}
           ></span>
         </span>

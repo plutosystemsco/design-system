@@ -484,18 +484,19 @@ test.describe("031b test 13, f: disabled colours hold", () => {
           await check("hovered");
           read++;
         }
-        // A label beside a disabled control, or in a disabled field.
-        const labels = await stage.locator("label").evaluateAll((els) =>
-          els
-            .map((l, i) => {
-              const control = (l as HTMLLabelElement).control as
-                (HTMLElement & { disabled?: boolean }) | null;
-              const off =
-                !!control?.disabled || !!l.closest('[data-disabled="true"]');
-              return off ? i : -1;
-            })
-            .filter((i) => i >= 0),
-        );
+        // A label the items draw disabled: after a disabled `peer` control
+        // (`peer-disabled:`), or in a disabled field (`group-data-[disabled=true]`).
+        const labels = await stage
+          .locator("label")
+          .evaluateAll((els) =>
+            els
+              .map((l, i) =>
+                l.matches('.peer:disabled ~ *, [data-disabled="true"] *')
+                  ? i
+                  : -1,
+              )
+              .filter((i) => i >= 0),
+          );
         for (const i of labels) {
           const l = stage.locator("label").nth(i);
           if (!(await l.isVisible())) continue;
