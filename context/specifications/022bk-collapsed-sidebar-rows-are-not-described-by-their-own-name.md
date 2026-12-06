@@ -1,6 +1,6 @@
 # 022bk — Collapsed sidebar rows are not described by their own name
 
-- **Status:** built 2026-12-05; waits for its change review. Lane I.
+- **Status:** built 2026-12-05; its change review lands it, with Low 5 noted below. Lane I.
 - **Date:** 2026-12-05
 - **Author:** a lane-I builder
 - **Kind:** small change (`context/README.md`: a fix with no interface change, no new token or dependency, in one item). No research memo and no spec review. Its check is seen failing first, and the built change is reviewed by someone who did not write it (constitution §5).
@@ -54,6 +54,7 @@ Built 2026-12-05 by a lane-I builder, after `022bl` (`982f087`), in the same wor
 
 - The comparison is the row's text against a string tip. A row named by `aria-labelledby` is read by its text, which may differ from its name; no example or block does this.
 - The server's HTML still holds the description; it goes as the row hydrates, before focus can reach it in practice. A reader that reads the page before hydration would hear the old double, as before this change.
+- (The change review's Low 5.) The name is read once, when the trigger or the tip changes, not when the row's text does: a row whose text changes under the same string tip keeps the old verdict. And `textContent` holds `aria-hidden` text, so with `<span>Runs</span><span aria-hidden="true"> 3</span>` and the tip "Runs 3" the description is dropped though the name is "Runs". No example or block does either. A later change may read the name when the tooltip opens and skip `aria-hidden` subtrees.
 
 ### What the next push run must show
 
