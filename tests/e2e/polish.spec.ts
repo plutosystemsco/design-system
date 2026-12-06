@@ -102,6 +102,14 @@ test.describe("028e: the lane-I batch's polish", () => {
     );
   });
 
+  test("the install guide does not say Firefox and Safari are unchecked", async ({
+    page,
+  }) => {
+    await open(page, "/start/install/");
+    const text = (await page.locator("main").innerText()).replace(/\s+/g, " ");
+    expect(text).not.toContain("not checked yet");
+  });
+
   test("every component page's Accessibility note says what is checked, not that it is not", async ({
     page,
   }) => {

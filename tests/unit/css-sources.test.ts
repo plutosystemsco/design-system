@@ -144,7 +144,7 @@ describe("020a: the site's CSS reads only code", () => {
 
   test('the root stylesheet holds @source not "../../context", "../../tests" and "../../scripts"', () => {
     const css = readFileSync(path.join(REPO, file), "utf8");
-    // Without these two lines, Tailwind builds rules from the class names
+    // Without these three lines, Tailwind builds rules from the class names
     // in specs, research exhibits and tests (020's change review, finding 8).
     expect(css.match(/^@source .*$/gm) ?? []).toEqual(
       expect.arrayContaining([

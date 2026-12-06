@@ -57,3 +57,5 @@ Shots: [`../reviews/029c-scheme-chips-and-a-cut-snippet-at-390-visual-2026-12-05
 - Every page's footer reads `1e021aa`, this tree's commit, where the base reads `b7654ac`; the rest of each page-set diff is `020f`'s.
 - **The scorecard:** no row moves.
 - **Recaptured 2026-12-06** for the batch's visual review, after `release/0.13.0` moved: [`../reviews/020e-020f-029c-031c-028e-028a-polish-batch-visual-2026-12-06/`](../reviews/020e-020f-029c-031c-028e-028a-polish-batch-visual-2026-12-06/), `before/` (`6585883`) and `after/` (the batch's head, all six changes). `/start/install/` is 108 px taller at both widths (the ten-line panel, each line whole at 390); `/components/read-token/` 130 px at 1440, 151 px at 390. `020e`'s landing notes describe the set.
+
+**The change review's Low 1, applied at landing (2026-12-06):** `read-token`'s doc comment and changelog bullet say Chromium and WebKit keep each part's colour under forced colours; `static/r` rebuilt.

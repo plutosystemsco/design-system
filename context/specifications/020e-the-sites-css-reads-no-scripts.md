@@ -56,3 +56,5 @@ Shots: [`../reviews/020e-020f-029c-031c-028e-028a-polish-batch-visual-2026-12-06
 
 - This change moves no pixel of its own: the 16 rules it drops style nothing a page draws, and every height and pixel change in the set is one of the other five's, named in their landing notes. Each page's footer reads the head's commit where the base reads `6585883`.
 - **The scorecard:** no row moves.
+
+**The change review's Low 3, applied at landing (2026-12-06):** the comment in `css-sources.test.ts` says three lines.

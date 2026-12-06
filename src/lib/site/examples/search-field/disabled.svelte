@@ -13,7 +13,7 @@
 </script>
 
 <div class="grid max-w-md gap-6">
-  <!-- 028e: a disabled Field greys its label with its control, in both modes. -->
+  <!-- A disabled Field greys its label with its control. -->
   <Field.Field id="search-archive" data-disabled="true" class="gap-2">
     <Field.Label>Search the archive</Field.Label>
     <SearchField id="search-archive" value="design" disabled />

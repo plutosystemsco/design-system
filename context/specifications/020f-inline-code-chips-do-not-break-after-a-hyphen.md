@@ -57,3 +57,5 @@ Shots: [`../reviews/020f-inline-code-chips-do-not-break-after-a-hyphen-visual-20
 - `/components/` at 1440 is unchanged; at 390 dark one 14 px square differs, the search icon of the hidden bar, caught in the base capture only: the capture's noise, not the change.
 - **The scorecard:** no row moves. Row 16 (fit and finish) is the visual review's to read.
 - **Recaptured 2026-12-06** for the batch's visual review, after `release/0.13.0` moved: [`../reviews/020e-020f-029c-031c-028e-028a-polish-batch-visual-2026-12-06/`](../reviews/020e-020f-029c-031c-028e-028a-polish-batch-visual-2026-12-06/), `before/` (`6585883`) and `after/` (the batch's head, all six changes). The home page and Foundations › Type keep their heights; their changed pixels are the chips and the footer's commit. `/changelog/` is 456 px taller at 1440 and 1,152 px at 390. `020e`'s landing notes describe the set.
+
+**The visual review's minor 1 (2026-12-06):** text after a chip can begin a line with its punctuation; queued as `020g`.

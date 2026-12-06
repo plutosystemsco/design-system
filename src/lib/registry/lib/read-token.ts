@@ -30,7 +30,7 @@
  * reader's palette: the probe opts out of the forced palette. Firefox then
  * resolves every part by its palette's scheme, so a part in the other
  * scheme reads the palette's arm, the light value under a light palette;
- * Chromium keeps each part's. A canvas is not forced by the browser, so
+ * Chromium and WebKit keep each part's. A canvas is not forced by the browser, so
  * drawing one under forced colours is the app's to adapt; the
  * `forced-colors` media query, matched with `matchMedia`, tells it when.
  */

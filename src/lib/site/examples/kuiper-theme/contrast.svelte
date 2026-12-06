@@ -15,8 +15,8 @@
 </script>
 
 {#snippet table(rows: Row[], caption: string)}
-  <!-- 031a's visual review, m3: the pair, its result and its ratio first,
-       so a narrow box keeps them in view and the swatches scroll. -->
+  <!-- The pair, its result and its ratio first, so a narrow box keeps
+       them in view and the swatches scroll. -->
   <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
   <div
     role="region"
@@ -43,7 +43,7 @@
       </thead>
       <tbody>
         {#each rows as row, ri (row.n)}
-          <!-- 031c, p1: the restricted pairs under a row of their own. -->
+          <!-- The restricted pairs under a row of their own. -->
           {#if row.result === "restricted" && rows[ri - 1]?.result !== "restricted"}
             <tr data-restricted-head class="border-b border-border">
               <td colspan="8" class="pt-4 pb-1 font-medium"

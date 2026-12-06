@@ -41,3 +41,5 @@ Shots: [`../reviews/028a-two-examples-overflow-at-390-visual-2026-12-05/`](../re
 - `toggle-group`'s strips end inside their stages at 390. The page is 66 px shorter at 1440 (the vertical strip loses a row) and 26 px at 390.
 - **The scorecard:** no row moves.
 - **Recaptured 2026-12-06** for the batch's visual review, after `release/0.13.0` moved: [`../reviews/020e-020f-029c-031c-028e-028a-polish-batch-visual-2026-12-06/`](../reviews/020e-020f-029c-031c-028e-028a-polish-batch-visual-2026-12-06/), `before/` (`6585883`) and `after/` (the batch's head, all six changes). `toggle-group` is 66 px shorter at 1440 and 26 px at 390, in normal and forced colours. `020e`'s landing notes describe the set.
+
+**The change review's Low 2 (2026-12-06):** toggle-group's crop record now hides a `<button>`; the picture shows the strip whole, so it stands.
