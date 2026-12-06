@@ -58,3 +58,42 @@ test(
     await sr.judge(L1(after, CHANGED), L2(before, after, CHANGED));
   },
 );
+
+/**
+ * 022bl: the item's own path. An app shows a labelled spinner when loading
+ * starts, so the spinner enters the page with its label: the 022be probe
+ * run heard that in no pair (0 of 20). The spinner's region now enters
+ * empty and takes its label two frames later. The window's action presses
+ * the example's button, which inserts the labelled spinner; its label is
+ * spoken whole (L1), and not before (L2).
+ */
+const APPEARS = "/example/spinner/appears/";
+/** The label the example's spinner appears with. */
+const INSERTED = "Loading builds";
+
+test(
+  "a labelled spinner that appears speaks its label, and not before",
+  declared("spinner", ["L1", "L2"]),
+  async ({ page, sr }) => {
+    await sr.open(APPEARS);
+    const load = page.getByRole("button", { name: "Load builds", exact: true });
+    const region = page.locator('span[data-slot="spinner"][role="status"]');
+    sr.fact(
+      "no labelled spinner is in the page before the press",
+      (await region.count()) === 0,
+    );
+    // Focus the button outside any window: its name is not the label.
+    await load.focus();
+    const before = await sr.before();
+    const after = await sr.after(() => page.keyboard.press("Enter"));
+    sr.fact(
+      `the spinner's region is in the page and says ${JSON.stringify(INSERTED)}`,
+      await appears(
+        region.filter({ hasText: INSERTED }),
+        "the spinner's labelled region",
+        { state: "attached" },
+      ),
+    );
+    await sr.judge(L1(after, INSERTED), L2(before, after, INSERTED));
+  },
+);

@@ -886,7 +886,11 @@ export function textsIn(source: string, call: RegExp): string[][] {
  * not show, and L1 and L2 judge that label, as they judged the old one.
  */
 describe("022bc: the spinner's speech test writes a changed label", () => {
-  const source = readFileSync(path.join(DIR, "spinner.sr.ts"), "utf8");
+  // 022bl adds a second test, of a spinner that appears; this check reads
+  // the file up to it: the first test, and the constants it uses.
+  const whole = readFileSync(path.join(DIR, "spinner.sr.ts"), "utf8");
+  const second = whole.indexOf("\ntest(", whole.indexOf("\ntest(") + 1);
+  const source = second < 0 ? whole : whole.slice(0, second);
   const example = readFileSync(
     "src/lib/site/examples/spinner/variants.svelte",
     "utf8",
@@ -923,5 +927,42 @@ describe("022bc: the spinner's speech test writes a changed label", () => {
         AFTER,
       ),
     ).toEqual([[]]);
+  });
+});
+
+/**
+ * 022bl, from the 022be probe run's memo (§4): a labelled spinner that
+ * appears with its label was said by no pair. The spinner's second speech
+ * test is that path: its window's action writes no text, it presses the
+ * example's button, which inserts the spinner; L1 and L2 judge the label
+ * the example's spinner has.
+ */
+describe("022bl: the spinner's speech test of a spinner that appears", () => {
+  const whole = readFileSync(path.join(DIR, "spinner.sr.ts"), "utf8");
+  const second = whole.indexOf("\ntest(", whole.indexOf("\ntest(") + 1);
+  const AFTER = /\bsr\s*\.\s*after\s*\(/;
+  const example = readFileSync(
+    "src/lib/site/examples/spinner/appears.svelte",
+    "utf8",
+  );
+  const label = /<Spinner\s+label="([^"]+)"/.exec(example)?.[1];
+
+  test("a second test, on the example where the spinner appears", () => {
+    expect(second).toBeGreaterThan(0);
+    expect(whole).toMatch(/const APPEARS = "\/example\/spinner\/appears\/";/);
+    expect(whole.slice(second)).toMatch(/sr\.open\(APPEARS\)/);
+    expect(example).toMatch(/\{#if loading\}[\s\S]*<Spinner\s+label=/);
+  });
+
+  test("its window's action presses Enter and writes no label; L1 and L2 judge the example's label", () => {
+    // The whole file, so the constants above the test resolve; its last
+    // calls are the second test's.
+    expect(textsIn(whole.slice(second), AFTER)).toEqual([["Enter"]]);
+    expect(label).toBe("Loading builds");
+    expect(textsIn(whole, /\bL1\s*\(/).at(-1)).toEqual([label!]);
+    expect(textsIn(whole, /\bL2\s*\(/).at(-1)).toEqual([label!]);
+    expect(whole.slice(second)).toMatch(
+      /declared\("spinner", \["L1", "L2"\]\)/,
+    );
   });
 });

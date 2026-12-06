@@ -843,6 +843,69 @@ test.describe("status", () => {
   });
 });
 
+/** 022bl: the labelled spinner, as an app shows it. */
+test.describe("spinner", () => {
+  // The region enters the page empty, and a whole frame is rendered with it
+  // empty before its label (as 022au asked for page-states): a region
+  // inserted with its text is said by no pair (the 022be probe run, §4).
+  // Frames are counted as they begin, by a looping animation-frame
+  // callback. A frame begins only once the one before it has rendered, so
+  // two beginnings between the insertion and the label mean the first of
+  // them rendered the region empty; a one-frame deferral sees one, none
+  // sees none. (022au's counter, a task posted from each frame, is held
+  // behind back-to-back frames here in Chromium, so it misses them.)
+  test("SP1. a labelled spinner that appears: its region is first seen empty, a whole frame passes before its label, and shown again it waits again", async ({
+    page,
+  }) => {
+    await open(page, componentPath("spinner"));
+    const host = page.getByTestId("spinner-appears");
+    type Row = { frames: number; text: string | null };
+    await page.evaluate(() => {
+      const p = { frames: 0, log: [] as Row[] };
+      (window as unknown as { __spin: typeof p }).__spin = p;
+      const tick = () => {
+        p.frames += 1;
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+      const root = document.querySelector('[data-testid="spinner-appears"]')!;
+      let last: string | null | undefined;
+      new MutationObserver(() => {
+        const r = root.querySelector('[data-slot="spinner"][role="status"]');
+        const text = r ? (r.textContent ?? "").trim() : null;
+        if (text !== last) p.log.push({ frames: p.frames, text });
+        last = text;
+      }).observe(root, { subtree: true, childList: true, characterData: true });
+    });
+    const LABEL = "Loading builds";
+    const region = host.locator('[data-slot="spinner"][role="status"]');
+    const read = () =>
+      page.evaluate(
+        () => (window as unknown as { __spin: { log: Row[] } }).__spin.log,
+      );
+    const check = (log: Row[], when: string) => {
+      const inserted = log.find((r) => r.text !== null);
+      const filled = log.find((r) => r.text === LABEL);
+      expect(inserted?.text, `${when}: the region is first seen empty`).toBe(
+        "",
+      );
+      expect(
+        (filled?.frames ?? 0) - (inserted?.frames ?? 0),
+        `${when}: frames begun between the region's insertion and its label`,
+      ).toBeGreaterThanOrEqual(2);
+    };
+    await host.getByRole("button", { name: "Load builds" }).click();
+    await expect(region).toHaveText(LABEL);
+    check(await read(), "shown");
+    await host.getByRole("button", { name: "Stop" }).click();
+    await expect(region).toHaveCount(0);
+    const at = (await read()).length;
+    await host.getByRole("button", { name: "Load builds" }).click();
+    await expect(region).toHaveText(LABEL);
+    check((await read()).slice(at), "shown again");
+  });
+});
+
 /** 003 decision 9: the error-summary item. */
 test.describe("error summary", () => {
   // 019 decision 1, 019f criterion 4: no live role; the root is a group

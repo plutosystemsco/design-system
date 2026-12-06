@@ -57,7 +57,7 @@ export const EXAMPLE_ORDER: Record<string, string[]> = {
   badge: ["variants", "states"],
   empty: ["variants", "states"],
   skeleton: ["variants"],
-  spinner: ["variants", "states"],
+  spinner: ["variants", "states", "appears"],
   status: ["variants", "states"],
   "error-summary": ["variants", "keyboard"],
   // 026 decision 22.
