@@ -144,6 +144,7 @@ A Kuiper line's `{ fault: "L3" }` accepts any L3 fault in its test (`tests/ledge
 **One predicate.** `tests/ledger.ts` exports `heldBy(line, fault, sameCall)`. `Sr` uses it to hold a fault (decision 7). `mismatch` uses it to check the run. So the two cannot drift. A fault is held by a reader line when:
 
 - it is not an X0, its `rule` equals an entry's `rule`, and its message contains that entry's `says` **quoted**: `"${says}"`, as the rules quote each spoken form (`rules.ts:84–87`, `shown()`). So a `says` must be a whole text the test judges. "was read twice" can never match;
+  *Amended 2026-12-06 at the change review (finding 1):* a fault about focus (O3's, O3s's and T2's, marked `focus`) is never held, since where focus goes is Kuiper's; and a fault that says its `text` is held only when that text is the entry's `says` (`sameText`), so a message quoting a second text (U1's heard phrase, B1's `then`) cannot match on it;
 - or it is a follow-on X0 whose `after` rule has a fault in `sameCall` that this line holds, with the same text.
 
 **Follow-on X0s say what they follow.** Today a follow-on X0 is a message and nothing more, so it cannot be told from a silence afterwards. The rules that return one gain `after`, the rule it follows. They are L2's and L3's "L1 does not hold" (`rules.ts:170`, `:242`), L4's "L1 did not hold on the first trigger" (`:264`), and C2's "C1 does not hold" (`:622`). Every other X0 has no `after`, and is never held.
@@ -552,6 +553,28 @@ The machine was shared with other agents' builds throughout: load averages of 11
 
 1. **`022` decision 13a against decision 9's `versions` annotation.** 13a says annotations on speech tests are static, and "run-time facts go in attachments, never annotations"; `sr-static.test.ts` fails on any write to `annotations` in `tests/sr/`. Decision 9 has the `sr` fixture, in `tests/sr/fixtures.ts`, add `versions` to every test, and `030` reads it from the run (decision 11). The two cannot both hold. The build did not hide the write elsewhere. It narrowed the guard to exactly that one push, in `fixtures.ts`, whose next line is `type: ANNOTATION_VERSIONS`, with a fixture test that any other write still fails. *Proposed amendment* (recommended): a dated pointer under `022` decision 13a: "`item`, `rules` and `hears` stay static for `--list`; one run-time annotation is allowed, `versions` (`022af` decision 9), which is read from the run's report, never from `--list`." The other option: move `versions` to an attachment, and amend `022af` decisions 9 and 11 and criterion 8, with `030` reading the attachment.
 2. **NVDA rewrites its log at each start, so a shard's upload holds only its last two tests.** guidepup's `nvdaTest` starts a fresh NVDA for each test (`@guidepup/playwright` `lib/nvdaTest.js`), and NVDA 2026.3 renames `nvda.log` to `nvda-old.log` and opens a new `nvda.log` at each start (`logHandler.py:640–652`). So the end-of-job upload decision 3 specifies holds only the shard's last two NVDA sessions, and most probe cases' windows are lost. The upload is built as specified, and is harmless. *Proposed amendment* (recommended): on a probe run under NVDA, the `sr` fixture copies `%TEMP%\nvda.log` into the attempt's output folder (or attaches it) in its teardown, before guidepup stops NVDA, so each attempt keeps its own log beside its `probe.json` inside the `sr-nvda-*` artifact; the two new workflow steps then go. A lane-E small change, before any NVDA line rests on a log `channel`. The `reader` version is unaffected: it is read in each test's own session.
+
+### The change review's findings, answered (2026-12-06)
+
+The change review, [`../reviews/022af-a-readers-own-fault-is-ledgered-pr-2026-12-06.md`](../reviews/022af-a-readers-own-fault-is-ledgered-pr-2026-12-06.md) (land with fixes; 1 High, 2 Medium, 5 Low). All eight are fixed. Each new check was seen failing first.
+
+1. **High, an O3 or O3s line held Kuiper's focus fault: fixed** (`2bb012a`). O3's, O3s's and T2's focus faults carry `focus: true`, and `heldBy` never holds one. `heldBy` also requires `sameText(fault.text, says)` where a fault says its text. Decision 6 gains a dated line. Criterion 3 gains the O3, O3s, U1 and B1 cases (three failed first). Criterion 11, in real Playwright 1.64.1, with a scratch test and a scratch line naming `{ rule: "O3", says: "Name is required" }`, under `SR_READER=nvda`, `--project=chromium`, both removed after: the name spoken and focus not returned now runs **unexpected**, exit 1, `ledger-mismatch` "the reader line does not hold a fault: O3 (focus is not on the trigger "Name is required")", the fault written `focus: true` and not held. The name not spoken and focus returned stays **expected**, exit 0, the speech fault held.
+2. **Medium, `due()` read neither `outcome` nor `kind`: fixed** (`7217251`). A reader line is due unless its entry's `kind` is `reader` and its `outcome` is `expected`, or `flaky` for an `intermittent` line: "its test did not fail as its line says in run {id} ({outcome})", and "its test's record is not a reader line's in run {id} ({kind})". Two cases (`skipped`, `unexpected`, and `flaky` without `intermittent`; `kind: "kuiper"`), seen failing first.
+3. **Medium, the mutation skip trusted `held`: fixed** (`adf2ff1`). `mutationSkips(expected, reader, readerCells(LEDGER))` skips only cells in both. `strayHeld()` names each held cell no reader line holds, and `report.ts` fails a mutation run on any. Two cases, seen failing first (at import).
+4. **Low, the matcher's `held` mark had no test: fixed** (`2bb012a`). The named faults without `held` are a mismatch. Seen failing with `!f.held ||` removed (15 pass, 1 fail), then restored.
+5. **Low, a `../` frame was strong: fixed** (`adf2ff1`). A kept frame is a bare file name: no `/`, `\` or `..`. A refused case with a fixture memo that has no frames (`2026-12-01-no-frames.md`) and a `../` channel, and four bare-name cases on `strong()`, failed first.
+6. **Low, `mutations.test.ts` asserted `held` is `[]`: fixed** (`adf2ff1`). It now asserts each held cell is a reader line's; the equality with the derivation stays the guard.
+7. **Low, NVDA's IO level shown by no run: carried** to `022bq`'s roadmap row: before any reader line cites NVDA's log, a probe run's log must quote a "Speaking" line, and `022bq`'s landing notes quote it (`adf2ff1`).
+8. **Low, a missing `ledgered.json` hid a past review date: fixed** (`7217251`). The refusal also lists each reader line past its `reviewBy`. One case, seen failing first.
+
+**The fix round's gates** (2026-12-06, the same shared machine):
+
+- `bun run check`: 2,501 files, 0 errors, 0 warnings. `bun run lint`: clean.
+- `bun run test:unit`: **2,656 pass, 5 fail** of 2,661, 84 files. The five are time-bound: `thumbnails.test.ts`'s four photographed-page hashes and `highlight-session.test.ts`'s streaming budget. Both files re-run with `--timeout 30000`: 25 pass, 0 fail.
+- `bun scripts/site/release-check.ts --before-ci`: exit 0.
+- `SR_DRY=1 bun run test:sr --project=chromium --project=webkit`: **180 of 180** (2.9 min), each with `versions`.
+- Under Node, `bunx playwright test --config playwright.sr.config.ts --list`, with and without `MUTATE=true`: 270 tests in 32 files each.
+- Criterion 11's O3 case, in real Playwright: finding 1 above.
 
 ### What the next push run must show (criterion 12)
 

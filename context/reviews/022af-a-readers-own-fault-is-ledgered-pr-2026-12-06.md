@@ -97,4 +97,4 @@ Does not land yet: finding 1 (High: an O3 or O3s reader line holds Kuiper's focu
 
 ## Disposition
 
-_Awaiting the builder's answers._
+All eight fixed by the builder on 2026-12-06 (`2bb012a`, `7217251`, `adf2ff1`, `d0645a9`); finding 7 carried to `022bq`'s row. Each answer is in the specification's Landing notes, "The change review's findings, answered".
