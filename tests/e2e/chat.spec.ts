@@ -54,6 +54,18 @@ const scrollState = (region: Locator) =>
     atEnd: el.scrollHeight - el.clientHeight - el.scrollTop <= 8,
   }));
 
+/**
+ * 022bv: the box is at its end, or is back there within a moment. A streamed
+ * word that starts a new line puts the end out of view until the follow's
+ * frame after the resize, so one read can land in that gap: under load,
+ * Linux Firefox's gap ran past 100 ms. A box that has stopped following never
+ * comes back while content grows, so the poll still fails it.
+ */
+const followed = (region: Locator) =>
+  expect
+    .poll(async () => (await scrollState(region)).atEnd, { timeout: 2_000 })
+    .toBe(true);
+
 /** 022o: resolves once `scrollTop` has held still across two frames. */
 const stillScroll = (region: Locator) =>
   expect
@@ -129,11 +141,11 @@ test.describe("L1. the message log", () => {
     // Stream: the end stays in view through the growth.
     await page.getByTestId("log-stream").click();
     await page.waitForTimeout(600);
-    expect((await scrollState(region)).atEnd).toBe(true);
+    await followed(region);
     await expect(page.getByTestId("log-stream")).toHaveText("Stream a reply", {
       timeout: 10_000,
     });
-    expect((await scrollState(region)).atEnd).toBe(true);
+    await followed(region);
     await expect(button).toBeHidden();
 
     // A wheel towards the end while at the end moves nothing and releases
@@ -145,12 +157,12 @@ test.describe("L1. the message log", () => {
     expect((await scrollState(region)).atEnd).toBe(true);
     await page.getByTestId("log-stream").click();
     await page.waitForTimeout(600);
-    expect((await scrollState(region)).atEnd).toBe(true);
+    await followed(region);
     await expect(button).toBeHidden();
     await expect(page.getByTestId("log-stream")).toHaveText("Stream a reply", {
       timeout: 10_000,
     });
-    expect((await scrollState(region)).atEnd).toBe(true);
+    await followed(region);
     await expect(button).toBeHidden();
     // Wheel up: released; the button shows, inside the region. The click on
     // the stream button moved the mouse; back over the box first.
