@@ -1,4 +1,5 @@
 <script lang="ts">
+  import * as contrast from "#lib/site/examples/theme/contrast.svelte";
   import * as keyboard from "#lib/site/examples/theme/keyboard.svelte";
   import * as script from "#lib/site/examples/theme/script.svelte";
   import * as states from "#lib/site/examples/theme/states.svelte";
@@ -6,7 +7,10 @@
   import Component from "#lib/site/page/component.svelte";
 </script>
 
-<Component name="theme" examples={{ variants, states, script, keyboard }}>
+<Component
+  name="theme"
+  examples={{ variants, contrast, states, script, keyboard }}
+>
   {#snippet when()}
     <p>
       Install the theme item once per app, so a visitor can choose light or dark

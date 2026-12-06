@@ -36,7 +36,7 @@ export const EXAMPLE_ORDER: Record<string, string[]> = {
   "font-jetbrains-mono": ["specimen"],
   utils: ["calls"],
   "four-dot": ["mark", "lockup", "mono", "clearspace", "geometry"],
-  theme: ["variants", "states", "script", "keyboard"],
+  theme: ["variants", "contrast", "states", "script", "keyboard"],
   "read-token": ["variants", "tween", "names"],
   "liquid-glass": ["variants"],
   button: ["variants", "states", "heights", "keyboard"],
