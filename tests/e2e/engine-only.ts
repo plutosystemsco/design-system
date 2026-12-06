@@ -245,6 +245,20 @@ export const ENGINE_ONLY: EngineOnly[] = [
     reason:
       "Firefox: its forced palette ignores the scheme; firefox-light covers it",
   },
+  // 031 T7: the store follows a change of the system's contrast. In
+  // Firefox the emulated change sets `matches` and fires no `change`, so
+  // nothing can follow it there; a real change of the system's setting
+  // does fire. Chromium and WebKit run it.
+  {
+    file: "theme.spec.ts",
+    title:
+      "031 T7: the head script, the store, the toggle and the opt-out › a change of the system's contrast writes the attribute while no key is stored",
+    helper: "notIn",
+    engine: "firefox",
+    reason:
+      "Juggler: emulating prefers-contrast alone fires no MediaQueryList change event",
+    ruling: "context/specifications/031-high-contrast.md",
+  },
   // 031 T9: 028's drawn check again, with more contrast beside forced
   // colours, where 028's drawn check runs.
   {

@@ -68,8 +68,9 @@ const EXPECTED: [item: string, count: number][] = [
   ["dialog", 11],
   ["composer", 2],
   ["message-log", 3],
-  // 020 decision 5: stored.ts joins the theme item.
-  ["theme", 5],
+  // 020 decision 5: stored.ts joins the theme item. 031 decision 4: the
+  // contrast store and its toggle join it.
+  ["theme", 7],
   ["input", 2],
   ["tooltip", 6],
   ["skeleton", 2],
