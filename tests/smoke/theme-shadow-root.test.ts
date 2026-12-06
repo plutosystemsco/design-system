@@ -1,8 +1,9 @@
 /**
  * 029d T1: the colours work inside a shadow root that loads the app's
  * stylesheet. The real `add kuiper-theme` into a copy of the kit3 app, built
- * for production with the install guide's Lightning CSS line (029 decision
- * 8), served, and read in Chromium, Firefox and WebKit.
+ * for production as the fixture stands, with the install guide's Lightning
+ * CSS line (029 decision 8; the fixtures hold it since 022bi), served, and
+ * read in Chromium, Firefox and WebKit.
  *
  * Each case puts four twins in the page and the same four inside a host's
  * shadow root, which loads the page's own stylesheets by `<link>`. Inside a
@@ -12,15 +13,13 @@
  * item's `--<name>: initial` lines nothing declares it there, so it inherits
  * from the page around the host, and each shadow twin paints as its page
  * twin.
+ *
+ * 022bi: the same page proves the fixture's build keeps `light-dark()`. A
+ * `data-scheme` part paints the other scheme's accent, in three engines.
+ * Lowered by Vite's minifier, it would paint the page's.
  */
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
-import {
-  cpSync,
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
+import { cpSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { chromium, firefox, webkit, type BrowserType } from "@playwright/test";
@@ -85,15 +84,6 @@ beforeAll(async () => {
     { REGISTRY_URL: `http://localhost:${port}/r` },
   );
   if (add.code !== 0) throw new Error(`add failed:\n${add.output}`);
-  // The install guide's line (029 decision 8), as Features.LightDark's number.
-  const config = path.join(app, "vite.config.ts");
-  writeFileSync(
-    config,
-    readFileSync(config, "utf8").replace(
-      "plugins:",
-      "css: { lightningcss: { exclude: 1048576 } },\n  plugins:",
-    ),
-  );
   writeFileSync(path.join(app, "src", "routes", "+page.svelte"), PAGE);
   const build = await run(bin(app, "vite", "build"), app);
   if (build.code !== 0) throw new Error(`vite build failed:\n${build.output}`);
@@ -206,14 +196,26 @@ const rgb = (hex: string) => {
   return `rgb(${r}, ${g}, ${b})`;
 };
 
+/** One engine's readings in one scheme, read once and shared by its tests. */
+const readings = new Map<string, Promise<Reading[]>>();
+const readOnce = (
+  name: string,
+  engine: BrowserType,
+  scheme: "light" | "dark",
+) => {
+  const key = `${name} ${scheme}`;
+  if (!readings.has(key)) readings.set(key, read(engine, scheme));
+  return readings.get(key)!;
+};
+
 describe.each([
   ["Chromium", chromium],
   ["Firefox", firefox],
   ["WebKit", webkit],
-] as const)("%s", (_name, engine) => {
+] as const)("%s", (name, engine) => {
   for (const scheme of ["light", "dark"] as const)
     test(`${scheme}: every shadow twin paints as its page twin, in 5 cases`, async () => {
-      const readings = await read(engine, scheme);
+      const readings = await readOnce(name, engine, scheme);
       expect(readings).toHaveLength(CASES.length * TWINS.length);
       expect(unlike(readings)).toEqual([]);
       for (const r of readings)
@@ -229,6 +231,27 @@ describe.each([
         rgb(resolveColor(tokens, scheme, tokens.code.keyword!)),
       );
     }, 60_000);
+
+  // 022bi: the fixture's build keeps light-dark(), so a scope switches. In a
+  // light page the dark part paints the dark accent; in a dark page the light
+  // part paints the light one.
+  test("a data-scheme part paints the other scheme's accent, in a light page and in a dark page", async () => {
+    const accent = (readings: Reading[], part: string): [string, string] => {
+      const r = readings.find((r) => r.case === part && r.twin === 0)!;
+      return [r.page.background, r.shadow.background];
+    };
+    const [light, dark] = await Promise.all([
+      readOnce(name, engine, "light"),
+      readOnce(name, engine, "dark"),
+    ]);
+    const darkAccent = rgb(resolveColor(tokens, "dark", "accent"));
+    const lightAccent = rgb(resolveColor(tokens, "light", "accent"));
+    expect(darkAccent).not.toBe(lightAccent);
+    expect(accent(light, "plain")).toEqual([lightAccent, lightAccent]);
+    expect(accent(light, "dark-part")).toEqual([darkAccent, darkAccent]);
+    expect(accent(dark, "plain")).toEqual([darkAccent, darkAccent]);
+    expect(accent(dark, "light-part")).toEqual([lightAccent, lightAccent]);
+  }, 120_000);
 });
 
 test("Chromium under forced colours: every shadow twin paints as its page twin", async () => {

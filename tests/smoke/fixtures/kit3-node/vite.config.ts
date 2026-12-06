@@ -2,9 +2,13 @@ import adapter from "@sveltejs/adapter-node";
 import { sveltekit } from "@sveltejs/kit/vite";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "vite";
+import { Features } from "lightningcss";
 
 // 013 decision 21: the kit3 fixture on adapter-node, so a route renders per
-// request on a production install.
+// request on a production install. 022bi: the install guide's Lightning CSS
+// line (029 decision 8), as kit3 and kit2 hold it, from Vite's own copy.
 export default defineConfig({
+  // Keep light-dark() as written, so data-scheme works in production.
+  css: { lightningcss: { exclude: Features.LightDark } },
   plugins: [tailwindcss(), sveltekit({ adapter: adapter() })],
 });
