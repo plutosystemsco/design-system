@@ -20,6 +20,7 @@ import {
   appears,
   CANNOT_START,
   focusArrives,
+  focusNamesIn,
   HELPER_MS,
   onceWrapped,
   OSASCRIPT_TIMEDOUT,
@@ -35,6 +36,7 @@ import {
   UNFOCUSED,
   WHERE_MS,
 } from "../sr/sr.ts";
+import { B1, F1, L1, L2, normalise, O1 } from "../sr/rules.ts";
 
 const ORIGIN = "http://127.0.0.1:4173";
 
@@ -1272,5 +1274,257 @@ describe('022aw: "VoiceOver cannot be started" by osascript\'s timeout is retrie
       paths: [path.dirname(require.resolve("@guidepup/playwright"))],
     });
     expect(theirs).toBe(ours);
+  });
+});
+
+describe("022bf 1.5: the window a fault judged, and what was focused as it opened", () => {
+  /** A `TestInfo` that keeps what is attached. */
+  const keeping = () => {
+    const attached: { name: string; body: string }[] = [];
+    const info = {
+      title: "a test",
+      attach: async (name: string, o: { body: string }) => {
+        attached.push({ name, body: o.body });
+      },
+    } as unknown as TestInfo;
+    const faults = () =>
+      JSON.parse(attached.findLast((a) => a.name === "faults.json")!.body);
+    return { info, attached, faults };
+  };
+  const build = (
+    reader: "voiceover" | "nvda",
+    said: string[],
+    more: Partial<SrOptions> = {},
+    page = new FakePage(),
+  ) => {
+    const k = keeping();
+    const fake = new FakeReader(said, undefined, page);
+    const sr = new Sr(
+      page as unknown as Page,
+      fake as unknown as ScreenReaderPlaywright,
+      k.info,
+      { reader, dry: false, ...more },
+    );
+    return { sr, fake, page, ...k };
+  };
+
+  test("each L1, F1, O1 and B1 fault names its window and text, B1's its then; their X0s carry text", async () => {
+    const { sr, faults } = build("voiceover", ["Something else", "Other"]);
+    const after = await sr.after(async () => undefined);
+    const quiet = await sr.after(async () => undefined, "quiet");
+    sr.fact("focus on the target", true);
+    await expect(
+      sr.judge(
+        L1(after, "Saved"),
+        F1(after, ["Name", "Name field"]),
+        O1(after, "Edit profile"),
+        B1(after, "Route", "Something else"),
+        B1(after, "Route", "Success"),
+        L1(quiet, "Saved"),
+      ),
+    ).rejects.toThrow();
+    const got = faults() as Record<string, unknown>[];
+    expect(got.map((f) => [f.rule, f.window, f.text, f.then])).toEqual([
+      ["L1", "after", "Saved", undefined],
+      ["F1", "after", ["Name", "Name field"], undefined],
+      ["O1", "after", "Edit profile", undefined],
+      ["B1", "after", "Route", "Something else"],
+      ["X0", "after", "Route", "Success"],
+      ["X0", "quiet", "Saved", undefined],
+    ]);
+    // Every fault that names its window carries the attempt's DOM facts.
+    for (const f of got)
+      expect(f.dom).toEqual([{ fact: "focus on the target", holds: true }]);
+  });
+
+  test("no other field changes: the rule and the message are as before", async () => {
+    const { sr, faults } = build("voiceover", ["Something else", ""]);
+    const after = await sr.after(async () => undefined);
+    const before = L1(["Something else"], "Saved");
+    await expect(sr.judge(L1(after, "Saved"))).rejects.toThrow();
+    const [f] = faults();
+    expect(Object.keys(f).sort()).toEqual(
+      ["dom", "message", "rule", "text", "window"].sort(),
+    );
+    expect(f.rule).toBe(before[0]!.rule);
+    expect(f.message).toBe(before[0]!.message);
+    // The judged array is not written: it is not an enumerable property.
+    expect(JSON.stringify(before[0])).not.toContain("Something else");
+    // The count rules and the rest carry nothing new.
+    const plain = L2(["Saved"], ["Saved"], "Saved");
+    expect(Object.keys(plain[0]!).sort()).toEqual(["message", "rule"]);
+  });
+
+  test("a fault on a mapped array has no window", async () => {
+    const { sr, faults } = build("voiceover", ["Something else", ""]);
+    const after = await sr.after(async () => undefined);
+    await expect(
+      sr.judge(
+        F1(
+          after.map((p) => p),
+          "Name",
+        ),
+      ),
+    ).rejects.toThrow();
+    const [f] = faults();
+    expect(f.window).toBeUndefined();
+    expect(f.dom).toBeUndefined();
+    expect(f.text).toBe("Name");
+  });
+
+  test("sr.without() is P2's old expression, element for element, and carries the window and without", async () => {
+    const said = [
+      "Page 12 of 12",
+      "Page 12 of 12. list, with 6 items, Page, 12, button, current page",
+    ];
+    const { sr, faults } = build("nvda", [said.join(". ")]);
+    const after = await sr.after(async () => undefined);
+    const status = normalise("Page 12 of 12");
+    const old = after.map((p) => normalise(p).replaceAll(status, " "));
+    const now = sr.without(after, "Page 12 of 12");
+    expect(now).toEqual(old);
+    await expect(sr.judge(F1(now, "Previous page"))).rejects.toThrow();
+    const [f] = faults();
+    expect(f.window).toBe("after");
+    expect(f.without).toEqual(["Page 12 of 12"]);
+    // A derived window stays a derived window through without().
+    const { sr: sr2, faults: faults2 } = build("nvda", ["x"]);
+    const a2 = await sr2.after(async () => undefined);
+    await expect(
+      sr2.judge(
+        F1(
+          sr2.without(
+            a2.map((p) => p),
+            "x",
+          ),
+          "Name",
+        ),
+      ),
+    ).rejects.toThrow();
+    expect(faults2()[0].window).toBeUndefined();
+  });
+
+  /** A fake DOM: the focused element and its ancestors. */
+  type El = {
+    getAttribute(name: string): string | null;
+    parentElement: El | null;
+    textContent: string;
+    labels?: El[];
+  };
+  const el = (
+    attrs: Record<string, string>,
+    text = "",
+    parent: El | null = null,
+  ): El => ({
+    getAttribute: (n) => attrs[n] ?? null,
+    parentElement: parent,
+    textContent: text,
+  });
+  const withDocument = async <T>(
+    doc: { activeElement: El | null; body: El; ids?: Record<string, El> },
+    run: () => Promise<T>,
+  ): Promise<T> => {
+    const g = globalThis as { document?: unknown };
+    const was = g.document;
+    g.document = {
+      activeElement: doc.activeElement,
+      body: doc.body,
+      getElementById: (id: string) => doc.ids?.[id] ?? null,
+    };
+    try {
+      return await run();
+    } finally {
+      g.document = was;
+    }
+  };
+  /** A page whose `evaluate` runs the in-page function, noting when. */
+  class NamesPage extends FakePage {
+    readAt: number[] = [];
+    hang = false;
+    override async evaluate(fn: unknown): Promise<unknown> {
+      if (fn === focusNamesIn) {
+        this.readAt.push(Date.now());
+        if (this.hang) return new Promise(() => undefined);
+        return (fn as () => unknown)();
+      }
+      return super.evaluate(fn);
+    }
+  }
+
+  test("the focus names: the focused element's and its named ancestors' only, read before the window starts", async () => {
+    const body = el({});
+    const main = el({}, "", body);
+    const nav = el({ "aria-label": "Invoice pages" }, "", main);
+    const list = el({}, "", nav);
+    const heading = el({}, "Pages", null);
+    const region = el({ "aria-labelledby": "h" }, "", list);
+    const item = el({}, "", region);
+    const button = el({}, " Next   page ", item);
+    const page = new NamesPage();
+    const { sr } = build("voiceover", ["Page 12"], { focusNames: true }, page);
+    await withDocument(
+      { activeElement: button, body, ids: { h: heading } },
+      async () => {
+        await sr.after(async () => undefined);
+      },
+    );
+    expect(sr.times[0]!.focusNames).toEqual([
+      "Next page",
+      "Pages",
+      "Invoice pages",
+    ]);
+    expect(page.readAt).toHaveLength(1);
+    expect(page.readAt[0]!).toBeLessThanOrEqual(sr.times[0]!.start);
+  });
+
+  test("the focused element's own name: aria-label, then aria-labelledby, then its label, then its text", async () => {
+    const body = el({});
+    const label = el({}, "Message");
+    const textarea = { ...el({}, "typed text", body), labels: [label] };
+    const page = new NamesPage();
+    const { sr } = build("voiceover", ["x"], { focusNames: true }, page);
+    await withDocument({ activeElement: textarea, body }, () =>
+      sr.after(async () => undefined),
+    );
+    expect(sr.times[0]!.focusNames).toEqual(["Message"]);
+    const labelled = el({ "aria-label": "Stop response" }, "Stop", body);
+    const page2 = new NamesPage();
+    const b = build("voiceover", ["x"], { focusNames: true }, page2);
+    await withDocument({ activeElement: labelled, body }, () =>
+      b.sr.after(async () => undefined),
+    );
+    expect(b.sr.times[0]!.focusNames).toEqual(["Stop response"]);
+    const page3 = new NamesPage();
+    const c = build("voiceover", ["x"], { focusNames: true }, page3);
+    await withDocument({ activeElement: body, body }, () =>
+      c.sr.after(async () => undefined),
+    );
+    expect(c.sr.times[0]!.focusNames).toEqual([]);
+  });
+
+  test("a read that never answers is null at its 2 s bound", async () => {
+    const page = new NamesPage();
+    page.hang = true;
+    const { sr } = build("voiceover", ["x"], { focusNames: true }, page);
+    const t0 = Date.now();
+    await sr.after(async () => undefined);
+    expect(sr.times[0]!.focusNames).toBeNull();
+    expect(Date.now() - t0).toBeGreaterThanOrEqual(WHERE_MS - 50);
+    expect(Date.now() - t0).toBeLessThan(WHERE_MS + 1000);
+  }, 10_000);
+
+  test("not read under NVDA, dry, or with no recording", async () => {
+    for (const [reader, more] of [
+      ["nvda", { focusNames: true }],
+      ["voiceover", { focusNames: true, dry: true }],
+      ["voiceover", { focusNames: false }],
+      ["voiceover", {}],
+    ] as const) {
+      const page = new NamesPage();
+      const { sr } = build(reader, ["x"], more, page);
+      await sr.after(async () => undefined);
+      expect(page.readAt).toEqual([]);
+      expect("focusNames" in sr.times[0]!).toBe(false);
+    }
   });
 });

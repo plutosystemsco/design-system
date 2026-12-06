@@ -1,0 +1,105 @@
+# Criterion 1.12: every panelText read of probe run 47582810584, and the shard's next attempt (scripts/panel.py).
+== video-voiceover-chromium-1: 9 recorded attempts, 3 with panelText
+  probe-022be.probe.ts-statu-bd741-us-text-twice-words-between atMs 69540 (last window ends 69520); next attempt's first window starts 26.5 s after the read began
+     text ''
+  probe-022be.probe.ts-statu-d5386-us-text-twice-words-between atMs 57751 (last window ends 57732); next attempt's first window starts 27.8 s after the read began
+     text ''
+  probe-022be.probe.ts-statu-9e111-us-text-twice-words-between atMs 58406 (last window ends 58350); next attempt's first window starts 26.5 s after the read began
+     text ''
+== video-voiceover-chromium-2: 9 recorded attempts, 3 with panelText
+  probe-022be.probe.ts-statu-bd741-us-text-twice-words-between atMs 68578 (last window ends 68461); next attempt's first window starts 26.8 s after the read began
+     text ''
+  probe-022be.probe.ts-statu-d5386-us-text-twice-words-between atMs 56005 (last window ends 55996); next attempt's first window starts 38.7 s after the read began
+     text ''
+  probe-022be.probe.ts-statu-9e111-us-text-twice-words-between atMs 69632 (last window ends 69578); next attempt's first window starts 35.2 s after the read began
+     text ''
+== video-voiceover-chromium-3: 9 recorded attempts, 3 with panelText
+  probe-022be.probe.ts-statu-bd741-us-text-twice-words-between atMs 72433 (last window ends 72354); next attempt's first window starts 34.4 s after the read began
+     text ''
+  probe-022be.probe.ts-statu-d5386-us-text-twice-words-between atMs 67228 (last window ends 67215); next attempt's first window starts 28.0 s after the read began
+     text ''
+  probe-022be.probe.ts-statu-9e111-us-text-twice-words-between atMs 62231 (last window ends 62207); next attempt's first window starts 32.0 s after the read began
+     text ''
+== video-voiceover-chromium-4: 9 recorded attempts, 3 with panelText
+  probe-022be.probe.ts-statu-bd741-us-text-twice-words-between atMs 90948 (last window ends 90901); next attempt's first window starts 39.6 s after the read began
+     text ''
+  probe-022be.probe.ts-statu-d5386-us-text-twice-words-between atMs 76052 (last window ends 75993); next attempt's first window starts 42.4 s after the read began
+     text ''
+  probe-022be.probe.ts-statu-9e111-us-text-twice-words-between atMs 72525 (last window ends 72460); next attempt's first window starts 38.6 s after the read began
+     text ''
+== video-voiceover-chromium-5: 9 recorded attempts, 3 with panelText
+  probe-022be.probe.ts-statu-bd741-us-text-twice-words-between atMs 99426 (last window ends 99385); next attempt's first window starts 29.3 s after the read began
+     text ''
+  probe-022be.probe.ts-statu-d5386-us-text-twice-words-between atMs 59610 (last window ends 59597); next attempt's first window starts 26.9 s after the read began
+     text ''
+  probe-022be.probe.ts-statu-9e111-us-text-twice-words-between atMs 59208 (last window ends 59196); next attempt's first window starts 27.6 s after the read began
+     text ''
+== video-voiceover-webkit-1: 9 recorded attempts, 3 with panelText
+  probe-022be.probe.ts-statu-bd741-us-text-twice-words-between atMs 79994 (last window ends 79909); next attempt's first window starts 29.0 s after the read began
+     text ''
+  probe-022be.probe.ts-statu-d5386-us-text-twice-words-between atMs 60568 (last window ends 60545); next attempt's first window starts 31.0 s after the read began
+     text ''
+  probe-022be.probe.ts-statu-9e111-us-text-twice-words-between atMs 60990 (last window ends 60972); next attempt's first window starts 26.7 s after the read began
+     text ''
+== video-voiceover-webkit-2: 9 recorded attempts, 3 with panelText
+  probe-022be.probe.ts-statu-bd741-us-text-twice-words-between atMs 72506 (last window ends 72468); next attempt's first window starts 32.8 s after the read began
+     text ''
+  probe-022be.probe.ts-statu-d5386-us-text-twice-words-between atMs 62592 (last window ends 62546); next attempt's first window starts 32.4 s after the read began
+     text ''
+  probe-022be.probe.ts-statu-9e111-us-text-twice-words-between atMs 60665 (last window ends 60649); next attempt's first window starts 29.1 s after the read began
+     text ''
+== video-voiceover-webkit-3: 9 recorded attempts, 3 with panelText
+  probe-022be.probe.ts-statu-bd741-us-text-twice-words-between atMs 70241 (last window ends 70178); next attempt's first window starts 33.5 s after the read began
+     text ''
+  probe-022be.probe.ts-statu-d5386-us-text-twice-words-between atMs 61412 (last window ends 61370); next attempt's first window starts 35.7 s after the read began
+     text ''
+  probe-022be.probe.ts-statu-9e111-us-text-twice-words-between atMs 66012 (last window ends 65966); next attempt's first window starts 42.9 s after the read began
+     text ''
+== video-voiceover-webkit-4: 9 recorded attempts, 3 with panelText
+  probe-022be.probe.ts-statu-bd741-us-text-twice-words-between atMs 73339 (last window ends 73255); next attempt's first window starts 30.6 s after the read began
+     text ''
+  probe-022be.probe.ts-statu-d5386-us-text-twice-words-between atMs 63328 (last window ends 63290); next attempt's first window starts 29.2 s after the read began
+     text ''
+  probe-022be.probe.ts-statu-9e111-us-text-twice-words-between atMs 60366 (last window ends 60337); next attempt's first window starts 28.5 s after the read began
+     text ''
+== video-voiceover-webkit-5: 9 recorded attempts, 3 with panelText
+  probe-022be.probe.ts-statu-bd741-us-text-twice-words-between atMs 77853 (last window ends 77792); next attempt's first window starts 34.5 s after the read began
+     text ''
+  probe-022be.probe.ts-statu-d5386-us-text-twice-words-between atMs 68004 (last window ends 67983); next attempt's first window starts 33.2 s after the read began
+     text ''
+  probe-022be.probe.ts-statu-9e111-us-text-twice-words-between atMs 65870 (last window ends 65809); next attempt's first window starts 32.4 s after the read began
+     text ''
+
+# Each read beside its frame: the band cut from the clip at the read's atMs and read with the helper (scripts/panelframes.py).
+# frames-panel-reads.png shows the 30 frames in this order.
+# shard	attempt	atMs	the read's text	the frame's text	frame
+chromium-1	probe-022be.probe.ts-statu-9e111-us-text-twice-words-between-chromium	58406	""	3 results	chromium-1-111-us-text-twice-words-between-chromium-58406.png
+chromium-1	probe-022be.probe.ts-statu-bd741-us-text-twice-words-between-chromium	69540	""	You are currently on a button. To click this button, press Control-Option-Space.	chromium-1-741-us-text-twice-words-between-chromium-69540.png
+chromium-1	probe-022be.probe.ts-statu-d5386-us-text-twice-words-between-chromium	57751	""	3 results	chromium-1-386-us-text-twice-words-between-chromium-57751.png
+chromium-2	probe-022be.probe.ts-statu-9e111-us-text-twice-words-between-chromium-repeat1	69632	""	3 results	chromium-2-ext-twice-words-between-chromium-repeat1-69632.png
+chromium-2	probe-022be.probe.ts-statu-bd741-us-text-twice-words-between-chromium-repeat1	68578	""	You are currently on a button. To click this button, press Control-Option-Space.	chromium-2-ext-twice-words-between-chromium-repeat1-68578.png
+chromium-2	probe-022be.probe.ts-statu-d5386-us-text-twice-words-between-chromium-repeat1	56005	""	3 results	chromium-2-ext-twice-words-between-chromium-repeat1-56005.png
+chromium-3	probe-022be.probe.ts-statu-9e111-us-text-twice-words-between-chromium-repeat2	62231	""	3 results	chromium-3-ext-twice-words-between-chromium-repeat2-62231.png
+chromium-3	probe-022be.probe.ts-statu-bd741-us-text-twice-words-between-chromium-repeat2	72433	""	You are currently on a button. To click this button, press Control-Option-Space.	chromium-3-ext-twice-words-between-chromium-repeat2-72433.png
+chromium-3	probe-022be.probe.ts-statu-d5386-us-text-twice-words-between-chromium-repeat2	67228	""	3 results	chromium-3-ext-twice-words-between-chromium-repeat2-67228.png
+chromium-4	probe-022be.probe.ts-statu-9e111-us-text-twice-words-between-chromium-repeat3	72525	""	3 results	chromium-4-ext-twice-words-between-chromium-repeat3-72525.png
+chromium-4	probe-022be.probe.ts-statu-bd741-us-text-twice-words-between-chromium-repeat3	90948	""	You are currently on a button. To click this button, press Control-Option-Space.	chromium-4-ext-twice-words-between-chromium-repeat3-90948.png
+chromium-4	probe-022be.probe.ts-statu-d5386-us-text-twice-words-between-chromium-repeat3	76052	""	3 results	chromium-4-ext-twice-words-between-chromium-repeat3-76052.png
+chromium-5	probe-022be.probe.ts-statu-9e111-us-text-twice-words-between-chromium-repeat4	59208	""	3 results	chromium-5-ext-twice-words-between-chromium-repeat4-59208.png
+chromium-5	probe-022be.probe.ts-statu-bd741-us-text-twice-words-between-chromium-repeat4	99426	""	You are currently on a button. To click this button, press Control-Option-Space.	chromium-5-ext-twice-words-between-chromium-repeat4-99426.png
+chromium-5	probe-022be.probe.ts-statu-d5386-us-text-twice-words-between-chromium-repeat4	59610	""	3 results	chromium-5-ext-twice-words-between-chromium-repeat4-59610.png
+webkit-1	probe-022be.probe.ts-statu-9e111-us-text-twice-words-between-webkit	60990	""	3 results	webkit-1-9e111-us-text-twice-words-between-webkit-60990.png
+webkit-1	probe-022be.probe.ts-statu-bd741-us-text-twice-words-between-webkit	79994	""	3 results	webkit-1-bd741-us-text-twice-words-between-webkit-79994.png
+webkit-1	probe-022be.probe.ts-statu-d5386-us-text-twice-words-between-webkit	60568	""	3 results	webkit-1-d5386-us-text-twice-words-between-webkit-60568.png
+webkit-2	probe-022be.probe.ts-statu-9e111-us-text-twice-words-between-webkit-repeat1	60665	""	3 results	webkit-2--text-twice-words-between-webkit-repeat1-60665.png
+webkit-2	probe-022be.probe.ts-statu-bd741-us-text-twice-words-between-webkit-repeat1	72506	""	3 results	webkit-2--text-twice-words-between-webkit-repeat1-72506.png
+webkit-2	probe-022be.probe.ts-statu-d5386-us-text-twice-words-between-webkit-repeat1	62592	""	3 results	webkit-2--text-twice-words-between-webkit-repeat1-62592.png
+webkit-3	probe-022be.probe.ts-statu-9e111-us-text-twice-words-between-webkit-repeat2	66012	""	3 results	webkit-3--text-twice-words-between-webkit-repeat2-66012.png
+webkit-3	probe-022be.probe.ts-statu-bd741-us-text-twice-words-between-webkit-repeat2	70241	""	3 results	webkit-3--text-twice-words-between-webkit-repeat2-70241.png
+webkit-3	probe-022be.probe.ts-statu-d5386-us-text-twice-words-between-webkit-repeat2	61412	""	3 results	webkit-3--text-twice-words-between-webkit-repeat2-61412.png
+webkit-4	probe-022be.probe.ts-statu-9e111-us-text-twice-words-between-webkit-repeat3	60366	""	3 results	webkit-4--text-twice-words-between-webkit-repeat3-60366.png
+webkit-4	probe-022be.probe.ts-statu-bd741-us-text-twice-words-between-webkit-repeat3	73339	""	3 results	webkit-4--text-twice-words-between-webkit-repeat3-73339.png
+webkit-4	probe-022be.probe.ts-statu-d5386-us-text-twice-words-between-webkit-repeat3	63328	""	3 results	webkit-4--text-twice-words-between-webkit-repeat3-63328.png
+webkit-5	probe-022be.probe.ts-statu-9e111-us-text-twice-words-between-webkit-repeat4	65870	""	3 results	webkit-5--text-twice-words-between-webkit-repeat4-65870.png
+webkit-5	probe-022be.probe.ts-statu-bd741-us-text-twice-words-between-webkit-repeat4	77853	""	3 results	webkit-5--text-twice-words-between-webkit-repeat4-77853.png
+webkit-5	probe-022be.probe.ts-statu-d5386-us-text-twice-words-between-webkit-repeat4	68004	""	3 results	webkit-5--text-twice-words-between-webkit-repeat4-68004.png

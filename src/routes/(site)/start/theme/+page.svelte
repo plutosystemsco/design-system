@@ -52,6 +52,11 @@
         <code>text-muted-foreground</code>,
         <code>rounded</code>.
       </li>
+      <li>
+        {data.initial} set to <code>initial</code> in <code>@theme</code>, one
+        for each colour. Tailwind drops them. They stop the CLI writing lines
+        that would leave every colour unset inside a shadow root.
+      </li>
     </ul>
   </section>
 

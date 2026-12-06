@@ -1,0 +1,25 @@
+probe2.ts, first run (the apps probe.ts left):
+initial initial lines: 80 classes: 27785 gained: 0 lost: 0
+upgraded initial lines: 79 classes: 27785 gained: 0 lost: 0
+initial second add of the fixed item: exit 0 byte-identical: true
+upgraded second add of the fixed item: exit 0 byte-identical: false
+today's item re-added over the fixed app: exit 0 identical: true self-refs now: 0
+
+("upgraded initial lines: 79" is the regex's: the block's last line, `--elevation-shadow: initial`, has no `;`.)
+
+probe2.ts, second run:
+initial second add of the fixed item: exit 0 byte-identical: true
+upgraded second add of the fixed item: exit 0 byte-identical: true
+today's item re-added over the fixed app: exit 0 identical: true self-refs now: 0
+
+probe3.ts (a copy of the "today" app, the fixed item added three times):
+add 1: exit 0; bytes same as before: false; :root = fresh: true; .dark = fresh: true; @theme inline = fresh: true ; self-refs: 0
+add 2: exit 0; bytes same as before: false; :root = fresh: true; .dark = fresh: true; @theme inline = fresh: true ; self-refs: 0
+add 3: exit 0; bytes same as before: true; :root = fresh: true; .dark = fresh: true; @theme inline = fresh: true ; self-refs: 0
+
+The only difference between add 1 and add 2 (diff today-up-1.css today-up-2.css):
+485,486c485
+< 	--elevation-shadow: initial
+< }
+---
+> 	--elevation-shadow: initial}

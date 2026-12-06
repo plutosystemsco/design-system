@@ -15,6 +15,7 @@ import {
   AFTER_MS,
   BEFORE_MS,
   joinCaptures,
+  judgedOf,
   needsBack,
   normalise,
   type Fault,
@@ -406,7 +407,61 @@ export type SrOptions = {
   helperMs?: number;
   restartMs?: number;
   logMs?: number;
+  /**
+   * 022bf decision 6: read each window's focus names as it opens, for the
+   * clip's `recording.json`. The fixture sets it when the attempt is
+   * recorded; it is read only under VoiceOver, and never in a dry run.
+   */
+  focusNames?: boolean;
 };
+
+/**
+ * 022bf decision 6: the window's _focus names_, read from the page as the
+ * window opens: the accessible name of the focused element (its
+ * `aria-label`, its `aria-labelledby` text, its `<label>`, else its text),
+ * then that of every ancestor named by `aria-label` or `aria-labelledby`,
+ * nearest first. A text any of them holds was queued with the focus before
+ * the window, so no caption resolves it. Runs in the page.
+ */
+export function focusNamesIn(): string[] {
+  const clean = (t: string | null | undefined) =>
+    (t ?? "").replace(/\s+/g, " ").trim();
+  const textOf = (el: Element) =>
+    clean(el.getAttribute("aria-label")) || clean(el.textContent);
+  const labelledBy = (el: Element) =>
+    clean(
+      (el.getAttribute("aria-labelledby") ?? "")
+        .split(/\s+/)
+        .filter(Boolean)
+        .map((id) => document.getElementById(id))
+        .filter((e): e is HTMLElement => !!e)
+        .map(textOf)
+        .join(" "),
+    );
+  const a = document.activeElement;
+  if (!a || a === document.body) return [];
+  const labels =
+    "labels" in a && a.labels
+      ? Array.from(a.labels as ArrayLike<Element>)
+          .map(textOf)
+          .join(" ")
+      : "";
+  const names: string[] = [];
+  const own =
+    clean(a.getAttribute("aria-label")) ||
+    labelledBy(a) ||
+    clean(labels) ||
+    clean(a.textContent);
+  if (own) names.push(own);
+  for (let p = a.parentElement; p; p = p.parentElement) {
+    const name = clean(p.getAttribute("aria-label")) || labelledBy(p);
+    if (name) names.push(name);
+  }
+  return names;
+}
+
+/** 022bf decision 6: which window an array `Sr` returned is, and what was taken out of it. */
+type Tag = { window: string; without?: string[] };
 
 /** The windows of one test, its sentinel, and its judgement. */
 export class Sr {
@@ -431,6 +486,32 @@ export class Sr {
     readonly options: SrOptions,
   ) {
     OWNERS.set(page, this);
+  }
+
+  /**
+   * 022bf decision 6: each array `listen()` returned, or `without()` made
+   * from one, by its identity, so `judge()` can say which window a
+   * presence rule judged. An array a test maps or filters is not here.
+   */
+  private readonly tags = new WeakMap<readonly string[], Tag>();
+
+  /**
+   * 022bf decision 6: a window with `texts` taken out of each phrase, as
+   * `normalise(p).replaceAll(normalise(text), " ")`, text by text. It is
+   * still the window it came from, and says what was taken out, so a
+   * caption has the same texts taken out before it is matched.
+   */
+  without(window: string[], ...texts: string[]): string[] {
+    const out = window.map((p) =>
+      texts.reduce((s, t) => s.replaceAll(normalise(t), " "), normalise(p)),
+    );
+    const tag = this.tags.get(window);
+    if (tag)
+      this.tags.set(out, {
+        window: tag.window,
+        without: [...(tag.without ?? []), ...texts],
+      });
+    return out;
   }
 
   /** Whether a window's action is running, and the waits that timed out in it. */
@@ -744,6 +825,21 @@ export class Sr {
     ms: number,
     act?: () => Promise<unknown>,
   ): Promise<string[]> {
+    // 022bf decision 6: what was focused as the window opens, read before
+    // the logs are cleared, so the window's times do not move. Bounded;
+    // a read that fails or does not answer is null.
+    const names =
+      this.options.focusNames &&
+      this.options.reader === "voiceover" &&
+      !this.options.dry
+        ? {
+            focusNames: await within(
+              this.page.evaluate(focusNamesIn).catch(() => null),
+              WHERE_MS,
+              null,
+            ),
+          }
+        : {};
     await this.reader.clearSpokenPhraseLog();
     if (this.options.reader === "voiceover")
       await this.reader.clearItemTextLog();
@@ -770,10 +866,11 @@ export class Sr {
       throw e;
     } finally {
       this.inWindow = false;
-      this.times.push({ name, start, end: Date.now() });
+      this.times.push({ name, start, end: Date.now(), ...names });
     }
     if (this.options.dry) phrases = [];
     this.windows[name] = phrases;
+    this.tags.set(phrases, { window: name });
     await this.itemText(name);
     // 022aa: a wait that timed out in the action fails once the window is recorded.
     if (this.late.length) await this.judge(this.late.splice(0));
@@ -1030,6 +1127,17 @@ export class Sr {
    * judges no speech; it fails only on a DOM fact that does not hold.
    */
   async judge(...faults: Fault[][]): Promise<void> {
+    // 022bf decision 6: a presence fault on a window `Sr` returned says
+    // which, with what was taken out of it and the DOM facts recorded so
+    // far (decision 8's condition 7). A derived window says nothing.
+    for (const f of faults.flat()) {
+      const judged = judgedOf(f);
+      const tag = judged && this.tags.get(judged);
+      if (!tag) continue;
+      f.window = tag.window;
+      if (tag.without) f.without = [...tag.without];
+      f.dom = this.dom.map((d) => ({ ...d }));
+    }
     this.faults.push(...faults.flat());
     await this.info.attach("faults.json", {
       body: JSON.stringify(this.faults, null, 2),

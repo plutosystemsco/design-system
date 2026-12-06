@@ -452,9 +452,9 @@ export const load = async () => ({
     expect(r.cssAfterSecond).toBe(r.cssAfterFirst);
   });
 
-  // 007 decision 10: the surface's rules, the dark block's roles and the
-  // by-product; 013 decision 12: 16 roles.
-  test("9. app.css holds .surface-ink { and .dark .surface-ink { once each, .surface-ink { after .dark {, 16 --code- lines in :root and .dark on the syntax grounds, and 16 derived @theme inline lines", () => {
+  // 007 decision 10: the surface's rules and the dark block's roles; 013
+  // decision 12: 16 roles. The by-product's lines are test 9c's (029d).
+  test("9. app.css holds .surface-ink { and .dark .surface-ink { once each, .surface-ink { after .dark {, 16 --code- lines in :root and .dark on the syntax grounds", () => {
     const css = r.cssAfterFirst;
     const preludes = blocks(css).map((b) => b.prelude);
     expect(preludes.filter((p) => p === ".surface-ink")).toHaveLength(1);
@@ -481,12 +481,21 @@ export const load = async () => ({
     expect(topLevelMap(css, ".dark .surface-ink").get("--background")).toBe(
       "var(--card)",
     );
-    const inline = topLevelMap(css, "@theme inline");
-    const derived = [...inline.entries()].filter(([name]) =>
+  });
+
+  // 029d decision 5: the theme holds `--code-<slot>: initial` for each slot,
+  // so the CLI derives no `--code-<slot>: var(--code-<slot>)` of its own,
+  // which would leave the slot unset inside a shadow root.
+  test("9c. @theme inline holds 16 --code-*: initial lines and no self-reference", () => {
+    const inline = topLevelMap(r.cssAfterFirst, "@theme inline");
+    const code = [...inline.entries()].filter(([name]) =>
       name.startsWith("--code-"),
     );
-    expect(derived).toHaveLength(16);
-    for (const [name, value] of derived) expect(value).toBe(`var(${name})`);
+    expect(code.filter(([, value]) => value === "initial")).toHaveLength(16);
+    const selfReferences = [...inline.entries()].filter(
+      ([name, value]) => value === `var(${name})`,
+    );
+    expect(selfReferences).toEqual([]);
   });
 
   test("9b. the app's built CSS holds .scrollbar-code and the inline-code chip on the code ground; its code-block.svelte holds border-border", () => {

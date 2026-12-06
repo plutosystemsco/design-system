@@ -1,0 +1,40 @@
+# The composer, VO chr, attempt 1 of push run 47582789563: every frame of the band from 17.0 s of the clip, 30 a second
+# (the window opens at 17.023 s), read with the same helper. f013 and f014 (about 0.38 and 0.41 s into the window) show the
+# textarea's announcement for two frames: one short of decision 5's 3-frame hold, so captions.json has no caption for it.
+# frames-composer-chr-a1-30fps.png shows f009 to f016.
+f001.png	Estima
+f002.png	Estima
+f003.png	Estima
+f004.png	Estima
+f005.png	Estima
+f006.png	Responding
+f007.png	Responding
+f008.png	Responding
+f009.png	Responding
+f010.png	Send message, button
+f011.png	Send message, button
+f012.png	Send message, button
+f013.png	Message Enter to send. Shift Enter for a new line., text entry area
+f014.png	Message Enter to send. Shift Enter for a new line., text entry area
+f015.png	Enter
+f016.png	Enter
+f017.png	Enter
+f018.png	Enter
+f019.png	Enter
+f020.png	Enter
+f021.png	Enter
+f022.png	Enter
+f023.png	Enter
+f024.png	Enter
+f025.png	Enter
+f026.png	Enter
+f027.png	Enter
+f028.png	Enter
+f029.png	Enter
+f030.png	Enter
+f031.png	Enter
+f032.png	Enter
+f033.png	Enter
+f034.png	Enter
+f035.png	Enter
+f036.png	Enter

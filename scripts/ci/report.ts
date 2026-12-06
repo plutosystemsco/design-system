@@ -9,7 +9,9 @@
  *   screen-reader test's phrases, windows and faults;
  * - exit 1 if any test carries a `ledger-mismatch` annotation;
  * - on a mutation run, the comparison of every screen-reader test's faults
- *   with the set's `expected.json` (decision 15), exit 1 on any difference.
+ *   with the set's `expected.json` (decision 15), exit 1 on any difference;
+ * - 022bf: the summary's "VoiceOver's capture faults" section, marks only:
+ *   it changes no verdict and no exit code.
  *
  * The record functions are pure; the file reading is at the bottom.
  */
@@ -22,6 +24,13 @@ import {
 } from "node:fs";
 import path from "node:path";
 import { verdict, type Expected } from "../../tests/sr/mutations/derive.ts";
+import {
+  PRESENCE,
+  resolves,
+  type CaptionWindow,
+  type JudgedFault,
+} from "../../tests/sr/captions-match.ts";
+import type { Spoken } from "../../tests/sr/rules.ts";
 
 type Attachment = {
   name: string;
@@ -64,6 +73,8 @@ export type Record_ = {
   annotations: { type: string; description?: string }[];
   duration: number;
   last?: Result;
+  /** 022bf: every attempt's result, in order, not only the last. */
+  results: Result[];
 };
 
 /** Flatten the merged report into records, title paths below the file. */
@@ -86,6 +97,7 @@ export function records(report: { suites?: JsonSuite[] }): Record_[] {
           annotations: t.annotations ?? [],
           duration: t.results.reduce((n, r) => n + r.duration, 0),
           last: t.results[t.results.length - 1],
+          results: t.results,
         });
       }
     for (const x of s.suites ?? []) walk(x, [...trail, x.title]);
@@ -144,7 +156,119 @@ export function summary(rs: Record_[]): string {
       `- ${ok ? "failed as its line says" : "**did not fail as its line says**"}: ${at(r)}`,
     );
   }
+  if (rs.some((r) => r.reader === "voiceover"))
+    lines.push("", ...captureSection(rs));
   return lines.join("\n") + "\n";
+}
+
+/** 022bf decision 10: a presence fault whose text a caption shows as new speech. */
+export type Mark = {
+  file: string;
+  title: string;
+  browser: string;
+  attempt: number;
+  rule: string;
+  text: Spoken;
+  caption: { atMs: number; text: string; frame: string | null };
+};
+
+/** 022bf decision 10: a failed VoiceOver attempt whose captions were not read, and why. */
+export type NotRead = {
+  file: string;
+  title: string;
+  browser: string;
+  attempt: number;
+  why: string;
+};
+
+const FAILED = new Set(["failed", "timedOut", "interrupted"]);
+
+/**
+ * 022bf decision 10: the marks of VoiceOver's capture faults. For each
+ * failed VoiceOver attempt with a `captions.json`, each presence fault of
+ * its **last** `faults.json` (read here by name, whatever `attachment()`
+ * reads) that decision 8 would resolve, by `resolves()`, the one rule
+ * landing 2 will use. And each failed attempt whose captions were not
+ * read, or not all, with why. Pure: no verdict changes.
+ */
+export function captureMarks(rs: Record_[]): {
+  marks: Mark[];
+  notRead: NotRead[];
+} {
+  const marks: Mark[] = [];
+  const notRead: NotRead[] = [];
+  for (const r of rs) {
+    if (r.reader !== "voiceover") continue;
+    r.results.forEach((res, i) => {
+      if (!FAILED.has(res.status)) return;
+      const where = {
+        file: r.file,
+        title: r.title,
+        browser: r.project,
+        attempt: i + 1,
+      };
+      const captions = lastAttachment(res, "captions.json") as
+        { windows?: CaptionWindow[]; notRead?: string | null } | undefined;
+      if (!captions) {
+        notRead.push({ ...where, why: "no captions.json: not recorded" });
+        return;
+      }
+      if (captions.notRead) notRead.push({ ...where, why: captions.notRead });
+      const windows = captions.windows ?? [];
+      const faults =
+        (lastAttachment(res, "faults.json") as JudgedFault[] | undefined) ?? [];
+      const phrases =
+        (
+          lastAttachment(res, "phrases.json") as
+            { windows?: Record<string, string[]> } | undefined
+        )?.windows ?? {};
+      for (const f of faults) {
+        if (!PRESENCE.includes(f.rule) || !f.window || f.text === undefined)
+          continue;
+        const w = windows.findLast((x) => x.name === f.window);
+        if (!w) continue;
+        const got = resolves(w, f, { windows, phrases });
+        if ("why" in got) continue;
+        marks.push({
+          ...where,
+          rule: f.rule,
+          text: f.text,
+          caption: {
+            atMs: got.caption.atMs,
+            text: got.caption.text ?? "",
+            frame: got.caption.frame,
+          },
+        });
+      }
+    });
+  }
+  return { marks, notRead };
+}
+
+/** 022bf decision 10: the summary's section, after "Ledgered". */
+function captureSection(rs: Record_[]): string[] {
+  const { marks, notRead } = captureMarks(rs);
+  const head = (x: {
+    file: string;
+    title: string;
+    browser: string;
+    attempt: number;
+  }) => `[voiceover-${x.browser}] ${x.file} › ${x.title}, attempt ${x.attempt}`;
+  const shown = (t: Spoken) =>
+    typeof t === "string"
+      ? JSON.stringify(t)
+      : t.map((f) => JSON.stringify(f)).join(" or ");
+  return [
+    `### VoiceOver's capture faults (${marks.length})`,
+    "",
+    "A presence fault whose text a caption shows as new speech in its window (022bf decision 8), and the log lacks. The verdict stands.",
+    "",
+    ...marks.map(
+      (m) =>
+        `- capture: ${head(m)}: ${m.rule} ${shown(m.text)}, captioned at ${(m.caption.atMs / 1000).toFixed(2)} s (${JSON.stringify(m.caption.text)}), frame ${m.caption.frame}`,
+    ),
+    ...notRead.map((n) => `- captions not read: ${head(n)}: ${n.why}`),
+  ];
 }
 
 /** Every test that failed for a reason the ledger does not name. */
@@ -158,7 +282,15 @@ export function mismatches(rs: Record_[]): string[] {
 }
 
 function attachment(r: Result | undefined, name: string): unknown {
-  const a = r?.attachments?.find((x) => x.name === name);
+  return parsed(r?.attachments?.find((x) => x.name === name));
+}
+
+/** 022bf: an attempt's last attachment of `name`: each `judge()` attaches `faults.json` anew. */
+function lastAttachment(r: Result | undefined, name: string): unknown {
+  return parsed(r?.attachments?.findLast((x) => x.name === name));
+}
+
+function parsed(a: Attachment | undefined): unknown {
   if (!a) return undefined;
   try {
     if (a.body)
@@ -190,6 +322,8 @@ export function srLogs(rs: Record_[]) {
       faults:
         (attachment(r.last, "faults.json") as { rule: string }[] | undefined) ??
         [],
+      // 022bf decision 10: the last attempt's captions, or null.
+      captions: attachment(r.last, "captions.json") ?? null,
     }));
 }
 
