@@ -421,10 +421,11 @@ async function drawn(el: Locator) {
 
 test.describe("031b test 13, f: disabled colours hold", () => {
   onlyProjects(WALK, WALK_REASON);
-  // The items whose example stages hold a disabled control at rest. The
-  // other disabled items (dropdown-menu, field, input-group, sidebar) show
-  // none on their pages; they share these items' classes, and 028's forced
-  // cases and test 16 read their source.
+  // The items whose example stages hold a disabled control at rest, and
+  // dropdown-menu, whose menus are opened to read their disabled items. The
+  // other disabled items (field, input-group, sidebar) show none on their
+  // pages; they share these items' classes, and 028's forced cases and test
+  // 16 read their source.
   const ITEMS = [
     "accordion",
     "button",
@@ -440,6 +441,7 @@ test.describe("031b test 13, f: disabled colours hold", () => {
     "toggle",
     "toggle-group",
     "search-field",
+    "dropdown-menu",
   ];
   for (const item of ITEMS)
     test(
@@ -454,9 +456,8 @@ test.describe("031b test 13, f: disabled colours hold", () => {
         const n = await controls.count();
         const faults: string[] = [];
         let read = 0;
-        for (let i = 0; i < n; i++) {
-          const el = controls.nth(i);
-          if (!(await el.isVisible())) continue;
+        const readOne = async (el: Locator, i: number) => {
+          if (!(await el.isVisible())) return;
           const group = el.locator(
             'xpath=ancestor::*[@data-slot="input-group"][1]',
           );
@@ -483,6 +484,27 @@ test.describe("031b test 13, f: disabled colours hold", () => {
               faults.push(
                 `${name} ${when}: text ${color}, not disabled-foreground ${fg}`,
               );
+            // The visual review's M2: a child that sets its own colour, such
+            // as a menu item's shortcut, is drawn disabled too.
+            const kids = await el.evaluate((e) =>
+              [...e.querySelectorAll("*")]
+                .filter(
+                  (k) =>
+                    k.getBoundingClientRect().width > 0 &&
+                    [...k.childNodes].some(
+                      (c) => c.nodeType === 3 && (c.textContent ?? "").trim(),
+                    ),
+                )
+                .map((k) => ({
+                  what: k.getAttribute("data-slot") ?? k.tagName.toLowerCase(),
+                  color: getComputedStyle(k).color,
+                })),
+            );
+            for (const k of kids)
+              if (![fg, ground].includes(hex(k.color)))
+                faults.push(
+                  `${name} ${when}: ${k.what} text ${hex(k.color)}, not disabled-foreground ${fg}`,
+                );
             for (const c of d.edges.map(hex))
               if (!c.endsWith("00") || c.length !== 9)
                 if (![edge, fg].includes(c))
@@ -520,6 +542,21 @@ test.describe("031b test 13, f: disabled colours hold", () => {
           await settled(page);
           await check("hovered");
           read++;
+        };
+        for (let i = 0; i < n; i++) await readOne(controls.nth(i), i);
+        // The visual review's M2: a menu's disabled items, each opened from
+        // its trigger on the stage.
+        const triggers = stage.locator('[data-slot="dropdown-menu-trigger"]');
+        for (let t = 0; t < (await triggers.count()); t++) {
+          await triggers.nth(t).click();
+          const menu = page.locator('[data-slot="dropdown-menu-content"]');
+          await menu.waitFor();
+          await settled(page);
+          const items = menu.locator(DISABLED);
+          for (let i = 0; i < (await items.count()); i++)
+            await readOne(items.nth(i), i);
+          await page.keyboard.press("Escape");
+          await menu.waitFor({ state: "detached" });
         }
         // A label the items draw disabled: after a disabled `peer` control
         // (`peer-disabled:`), or in a disabled field (`group-data-[disabled=true]`).
