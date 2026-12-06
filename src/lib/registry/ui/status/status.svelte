@@ -28,13 +28,17 @@
     visible?: boolean;
   } = $props();
 
-  // The last non-empty text written. Not state: only a new `text` writes
-  // again.
-  const written = { last: "" };
+  // The last text given, what it was written as, and the last non-empty
+  // text written. Not state. Only a new `text` writes again: the derived
+  // also re-runs when a prop object is replaced with the same text in it
+  // (`text={upload.message}`), and then it keeps what it wrote.
+  const written = { given: "", out: "", last: "" };
   const shown = $derived.by(() => {
-    const out = said(text, written.last);
-    if (out) written.last = out;
-    return out;
+    if (text === written.given) return written.out;
+    written.given = text;
+    written.out = said(text, written.last);
+    if (written.out) written.last = written.out;
+    return written.out;
   });
 </script>
 

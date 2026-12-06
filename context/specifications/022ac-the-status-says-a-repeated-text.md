@@ -1,6 +1,6 @@
 # 022ac — The status says a repeated text
 
-- **Status:** built 2026-12-05; waits for its change review and its visual review. Lane I.
+- **Status:** built 2026-12-05; its visual review lands it; its change review lands it with fixes (Medium 1, Lows 1 to 3), made 2026-12-05 (below). Lane I.
 - **Date:** 2026-12-05
 - **Author:** a lane-I builder
 - **Kind:** small change (`context/README.md`: a fix with no interface change, no new token or dependency, in one item). Its research is the memos below; no spec review. Its check is seen failing first, and the built change is reviewed by someone who did not write it (constitution §5).
@@ -20,7 +20,7 @@ The cause is Chromium's (READ, *the Chromium memo* §2.3): emptying a region rem
 W2, in `src/lib/registry/ui/status/status.svelte` alone.
 
 1. The region writes what it is given, except a repeat. A repeat of a text written plainly is written with one U+00A0 at its end; a repeat of a text written with it is written plainly. So each write differs from the one before, and the next identical write goes back. A different text, or `""`, is written as given.
-2. The rule is a pure function in the component's module script, `said(text, last)`, not exported. The instance keeps the last non-empty text it wrote, in a plain variable.
+2. The rule is a pure function in the component's module script, `said(text, last)`, not exported. The instance keeps, in a plain object, the last text given, what it wrote for it, and the last non-empty text written. Only a new `text` writes: when the derived re-runs with the same `text` (a prop read from an object the app replaced), it returns what it wrote (the change review, Medium 1).
 3. One region, as before: no prop, slot, export, class or attribute changes. The server's HTML is unchanged (the first write is never a repeat).
 4. The comment above the region, and the item's page, stop saying that the same text twice is not announced again. They say the region says a repeat, and how.
 5. **The changelog** says what an app sees: on a repeat, the region's `textContent` ends in U+00A0, so code or a test that reads it exactly should trim it; Playwright's `toHaveText` and `getByText` fold it into whitespace. A braille display may show one blank cell at its end. It rests on Chromium 156 keeping a trailing no-break space in its tree, where it drops a plain one (EXECUTED, *the Chromium memo*, `space-probe.txt`); a later engine that trims it would undo the fix, and S2 and S4 would show it.
@@ -66,3 +66,16 @@ Built 2026-12-05 by a lane-I builder on `release/0.13.0` at `e1a86b0`, macOS, Bu
 - S2 (search field, the count again) and S4 (toast, repeat) pass under VoiceOver with Chrome, where every attempt failed in run 9: rows 18 and 20 close as Kuiper's, with no reader line.
 - Both still pass under NVDA with Chrome and Firefox and VoiceOver with WebKit, and their dry facts hold in every pair.
 - If S2 or S4 still fails under VoiceOver with Chrome, the clip shows whether the repeat was said; a Chromium that trims U+00A0 would show here first.
+- The toaster's S8 and S10 under VoiceOver: the rewrite is now a changed text (the probe memo §3); `022bm` re-hears them.
+
+### After the change review (2026-12-05)
+
+The change review ([`../reviews/022ac-022bl-022bk-028b-028c-028d-pr-2026-12-05.md`](../reviews/022ac-022bl-022bk-028b-028c-028d-pr-2026-12-05.md)) lands this with fixes; the visual review ([`../reviews/022ac-022bl-028b-028c-028d-visual-2026-12-05.md`](../reviews/022ac-022bl-028b-028c-028d-visual-2026-12-05.md)) lands it.
+
+- **Medium 1, fixed.** The rule ran on every re-run of its derived, so an app passing `text={upload.message}` and replacing the object with the same message flipped the region, and a reader said it again on each unrelated update. The instance now keeps the last text given and returns what it wrote while `text` is unchanged, the review's fix.
+  - **Its check, seen failing first (EXECUTED):** `status-repeat.test.ts` takes the instance's lines from `const written` to the end of `shown`, reads `text` from a props object, compiles them with `svelte/compiler` and runs them with Svelte 5.57.3's client runtime, an effect recording each value. On the item as it was, a props object replaced twice with "3 results" in it gave "3 results", then "3 results" and U+00A0, then "3 results": 2 of 2 tests failed. With the fix, 11 of 11 pass: three objects with the same text write once, and a repeat after a clear still ends in U+00A0.
+  - The browser test S4 and the dry facts are unchanged and pass: the status tests in `primitives.spec.ts`, all six projects, 30 of 30; dry `search-field.sr.ts`, `toast.sr.ts` and `status.sr.ts` in `chromium` and `webkit`, 30 of 30.
+  - `status` JS 3,504 → 3,527 B; `static/r/` and the thumbnail hashes regenerated.
+- **Low 1, fixed.** The changelog says `toHaveText` and `getByText` fold U+00A0 only for a string, and that a regular expression sees it. It also says the same `text` passed again writes nothing new.
+- **Low 2, fixed.** `writes()` skips an input equal to the one before, as the component does, and its comment says so.
+- **Low 3, fixed.** The next push run's notes name the toaster's S8 and S10 and `022bm`.
