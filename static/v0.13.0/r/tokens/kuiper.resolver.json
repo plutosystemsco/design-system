@@ -11,10 +11,18 @@
   },
   "modifiers": {
     "scheme": {
-      "description": "The colour scheme. Its contexts are the values of the theme's scheme switch.",
+      "description": "The colour scheme and its contrast. A context named for a scheme is that scheme at standard contrast; <scheme>-more is it at high contrast.",
       "contexts": {
         "light": [{ "$ref": "kuiper.light.tokens.json" }],
-        "dark": [{ "$ref": "kuiper.dark.tokens.json" }]
+        "dark": [{ "$ref": "kuiper.dark.tokens.json" }],
+        "light-more": [
+          { "$ref": "kuiper.light.tokens.json" },
+          { "$ref": "kuiper.light-more.tokens.json" }
+        ],
+        "dark-more": [
+          { "$ref": "kuiper.dark.tokens.json" },
+          { "$ref": "kuiper.dark-more.tokens.json" }
+        ]
       },
       "default": "light"
     }

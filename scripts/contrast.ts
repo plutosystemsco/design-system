@@ -6,7 +6,7 @@
  * rounded up. A colour with alpha is composited over its ground in sRGB, each
  * channel rounded to the nearest integer, halves up.
  */
-import type { Theme, Tokens } from "./tokens.ts";
+import type { Contrast, Theme, Tokens } from "./tokens.ts";
 import { FIELDS, resolveColor, resolveExpressive } from "./tokens.ts";
 
 export type Rgba = { r: number; g: number; b: number; a: number };
@@ -95,10 +95,12 @@ function opaque(
   theme: Theme,
   name: string,
   ground?: string,
+  contrast: Contrast = "standard",
 ): string {
-  const hex = resolveColor(tokens, theme, name);
+  const hex = resolveColor(tokens, theme, name, contrast);
   if (parseHex(hex).a === 255) return hex.toUpperCase();
-  const under = ground ?? opaque(tokens, theme, "background");
+  const under =
+    ground ?? opaque(tokens, theme, "background", undefined, contrast);
   return compositeAlphaByte(hex, under);
 }
 
@@ -115,10 +117,21 @@ export type ContrastRow = {
   result: "pass" | "exception" | "fail" | "restricted";
 };
 
-/** Every pair of the token file's contrast list in one theme: text, then non-text. */
-export function contrastTable(tokens: Tokens, theme: Theme): ContrastRow[] {
-  const { text, nonText, exceptions } = tokens.contrast;
+/**
+ * Every pair of the token file's contrast list in one theme: text, then
+ * non-text. 031 decision 13: under `more`, the high-contrast maps and
+ * targets, no exceptions, and the `more` section's line rows after the
+ * non-text ones. A restricted pair is never a row, in any context.
+ */
+export function contrastTable(
+  tokens: Tokens,
+  theme: Theme,
+  contrast: Contrast = "standard",
+): ContrastRow[] {
+  const { text, nonText, exceptions, more } = tokens.contrast;
+  const high = contrast === "more";
   const isException = (fg: string, bg: string) =>
+    !high &&
     exceptions.some(
       (e) => e.theme === theme && e.pair[0] === fg && e.pair[1] === bg,
     );
@@ -129,24 +142,26 @@ export function contrastTable(tokens: Tokens, theme: Theme): ContrastRow[] {
   const pending: Pending[] = [];
 
   for (const [fgName, bgName] of text) {
-    const bg = opaque(tokens, theme, bgName);
+    const bg = opaque(tokens, theme, bgName, undefined, contrast);
     pending.push({
       kind: "text",
       label: `${fgName} on ${bgName}`,
-      fg: opaque(tokens, theme, fgName, bg),
+      fg: opaque(tokens, theme, fgName, bg, contrast),
       bg,
-      minimum: 4.5,
+      minimum: high ? more.text : 4.5,
       names: [fgName, bgName],
     });
   }
-  for (const [fgName, bgName] of nonText) {
-    const bg = opaque(tokens, theme, bgName);
+  for (const [fgName, bgName] of high
+    ? [...nonText, ...more.nonTextAdded]
+    : nonText) {
+    const bg = opaque(tokens, theme, bgName, undefined, contrast);
     pending.push({
       kind: "non-text",
       label: `${fgName} on ${bgName}`,
-      fg: opaque(tokens, theme, fgName, bg),
+      fg: opaque(tokens, theme, fgName, bg, contrast),
       bg,
-      minimum: 3,
+      minimum: high ? more.nonText : 3,
       names: [fgName, bgName],
     });
   }
@@ -178,11 +193,16 @@ export type RestrictedRow = ContrastRow & {
  * pair measured as `contrastTable` measures its rows. A restricted pair is
  * never a row of that table: it is not allowed, in any context.
  */
-export function restrictedRows(tokens: Tokens, theme: Theme): RestrictedRow[] {
+export function restrictedRows(
+  tokens: Tokens,
+  theme: Theme,
+  contrast: Contrast = "standard",
+): RestrictedRow[] {
+  // 031 decision 6: restricted in every context, so measured in each.
   return tokens.contrast.restricted.map((row, i) => {
     const [fgName, bgName] = row.pair;
-    const bg = opaque(tokens, theme, bgName);
-    const fg = opaque(tokens, theme, fgName, bg);
+    const bg = opaque(tokens, theme, bgName, undefined, contrast);
+    const fg = opaque(tokens, theme, fgName, bg, contrast);
     return {
       theme,
       n: i + 1,
@@ -215,14 +235,17 @@ export type ScrimContrastRow = {
  * 002 decision 7: each elevated surface's edge against a ground with the
  * scrim composited over it, by the eight-digit rule (alpha byte ÷ 255).
  */
-export function scrimRows(tokens: Tokens): ScrimContrastRow[] {
+export function scrimRows(
+  tokens: Tokens,
+  contrast: Contrast = "standard",
+): ScrimContrastRow[] {
   return tokens.contrast.scrim.map((row) => {
-    const over = opaque(tokens, row.theme, row.over);
+    const over = opaque(tokens, row.theme, row.over, undefined, contrast);
     const scrimmed = compositeAlphaByte(
-      resolveColor(tokens, row.theme, row.scrim),
+      resolveColor(tokens, row.theme, row.scrim, contrast),
       over,
     );
-    const edgeHex = opaque(tokens, row.theme, row.edge, scrimmed);
+    const edgeHex = opaque(tokens, row.theme, row.edge, scrimmed, contrast);
     return {
       theme: row.theme,
       edge: row.edge,
@@ -230,7 +253,8 @@ export function scrimRows(tokens: Tokens): ScrimContrastRow[] {
       over: row.over,
       scrimmed,
       ratio: contrastRatio(edgeHex, scrimmed),
-      min: row.min,
+      // 031 decision 7: an overlay's edge under the scrim at 4.5 under more.
+      min: contrast === "more" ? tokens.contrast.more.scrim : row.min,
     };
   });
 }
@@ -255,9 +279,14 @@ function fieldHexes(
   tokens: Tokens,
   theme: Theme,
   field: string,
+  contrast: Contrast = "standard",
 ): { fill: string; legend: string } {
-  const [fill, legend] =
+  const [standard, legend] =
     tokens.expressive.field[theme][field as (typeof FIELDS)[number]];
+  // 031 decision 12: under more, a field may take its hue's swatch.
+  const fill =
+    (contrast === "more" ? tokens.more.field[theme][field] : undefined) ??
+    standard;
   return {
     fill: tokens.primitives[fill].toUpperCase(),
     legend: tokens.primitives[legend].toUpperCase(),
@@ -270,10 +299,14 @@ function fieldHexes(
  * fill on the field, which inverts the pair (the legend as fill, the field's
  * colour as text): the ratio is symmetric.
  */
-export function fieldRows(tokens: Tokens): ContrastRow[] {
+export function fieldRows(
+  tokens: Tokens,
+  contrast: Contrast = "standard",
+): ContrastRow[] {
+  const high = contrast === "more";
   return measured(
     tokens.contrast.field.flatMap(({ theme, field }) => {
-      const { fill, legend } = fieldHexes(tokens, theme, field);
+      const { fill, legend } = fieldHexes(tokens, theme, field, contrast);
       return [
         {
           theme,
@@ -281,7 +314,7 @@ export function fieldRows(tokens: Tokens): ContrastRow[] {
           label: `${field}-foreground on ${field}`,
           fg: legend,
           bg: fill,
-          minimum: 4.5,
+          minimum: high ? tokens.contrast.more.text : 4.5,
         },
         {
           theme,
@@ -289,7 +322,7 @@ export function fieldRows(tokens: Tokens): ContrastRow[] {
           label: `${field}-foreground ring on ${field}`,
           fg: legend,
           bg: fill,
-          minimum: 3,
+          minimum: high ? tokens.contrast.more.nonText : 3,
         },
       ];
     }),
@@ -507,4 +540,343 @@ export function mix(a: string, b: string, t: number): string {
   const cb = parseHex(b);
   const at = (x: number, y: number) => Math.round(x + (y - x) * t);
   return toHex({ r: at(ca.r, cb.r), g: at(ca.g, cb.g), b: at(ca.b, cb.b) });
+}
+
+// ---------- 031: OKLCH, the high-contrast rows, and the derivation ----------
+
+/** OKLab to linear sRGB, unclamped (Björn Ottosson's published matrices). */
+function linearFromOklab(
+  L: number,
+  a: number,
+  b: number,
+): [number, number, number] {
+  const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+  const m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+  const s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
+  return [
+    4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+    -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
+  ];
+}
+
+/** Linear sRGB, clamped to [0, 1], gamma-encoded and rounded half up to bytes. */
+function fromLinear([r, g, b]: [number, number, number]): string {
+  const byte = (v: number) => {
+    const c = Math.min(1, Math.max(0, v));
+    const e = c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055;
+    return Math.round(Math.min(1, Math.max(0, e)) * 255);
+  };
+  return toHex({ r: byte(r), g: byte(g), b: byte(b) });
+}
+
+const inGamut = (rgb: [number, number, number]) =>
+  rgb.every((v) => v >= -1e-6 && v <= 1 + 1e-6);
+
+export type Oklch = { l: number; c: number; h: number };
+
+/**
+ * A colour's OKLCH: lightness 0 to 1, chroma from 0, hue in degrees (0 for
+ * a grey). Moved here from `tests/helpers/colour.ts` for the derivation
+ * (031 decision 5); the helper imports it.
+ */
+export function oklch(hex: string): Oklch {
+  const [L, a, b] = oklab(hex);
+  const c = Math.hypot(a, b);
+  const h = c < 1e-4 ? 0 : ((Math.atan2(b, a) * 180) / Math.PI + 360) % 360;
+  return { l: L, c, h };
+}
+
+/** An OKLCH colour as `#RRGGBB`; outside sRGB, chroma gives way until it fits. */
+export function fromOklch(l: number, c: number, h: number): string {
+  const L = Math.min(1, Math.max(0, l));
+  const rad = (h * Math.PI) / 180;
+  const at = (chroma: number) =>
+    linearFromOklab(L, chroma * Math.cos(rad), chroma * Math.sin(rad));
+  let chroma = Math.max(0, c);
+  if (!inGamut(at(chroma))) {
+    let lo = 0;
+    let hi = chroma;
+    for (let i = 0; i < 24; i++) {
+      const mid = (lo + hi) / 2;
+      if (inGamut(at(mid))) lo = mid;
+      else hi = mid;
+    }
+    chroma = lo;
+  }
+  return fromLinear(at(chroma));
+}
+
+/**
+ * 031 decision 5's hue rule for an 8-bit hex at chroma `c`: 1°, or the angle
+ * 0.0025 subtends in OKLab's a–b plane, which clears the 0.0021 that
+ * rounding to bytes can move a colour (the re-check's R2).
+ */
+export function hueTolerance(c: number): number {
+  return Math.max(1, (Math.atan(0.0025 / Math.max(c, 1e-9)) * 180) / Math.PI);
+}
+
+/** Whether `hex` keeps `source`'s hue within its own chroma's tolerance. */
+export function hueWithin(source: string, hex: string): boolean {
+  const a = oklch(source).h;
+  const b = oklch(hex);
+  const off = Math.abs(((b.h - a + 540) % 360) - 180);
+  return off <= hueTolerance(b.c);
+}
+
+/**
+ * One row a swatch must pass: the colour it is read against, as a function
+ * of the swatch, since a tint moves with its text, and its target.
+ */
+export type DeriveRow = {
+  label: string;
+  against: (hex: string) => string;
+  min: number;
+};
+
+/**
+ * 031 decision 5: the least change to `source` that meets every row. Its
+ * rules, numbered as the decision numbers them: (1) it starts at the
+ * source; (2) it moves in OKLCH lightness alone, in steps of exactly 0.001,
+ * darker or lighter; (3) at each L, chroma starts at the source's and falls
+ * by 0.001 until every linear channel is within [−1e-6, 1 + 1e-6], the hue
+ * exactly the source's; (4) channels are gamma-encoded, clamped and
+ * rounded half up to bytes; (5) the first L whose hex meets every row is
+ * the swatch. A row without its own `min` takes `target`.
+ */
+export function deriveForContrast(
+  source: string,
+  rows: { against: (hex: string) => string; min?: number }[],
+  target: number,
+  direction: "darker" | "lighter",
+): string {
+  const [L0, a0, b0] = oklab(source);
+  const C0 = Math.hypot(a0, b0);
+  const h = Math.atan2(b0, a0);
+  const passes = (hex: string) =>
+    rows.every(
+      (row) => contrastRatio(hex, row.against(hex)) >= (row.min ?? target),
+    );
+  for (let step = 0; step <= 1000; step++) {
+    let hex = source.toUpperCase();
+    if (step > 0) {
+      const L = direction === "darker" ? L0 - step * 0.001 : L0 + step * 0.001;
+      let c = C0;
+      let rgb = linearFromOklab(L, c * Math.cos(h), c * Math.sin(h));
+      while (!inGamut(rgb) && c > 0) {
+        c = Math.max(0, c - 0.001);
+        rgb = linearFromOklab(L, c * Math.cos(h), c * Math.sin(h));
+      }
+      hex = fromLinear(rgb);
+    }
+    if (passes(hex)) return hex;
+  }
+  throw new Error(`no colour ${direction} than ${source} meets its rows`);
+}
+
+/** One high-contrast row, by name: `fg` read on `bg`, under the scrim if named. */
+type Spec = {
+  kind: "text" | "non-text";
+  label: string;
+  fg: string;
+  bg: string;
+  scrim?: string;
+  minimum: number;
+};
+
+/**
+ * Every row high contrast measures in one scheme, by name, read from the
+ * contrast file (031 decisions 5 to 13): its text and non-text rows and the
+ * `more` section's line rows, each field's legend on its fill, the text on
+ * the solid glass, the glass's edge on its grounds, an overlay's edge under
+ * the scrim, and the code on its grounds. No restricted pair is a row.
+ * A name is a role, `field-N` (a fill), `field-N-foreground` (its legend),
+ * `glass` (the solid glass) or `glass-edge`.
+ */
+function moreSpecs(tokens: Tokens, theme: Theme): Spec[] {
+  const { text, nonText, more, field, glass, glassOverGlass, scrim } =
+    tokens.contrast;
+  const out: Spec[] = [];
+  const row = (
+    kind: Spec["kind"],
+    fg: string,
+    bg: string,
+    minimum: number,
+    label = `${fg} on ${bg}`,
+    over?: string,
+  ) => out.push({ kind, label, fg, bg, minimum, scrim: over });
+  for (const [fg, bg] of text) row("text", fg, bg, more.text);
+  for (const [fg, bg] of [...nonText, ...more.nonTextAdded])
+    row("non-text", fg, bg, more.nonText);
+  for (const f of field.filter((f) => f.theme === theme))
+    row("text", `${f.field}-foreground`, f.field, more.text);
+  // Decision 9: the glass is solid under more, so its rows over every ground
+  // are one row per text role, on the glass's own colour.
+  const glassText = [
+    ...new Set(
+      [...glass, ...glassOverGlass]
+        .filter((g) => g.theme === theme)
+        .map((g) => g.text),
+    ),
+  ];
+  for (const t of glassText) row("text", t, "glass", more.text);
+  for (const g of more.glassEdge)
+    row("non-text", "glass-edge", g, more.nonText);
+  for (const s of scrim.filter((s) => s.theme === theme))
+    row(
+      "non-text",
+      s.edge,
+      s.over,
+      more.scrim,
+      `${s.edge} on ${s.over} under the scrim`,
+      s.scrim,
+    );
+  for (const r of more.code.roles)
+    for (const g of more.code.grounds[theme]) row("text", r, g, more.text);
+  return out;
+}
+
+/** A name's primitive at a contrast, or its literal hex where it has none. */
+function primitiveAt(
+  tokens: Tokens,
+  theme: Theme,
+  name: string,
+  contrast: Contrast,
+): string {
+  const high = contrast === "more";
+  const glassPart = (part: "tint" | "edge") =>
+    (high ? tokens.more.glass[theme][part] : undefined) ??
+    tokens.expressive.glass[theme][part];
+  if (name === "glass") return glassPart("tint");
+  if (name === "glass-edge") return glassPart("edge");
+  const legend = /^(field-\d)-foreground$/.exec(name)?.[1];
+  if (legend) return tokens.expressive.field[theme][legend as "field-1"][1];
+  if ((FIELDS as readonly string[]).includes(name))
+    return (
+      (high ? tokens.more.field[theme][name] : undefined) ??
+      tokens.expressive.field[theme][name as "field-1"][0]
+    );
+  return (
+    (high ? tokens.more[theme][name] : undefined) ?? tokens.themes[theme][name]
+  );
+}
+
+/**
+ * A primitive's hex with `swap` in place of one primitive: the one, or any
+ * composite made of it (a tint moves with its text, 029 decision 10).
+ */
+function hexWith(
+  tokens: Tokens,
+  primitive: string,
+  swap?: [name: string, hex: string],
+): string {
+  if (swap && primitive === swap[0]) return swap[1];
+  const recipe = tokens.more.recipes[primitive];
+  if (
+    swap &&
+    recipe &&
+    "composite" in recipe &&
+    recipe.composite.of === swap[0]
+  )
+    return compositeTenths(
+      swap[1],
+      tokens.primitives[recipe.composite.over],
+      recipe.composite.alpha,
+    );
+  return resolveExpressive(tokens, primitive).toUpperCase();
+}
+
+/** A spec measured at a contrast, with `swap` in place of one primitive. */
+function measureSpec(
+  tokens: Tokens,
+  theme: Theme,
+  spec: Spec,
+  contrast: Contrast,
+  swap?: [string, string],
+): { fg: string; bg: string } {
+  const at = (name: string) =>
+    hexWith(tokens, primitiveAt(tokens, theme, name, contrast), swap);
+  let bg = at(spec.bg);
+  if (parseHex(bg).a !== 255) bg = compositeAlphaByte(bg, at("background"));
+  if (spec.scrim) bg = compositeAlphaByte(at(spec.scrim), bg);
+  let fg = at(spec.fg);
+  if (parseHex(fg).a !== 255) fg = compositeAlphaByte(fg, bg);
+  return { fg: fg.toUpperCase(), bg: bg.toUpperCase() };
+}
+
+/**
+ * 031 T3: every row high contrast measures in one scheme, each against its
+ * target: 105 in light and 115 in dark on the landing tree.
+ */
+export function highContrastRows(tokens: Tokens, theme: Theme): ContrastRow[] {
+  return moreSpecs(tokens, theme).map((spec, i) => {
+    const { fg, bg } = measureSpec(tokens, theme, spec, "more");
+    const ratio = contrastRatio(fg, bg);
+    return {
+      theme,
+      n: i + 1,
+      kind: spec.kind,
+      label: spec.label,
+      fg,
+      bg,
+      ratio,
+      minimum: spec.minimum,
+      result: ratio >= spec.minimum ? "pass" : "fail",
+    };
+  });
+}
+
+/**
+ * 031 decision 5: the rows a high-contrast primitive is derived against,
+ * read from the contrast file: every row in which a name resolves to it,
+ * or to a composite of it, under `more`. Each row's `against` is the other
+ * side, measured with the candidate in the swatch's place.
+ */
+export function swatchRows(
+  tokens: Tokens,
+  theme: Theme,
+  primitive: string,
+): DeriveRow[] {
+  const touches = (name: string) => {
+    const p = primitiveAt(tokens, theme, name, "more");
+    const r = tokens.more.recipes[p];
+    return (
+      p === primitive ||
+      (!!r && "composite" in r && r.composite.of === primitive)
+    );
+  };
+  return moreSpecs(tokens, theme)
+    .filter((spec) => touches(spec.fg) || touches(spec.bg))
+    .map((spec) => {
+      const other = touches(spec.fg) ? "bg" : "fg";
+      return {
+        label: spec.label,
+        min: spec.minimum,
+        against: (hex: string) =>
+          measureSpec(tokens, theme, spec, "more", [primitive, hex])[other],
+      };
+    });
+}
+
+/**
+ * 031 T16: the roles of both schemes in no row of the contrast file,
+ * standard or `more`, as foreground, ground or scrim, and not exempt.
+ */
+export function unclassifiedRoles(tokens: Tokens): string[] {
+  const c = tokens.contrast;
+  const named = new Set<string>([
+    ...[...c.text, ...c.nonText, ...c.line, ...c.more.nonTextAdded].flat(),
+    ...c.scrim.flatMap((s) => [s.edge, s.over, s.scrim]),
+    ...[...c.glass, ...c.glassOverGlass].flatMap((g) => [g.text, g.over]),
+    ...c.more.glassEdge,
+    ...c.more.code.roles,
+    ...Object.values(c.more.code.grounds).flat(),
+  ]);
+  const roles = [
+    ...new Set([
+      ...Object.keys(tokens.themes.light),
+      ...Object.keys(tokens.themes.dark),
+    ]),
+  ];
+  return roles.filter((r) => !named.has(r) && !(r in c.more.exempt)).sort();
 }

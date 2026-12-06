@@ -1,0 +1,378 @@
+{
+  "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
+  "$description": "The Kuiper Design System's light scheme at high contrast: only the tokens high contrast changes, each restated whole with its new value. Read after kuiper.light.tokens.json, through kuiper.resolver.json's light-more context.",
+  "$extensions": {
+    "co.plutosystems.kuiper": {
+      "scheme": "light",
+      "contrast": "more",
+      "colorScheme": "light"
+    }
+  },
+  "role": {
+    "$description": "The jobs colours do. Parts read roles, never primitives. Each names one primitive in this scheme.",
+    "primary": {
+      "$type": "color",
+      "$value": "{primitive.blue-more}",
+      "$description": "The one main action: a primary button, a selected control.",
+      "$extensions": {
+        "co.plutosystems.kuiper": {
+          "cssVariable": "--primary",
+          "since": "0.1.0"
+        }
+      }
+    },
+    "muted-foreground": {
+      "$type": "color",
+      "$value": "{primitive.ink-soft-more}",
+      "$description": "Secondary text: hints, captions, metadata.",
+      "$extensions": {
+        "co.plutosystems.kuiper": {
+          "cssVariable": "--muted-foreground",
+          "since": "0.1.0"
+        }
+      }
+    },
+    "destructive": {
+      "$type": "color",
+      "$value": "{primitive.red-more}",
+      "$description": "Error text and the outline of a control in error.",
+      "$extensions": {
+        "co.plutosystems.kuiper": {
+          "cssVariable": "--destructive",
+          "since": "0.1.0"
+        }
+      }
+    },
+    "border": {
+      "$type": "color",
+      "$value": "{primitive.line-more}",
+      "$description": "The hairline around cards, tables and controls.",
+      "$extensions": {
+        "co.plutosystems.kuiper": {
+          "cssVariable": "--border",
+          "since": "0.1.0"
+        }
+      }
+    },
+    "input": {
+      "$type": "color",
+      "$value": "{primitive.line-more}",
+      "$description": "The edge of a text field.",
+      "$extensions": {
+        "co.plutosystems.kuiper": {
+          "cssVariable": "--input",
+          "since": "0.1.0"
+        }
+      }
+    },
+    "ring": {
+      "$type": "color",
+      "$value": "{primitive.blue-more}",
+      "$description": "The focus ring.",
+      "$extensions": {
+        "co.plutosystems.kuiper": {
+          "cssVariable": "--ring",
+          "since": "0.1.0"
+        }
+      }
+    },
+    "chart-3": {
+      "$type": "color",
+      "$value": "{primitive.yellow-text}",
+      "$description": "The third series in a chart.",
+      "$extensions": {
+        "co.plutosystems.kuiper": {
+          "cssVariable": "--chart-3",
+          "since": "0.1.0"
+        }
+      }
+    },
+    "chart-4": {
+      "$type": "color",
+      "$value": "{primitive.green-text}",
+      "$description": "The fourth series in a chart.",
+      "$extensions": {
+        "co.plutosystems.kuiper": {
+          "cssVariable": "--chart-4",
+          "since": "0.1.0"
+        }
+      }
+    },
+    "sidebar-primary": {
+      "$type": "color",
+      "$value": "{primitive.blue-more}",
+      "$description": "The sidebar's current item.",
+      "$extensions": {
+        "co.plutosystems.kuiper": {
+          "cssVariable": "--sidebar-primary",
+          "since": "0.1.0"
+        }
+      }
+    },
+    "sidebar-border": {
+      "$type": "color",
+      "$value": "{primitive.line-more}",
+      "$description": "The sidebar's hairline.",
+      "$extensions": {
+        "co.plutosystems.kuiper": {
+          "cssVariable": "--sidebar-border",
+          "since": "0.1.0"
+        }
+      }
+    },
+    "sidebar-ring": {
+      "$type": "color",
+      "$value": "{primitive.blue-more}",
+      "$description": "The focus ring in the sidebar.",
+      "$extensions": {
+        "co.plutosystems.kuiper": {
+          "cssVariable": "--sidebar-ring",
+          "since": "0.1.0"
+        }
+      }
+    },
+    "destructive-tint": {
+      "$type": "color",
+      "$value": "{primitive.red-tint-more}",
+      "$description": "The ground of a destructive alert: destructive at 10% over card in light, 20% in dark, made solid.",
+      "$extensions": {
+        "co.plutosystems.kuiper": {
+          "cssVariable": "--destructive-tint",
+          "since": "0.13.0"
+        }
+      }
+    },
+    "success": {
+      "$type": "color",
+      "$value": "{primitive.green-more}",
+      "$description": "Success text.",
+      "$extensions": {
+        "co.plutosystems.kuiper": {
+          "cssVariable": "--success",
+          "since": "0.1.0"
+        }
+      }
+    },
+    "success-fill": {
+      "$type": "color",
+      "$value": "{primitive.green-text}",
+      "$description": "The fill of a success badge or status.",
+      "$extensions": {
+        "co.plutosystems.kuiper": {
+          "cssVariable": "--success-fill",
+          "since": "0.1.0"
+        }
+      }
+    },
+    "success-tint": {
+      "$type": "color",
+      "$value": "{primitive.green-tint-more}",
+      "$description": "The ground of a success alert: success at 10% over card in light, 20% in dark, made solid.",
+      "$extensions": {
+        "co.plutosystems.kuiper": {
+          "cssVariable": "--success-tint",
+          "since": "0.13.0"
+        }
+      }
+    },
+    "caution-text": {
+      "$type": "color",
+      "$value": "{primitive.yellow-more}",
+      "$description": "Caution text, on the page's ground.",
+      "$extensions": {
+        "co.plutosystems.kuiper": {
+          "cssVariable": "--caution-text",
+          "since": "0.13.0"
+        }
+      }
+    },
+    "sunken-line": {
+      "$type": "color",
+      "$value": "{primitive.line-more}",
+      "$description": "The line on the sunken ground. surface-sunken sets the line variables to it.",
+      "$extensions": {
+        "co.plutosystems.kuiper": {
+          "cssVariable": "--sunken-line",
+          "since": "0.13.0"
+        }
+      }
+    },
+    "groove-line": {
+      "$type": "color",
+      "$value": "{primitive.line-more}",
+      "$description": "The dark half of a groove, the line between rows.",
+      "$extensions": {
+        "co.plutosystems.kuiper": {
+          "cssVariable": "--groove-line",
+          "since": "0.1.0"
+        }
+      }
+    },
+    "elevation-line": {
+      "$type": "color",
+      "$value": "{primitive.line-more}",
+      "$description": "The edge of a raised surface that floats.",
+      "$extensions": {
+        "co.plutosystems.kuiper": {
+          "cssVariable": "--elevation-line",
+          "since": "0.2.0"
+        }
+      }
+    },
+    "scrim": {
+      "$type": "color",
+      "$value": "{primitive.ink-scrim-deep}",
+      "$description": "The veil behind a dialog or a sheet.",
+      "$extensions": {
+        "co.plutosystems.kuiper": {
+          "cssVariable": "--scrim",
+          "since": "0.2.0"
+        }
+      }
+    },
+    "syntax-violet": {
+      "$type": "color",
+      "$value": "{primitive.code-violet-more}",
+      "$description": "Code's violet: keywords.",
+      "$extensions": {
+        "co.plutosystems.kuiper": {
+          "cssVariable": "--syntax-violet",
+          "since": "0.13.0"
+        }
+      }
+    },
+    "syntax-blue": {
+      "$type": "color",
+      "$value": "{primitive.code-blue-more}",
+      "$description": "Code's blue: functions, links and changed lines.",
+      "$extensions": {
+        "co.plutosystems.kuiper": {
+          "cssVariable": "--syntax-blue",
+          "since": "0.13.0"
+        }
+      }
+    },
+    "syntax-green": {
+      "$type": "color",
+      "$value": "{primitive.code-green-more}",
+      "$description": "Code's green: strings and inserted lines.",
+      "$extensions": {
+        "co.plutosystems.kuiper": {
+          "cssVariable": "--syntax-green",
+          "since": "0.13.0"
+        }
+      }
+    },
+    "syntax-yellow": {
+      "$type": "color",
+      "$value": "{primitive.code-yellow-more}",
+      "$description": "Code's yellow: numbers.",
+      "$extensions": {
+        "co.plutosystems.kuiper": {
+          "cssVariable": "--syntax-yellow",
+          "since": "0.13.0"
+        }
+      }
+    },
+    "syntax-orange": {
+      "$type": "color",
+      "$value": "{primitive.code-orange-more}",
+      "$description": "Code's orange: constants.",
+      "$extensions": {
+        "co.plutosystems.kuiper": {
+          "cssVariable": "--syntax-orange",
+          "since": "0.7.0"
+        }
+      }
+    },
+    "syntax-plum": {
+      "$type": "color",
+      "$value": "{primitive.code-plum-more}",
+      "$description": "Code's plum: meta, such as decorators and directives.",
+      "$extensions": {
+        "co.plutosystems.kuiper": {
+          "cssVariable": "--syntax-plum",
+          "since": "0.13.0"
+        }
+      }
+    },
+    "syntax-red": {
+      "$type": "color",
+      "$value": "{primitive.code-red-more}",
+      "$description": "Code's red: special tokens and deleted lines.",
+      "$extensions": {
+        "co.plutosystems.kuiper": {
+          "cssVariable": "--syntax-red",
+          "since": "0.13.0"
+        }
+      }
+    },
+    "syntax-grey": {
+      "$type": "color",
+      "$value": "{primitive.code-grey-more}",
+      "$description": "Code's grey: comments.",
+      "$extensions": {
+        "co.plutosystems.kuiper": {
+          "cssVariable": "--syntax-grey",
+          "since": "0.13.0"
+        }
+      }
+    }
+  },
+  "field": {
+    "$description": "Expressive mode's four colour fields, each a fill and its legend, the one colour measured on it.",
+    "field-2": {
+      "$description": "The second field: its fill and its legend.",
+      "fill": {
+        "$type": "color",
+        "$value": "{primitive.red-more}",
+        "$description": "The field's fill.",
+        "$extensions": {
+          "co.plutosystems.kuiper": {
+            "cssVariable": "--field-2",
+            "since": "0.11.0"
+          }
+        }
+      }
+    },
+    "field-4": {
+      "$description": "The fourth field: its fill and its legend.",
+      "fill": {
+        "$type": "color",
+        "$value": "{primitive.green-more}",
+        "$description": "The field's fill.",
+        "$extensions": {
+          "co.plutosystems.kuiper": {
+            "cssVariable": "--field-4",
+            "since": "0.11.0"
+          }
+        }
+      }
+    }
+  },
+  "glass": {
+    "$description": "Expressive mode's liquid glass: its frosted tint, the lit rim, the edge, the opaque fallback, the pointer's light and the shadow.",
+    "tint": {
+      "$type": "color",
+      "$value": "{glass.fallback}",
+      "$description": "The frosted tint over what lies behind.",
+      "$extensions": {
+        "co.plutosystems.kuiper": {
+          "cssVariable": "--glass-tint",
+          "since": "0.11.0"
+        }
+      }
+    },
+    "edge": {
+      "$type": "color",
+      "$value": "{primitive.line-more}",
+      "$description": "The glass's border.",
+      "$extensions": {
+        "co.plutosystems.kuiper": {
+          "cssVariable": "--glass-edge",
+          "since": "0.11.0"
+        }
+      }
+    }
+  }
+}

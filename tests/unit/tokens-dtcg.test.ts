@@ -265,13 +265,14 @@ describe("021 T2: every token conforms", () => {
   // tint primitives and the two tint roles per scheme: 52 and 63. 031a
   // decision 1 adds the two sunken primitives and one role: 54 and 64.
   // 031b decisions 9 and 11 add six composite primitives and four roles:
-  // 60 and 68.
-  test("holds 250 colours: 60 + 68 × 2 + 16 + 8 × 2 + 7 × 2 + 4 × 2", () => {
+  // 60 and 68. 031 decision 5 adds 25 high-contrast primitives: 85. Its
+  // override files are counted in its own test (031 T1).
+  test("holds 275 colours: 85 + 68 × 2 + 16 + 8 × 2 + 7 × 2 + 4 × 2", () => {
     const colours = (file: string, group: string) =>
       walk(files[file]).tokens.filter(
         (t) => t.token.$type === "color" && t.path.startsWith(`${group}.`),
       ).length;
-    expect(colours(BASE, "primitive")).toBe(60);
+    expect(colours(BASE, "primitive")).toBe(85);
     expect(colours(BASE, "code")).toBe(16);
     for (const scheme of THEMES) {
       const f = SCHEME_FILE(scheme);
@@ -283,7 +284,7 @@ describe("021 T2: every token conforms", () => {
     const all = TOKEN_FILES.flatMap((f) =>
       walk(files[f]).tokens.filter((t) => t.token.$type === "color"),
     );
-    expect(all).toHaveLength(60 + 68 * 2 + 16 + 8 * 2 + 7 * 2 + 4 * 2);
+    expect(all).toHaveLength(85 + 68 * 2 + 16 + 8 * 2 + 7 * 2 + 4 * 2);
   });
 
   test("every role and code slot is an alias", () => {

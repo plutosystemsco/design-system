@@ -65,9 +65,10 @@ describe("the token file", () => {
   // 029 decision 10: alert's four solid tints come: 52.
   // 031a decision 1: the two sunken primitives come: 54.
   // 031b decisions 9 and 11: six composites come: 60.
-  test("holds 60 primitives, each #RRGGBB or #RRGGBBAA", () => {
+  // 031 decision 5: the 25 high-contrast swatches come: 85.
+  test("holds 85 primitives, each #RRGGBB or #RRGGBBAA", () => {
     const primitives = Object.entries(tokens.primitives);
-    expect(primitives).toHaveLength(60);
+    expect(primitives).toHaveLength(85);
     for (const [, hex] of primitives) expect(hex).toMatch(HEX);
   });
 
@@ -76,8 +77,9 @@ describe("the token file", () => {
   test("holds the 20 code-* primitives of 013 decision 12 at their hexes, and none of 007's nine", () => {
     expect(
       Object.fromEntries(
-        Object.entries(tokens.primitives).filter(([name]) =>
-          name.startsWith("code-"),
+        Object.entries(tokens.primitives).filter(
+          // 031 decision 11: the ten high-contrast code swatches are their own.
+          ([name]) => name.startsWith("code-") && !name.endsWith("-more"),
         ),
       ),
     ).toEqual({
@@ -606,8 +608,9 @@ describe("the expressive group", () => {
     // primitives and two roles are alert's, 52 and 63; 031a decision 1's
     // two primitives and one role are the sunken ground's, 54 and 64;
     // 031b's six primitives and four roles are the lines' and disabled's,
-    // 60 and 68.
-    expect(Object.keys(tokens.primitives)).toHaveLength(60);
+    // 60 and 68. 031 decision 5: the 25 high-contrast swatches, 85; no
+    // role is added.
+    expect(Object.keys(tokens.primitives)).toHaveLength(85);
     expect(Object.keys(tokens.themes.light)).toHaveLength(68);
   });
 
