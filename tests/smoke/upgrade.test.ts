@@ -340,8 +340,10 @@ describe("029 T17: an upgraded app, built for production", () => {
   let r: {
     add: Result;
     second: Result;
+    third: Result;
     css: string;
     again: string;
+    thrice: string;
     build: Result;
     built: string;
     lowered: string;
@@ -405,6 +407,8 @@ export default defineConfig({
     const css = appCss(kept.app);
     const second = await add(kept.app, NEW_R(), ["kuiper-theme", ...PARTS]);
     const again = appCss(kept.app);
+    const third = await add(kept.app, NEW_R(), ["kuiper-theme", ...PARTS]);
+    const thrice = appCss(kept.app);
     const [build, loweredBuild] = await Promise.all([
       run(bin(kept.app, "vite", "build"), kept.app),
       run(bin(lowered.app, "vite", "build"), lowered.app),
@@ -420,8 +424,10 @@ export default defineConfig({
     r = {
       add: kept.updated,
       second,
+      third,
       css,
       again,
+      thrice,
       build,
       built: builtCss(kept.app),
       lowered: builtCss(lowered.app),
@@ -438,9 +444,13 @@ export default defineConfig({
     // custom property with no semicolon. postcss reads the newline before
     // `}` as part of that property's value, and the second add's in-place
     // replacement drops it. Only that newline may go; anything else fails.
-    const settled = (css: string) =>
-      css.replace(/(\n\t--[\w-]+: [^;{}\n]+)\n}/g, "$1}");
-    expect(r.again).toBe(settled(r.css));
+    // The change review's finding 8: the pattern matches exactly once, and
+    // a third add changes nothing, so the CLI has settled.
+    const ending = /(\n\t--[\w-]+: [^;{}\n]+)\n}/g;
+    expect([...r.css.matchAll(ending)]).toHaveLength(1);
+    expect(r.again).toBe(r.css.replace(ending, "$1}"));
+    expect(r.third.code, r.third.output).toBe(0);
+    expect(r.thrice).toBe(r.again);
   });
 
   test("outside the fallback, no variable the 0.13.0 item declares holds a bare hex that differs from :root's", () => {
