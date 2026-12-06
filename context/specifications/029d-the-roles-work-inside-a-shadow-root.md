@@ -1,6 +1,6 @@
 # 029d — The roles work inside a shadow root
 
-- **Status:** reviewed, changes applied; building. The specification review said approve with changes (0 High, 3 Medium, 6 Low). The design lead confirmed the fix, ruled every finding applied as the reviewer proposed, and ruled a build without a second review (Review response).
+- **Status:** reviewed, changes applied; built 2026-12-05, awaiting its change review and visual review. The specification review said approve with changes (0 High, 3 Medium, 6 Low). The design lead confirmed the fix, ruled every finding applied as the reviewer proposed, and ruled a build without a second review (Review response).
 - **Date:** 2026-12-05
 - **Author:** a lane-T builder, for the design lead
 - **Kind:** a fix with an **interface change**, so not a small change. The theme CSS an app installs gains 80 lines in `@theme inline`, `--<name>: initial`, one for each colour of `kuiper-theme`. They replace the 77 lines `--<name>: var(--<name>)` the CLI writes today. No token, role, utility, item source or dependency changes. The change has a changelog bullet and one step in the 0.13.0 upgrade guide's `029` section (decision 6).
@@ -188,4 +188,42 @@ None. The design lead ruled the row a fix, not a new commitment (roadmap row `02
 
 ## Landing notes
 
-_Not built._
+Built in the spec's worktree, rebased onto `release/0.13.0` at `d72bbf2`. macOS, Bun 1.4.4, Playwright 1.64.1, shadcn-svelte 1.7.1, Tailwind 4.3.3.
+
+**Failing first (EXECUTED), on `d72bbf2` with the tests and without the fix:**
+
+- T1, `theme-shadow-root.test.ts`: 0 pass, 7 fail. Every shadow twin differed from its page twin; the plain `bg-accent` twin painted `rgba(0, 0, 0, 0)` and its text the inherited foreground, in all three engines, light and dark, and under forced colours.
+- T2: fails, no `initial` key (`Expected - 82, Received + 1`). T3: fails at the build's refusal (a colour named `spacing` did not throw); its collision check passed, as the spec expected. T3a: fails at its precondition, no `--accent: initial;` in `src/app.css`.
+- T4, `registry-add.test.ts`: 18 pass, 2 fail, test 4 in both apps, `derived` holding the 77 lines.
+- T5, `code-add.test.ts` test 9c: fails in both apps, `Expected length: 16, Received length: 0`. Test 9 fails on its `.dark .surface-ink` line, `022bi`'s, as before.
+
+The mutations live inside the tests and are refused on every run: T3's `spacing` (the Tailwind-file check and the build's throw), T3a's self-references put back (`--accent: var(--accent) printed`), and test 4's eight ghost-role mutations, its eleven Tailwind-key names and its `--accent: var(--accent)` put back.
+
+**After (EXECUTED):** T1 7 of 7; T2, T3, T3a pass (`generated.test.ts` 151 of 151); `registry-add.test.ts` 20 of 20; `code-add.test.ts` 31 of 33, the 2 being test 9's `022bi` half, test 9c passing in both apps.
+
+**Ruled during the build:**
+
+- **`upgrade.spec.ts`'s 029 T18 pins the section's twelve steps.** The review read "eight parts" only. The step makes thirteen, so the test lists the new step after the sixth and reads `readToken`'s step at index 10. `registry.test.ts` pins the 0.13.0 entry's `kuiper-theme` bullets at four; it is five. `never-released.test.ts` is unchanged.
+- **The build refuses a colour named like a key of `@theme inline`** (`themeCssVars()` throws), so T3's mutation is the build's own refusal as well as the test's.
+- **A test run's `vite dev` regenerates `registry.json` when `build-tokens.ts` changes.** The T5 failing run started before the edit and its adds read the old item (0 `initial` lines), so it stands.
+
+- **The thumbnail manifest is rehashed, not re-photographed.** `thumbnails.test.ts` hashes `src/app.css`, so every pair read stale (82). The site's built CSS is byte-identical (criterion 6), so no picture can change: `bun scripts/site/thumbnails.ts --hash-only`.
+
+**Criterion 6 (EXECUTED).** `bun run build` before the fix (`d72bbf2` with the spec commits) and after (`e5faca3`): the 12 files in `build/_app/immutable/assets/*.css` have the same names (Vite's content hashes) and the same SHA-1 each. `static/r/tokens/kuiper.css` and its `v0.13.0` copy are unchanged in git. So no component, example or frame moves.
+
+**The cost report.** `bun run cost --sizes-only`: 81 items and cases size-stale (the theme is in every size hash), sizes of 82 apps rewritten, runtime figures kept, exit 0. `cost.test.ts` passes.
+
+**The gate (EXECUTED), on `e5faca3` plus the manifest commit:**
+
+- `bun run check`: 2,496 files, 0 errors, 0 warnings. `bun run lint` clean. `bun scripts/lint-literals.ts`: 0 literals, 2 allowances (L24, L27).
+- `bun test ./tests/unit`: **2,555 pass, 0 fail**, 81 files; none timed out.
+- `bun scripts/site/release-check.ts --before-ci`: exit 0, its CI-only checks skipped.
+- `029`'s, `028`'s and `031a`'s browser files in all six projects (`scoped-schemes`, `build-output`, `css-colour`, `expressive`, `frames`, `theme`, `upgrade`, `forced-colors`, `forced/items`, `index-cards`, `sunken-pairs`, `tokens-fit`, `tokens-files`), on the prebuilt site: **3,298 passed, 2 failed, 350 skipped.** The 2 are `upgrade.spec.ts` "a paragraph that holds code keeps its line height" in `webkit-light` and `webkit-dark`, the same five paragraphs at 7.02 to 16.04 lines that fail on the base (`029`'s review, Low 3; `031a`'s review). The guide's new step is not among them. 029 T18 passes with thirteen steps in all six.
+- The full Chromium suite (`chromium-light`, `chromium-dark`): **4,412 passed, 4 failed, 126 skipped**, 14.7 min. The 4 are `code.spec.ts` E6 at full height and E7 in each project, as on the base.
+- `bun run test:smoke` after `bun run build`: **160 pass, 7 fail of 167**, 11 files, 370 s. The 7 are `022bi`'s: `code-add` test 9 (both apps, its `.dark .surface-ink` line), `compositions-add` test 6 (both apps), `site-add`'s three. Test 9c passes in both apps, but resolves none of the 7, since test 9 keeps `022bi`'s half. `theme-shadow-root.test.ts` 7 of 7, `registry-add.test.ts` 20 of 20, `upgrade.test.ts` (029 T17) passing.
+
+**The visual review's shots:** [`../reviews/029d-the-roles-work-inside-a-shadow-root-visual-2026-12-05/`](../reviews/029d-the-roles-work-inside-a-shadow-root-visual-2026-12-05/), `before/` and `after/`, Chromium, 1440 and 390, light and dark. `/start/theme/` and `/start/light-and-dark/` are whole pages. `/changelog/` and `/changelog/0.13.0/upgrade/` are crops (`-crop.png`) of the full page, 500 px above and below the new bullet or step, at the same offsets in before and after. The page set is not shot: its CSS is byte-identical and its markup unchanged (criterion 6).
+
+**The scorecard:** no row moves, as predicted.
+
+**For `022bi`'s writer:** test 9's derived half is gone, into test 9c; test 9 now holds only the `.dark .surface-ink` half.
