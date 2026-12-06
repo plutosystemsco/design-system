@@ -18,7 +18,11 @@
  * third case is re-run whenever Playwright is bumped, and so is `022af`'s
  * criterion 11: a reader line's held fault fails the test in the `sr`
  * fixture's teardown, which the ledger fixture, made first and torn down
- * last, sees in `info.errors`.
+ * last, sees in `info.errors`. Its cases include `022br`'s, with
+ * `--retries=2`: a mismatch on attempt 1 and a held retry. Playwright then
+ * keeps only the last attempt's expected status and test-level
+ * annotations, so the test reads "expected"; `report.ts` reads the
+ * mismatch from that attempt's own annotations and fails the run.
  *
  * 022af: a line has a `kind`. A Kuiper line (`kind` absent or "kuiper") is
  * Kuiper's own fault, waiting for its small change. A reader line

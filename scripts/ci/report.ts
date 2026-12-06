@@ -68,6 +68,8 @@ type Result = {
   duration: number;
   retry: number;
   attachments?: Attachment[];
+  /** The attempt's own annotations (Playwright 1.64.1's JSON reporter). */
+  annotations?: { type: string; description?: string }[];
 };
 type JsonTest = {
   projectName: string;
@@ -139,6 +141,22 @@ const at = (r: Record_) => `[${config(r)}] ${r.file} › ${r.title}`;
 const has = (r: Record_, type: string) =>
   r.annotations.some((a) => a.type === type);
 const isLedgered = (r: Record_) => has(r, ANNOTATION_LEDGER);
+
+/**
+ * 022br: the test's `ledger-mismatch`, from the test or from any attempt.
+ * Playwright keeps only the last attempt's expected status and test-level
+ * annotations, so a mismatch on attempt 1 followed by a retry that fails
+ * as its line says reads "expected" at the test. Each result keeps its own.
+ */
+const mismatchOf = (r: Record_) =>
+  r.annotations.find((a) => a.type === ANNOTATION_MISMATCH) ??
+  r.results
+    .flatMap((x) => x.annotations ?? [])
+    .find((a) => a.type === ANNOTATION_MISMATCH);
+
+/** 022br: the outcome the run reports. A mismatch in any attempt is red. */
+export const outcomeOf = (r: Record_): Record_["status"] =>
+  mismatchOf(r) && r.status !== "skipped" ? "unexpected" : r.status;
 /** 022af decision 9: a reader line's test carries `ledger-reader` beside `ledger`. */
 const isReaderLedgered = (r: Record_) =>
   isLedgered(r) && has(r, ANNOTATION_READER);
@@ -192,11 +210,11 @@ export function summary(
     "|---|---|---|---|---|---|---|---|",
   ];
   for (const [c, list] of [...by].sort()) {
-    const n = (s: string) => list.filter((r) => r.status === s).length;
+    const n = (s: string) => list.filter((r) => outcomeOf(r) === s).length;
     // A ledgered test that failed as its line says is "expected"; one that
     // did not is "unexpected" and counts as failed (the review's write-in 5).
     const expected = list.filter(
-      (r) => r.status === "expected" && isLedgered(r),
+      (r) => outcomeOf(r) === "expected" && isLedgered(r),
     );
     const reader = expected.filter(isReaderLedgered).length;
     const kuiper = expected.length - reader;
@@ -207,7 +225,7 @@ export function summary(
       `| ${c} | ${n("expected") - expected.length} | ${n("unexpected")} | ${n("flaky")} | ${n("skipped")} | ${kuiper} | ${reader} | ${minutes} min |`,
     );
   }
-  const flaky = rs.filter((r) => r.status === "flaky");
+  const flaky = rs.filter((r) => outcomeOf(r) === "flaky");
   out.push(
     "",
     `### Flaky (${flaky.length})`,
@@ -215,7 +233,7 @@ export function summary(
     ...flaky.map((r) => `- ${at(r)}`),
   );
   const asLined = (r: Record_) =>
-    r.status === "expected" && !has(r, ANNOTATION_MISMATCH)
+    outcomeOf(r) === "expected"
       ? "failed as its line says"
       : "**did not fail as its line says**";
   const kuipers = rs.filter((r) => isLedgered(r) && !isReaderLedgered(r));
@@ -273,7 +291,7 @@ export function ledgered(rs: Record_[]): LedgeredEntry[] {
     file: r.file,
     title: r.title,
     pair: config(r),
-    outcome: r.status,
+    outcome: outcomeOf(r),
     passed: passedAttempts(r),
     versions: versionsOf(r),
   }));
@@ -389,14 +407,11 @@ function captureSection(rs: Record_[]): string[] {
   ];
 }
 
-/** Every test that failed for a reason the ledger does not name. */
+/** Every test that failed for a reason the ledger does not name, in any attempt (022br). */
 export function mismatches(rs: Record_[]): string[] {
   return rs
-    .filter((r) => has(r, ANNOTATION_MISMATCH))
-    .map(
-      (r) =>
-        `${at(r)}: ${r.annotations.find((a) => a.type === ANNOTATION_MISMATCH)!.description}`,
-    );
+    .filter((r) => mismatchOf(r))
+    .map((r) => `${at(r)}: ${mismatchOf(r)!.description}`);
 }
 
 /**
