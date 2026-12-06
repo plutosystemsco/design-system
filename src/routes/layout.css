@@ -2,8 +2,10 @@
   The site's root stylesheet (020a). It is the theme an app installs,
   `src/app.css`, which `scripts/build-tokens.ts` generates, and the site's
   own sources: Tailwind reads class names from code only, never from the
-  prose and exhibits in `context/` or the fixtures in `tests/`.
+  prose and exhibits in `context/`, the fixtures in `tests/`, or the
+  scripts' comments, lint samples and cost fixtures in `scripts/` (020e).
 */
 @import "../app.css";
 @source not "../../context";
 @source not "../../tests";
+@source not "../../scripts";

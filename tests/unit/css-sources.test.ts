@@ -3,7 +3,9 @@
  * every file `.gitignore` does not exclude, tracked or not, so class names
  * written in `context/`'s prose and exhibits, and in `tests/`' fixtures and
  * assertions, became rules in the site's built CSS. The site's root
- * stylesheet excludes both folders, and still reads all of `src/`.
+ * stylesheet excludes both folders, and still reads all of `src/`. 020e:
+ * `scripts/` too, whose comments, lint samples and cost fixtures named
+ * classes no page uses.
  *
  * Tailwind's own scanner (`@tailwindcss/oxide`'s `Scanner`) reads the sources
  * the root layout's stylesheet declares, as `@tailwindcss/vite` 4.3.3 does.
@@ -23,7 +25,7 @@ import { generateTokenOutputs } from "../../scripts/build-tokens.ts";
 
 const REPO = path.resolve(import.meta.dir, "../..");
 const ROOT_LAYOUT = "src/routes/+layout.svelte";
-const EXCLUDED = ["context", "tests"] as const;
+const EXCLUDED = ["context", "tests", "scripts"] as const;
 const FIXTURES = "tests/unit/fixtures/css-sources";
 
 type Source = { base: string; pattern: string; negated: boolean };
@@ -105,17 +107,20 @@ beforeAll(async () => {
 });
 
 describe("020a: the site's CSS reads only code", () => {
-  // The fixtures copy a line of a review under context/ and four lines of a
-  // test under tests/. Read through src/app.css alone, whose detection is
-  // unbounded, the check names their classes; so it reads the right sources.
+  // The fixtures copy a line of a review under context/, four lines of a
+  // test under tests/ and four of a script under scripts/ (020e). Read
+  // through src/app.css alone, whose detection is unbounded, the check names
+  // their classes; so it reads the right sources.
   test("the fixtures prove the check reads the right sources", () => {
     expect(onlyIn(unexcluded, FIXTURES, EXCLUDED)).toEqual(
       expect.arrayContaining([
         "bg-fuchsia-950",
+        "bg-red-500",
         "inset-shadow-red-500",
         "row-15",
         "row-8",
         "text-shadow-black",
+        "text-white",
       ]),
     );
   });
@@ -137,7 +142,7 @@ describe("020a: the site's CSS reads only code", () => {
     expect(wanted.filter((_, i) => css[i] !== null)).toEqual([]);
   });
 
-  test('the root stylesheet holds @source not "../../context" and "../../tests"', () => {
+  test('the root stylesheet holds @source not "../../context", "../../tests" and "../../scripts"', () => {
     const css = readFileSync(path.join(REPO, file), "utf8");
     // Without these two lines, Tailwind builds rules from the class names
     // in specs, research exhibits and tests (020's change review, finding 8).
@@ -145,6 +150,7 @@ describe("020a: the site's CSS reads only code", () => {
       expect.arrayContaining([
         '@source not "../../context";',
         '@source not "../../tests";',
+        '@source not "../../scripts";',
       ]),
     );
   });
