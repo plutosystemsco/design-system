@@ -441,3 +441,39 @@ describe("022af criterion 5, the review's finding 3: held is checked where the s
     expect(src).toContain("strayHeld(expected, readerCells(LEDGER))");
   });
 });
+
+// 022bf criterion 2.7: verdict() reads faults through standing(). A fault
+// the captions resolved is a record, not the fault a patch must cause.
+describe("022bf 2.7: verdict() reads faults through standing()", () => {
+  const cell = {
+    reader: "voiceover" as const,
+    browser: "webkit",
+    file: "pagination.sr.ts",
+    title: "P2",
+  };
+  const ex: Expected = {
+    set: "main",
+    patches: [],
+    expected: [{ ...cell, patch: "p.patch", fault: "F1" }],
+    notProvable: [],
+    held: [],
+  };
+  const RESOLVED = {
+    by: "captions",
+    caption: { atMs: 670, text: "Page 12", frame: "f.png" },
+    opening: { text: "main", frame: "o.png" },
+  };
+
+  test("a resolved F1 beside a standing L3 counts as L3 alone", () => {
+    const run = (faults: { rule: string; resolved?: unknown }[]) =>
+      verdict(ex, [{ ...cell, ok: false, faults }]);
+    expect(run([{ rule: "F1", resolved: RESOLVED }, { rule: "L3" }])).toEqual([
+      "pagination.sr.ts › P2 @ voiceover-webkit failed without F1 (its faults: L3)",
+    ]);
+    expect(run([{ rule: "F1" }, { rule: "L3" }])).toEqual([]);
+    // X0 is still left out, as the report left it out before.
+    expect(run([{ rule: "X0" }, { rule: "F1" }])).toEqual([]);
+    // Rule ids alone, as before, still read.
+    expect(verdict(ex, [{ ...cell, ok: false, faults: ["F1"] }])).toEqual([]);
+  });
+});

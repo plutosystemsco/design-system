@@ -302,3 +302,60 @@ describe("022af criterion 3, the review's finding 4: Sr's held mark is required"
     expect(mismatch(LINE, HELD, bare)).toContain("does not hold");
   });
 });
+
+/**
+ * 022bf criterion 2.7: the ledger reads faults through `standing()`. A
+ * fault the captions resolved is a record, not a fault: beside the line's
+ * held faults it is no mismatch, and `faultsOf` leaves it out. A pending
+ * fault the captions did not resolve still stands, and is a mismatch.
+ */
+describe("022bf 2.7: the ledger's matcher reads through standing()", () => {
+  const F1 = {
+    rule: "F1",
+    message: `the focus target "Error summary" was not spoken whole`,
+    text: "Error summary",
+    call: 1,
+    pending: "captions",
+  };
+  const RESOLVED = {
+    by: "captions",
+    caption: { atMs: 400, text: "main Error summary", frame: "f.png" },
+    opening: { text: "You are on a button", frame: "o.png" },
+  };
+
+  test("a resolved F1 beside the line's held L3 counts as L3 alone: no mismatch", () => {
+    const resolved = { ...F1, resolved: RESOLVED };
+    expect(mismatch(LINE, HELD, [L1, L3, resolved])).toBeNull();
+  });
+
+  test("an unresolved pending F1, and its failure, are a mismatch", () => {
+    const unresolved = { ...F1, unresolved: "no opening caption" };
+    expect(mismatch(LINE, HELD, [L1, L3, unresolved])).toContain(
+      "does not hold a fault: F1",
+    );
+  });
+
+  test("a Kuiper fault line counts a resolved F1 beside its L1 as nothing", () => {
+    const kuiper = {
+      file: "x.sr.ts",
+      title: "t",
+      where: { reader: "voiceover" as const, browser: "webkit" },
+      expect: { fault: "L1" },
+      finding: "f",
+      change: "022x",
+    };
+    const l1 = { rule: "L1", message: "m" };
+    expect(
+      mismatch(kuiper, [{ message: "e" }], [l1, { ...F1, resolved: RESOLVED }]),
+    ).toBeNull();
+    expect(mismatch(kuiper, [{ message: "e" }], [l1, F1])).toContain("F1");
+  });
+
+  test("faultsOf() leaves a resolved fault out of the last faults.json", () => {
+    const body = JSON.stringify([L3, { ...F1, resolved: RESOLVED }]);
+    const info = {
+      attachments: [{ name: "faults.json", body: Buffer.from(body) }],
+    } as unknown as TestInfo;
+    expect(faultsOf(info).map((f) => f.rule)).toEqual(["L3"]);
+  });
+});
