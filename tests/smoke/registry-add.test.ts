@@ -31,7 +31,10 @@ import {
 } from "./process.ts";
 import {
   classesGained,
+  classesLost,
   derivedThemeLines,
+  initialLines,
+  selfReferences,
   type CssVars,
 } from "./theme-lines.ts";
 
@@ -188,78 +191,95 @@ describe.each([
 
   // 004 decision 5's by-product, grown by 029: the CLI's theme updater
   // derives a line `--<key>: var(--<key>)` into the app's @theme inline for
-  // every cssVars key whose value it does not read as a colour. That was the
-  // 16 code slots (013 decision 12); since 029's light-dark() pairs it is every
-  // paired role too (022bg). In a document they take no effect: Tailwind puts
-  // them in @layer theme, where the unlayered :root wins, and they make no
-  // Tailwind class. In a shadow root that loads the stylesheet they make every
-  // derived role invalid, which 029d fixes in the theme item. So the allowance
-  // is computed from the item, and each line is checked for the ways a derived
-  // line could be wrong (`theme-lines.ts`).
-  test("4. :root, .dark and @theme inline equal our src/app.css, but for the CLI's derived lines, each right", async () => {
+  // every cssVars key whose value it does not read as a colour and whose name
+  // the block does not already hold. In a document such a line takes no
+  // effect (Tailwind puts it in @layer theme, where the unlayered :root
+  // wins), but in a shadow root that loads the stylesheet it leaves the role
+  // invalid (022bg's review). Since 029d the item holds `--<name>: initial`
+  // for every colour, which Tailwind drops, so the CLI derives none. The
+  // allowance is still computed from the item, and the mutations below,
+  // rebased on a role the item does not cover, keep every way a derived line
+  // could be wrong refused (`theme-lines.ts`).
+  test("4. :root, .dark and @theme inline equal our src/app.css, with no derived line and no self-reference", async () => {
     const ours = readFileSync(path.join(REPO, "src", "app.css"), "utf8");
     const lines = derivedThemeLines(r.cssAfterFirst, ours, r.themeVars);
     expect(lines.problems).toEqual([]);
-    expect(lines.derived).toContain("--accent");
-    expect(lines.derived).toContain("--code-keyword");
-    expect(await classesGained(r.app, r.cssAfterFirst, lines.derived)).toEqual(
-      [],
-    );
-    let equal = 0;
-    for (const prelude of [":root", ".dark", "@theme inline"]) {
-      const theirs = Object.fromEntries(topLevelMap(r.cssAfterFirst, prelude));
-      if (prelude === "@theme inline")
-        for (const name of lines.derived) delete theirs[name];
-      expect(theirs).toEqual(Object.fromEntries(topLevelMap(ours, prelude)));
-      equal++;
-    }
-    expect(equal).toBe(3);
+    expect(lines.derived).toEqual([]);
+    expect(selfReferences(r.cssAfterFirst)).toEqual([]);
+    const initial = initialLines(r.cssAfterFirst);
+    expect(initial).toContain("--accent");
+    expect(initial).toContain("--code-keyword");
+    expect(await classesGained(r.app, r.cssAfterFirst, initial)).toEqual([]);
+    expect(await classesLost(r.app, r.cssAfterFirst, initial)).toEqual([]);
+    /** The blocks of `css` that differ from ours, less its derived lines. */
+    const unequal = (css: string, derived: string[]) =>
+      [":root", ".dark", "@theme inline"].filter((prelude) => {
+        const theirs = Object.fromEntries(topLevelMap(css, prelude));
+        if (prelude === "@theme inline")
+          for (const name of derived) delete theirs[name];
+        return !Bun.deepEquals(
+          theirs,
+          Object.fromEntries(topLevelMap(ours, prelude)),
+        );
+      });
+    expect(unequal(r.cssAfterFirst, lines.derived)).toEqual([]);
+    // 029d: a colour's self-reference put back is refused by the comparison.
+    const held = "--accent: initial;";
+    expect(r.cssAfterFirst).toContain(held);
+    expect(
+      unequal(r.cssAfterFirst.replace(held, "--accent: var(--accent);"), []),
+    ).toEqual(["@theme inline"]);
 
-    // The check refuses a wrong line: each of these breaks one role.
-    const problems = (css: string) =>
-      derivedThemeLines(css, ours, r.themeVars).problems.join("\n");
-    const line = "--accent: var(--accent);";
+    // The check refuses a wrong line: each of these breaks one role. The
+    // role is `--ghost`, which the item does not cover, so the CLI would
+    // derive its line.
+    const ghost = "light-dark(#000, #fff)";
     const pair = /--accent: (light-dark\([^;]*\));/;
     const ringPair = /([\s;{])--ring: light-dark\([^;]*\);/;
-    expect(r.cssAfterFirst).toContain(line);
     expect(r.cssAfterFirst).toMatch(pair);
     expect(r.cssAfterFirst).toMatch(ringPair);
-    expect(problems(r.cssAfterFirst.replace(line, ""))).toContain(
-      "--accent: missing",
+    /** The app's CSS with role `name` on :root and its derived line. */
+    const withRole = (name: string) =>
+      r.cssAfterFirst
+        .replace(held, `${held} --${name}: var(--${name});`)
+        .replace(pair, `--accent: $1; --${name}: ${ghost};`);
+    const varsWith = (name: string) => ({
+      ...r.themeVars,
+      light: { ...r.themeVars.light, [name]: ghost },
+    });
+    const base = withRole("ghost");
+    const line = "--ghost: var(--ghost);";
+    const rootPair = `--ghost: ${ghost};`;
+    const problems = (css: string) =>
+      derivedThemeLines(css, ours, varsWith("ghost")).problems.join("\n");
+    const right = derivedThemeLines(base, ours, varsWith("ghost"));
+    expect(right.problems).toEqual([]);
+    expect(right.derived).toEqual(["--ghost"]);
+    expect(problems(base.replace(line, ""))).toContain("--ghost: missing");
+    expect(problems(base.replace(line, "--ghost: var(--ring);"))).toContain(
+      "--ghost: not var(--ghost)",
     );
     expect(
-      problems(r.cssAfterFirst.replace(line, "--accent: var(--ring);")),
-    ).toContain("--accent: not var(--accent)");
-    expect(
-      problems(r.cssAfterFirst.replace(pair, "--accent: var(--accent);")),
-    ).toContain("--accent: a true cycle on :root");
+      problems(base.replace(rootPair, "--ghost: var(--ghost);")),
+    ).toContain("--ghost: a true cycle on :root");
     expect(
       problems(
-        r.cssAfterFirst
-          .replace(pair, "--accent: var(--ring, #000);")
-          .replace(ringPair, "$1--ring: var(--accent);"),
+        base
+          .replace(rootPair, "--ghost: var(--ring, #000);")
+          .replace(ringPair, "$1--ring: var(--ghost);"),
       ),
-    ).toContain(
-      "--accent: a true cycle on :root (--accent → --ring → --accent)",
-    );
-    expect(problems(r.cssAfterFirst.replace(pair, ""))).toContain(
-      "--accent: no unlayered :root declaration",
+    ).toContain("--ghost: a true cycle on :root (--ghost → --ring → --ghost)");
+    expect(problems(base.replace(rootPair, ""))).toContain(
+      "--ghost: no unlayered :root declaration",
     );
     expect(
-      problems(r.cssAfterFirst.replace(line, `${line} --ghost: var(--ghost);`)),
-    ).toContain("--ghost: not implied by the item");
+      problems(base.replace(line, `${line} --ghost2: var(--ghost2);`)),
+    ).toContain("--ghost2: not implied by the item");
     // A role named like a Tailwind theme key: its line is right in form, and
     // the class list refuses it.
-    const ghost = "light-dark(#000, #fff)";
     for (const name of GHOSTS) {
-      const css = r.cssAfterFirst
-        .replace(line, `${line} --${name}: var(--${name});`)
-        .replace(pair, `--accent: $1; --${name}: ${ghost};`);
-      const vars = {
-        ...r.themeVars,
-        light: { ...r.themeVars.light, [name]: ghost },
-      };
-      const mutated = derivedThemeLines(css, ours, vars);
+      const css = withRole(name);
+      const mutated = derivedThemeLines(css, ours, varsWith(name));
       expect(mutated.problems).toEqual([]);
       const gained = await classesGained(r.app, css, mutated.derived);
       expect(gained, name).not.toEqual([]);

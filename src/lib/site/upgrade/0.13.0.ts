@@ -202,6 +202,10 @@ export const SECTIONS: readonly UpgradeSection[] = [
         command: "grep -rn -e 'class=\"dark' -e 'dark surface-ink' src",
         language: "bash",
       },
+      // 029d decision 6: the `initial` lines, one step here, not a section.
+      {
+        text: "Nothing to do here. The update also replaces the `--code-…: var(--code-…)` line of each code colour the theme still has with `--code-…: initial`, in `@theme inline`, and adds one `initial` line for every other colour. The removed names' lines go with the deletions in step 5. Tailwind drops the `initial` lines. They keep the colours working inside a shadow root that loads your stylesheet: there the colours follow the page around the host. A `data-scheme` or `.dark` inside the shadow root does not switch the scheme there: set it on the host or around it.",
+      },
       {
         text: "A `.dark` or `data-scheme` element now paints its scheme's ground and text colour. A `.dark` wrapper painted nothing before. Add `bg-transparent` where it must not paint, such as a wrapper over an image or around an overlay.",
       },

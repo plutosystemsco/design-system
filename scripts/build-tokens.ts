@@ -317,6 +317,22 @@ export function themeCssVars(tokens: Tokens): {
   // same pair until 0.15.0, so the CLI overwrites an installed app's old
   // dark hexes.
   const light = { radius, ...roles, ...code };
+
+  // 029d decision 1: `--<name>: initial` for every colour. The CLI writes
+  // these first, then finds each name held and derives no
+  // `--<name>: var(--<name>)` of its own, which Tailwind would print under
+  // `:root, :host`: inside a shadow root that loads the app's stylesheet
+  // only `:host` matches, so the colour would refer to itself and be unset.
+  // Tailwind drops an `initial` line, so the colour inherits from the host.
+  // Decision 4: a colour named like a key written above would erase it.
+  for (const name of Object.keys(light)) {
+    if (name === "radius") continue;
+    if (name in theme)
+      throw new Error(
+        `029d: the colour "${name}" is named like a key of @theme inline`,
+      );
+    theme[name] = "initial";
+  }
   const { radius: _radius, ...dark } = light;
   return { light, dark, theme };
 }
