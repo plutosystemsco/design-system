@@ -238,6 +238,43 @@ try {
           await c.close();
         }
   }
+  // 031b's fix round, the visual review's M2 and M3: a disabled menu item
+  // and an on, disabled switch.
+  if (set === "fixround2") {
+    const PAGES_M: [string, string][] = [
+      ["dropdown-menu", "/components/dropdown-menu/"],
+      ["switch", "/components/switch/"],
+    ];
+    await shoot(PAGES_M, [1440, 390]);
+    await shoot(PAGES_M, [1440, 390], true);
+    for (const forced of [false, true])
+      for (const scheme of ["light", "dark"] as const)
+        for (const width of [1440, 390]) {
+          const tag = `${width}-${scheme}${forced ? "-forced" : ""}`;
+          const c = await context(scheme, width, forced);
+          const page = await c.newPage();
+          if (await open(page, "/components/dropdown-menu/")) {
+            await page.getByRole("button", { name: "More actions" }).first().click();
+            const menu = page.locator('[data-slot="dropdown-menu-content"]');
+            await menu.waitFor();
+            await page.mouse.move(0, 0);
+            await page.waitForTimeout(400);
+            await menu.screenshot({
+              path: path.join(out, `dropdown-menu-disabled-items-${tag}.png`),
+              animations: "disabled",
+            });
+          }
+          if (await open(page, "/components/switch/")) {
+            const frame = page.locator('[data-slot="frame"][data-example="states"] [data-slot="frame-stage"]');
+            await frame.scrollIntoViewIfNeeded();
+            await frame.screenshot({
+              path: path.join(out, `switch-states-${tag}.png`),
+              animations: "disabled",
+            });
+          }
+          await c.close();
+        }
+  }
 } finally {
   await browser.close();
   server.stop(true);
