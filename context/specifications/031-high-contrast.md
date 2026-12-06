@@ -925,3 +925,24 @@ Two reviews read the built change: the change review ([`../reviews/031-high-cont
 - `chromium-more`, `firefox-more` and `webkit-more` (T8, its views and open states included): **632 passed, 268 skipped, 0 failed** (4.1 min; the skips are the non-component pages and the views outside Chromium, as T8 says).
 - `chromium-dark`: `polish.spec.ts`, **10 passed**.
 - Smoke: `theme-shadow-root.test.ts` and `upgrade.test.ts`, **26 pass, 0 fail**.
+
+### The fix round's re-checks, and their last four, 2026-12-06
+
+Both re-checks say `031` lands: the change re-check (`2bab7d7`) and the visual re-check (`4492eb3`). Their last four, at the coordinator's word, each with its check seen failing first:
+
+1. **The change re-check's finding 9: the More contrast example's shown source held the site's frame sizing (fixed, `b2ce075`).** The sizing moves to a site module, `src/lib/site/fit-frames.ts`, attached on a hidden element inside `site:hide`, so the example an app copies is the two frames alone. A unit check reads the shown source: one `<iframe>` in its loop, and no `ResizeObserver`, `style.height`, `scrollHeight` or `@attach` (seen failing: it held `ResizeObserver`).
+2. **The visual re-check's n2: Brand › Colour's bands were uneven, at standard too (fixed, `abce9fc`).** Blue and Yellow say "More contrast: unchanged", and the four bands share one row height, the tallest's.
+3. **n3: a caption line broke mid-fact (fixed, `abce9fc`).** Each fact of a caption line, its label, the fill, the legend and the ratio, is kept whole. One browser check for both, at 1440 and 390, standard and more: one band height, and every fact on one line box (seen failing: the bands were two and three heights).
+4. **n1: at 768 to 784 the bar's last control ran past its glass (fixed, `096e397`).** From `md` to `lg` both toggles are 40 px. T10's sweep now reads every bar control against the panel's content box at each 16 px from 320 to 1440 (seen failing at 768: the door's menu button ended at 742, the content box at 729); T10's toggle sizes are 32, 40 and 48 px.
+
+**Queued for `031f`:** the change re-check's finding 8, T9's comparison by kind and colour as sets rather than element by element (`roadmap.md`).
+
+**Evidence:** [`../reviews/031-high-contrast-visual-2026-12-06/fix-round/final/`](../reviews/031-high-contrast-visual-2026-12-06/fix-round/final/): before `2b0dd7a`'s build, after this pass's; Brand › Colour at 1440 and 390, light, standard and more, full height; the bar at 768 and 784, light and dark, standard and more; `results.json`.
+
+**Its gate, on `096e397`, 2026-12-06** (macOS, Bun 1.4.4; no screen reader started):
+
+- `bun run check`: 0 errors, 0 warnings, 2,524 files. `bun run lint`: clean. The literal lint: 0 in item files, 0 in site files, 2 allowances.
+- `bun run test:unit`: **2,920 pass, 0 fail**, 89 files.
+- `release-check --before-ci`: exit 0. `bun run build`: exit 0; the thumbnail manifest rehashed (`--hash-only`), no picture changed.
+- `chromium-light`: T10 (eight widths and the two sweeps), Brand › Colour's tests in `brand.spec.ts`, T15 and the bands' check: **38 passed, 0 failed**.
+- `bun run test:smoke` after the build: **172 pass, 0 fail**, 11 files.

@@ -212,6 +212,22 @@ try {
     );
   // The fix round (the change review's finding 1; the visual review's M1,
   // M2, m1 and m2): the bar at the md widths, and the touched pages.
+  // The fix round's last pass (the visual re-check's n1 to n3).
+  if (set === "final") {
+    await bar([768, 784]);
+    for (const more of [false, true]) {
+      for (const width of [1440, 390]) {
+        const c = await context("light", width, more);
+        const page = await c.newPage();
+        if (await open(page, "/brand/colour/"))
+          await full(
+            page,
+            path.join(out, `brand-colour-${width}-light${more ? "-more" : ""}`),
+          );
+        await c.close();
+      }
+    }
+  }
   if (set === "fix-round") {
     await bar([768, 800, 834, 1023]);
     await shoot(
