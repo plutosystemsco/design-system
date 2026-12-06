@@ -1282,16 +1282,35 @@ function isColourValue(value: string, rules: Rules): boolean {
   return false;
 }
 
-/** The layers a file's markup declares, and the `data-layer` values that are none. */
-function declaredLayers(text: string): { layers: Set<string>; bad: [number, string][] } {
+/**
+ * The layers a file's markup declares, and the `data-layer` values that are
+ * none. A braced value (`data-layer={drawn ? "surface" : undefined}`)
+ * declares the layers its string literals name, when each names one.
+ */
+function declaredLayers(text: string): {
+  layers: Set<string>;
+  bad: [number, string][];
+} {
   const layers = new Set<string>();
   const bad: [number, string][] = [];
-  for (const m of text.matchAll(
-    /\bdata-layer["'`]?\s*[=:]\s*(?:\{\s*)?["'`]?([\w-]*)/g,
-  )) {
-    const value = m[1] ?? "";
-    if (value === "scrim" || value === "surface") layers.add(value);
-    else bad.push([m.index ?? 0, m[0]]);
+  const LAYERS = ["scrim", "surface"];
+  for (const m of text.matchAll(/\bdata-layer["'`]?\s*[=:]\s*/g)) {
+    const at = (m.index ?? 0) + m[0].length;
+    let values: string[];
+    let shown: string;
+    if (text[at] === "{") {
+      const end = text.indexOf("}", at);
+      const body = text.slice(at, end < 0 ? undefined : end + 1);
+      values = [...body.matchAll(/["'`]([^"'`]*)["'`]/g)].map((v) => v[1]!);
+      shown = m[0] + body;
+    } else {
+      const v = /^["'`]?([\w-]*)/.exec(text.slice(at))![1]!;
+      values = [v];
+      shown = m[0] + v;
+    }
+    if (values.length > 0 && values.every((v) => LAYERS.includes(v)))
+      for (const v of values) layers.add(v);
+    else bad.push([m.index ?? 0, shown]);
   }
   return { layers, bad };
 }

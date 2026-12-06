@@ -24,11 +24,11 @@
 </script>
 
 <script lang="ts">
-  import { onMount, tick, untrack } from "svelte";
+  import { onMount, setContext, tick, untrack } from "svelte";
   import { MediaQuery } from "svelte/reactivity";
   import { Status } from "#lib/registry/ui/status";
   import { cn } from "#lib/utils";
-  import Toast from "./toast.svelte";
+  import Toast, { DRAWN_BY_TOASTER } from "./toast.svelte";
   import {
     findTrap,
     type Snapshot,
@@ -47,6 +47,8 @@
   }: ToasterProps = $props();
 
   const all = $derived<ToasterStrings>({ ...DEFAULT_STRINGS, ...strings });
+  // Each toast drawn here is a layer above the page (`data-layer`).
+  setContext(DRAWN_BY_TOASTER, true);
   // From 640 px wide, `max` show; below it, one.
   const wide = new MediaQuery("min-width: 40rem", true);
 

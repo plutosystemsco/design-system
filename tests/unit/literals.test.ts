@@ -1164,6 +1164,15 @@ describe("031b test 5: D1 to D5", () => {
       expect(
         run('<div data-layer="surface" class="bg-scrim"></div>'),
       ).toEqual(["L32 layer paint off its layer"]);
+      // A braced value declares the layers its literals name.
+      expect(
+        run(
+          '<div data-layer={drawn ? "surface" : undefined} class="shadow-elevation"></div>',
+        ),
+      ).toEqual([]);
+      expect(run("<div data-layer={kind}></div>")).toEqual([
+        "L32 layer paint off its layer",
+      ]);
       // In an item, `glass` is also L22's word.
       expect(run('<div data-layer="glass"></div>')).toContain(
         "L32 layer paint off its layer",
