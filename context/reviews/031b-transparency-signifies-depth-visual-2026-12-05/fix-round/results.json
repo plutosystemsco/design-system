@@ -1,0 +1,289 @@
+{
+ "note": "031b's fix round, the change review's finding 1. Before: the branch at 540a5f3, before the input-group fix; after: the branch at 3700d7b, with the fix (2f59d51) and the brush (4639eaa). Chromium, 1440 and 390, light and dark, normal and forced colours; full pages in 8,000 px tiles, and search-field-disabled-* close-ups of the Disabled example. Pixels differing, any channel. input-group's page shows no disabled control, so it does not change.",
+ "pairs": {
+  "input-group-1440-dark-forced-t1": {
+   "differing": 0,
+   "box": null
+  },
+  "input-group-1440-dark-forced-t2": {
+   "differing": 290,
+   "box": [
+    213,
+    716,
+    263,
+    727
+   ]
+  },
+  "input-group-1440-dark-t1": {
+   "differing": 0,
+   "box": null
+  },
+  "input-group-1440-dark-t2": {
+   "differing": 288,
+   "box": [
+    213,
+    716,
+    263,
+    727
+   ]
+  },
+  "input-group-1440-light-forced-t1": {
+   "differing": 0,
+   "box": null
+  },
+  "input-group-1440-light-forced-t2": {
+   "differing": 290,
+   "box": [
+    213,
+    716,
+    263,
+    727
+   ]
+  },
+  "input-group-1440-light-t1": {
+   "differing": 0,
+   "box": null
+  },
+  "input-group-1440-light-t2": {
+   "differing": 290,
+   "box": [
+    213,
+    716,
+    263,
+    727
+   ]
+  },
+  "input-group-390-dark-forced-t1": {
+   "differing": 0,
+   "box": null
+  },
+  "input-group-390-dark-forced-t2": {
+   "differing": 290,
+   "box": [
+    93,
+    2472,
+    143,
+    2483
+   ]
+  },
+  "input-group-390-dark-t1": {
+   "differing": 0,
+   "box": null
+  },
+  "input-group-390-dark-t2": {
+   "differing": 288,
+   "box": [
+    93,
+    2472,
+    143,
+    2483
+   ]
+  },
+  "input-group-390-light-forced-t1": {
+   "differing": 0,
+   "box": null
+  },
+  "input-group-390-light-forced-t2": {
+   "differing": 290,
+   "box": [
+    93,
+    2472,
+    143,
+    2483
+   ]
+  },
+  "input-group-390-light-t1": {
+   "differing": 0,
+   "box": null
+  },
+  "input-group-390-light-t2": {
+   "differing": 290,
+   "box": [
+    93,
+    2472,
+    143,
+    2483
+   ]
+  },
+  "search-field-1440-dark-forced": {
+   "differing": 316,
+   "box": [
+    213,
+    3480,
+    872,
+    7814
+   ]
+  },
+  "search-field-1440-dark": {
+   "differing": 2562,
+   "box": [
+    213,
+    3479,
+    873,
+    7814
+   ]
+  },
+  "search-field-1440-light-forced": {
+   "differing": 316,
+   "box": [
+    213,
+    3480,
+    872,
+    7814
+   ]
+  },
+  "search-field-1440-light": {
+   "differing": 2564,
+   "box": [
+    213,
+    3479,
+    873,
+    7814
+   ]
+  },
+  "search-field-390-dark-forced-t1": {
+   "differing": 26,
+   "box": [
+    341,
+    3600,
+    348,
+    3646
+   ]
+  },
+  "search-field-390-dark-forced-t2": {
+   "differing": 290,
+   "box": [
+    93,
+    1526,
+    143,
+    1537
+   ]
+  },
+  "search-field-390-dark-t1": {
+   "differing": 1994,
+   "box": [
+    41,
+    3599,
+    349,
+    3647
+   ]
+  },
+  "search-field-390-dark-t2": {
+   "differing": 288,
+   "box": [
+    93,
+    1526,
+    143,
+    1537
+   ]
+  },
+  "search-field-390-light-forced-t1": {
+   "differing": 26,
+   "box": [
+    341,
+    3600,
+    348,
+    3646
+   ]
+  },
+  "search-field-390-light-forced-t2": {
+   "differing": 290,
+   "box": [
+    93,
+    1526,
+    143,
+    1537
+   ]
+  },
+  "search-field-390-light-t1": {
+   "differing": 1994,
+   "box": [
+    41,
+    3599,
+    349,
+    3647
+   ]
+  },
+  "search-field-390-light-t2": {
+   "differing": 290,
+   "box": [
+    93,
+    1526,
+    143,
+    1537
+   ]
+  },
+  "search-field-disabled-1440-dark-forced": {
+   "differing": 26,
+   "box": [
+    473,
+    220,
+    480,
+    266
+   ]
+  },
+  "search-field-disabled-1440-dark": {
+   "differing": 2274,
+   "box": [
+    33,
+    219,
+    481,
+    267
+   ]
+  },
+  "search-field-disabled-1440-light-forced": {
+   "differing": 26,
+   "box": [
+    473,
+    220,
+    480,
+    266
+   ]
+  },
+  "search-field-disabled-1440-light": {
+   "differing": 2274,
+   "box": [
+    33,
+    219,
+    481,
+    267
+   ]
+  },
+  "search-field-disabled-390-dark-forced": {
+   "differing": 26,
+   "box": [
+    325,
+    212,
+    332,
+    258
+   ]
+  },
+  "search-field-disabled-390-dark": {
+   "differing": 1994,
+   "box": [
+    25,
+    211,
+    333,
+    259
+   ]
+  },
+  "search-field-disabled-390-light-forced": {
+   "differing": 26,
+   "box": [
+    325,
+    212,
+    332,
+    258
+   ]
+  },
+  "search-field-disabled-390-light": {
+   "differing": 1994,
+   "box": [
+    25,
+    211,
+    333,
+    259
+   ]
+  }
+ }
+}
