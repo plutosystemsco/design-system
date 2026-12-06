@@ -226,6 +226,44 @@ export const SECTIONS: readonly UpgradeSection[] = [
       },
     ],
   },
+  // 031b decision 20: the owner's rule, "transparency always signifies
+  // depth". After 029's section, since it updates the same theme.
+  {
+    spec: "031b",
+    id: "031b",
+    title: "031b: transparency signifies depth",
+    summary:
+      "Only a layer above other content lets what is below show through: the bar, an overlay, the scrim, and glass. Everything on the page's level, and everything inside a layer, is solid. So the hairline and the field borders are solid; a disabled control is drawn in three solid roles at full opacity, not faded to 50%; and an overlay's root says it is a layer with `data-layer`. Who sees it: every app with `kuiper-theme`, and every app with a disabled control or an overlay. What did not change: every role's name, and every utility you use: `border-border` and the grooves now draw a solid line.",
+    renames: [],
+    steps: [
+      {
+        text: "Add `kuiper-theme` again. The hairline and the field borders become solid, and four roles arrive: `disabled`, `disabled-foreground`, `disabled-edge` and `sunken-line`.",
+        command: `${addCommand("kuiper-theme")} -o`,
+        language: "bash",
+      },
+      {
+        text: "If you drew `border-border` over a photo or a coloured ground and relied on it tinting that ground, use a solid colour of your own there.",
+      },
+      {
+        text: "Add the updated items your app has: `accordion`, `button`, `checkbox`, `dropdown-menu`, `field`, `input`, `input-group`, `input-otp`, `label`, `native-select`, `radio-group`, `sidebar`, `switch`, `tabs`, `textarea`, `toggle` and `toggle-group`; the overlays, `dialog`, `sheet`, `alert-dialog`, `popover`, `tooltip`, `chart` and `toast`; and `card`. A disabled control now draws in `disabled-foreground`, `disabled-edge` and `disabled`.",
+      },
+      {
+        text: "In your own components, replace `disabled:opacity-50` with the same three roles: text and icons `text-disabled-foreground`, edges `border-disabled-edge`, coloured fills `bg-disabled` with `border-disabled-edge`. If you write forced-colours rules, give each stacked disabled class a twin on the same stack, as Kuiper's items do.",
+      },
+      {
+        text: 'If you built your own overlay on Kuiper\'s tokens, put `data-layer="surface"` on its root and `data-layer="scrim"` on its veil. Kuiper\'s lint then allows its shadow and its scrim.',
+      },
+      {
+        text: "Inside glass over a field, draw a rule on a filled element, not on the glass itself. A line on the glass shows almost nothing.",
+      },
+      {
+        text: "Paint a well with `surface-sunken`, not `bg-sunken`, so its dividers use `sunken-line` and its `bg-background` parts match the well. Set controls and status messages on a `surface-plain` card inside it, so they draw the page's lines and ground. Kuiper's `card` carries `surface-plain`.",
+      },
+      {
+        text: "If you run Kuiper's literal lint over your code, it now fails translucent colours, an opacity between 0 and 100, fades, shadows other than `shadow-elevation`, and a scrim or an elevation outside a declared layer.",
+      },
+    ],
+  },
 ];
 
 /** 4. What keeps working until 0.14.0, and what does not. */

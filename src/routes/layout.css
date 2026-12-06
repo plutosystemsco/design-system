@@ -2,8 +2,14 @@
   The site's root stylesheet (020a). It is the theme an app installs,
   `src/app.css`, which `scripts/build-tokens.ts` generates, and the site's
   own sources: Tailwind reads class names from code only, never from the
-  prose and exhibits in `context/` or the fixtures in `tests/`.
+  prose and exhibits in `context/` or the fixtures in `tests/`, nor (031b
+  decision 14) from `static/`, whose released registries hold old items'
+  classes no page draws. Three words the site's prose names, `shadow`,
+  `drop-shadow` and `backdrop-filter`, are no class any page draws, and
+  each would print a translucent rule.
 */
 @import "../app.css";
 @source not "../../context";
 @source not "../../tests";
+@source not "../../static";
+@source not inline("shadow drop-shadow backdrop-filter");

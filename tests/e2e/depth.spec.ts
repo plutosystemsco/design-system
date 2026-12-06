@@ -153,6 +153,8 @@ const WRAPPERS = [
   '[data-slot="dialog-positioner"]',
   '[data-slot="sheet-positioner"]',
   '[data-slot="alert-dialog-positioner"]',
+  // The toaster's fixed region, which holds each toast and the more-line.
+  '[data-slot="toaster"]',
   // LayerChart's tooltip container, which positions `chart-tooltip`.
   ".lc-tooltip-root",
   '[data-slot="tooltip-root"]',
@@ -267,15 +269,28 @@ test.describe("031b test 11, d: every layer declares itself, and every declared 
     expect(await layerFaults(page, WRAPPERS)).toEqual([]);
   });
 
-  test("toast: each kind's root declares itself", details("/components/toast/"), async ({
+  test("toast: each kind's root declares itself, in the toaster; a specimen declares none", details("/components/toast/"), async ({
     page,
   }) => {
     await open(page, "/components/toast/");
-    const buttons = page.locator('[data-slot="frame-stage"] button');
-    await buttons.first().click();
-    const root = page.locator('[data-slot="toast"]').first();
-    await expect(root).toBeVisible();
-    await expect(root).toHaveAttribute("data-layer", "surface");
+    const raise = page.locator(
+      '[data-slot="frame"][data-example="raise"] [data-slot="frame-stage"] button',
+    );
+    const n = await raise.count();
+    expect(n).toBeGreaterThan(2);
+    for (let i = 0; i < n; i++) await raise.nth(i).click();
+    const drawn = page.locator('[data-slot="toaster"] [data-slot="toast"]');
+    await expect(drawn.first()).toBeVisible();
+    for (const root of await drawn.all())
+      await expect(root).toHaveAttribute("data-layer", "surface");
+    // The kinds example's specimens are pictures on the page: no layer.
+    const specimens = page.locator(
+      '[data-slot="frame"][data-example="kinds"] [data-slot="toast"]',
+    );
+    expect(await specimens.count()).toBe(5);
+    for (const root of await specimens.all())
+      await expect(root).not.toHaveAttribute("data-layer");
+    await settled(page);
     expect(await layerFaults(page, WRAPPERS)).toEqual([]);
   });
 
@@ -327,12 +342,15 @@ test.describe("031b test 12, e: placeholders", () => {
           '[data-slot="frame-stage"] input[placeholder], [data-slot="frame-stage"] textarea[placeholder]',
         )) {
           const c = getComputedStyle(el, "::placeholder").color;
-          const m = /\/\s*([\d.]+%?)\)$|,\s*([\d.]+)\)$/.exec(c);
-          const a = m
-            ? (m[1]?.endsWith("%")
-                ? parseFloat(m[1]) / 100
-                : parseFloat(m[1] ?? m[2]!))
-            : 1;
+          const slash = /\/\s*([\d.]+%?)\)$/.exec(c)?.[1];
+          const parts = /^rgba\(([^)]*)\)$/.exec(c)?.[1]?.split(",");
+          const a = slash
+            ? slash.endsWith("%")
+              ? parseFloat(slash) / 100
+              : parseFloat(slash)
+            : parts?.length === 4
+              ? parseFloat(parts[3]!)
+              : 1;
           if (a !== 1)
             out.push(
               `${el.getAttribute("data-slot") ?? el.tagName}[${el.getAttribute("placeholder")}] ${c}`,
@@ -465,7 +483,11 @@ test.describe("031b test 7, g: the probes", () => {
       const found = (await translucent(page)).filter(
         (f) => !allowed(f) && f.element === "span[probe]",
       );
-      expect(found.map(line)).toHaveLength(1);
+      // A border is one thing, drawn on four sides.
+      const things = new Set(
+        found.map((f) => f.property.replace(/^border-\w+-color$/, "border")),
+      );
+      expect([...things], found.map(line).join("\n")).toHaveLength(1);
     });
 
   test("a scrim's own fill is allowed; a translucent child inside it is found", async ({
