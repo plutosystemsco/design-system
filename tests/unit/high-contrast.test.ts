@@ -698,3 +698,25 @@ describe("031 T5: the fallback's sets", () => {
     },
   );
 });
+
+// The change re-check's finding 9: the theme page's More contrast example
+// shows an app the two frames, and none of the site's frame sizing.
+describe("031: the More contrast example's shown source", () => {
+  test("holds the two frames and no frame-sizing code", async () => {
+    const { shownSource } = await import("../../src/lib/site/shown-source.ts");
+    const shown = shownSource(
+      readFileSync(
+        "src/lib/site/examples/kuiper-theme/more-contrast.svelte",
+        "utf8",
+      ),
+    );
+    expect(shown.match(/<iframe/g)).toHaveLength(1);
+    for (const word of [
+      "ResizeObserver",
+      "style.height",
+      "scrollHeight",
+      "@attach",
+    ])
+      expect(shown, word).not.toContain(word);
+  });
+});

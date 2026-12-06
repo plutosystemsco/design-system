@@ -6,38 +6,17 @@
   };
 </script>
 
+<!-- site:hide -->
 <script lang="ts">
-  /** Sizes a frame to its document, so the whole example shows, and keeps it so. */
-  function fit(frame: HTMLIFrameElement) {
-    const size = () => {
-      const doc = frame.contentDocument?.documentElement;
-      // The frame's own edge is outside its document: add it.
-      const edge = frame.offsetHeight - frame.clientHeight;
-      if (doc) frame.style.height = `${doc.scrollHeight + edge}px`;
-    };
-    let observer: ResizeObserver | undefined;
-    const loaded = () => {
-      size();
-      observer?.disconnect();
-      const doc = frame.contentDocument?.documentElement;
-      if (doc) {
-        observer = new ResizeObserver(size);
-        observer.observe(doc);
-      }
-    };
-    frame.addEventListener("load", loaded);
-    if (frame.contentDocument?.readyState === "complete") loaded();
-    return () => {
-      frame.removeEventListener("load", loaded);
-      observer?.disconnect();
-    };
-  }
+  import { fitFrames } from "#lib/site/fit-frames";
 </script>
+
+<!-- site:show -->
 
 <!--
   Two frames, each a page of its own at more contrast, through the example
   frame's `contrast` in the address: the "part of the page" example, in
-  light and in dark. Each is as tall as its document.
+  light and in dark.
 -->
 <div class="grid gap-6">
   {#each ["light", "dark"] as scheme (scheme)}
@@ -46,7 +25,9 @@
       src="/example/kuiper-theme/scopes/?theme={scheme}&contrast=more"
       data-own-url
       class="block h-200 w-full rounded border border-border"
-      {@attach fit}
     ></iframe>
   {/each}
+  <!-- site:hide -->
+  <span hidden {@attach fitFrames}></span>
+  <!-- site:show -->
 </div>
