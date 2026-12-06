@@ -383,14 +383,30 @@ describe("024, the change review's finding 3: the release check waits for the ru
  * Q1) and the changelog's own growth raised them; transfer stayed in budget.
  */
 describe("029: the LCP budgets the design lead raised", () => {
-  // The ruling named 1,150 for the leaf; Q2's 5% steps give 1,160, the
-  // nearest (029 landing notes, the review response).
-  test("component-live gives 1,050 ms and leaf 1,160 ms, each from a margin, never a typed budget", () => {
+  test("component-live gives 1,050 ms, from a margin, never a typed budget", () => {
     expect(budgetOf(TEMPLATES["component-live"]).lcp).toBe(1050);
-    expect(budgetOf(TEMPLATES.leaf).lcp).toBe(1160);
-    for (const id of ["component-live", "leaf"] as const)
-      expect(TEMPLATES[id].ruling, id).toContain(
-        "029 landing notes, the design lead's ruling of 2026-12-05",
-      );
+    expect(TEMPLATES["component-live"].ruling).toContain(
+      "029 landing notes, the design lead's ruling of 2026-12-05",
+    );
+  });
+});
+
+/**
+ * 024j: `/changelog/` preloads its two faces, so they arrive before the first
+ * paint; the cost, measured base and head back to back (024j landing notes),
+ * moves `leaf`'s LCP figure by the owner's ruling of 2026-12-06. It replaces
+ * 029's leaf ruling (the figure 1,008 with a margin widened to 0.15).
+ */
+describe("024j: the leaf's LCP figure the owner raised", () => {
+  test("leaf gives 1,530 ms, from /changelog/'s measured 1,384 and decision 1's 10%", () => {
+    expect(TEMPLATES.leaf.figures.lcp).toEqual({
+      page: "/changelog/",
+      median: 1384,
+      margin: 0.1,
+    });
+    expect(budgetOf(TEMPLATES.leaf).lcp).toBe(1530);
+    expect(TEMPLATES.leaf.ruling).toContain(
+      "024j landing notes, the owner's ruling of 2026-12-06",
+    );
   });
 });
