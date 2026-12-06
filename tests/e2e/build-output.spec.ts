@@ -422,9 +422,11 @@ test.describe("017: the Foundations pages in build/", () => {
         ...tokenRows(tokens).filter((r) => r.kind === "primitive"),
       ].map((r) => r.id),
     );
-    expect(attrs(built("foundations/colour"), "data-contrast-row")).toEqual(
-      colourRows(tokens).map((r) => `${r.theme}:${r.label}`),
-    );
+    // 031 decision 17: and the two high-contrast tables after them.
+    expect(attrs(built("foundations/colour"), "data-contrast-row")).toEqual([
+      ...colourRows(tokens).map((r) => `${r.theme}:${r.label}`),
+      ...colourRows(tokens, "more").map((r) => `${r.theme}-more:${r.label}`),
+    ]);
     expect(attrs(built("foundations/code"), "data-code-row")).toEqual(
       codeRows(tokens).map((r) => r.role),
     );

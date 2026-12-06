@@ -83,7 +83,7 @@ export const SECTIONS: readonly UpgradeSection[] = [
         text: "Delete the four dead `@keyframes pluto-…` rules from `app.css`. The command adds the new rules and never deletes the old ones, and nothing uses them now.",
       },
       {
-        text: "If your app allows the theme's head script by a Content Security Policy hash, update the hash once, for the whole release: `THEME_SCRIPT` changed three times, for the rename, for `data-scheme` (029) and for `data-contrast` (031). An app that passes `nonce` to `ThemeScript` has nothing to do.",
+        text: "If your app allows the theme's head script by a Content Security Policy hash, update the hash once, for the whole release: `THEME_SCRIPT` changed three times: for the rename, for `data-scheme` and for `data-contrast`. An app that passes `nonce` to `ThemeScript` has nothing to do.",
       },
       {
         text: "If a tool reads the token file from `main`, read `tokens/kuiper.tokens.json`. A URL at a release tag keeps the old path.",
