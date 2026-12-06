@@ -109,8 +109,8 @@ export const isReader = (l: LedgerLine): l is ReaderLine => l.kind === "reader";
  * 022af decision 3: whether one piece of evidence is strong. `source`;
  * `tracker` with `confirmed`; `probe` with a `channel`. Under an NVDA pair
  * the channel names NVDA's log lines. Under a VoiceOver pair it must name
- * one or more kept frames (`.png`), every one of which exists in the line's
- * memo folder (`frameExists`, given the frame's name). Whether the frames
+ * one or more kept frames (`.png`), each a bare file name that exists in
+ * the line's memo folder (`frameExists`, given the frame's name). Whether the frames
  * show what decision 3 asks is the agreeing review's to read.
  */
 export function strong(
@@ -123,7 +123,10 @@ export function strong(
   if (e.kind !== "probe" || !e.channel?.trim()) return false;
   if (line.where.reader !== "voiceover") return true;
   const frames = e.channel.match(/[^\s,;()]+\.png\b/g) ?? [];
-  return frames.length > 0 && frames.every(frameExists);
+  // The change review (2026-12-06), finding 5: a kept frame is a bare file
+  // name in the memo's own folder: no "/", "\\" or "..".
+  const bare = (f: string) => !/[\\/]/.test(f) && !f.includes("..");
+  return frames.length > 0 && frames.every((f) => bare(f) && frameExists(f));
 }
 
 /** The cells reader lines hold: each line's test, in its pair (022af decision 8). */

@@ -45,6 +45,7 @@ import {
   identify,
   isReader,
   ledgerFixture,
+  readerCells,
   lineFor,
   type LedgerLine,
 } from "../ledger.ts";
@@ -162,7 +163,9 @@ const LINES: LedgerLine[] = [...LEDGER, ...MUTATION_LINES];
  * patch reaches (`expected.held`), skipped: the patch is meant to break
  * them, so nothing is proven there.
  */
-const HELD_SKIPS = MUTATION ? mutationSkips(MUTATION, READER) : [];
+const HELD_SKIPS = MUTATION
+  ? mutationSkips(MUTATION, READER, readerCells(LEDGER))
+  : [];
 
 /**
  * Orca only, for the container rehearsal (022 Q9), never evidence:

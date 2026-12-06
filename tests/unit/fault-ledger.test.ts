@@ -573,6 +573,25 @@ describe("022af criterion 1: a reader line's shape", () => {
       { evidence: [probe({ channel: "frame-9.png" })] },
       "no strong evidence",
     ],
+    // The change review (2026-12-06), finding 5: a frame is a bare file
+    // name in the memo's own folder, never a path out of it.
+    [
+      "a VoiceOver probe whose frame is another memo's, by a ../ path",
+      {
+        memo: "context/research/2026-12-01-no-frames.md",
+        evidence: [
+          probe({
+            channel: "../2026-12-01-a-fixture-reader-fault/frame-0.png",
+          }),
+        ],
+      },
+      "no strong evidence",
+    ],
+    [
+      "a VoiceOver probe whose frame names a subfolder",
+      { evidence: [probe({ channel: "sub/frame-0.png" })] },
+      "no strong evidence",
+    ],
     [
       "a VoiceOver probe whose channel names no frame at all",
       { evidence: [probe({ channel: "§3's captions" })] },
@@ -673,6 +692,10 @@ describe("022af criterion 1: a reader line's shape", () => {
     expect(
       strong({ kind: "probe", at: "u", on: "d", channel: "a.png" }, READER, no),
     ).toBe(false);
+    for (const bad of ["../x/a.png", "x/a.png", "x\\a.png", "..a.png"])
+      expect(
+        strong({ kind: "probe", at: "u", on: "d", channel: bad }, READER, yes),
+      ).toBe(false);
     expect(strong({ kind: "pairing", at: "u", on: "d" }, READER, yes)).toBe(
       false,
     );

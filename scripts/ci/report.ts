@@ -30,6 +30,7 @@ import {
 import path from "node:path";
 import {
   heldWitnesses,
+  strayHeld,
   verdict,
   type Expected,
 } from "../../tests/sr/mutations/derive.ts";
@@ -43,6 +44,7 @@ import {
   isReader,
   lineFor,
   pinMoved,
+  readerCells,
   type LedgerLine,
   type ReaderLine,
   type Versions,
@@ -501,6 +503,15 @@ if (import.meta.main) {
       ok: l.result === "passed",
       faults: l.faults.map((f) => f.rule).filter((f) => f !== "X0"),
     }));
+    // The change review (2026-12-06), finding 3: held names only cells a
+    // reader line holds; checks, which tests it, does not run here.
+    const stray = strayHeld(expected, readerCells(LEDGER));
+    if (stray.length) {
+      ok = false;
+      console.error(
+        `mutation ${set}: expected.json's held names ${stray.length} cell${stray.length === 1 ? "" : "s"} no reader line holds:\n${stray.map((d) => `  - ${d}`).join("\n")}`,
+      );
+    }
     // 022af decision 8: the witnesses a reader line holds, unprovable here.
     for (const w of heldWitnesses(set, PATCHES, expected.held ?? []))
       console.log(`mutation ${set}: ${w}`);

@@ -208,11 +208,35 @@ export function heldWitnesses(
 
 /**
  * 022af decision 8: the cells a mutation run skips under one reader:
- * exactly `expected.held`, in that reader's pairs. `fixtures.ts` skips
- * each, before the test body runs.
+ * `expected.held`, in that reader's pairs. `fixtures.ts` skips each,
+ * before the test body runs. The change review (2026-12-06), finding 3:
+ * only a cell a reader line also holds (`lines`, `readerCells(LEDGER)`),
+ * since `mutations.test.ts`, which checks `held`, does not run on a
+ * mutation run.
  */
-export function mutationSkips(expected: Expected, reader: string): Cell[] {
-  return (expected.held ?? []).filter((c) => c.reader === reader);
+export function mutationSkips(
+  expected: Expected,
+  reader: string,
+  lines: Cell[],
+): Cell[] {
+  const held = new Set(lines.map(key));
+  return (expected.held ?? []).filter(
+    (c) => c.reader === reader && held.has(key(c)),
+  );
+}
+
+/**
+ * The change review, finding 3: each cell `expected.held` names that no
+ * reader line holds. `report.ts` fails a mutation run on any.
+ */
+export function strayHeld(expected: Expected, lines: Cell[]): string[] {
+  const held = new Set(lines.map(key));
+  return (expected.held ?? [])
+    .filter((c) => !held.has(key(c)))
+    .map(
+      (c) =>
+        `${key(c)} is in expected.json's held, but no reader line holds it`,
+    );
 }
 
 /** 022af decision 8: why `fixtures.ts` skips a held cell on a mutation run. */
