@@ -1,0 +1,122 @@
+# 022bf landing 1 in CI: the runs' VoiceOver steps and the [sr:captions] lines.
+# Push run 47582789563 (d72bbf2); probe run 47582810584 (d72bbf2, -f probe=022be); run B, push run 47540849215 (0e4acb0), for comparison.
+# Step times: 'gh api repos/<repo>/actions/runs/<id>/jobs', each step's started_at and completed_at. Lines: 'gh run view <id> --log'.
+
+## The helper's build step and the test step, per shard (the first file is the push run, the second the probe run, the third run B)
+== steps-47582789563.tsv
+voiceover (webkit, 2)    Run bun tests/sr/ocr-build.ts      success  00:02:01   0.10 min
+voiceover (webkit, 2)    Run bun run test:sr --project=webk failure  00:02:07  19.02 min
+voiceover (chromium, 1)  Run bun tests/sr/ocr-build.ts      success  23:32:21   0.05 min
+voiceover (chromium, 1)  Run bun run test:sr --project=chro failure  23:32:24  28.27 min
+voiceover (chromium, 2)  Run bun tests/sr/ocr-build.ts      success  23:32:40   0.10 min
+voiceover (chromium, 2)  Run bun run test:sr --project=chro failure  23:32:46  27.73 min
+voiceover (webkit, 5)    Run bun tests/sr/ocr-build.ts      success  23:32:35   0.23 min
+voiceover (webkit, 5)    Run bun run test:sr --project=webk failure  23:32:49  16.07 min
+voiceover (chromium, 5)  Run bun tests/sr/ocr-build.ts      success  23:32:35   0.07 min
+voiceover (chromium, 5)  Run bun run test:sr --project=chro failure  23:32:39  17.92 min
+voiceover (webkit, 4)    Run bun tests/sr/ocr-build.ts      success  00:02:04   0.10 min
+voiceover (webkit, 4)    Run bun run test:sr --project=webk success  00:02:10  17.77 min
+voiceover (chromium, 4)  Run bun tests/sr/ocr-build.ts      success  23:52:00   0.12 min
+voiceover (chromium, 4)  Run bun run test:sr --project=chro failure  23:52:07  23.60 min
+voiceover (webkit, 1)    Run bun tests/sr/ocr-build.ts      success  23:32:51   0.32 min
+voiceover (webkit, 1)    Run bun run test:sr --project=webk failure  23:33:10  29.15 min
+voiceover (webkit, 3)    Run bun tests/sr/ocr-build.ts      success  00:03:39   0.08 min
+voiceover (webkit, 3)    Run bun run test:sr --project=webk failure  00:03:44  28.40 min
+voiceover (chromium, 3)  Run bun tests/sr/ocr-build.ts      success  23:50:23   0.23 min
+voiceover (chromium, 3)  Run bun run test:sr --project=chro failure  23:50:37  29.35 min
+== steps-47582810584.tsv
+voiceover (webkit, 5)    Run bun tests/sr/ocr-build.ts      success  00:17:02   0.10 min
+voiceover (webkit, 5)    Run bun run test:sr --project=webk success  00:17:08   9.75 min
+voiceover (webkit, 4)    Run bun tests/sr/ocr-build.ts      success  00:33:25   0.08 min
+voiceover (webkit, 4)    Run bun run test:sr --project=webk success  00:33:30  10.12 min
+voiceover (chromium, 2)  Run bun tests/sr/ocr-build.ts      success  00:32:32   0.08 min
+voiceover (chromium, 2)  Run bun run test:sr --project=chro success  00:32:37   9.45 min
+voiceover (chromium, 4)  Run bun tests/sr/ocr-build.ts      success  00:32:34   0.13 min
+voiceover (chromium, 4)  Run bun run test:sr --project=chro success  00:32:42  10.43 min
+voiceover (chromium, 5)  Run bun tests/sr/ocr-build.ts      success  00:21:36   0.08 min
+voiceover (chromium, 5)  Run bun run test:sr --project=chro success  00:21:41   9.67 min
+voiceover (webkit, 1)    Run bun tests/sr/ocr-build.ts      success  00:21:17   0.08 min
+voiceover (webkit, 1)    Run bun run test:sr --project=webk success  00:21:22  10.55 min
+voiceover (chromium, 3)  Run bun tests/sr/ocr-build.ts      success  00:28:21   0.07 min
+voiceover (chromium, 3)  Run bun run test:sr --project=chro success  00:28:25   9.35 min
+voiceover (webkit, 3)    Run bun tests/sr/ocr-build.ts      success  00:39:17   0.08 min
+voiceover (webkit, 3)    Run bun run test:sr --project=webk success  00:39:22   9.48 min
+voiceover (chromium, 1)  Run bun tests/sr/ocr-build.ts      success  00:22:25   0.08 min
+voiceover (chromium, 1)  Run bun run test:sr --project=chro success  00:22:30   8.77 min
+voiceover (webkit, 2)    Run bun tests/sr/ocr-build.ts      success  00:33:23   0.08 min
+voiceover (webkit, 2)    Run bun run test:sr --project=webk success  00:33:28   9.57 min
+== steps-47540849215.tsv
+voiceover (webkit, 2)    Run bun run test:sr --project=webk failure  16:16:33  21.95 min
+voiceover (webkit, 5)    Run bun run test:sr --project=webk failure  16:16:26  14.72 min
+voiceover (webkit, 3)    Run bun run test:sr --project=webk failure  16:16:35  24.97 min
+voiceover (chromium, 1)  Run bun run test:sr --project=chro failure  16:16:32  30.18 min
+voiceover (webkit, 1)    Run bun run test:sr --project=webk failure  16:16:16  25.68 min
+voiceover (webkit, 4)    Run bun run test:sr --project=webk success  16:43:18  18.90 min
+voiceover (chromium, 3)  Run bun run test:sr --project=chro failure  16:39:56  30.33 min
+voiceover (chromium, 5)  Run bun run test:sr --project=chro failure  16:43:07  20.28 min
+voiceover (chromium, 2)  Run bun run test:sr --project=chro failure  16:32:23  25.48 min
+voiceover (chromium, 4)  Run bun run test:sr --project=chro failure  16:48:12  23.07 min
+
+## The helper's record, as the push run's voiceover (chromium, 1) printed it.
+## All 20 voiceover jobs of both runs print the same image, macOS, clang, SDK, source, binary and revision3: true.
+[sr:captions] the helper's record (/Users/runner/work/design-system/design-system/node_modules/.cache/sr-ocr/ocr.json):
+{
+  "image": "macos26 20261130.0538.1",
+  "macos": "26.7.2",
+  "clang": "Apple clang version 21.0.0 (clang-2100.1.1.101)",
+  "sdk": "26.5",
+  "source": "f413001ce168f603600307c3dfd0feed056b4341d5da0bb3ba30a3f083b7d71a",
+  "binary": "ebfdb937e2c4cfeb2ac521fec33cdee5213d9600b20028439f5a2d59f7986db2",
+  "revisions": {
+    "supported": [
+      1,
+      2,
+      3
+    ],
+    "default": 3,
+    "current": 3
+  },
+  "revision3": true,
+  "builtAt": "2026-12-05T23:32:23.144Z"
+}
+ ##[group]Run bun run test:sr --project=chromium --shard=1/5 --global-timeout=2400000
+
+## Per shard, from the [sr:captions] lines: attempts read, captions, reading seconds, the slowest attempt, the budget's use, the test step's minutes.
+## Then, from the captions.json files: notRead reasons, frames, unread captions (ink, no text), and readMs over frames (decode, PNG and OCR together).
+### Push run 47582789563
+shard                    read  capt   secs   max  budget step min
+voiceover (chromium, 1)     6    41   20.3   3.8  20.3/120    28.27 failure
+voiceover (chromium, 2)     9    95   60.2   8.9  60.0/120    27.73 failure
+voiceover (chromium, 3)    11    83   44.0   6.0  43.9/120    29.35 failure
+voiceover (chromium, 4)     6    62   30.8   5.7  30.7/120    23.60 failure
+voiceover (chromium, 5)     9    64   38.1   6.5  38.1/120    17.92 failure
+voiceover (webkit, 1)       7   120   39.8  20.1  39.6/120    29.15 failure
+voiceover (webkit, 2)       3    15   12.7   7.0  12.8/120    19.02 failure
+voiceover (webkit, 3)      11    73   33.3   3.7  33.2/120    28.40 failure
+voiceover (webkit, 4)       0     0    0.0   0.0   0.0/120    17.77 success
+voiceover (webkit, 5)       6    41   18.3   3.7  18.3/120    16.07 failure
+attempts read 68 median s 3.8 max 20.1 over 10 s 1
+other lines []
+captions.json 68 notRead {"the attempt's bound (20 s)": 1} frames 594 captions incl lead/opening 594 unread (ink, no text) 81
+readMs per frame: median 502 ms; min 244 max 1395
+
+### Probe run 47582810584
+shard                    read  capt   secs   max  budget step min
+voiceover (chromium, 1)     9   101   47.6   9.7  47.5/120     8.77 success
+voiceover (chromium, 2)     9    99   54.2  10.4  54.0/120     9.45 success
+voiceover (chromium, 3)     9   102   46.8   7.6  46.7/120     9.35 success
+voiceover (chromium, 4)     9   101   56.8  11.6  56.8/120    10.43 success
+voiceover (chromium, 5)     9    99   45.0   7.8  44.9/120     9.67 success
+voiceover (webkit, 1)       9   102   50.4   8.0  50.4/120    10.55 success
+voiceover (webkit, 2)       9   104   50.5   9.4  50.5/120     9.57 success
+voiceover (webkit, 3)       9    99   59.2  13.0  59.3/120     9.48 success
+voiceover (webkit, 4)       9   101   48.1   8.3  48.1/120    10.12 success
+voiceover (webkit, 5)       9   103   52.4   8.7  52.3/120     9.75 success
+attempts read 90 median s 6.1 max 13.0 over 10 s 3
+other lines []
+captions.json 90 notRead {} frames 1011 captions incl lead/opening 1011 unread (ink, no text) 0
+readMs per frame: median 509 ms; min 329 max 1069
+
+## The focus-name read's cost: VoiceOver tests that passed at the first attempt in both run B and the push run (no clip kept, so no reading).
+chromium: 72 tests passed first time in both; sum 84.7 -> 82.0 min; median 59.6 -> 56.2 s; median change -2.87 s
+webkit: 78 tests passed first time in both; sum 81.7 -> 81.9 min; median 51.8 -> 50.0 s; median change +0.54 s

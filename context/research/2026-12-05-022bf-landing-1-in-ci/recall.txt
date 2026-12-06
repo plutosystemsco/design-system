@@ -1,0 +1,30 @@
+# Criterion 1.12's recall, probe run 47582810584, by captions-match.ts's holds() at d72bbf2 (scripts/recall.ts).
+# Unit: each phrase of the log in each window of each passing VoiceOver attempt, leaving out the phrases the opening caption holds.
+# Whole phrases (the criterion's words): 280 phrases; 35 held by the opening caption; 245 considered; 66 held by a caption in the window (0.269).
+#   VO chr 26 of 120; VO wk 40 of 125.
+# Each phrase cut at its sentence ends ('. ', '? ', '! '): 643 parts; 158 held by the opening caption; 485 considered; 485 held (1.000).
+#   VO chr 240 of 240; VO wk 245 of 245.
+# Why the two differ: guidepup's log joins outputs that the panel shows one at a time (a name and role, then the hint, then a status).
+
+## Whole phrases a caption in the window holds (count, pair, window, phrase)
+20	webkit	again	"3 results"
+15	chromium	again	"3 results"
+6	webkit	after	"Success: Record A saved"
+5	chromium	again	"4 results"
+5	chromium	after	"Loading builds"
+5	webkit	again	"4 results"
+5	webkit	after	"Loading builds"
+4	webkit	after	"Error: Couldn't save Record B"
+1	chromium	after	"Error: Couldn't save Record B"
+
+## Whole phrases no single caption in the window holds (count, pair, window, phrase)
+25	chromium	before	"Save button main. You are currently on a button. To click this button, press Control-Option-Space."
+25	chromium	first	"You are currently on a button. To click this button, press Control-Option-Space.. 3 results"
+25	chromium	between	"Save button. You are currently on a button. To click this button, press Control-Option-Space."
+25	webkit	before	"Save button main. You are currently on a button. To click this button, press Control-Option-Space."
+25	webkit	first	"You are currently on a button. To click this button, press Control-Option-Space.. 3 results"
+25	webkit	between	"Save button. You are currently on a button. To click this button, press Control-Option-Space."
+10	chromium	before	"Save two records button main. You are currently on a button. To click this button, press Control-Option-Space."
+10	webkit	before	"Save two records button main. You are currently on a button. To click this button, press Control-Option-Space."
+6	chromium	after	"You are currently on a button. To click this button, press Control-Option-Space.. Error: Couldn't save Record B"
+3	chromium	after	"You are currently on a button. To click this button, press Control-Option-Space.. Success: Record A saved"
