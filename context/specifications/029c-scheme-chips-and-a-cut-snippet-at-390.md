@@ -43,6 +43,11 @@ Built 2026-12-05 by the lane-S builder, after `020f` (`1e021aa`). Runs used `E2E
 - Check 2 and T19's forced case: 12 of 12 in all six projects.
 - **Ledgers:** `bun run build` regenerated `static/r/` and `static/v0.13.0/r/`: `read-token.json` alone changed, its comment. `bun run cost --sizes-only`: `read-token`'s sizes unchanged (602 B JS, 17 B CSS; the comment is stripped); the catalogue moved 381,449 → 381,435 B JS and 18,084 → 18,085 B CSS. `bun scripts/site/thumbnails.ts --hash-only` rewrote the hashes; no picture changes (the page set's pictures do not show the install guide or the comment).
 
+### At the merge with `6585883` (EXECUTED, 2026-12-06)
+
+- `022bi`, landed on the release meanwhile, added a smoke check: the `vite.config.ts` the install guide's run writes equals the kit's fixture (`site-add.test.ts`, "017 criterion 12", kit3 and kit2). With fix 2 the guide's config is ten lines and the fixtures held the one-line form, so the check failed in both kits after the merge (the full smoke run: 166 passed, 4 failed; the other two were `dev-loop.test.ts`'s 10 s timings under a load average near 200).
+- The fix is the fixtures': `kit2`, `kit3` and `kit3-node` (which `022bi` says holds the line "as kit3 and kit2 hold it") write the `css` object as the guide does. The config is the same; only its layout changes.
+
 ### The look
 
 Shots: [`../reviews/029c-scheme-chips-and-a-cut-snippet-at-390-visual-2026-12-05/`](../reviews/029c-scheme-chips-and-a-cut-snippet-at-390-visual-2026-12-05/), `before/` (`b7654ac`) and `after/` (this change, so `020f`'s chips show too), Chromium, full height, the sticky and fixed layers hidden, 1440 and 390, light and dark, lossless WebP; `results.json` counts each pair's changed pixels. Pages: the page set, `/start/install/`, `/changelog/`, `/components/read-token/`, `/start/light-and-dark/` and `/start/theme/`.
