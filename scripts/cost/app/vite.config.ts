@@ -2,6 +2,7 @@ import adapter from "@sveltejs/adapter-static";
 import { sveltekit } from "@sveltejs/kit/vite";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, type Plugin } from "vite";
+import { Features } from "lightningcss";
 
 // The app has no @types/node, and adds none: Vite runs this config under
 // Bun, which has both, so their two uses here are declared by hand.
@@ -34,6 +35,10 @@ const modules: Plugin = {
 };
 
 export default defineConfig({
+  // 022bp: the install guide's line (029 decision 8), so the cost run
+  // measures the CSS an app that follows the guide ships.
+  // Keep light-dark() as written, so data-scheme works in production.
+  css: { lightningcss: { exclude: Features.LightDark } },
   plugins: [
     tailwindcss(),
     // A fixed version name, all digits as the default is: the default is

@@ -50,6 +50,6 @@ Built in a lane-E worktree on `6585883` (`release/0.13.0`). macOS (Darwin 25.5.0
 
 **After (EXECUTED).** `dev-loop.test.ts` alone, twice, at load 124 to 127: 2 pass, 0 fail each time. Mutation: the theme's check asks for `260ms`, which the rebuild never writes. The token test fails at the bound, `Expected: true, Received: false`, after 32.1 s; the other test passes. Restored.
 
-**The gate:** in the lane's report with `022bp`, which follows this change in the same worktree.
+**The gate:** run once, on `022bp`'s commit, which follows this one in the same worktree; its figures are in `022bp`'s landing notes. The full smoke suite there: 170 pass, 0 fail of 170, `dev-loop.test.ts` included.
 
 **The scorecard:** no row moves (a test change).
