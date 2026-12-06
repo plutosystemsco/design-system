@@ -1,7 +1,7 @@
 # Review of 022bn — An F1 caption must begin with its text
 
 - **Date:** 2026-12-06
-- **Status:** in review; ready with changes (1 High, 2 Medium, 5 Low)
+- **Status:** ready with changes (1 High, 2 Medium, 5 Low); answered 2026-12-06 ("Answered", below)
 - **Reviewer:** a reviewer; not the author
 - **Reviewed:** the amendment as queued at `7f5122d`: roadmap row `022bn`; `022bf`'s Landing notes, "Landing 1 in CI" and the design lead's rulings of 2026-12-05; [the landing-1-in-CI memo](../research/2026-12-05-022bf-landing-1-in-ci.md) §2 (finding 1) and §4. No amended text of decision 8 is written yet; the row's one sentence is the amendment ("for F1, a caption resolves only when its words begin with the text").
 - **Re-ran:** no build, no browser, no screen reader; a spec review. Read and counted:
@@ -105,4 +105,17 @@ Ready with changes. The begin rule is right for F1, and must not reach O1, L1 or
 
 ## Disposition
 
-_Pending the design lead._
+Answered by the design lead, 2026-12-06: every finding is written into `022bf`, with option (a) ruled for finding 1. Where each went is under "Answered".
+
+## Answered
+
+2026-12-06, by the design lead (roadmap §6 Q12). Each place carries a dated mark, and [`022bf`'s Landing notes](../specifications/022bf-voiceovers-captions-read-from-its-clips.md), "Amendment `022bn`", list them.
+
+1. **High, `022bj`'s red rate.** Ruled option (a): landing 2 is built as written and does not lower the rate; it stays about one push run in four, and re-running the failed job is the remedy. Written into `022bf` decision 11 (after "P1 and the other status tests…"), `022bj`'s Landing notes (the fix round, item 2) and the roadmap row `022bj`. `022bj`'s memo is unchanged.
+2. **Medium, the lead words.** `022bf` decision 8, condition 2: `LEADS` (`main`, `list`, `link`, each with its caption) and the unit check against `judged.json`. The title's F1, a description that never resolves, is named in "What remains" as a known cost.
+3. **Medium, where the rule applies.** `022bf` decision 8, condition 2, in this review's words: F1 only, after `without`, every caption tried; conditions 3, 5 and 6 unchanged. Criterion 2.3 gains the six cases and the lead words' guard; the Design list names `captions-match.ts`'s change.
+4. **Low, the same class in L1, O1 and B1.** `022bf` decision 8, "What remains".
+5. **Low, landing 1's marks move.** `022bf` decision 10, after the summary's section; the mutation row is landing 2's to add once seen.
+6. **Low, the log's own F1.** A new roadmap row, `022bt`, lane E.
+7. **Low, a resolution and the ledger.** `022bf` decision 11, "Where it is decided", a bullet on the reader line; criterion 2.6 runs with `--retries=2` through `report.ts`.
+8. **Low, the record.** `022bf`'s Status line; decision 11's "Why no Kuiper fault can pass", item 2; a Landing-notes entry; the roadmap row `022bn`, marked written, review answered, landing 2 ready to build.
