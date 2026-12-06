@@ -21,7 +21,7 @@ for (const width of [1440, 1024, 390])
   }) => {
     await page.setViewportSize({ width, height: 900 });
     await open(page, "/foundations/tokens/");
-    const { narrow, split, wide } = await page.evaluate(() => {
+    const { count, narrow, split, wide } = await page.evaluate(() => {
       const texts = (root: Element) => {
         const out: Text[] = [];
         const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
@@ -68,8 +68,10 @@ for (const width of [1440, 1024, 390])
         .map((t) => t.closest("section")?.getAttribute("aria-labelledby"));
 
       // Pass 2, writes only: every word of every cell, each in its own
-      // measurer. Out of flow, so the cells keep their layout; in a hidden
-      // parent it renders nothing, as the reader sees nothing.
+      // measurer, inside the word's parent so it takes that parent's font.
+      // Nothing on the page is read after this: in Firefox the measurers
+      // widen the table's columns while they stand. In a hidden parent a
+      // measurer renders nothing, as the reader sees nothing.
       for (const cell of cells)
         for (const n of texts(cell.td))
           for (const m of n.data.matchAll(/[^\s-]+-?/g)) {
@@ -98,8 +100,9 @@ for (const width of [1440, 1024, 390])
       }
       for (const { words } of cells) for (const s of words) s.remove();
 
-      return { narrow, split, wide };
+      return { count: cells.length, narrow, split, wide };
     });
+    expect(count).toBeGreaterThan(0);
     expect(narrow).toEqual([]);
     expect(split).toEqual([]);
     if (width >= 768) expect(wide).toEqual([]);
