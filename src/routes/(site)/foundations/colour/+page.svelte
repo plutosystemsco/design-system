@@ -75,10 +75,13 @@
   const dark = $derived(data.contrast.filter((r) => r.theme === "dark"));
 </script>
 
+<!-- Wide: at desktop the role tables take the whole width, so each shows
+     its Dark column with every two-word role name whole. -->
 <Leaf
   door={door("foundations")}
   title={page.title}
   summary={page.summary}
+  wide
   sections={[
     { id: "by-job", title: "Roles by job" },
     { id: "contrast", title: "Contrast" },

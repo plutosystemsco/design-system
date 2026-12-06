@@ -269,3 +269,23 @@ test.describe("031b: the elevation specimen covers whole lines", () => {
       expect(cut).toEqual([]);
     });
 });
+
+/**
+ * 031b's visual re-check, M4: at desktop Colour's tables take the full
+ * content width, so none scrolls sideways at 1440 with its role names whole.
+ */
+test("031b: at 1440, no table on Colour scrolls sideways", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await open(page, "/foundations/colour/");
+  const wide = await page
+    .locator('[data-slot="site-scroll"]')
+    .evaluateAll((regions) =>
+      regions
+        .filter((r) => r.scrollWidth > r.clientWidth + 1)
+        .map(
+          (r) =>
+            `${r.getAttribute("aria-label")}: ${r.scrollWidth} in ${r.clientWidth}`,
+        ),
+    );
+  expect(wide).toEqual([]);
+});
