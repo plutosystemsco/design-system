@@ -877,3 +877,15 @@ Given by the coordinator, on the build's rulings and the points put for a ruling
 6. **`ContrastToggle`'s own example on the theme page** (ruling 9): accepted.
 
 `028e`'s `polish.spec.ts:147`, which failed on `85d2d07` as on this branch, is fixed by `028f`, a small change built in this worktree before the merge ([`028f`](028f-the-disabled-search-fields-label-in-its-disabled-colour.md)).
+
+### The merge with `release/0.13.0` at `dc34b89`, 2026-12-06
+
+`022bv`, `022bf`'s landing 2 and `022bu`, merged at `902f514` without conflict. The ledgers regenerated, none hand-merged: `build:tokens` and `build:registry` change nothing, `thumbnails.ts --hash-only` leaves the manifest as it was, and `cost --sizes-only` finds every figure fresh.
+
+The gate on the merged tree (macOS, Bun 1.4.4; no screen reader started, as the owner is using VoiceOver on this machine):
+
+- `bun run check`: 0 errors, 0 warnings, 2,523 files. `bun run lint`: clean. The literal lint: 0, 0, 2 allowances.
+- `bun run test:unit`: **2,916 pass, 0 fail**, 89 files.
+- `release-check --before-ci`: exit 0.
+- `bun run build`: exit 0.
+- 031's own browser tests and `polish.spec.ts` (with `028f`), in `chromium-light` and `chromium-dark`: `high-contrast`, `theme`, `polish` and `build-output` whole, **453 passed**; `site`, `frames` and `forced/items` at their 031 tests, **122 passed**; and T8 in `chromium-more`, **220 passed**. 0 failed.

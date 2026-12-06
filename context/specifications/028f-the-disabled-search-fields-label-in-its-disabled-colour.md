@@ -31,4 +31,4 @@ Both schemes are read in each project, by emulation, so a project of either sche
 
 ## Landing notes
 
-Built on `031`'s branch, `worktree-agent-a95ba5f2b1f87d29b`, before its merge with `release/0.13.0` at `dc34b89`.
+Built on `031`'s branch, `worktree-agent-a95ba5f2b1f87d29b`, at `586d149`, before its merge with `release/0.13.0` at `dc34b89`. After the merge (`902f514`) it passes in `chromium-light` and `chromium-dark` with the rest of `polish.spec.ts` ([`031`'s Landing notes](031-high-contrast.md), "The merge").
