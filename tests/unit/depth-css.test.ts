@@ -130,3 +130,24 @@ describe("031b test 4: the theme is translucent only in its layers", () => {
     );
   });
 });
+
+/**
+ * The change review's finding 4: layerchart draws `.lc-brush-range` above the
+ * marks (`z-index: 10`), so a fill there covers the data under the
+ * selection. `chart-container` draws it unfilled, with the control edge.
+ */
+describe("031b: the chart's brush range is unfilled, with a solid edge", () => {
+  const source = readFileSync(
+    "src/lib/registry/ui/chart/chart-container.svelte",
+    "utf8",
+  );
+  const brush = [...source.matchAll(/\[&_\.lc-brush-range\]:([^\s"]+)/g)].map(
+    (m) => m[1]!,
+  );
+
+  test("no fill but transparent, and an edge in border-input", () => {
+    expect(brush.filter((c) => /^bg-/.test(c))).toEqual(["bg-transparent"]);
+    expect(brush).toContain("border");
+    expect(brush).toContain("border-input");
+  });
+});

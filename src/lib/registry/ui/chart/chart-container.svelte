@@ -74,8 +74,10 @@
     // Solid, as everything on the page's level is: layerchart draws its
     // highlight line, the band under a highlighted bar and its brush as
     // tints of the ink, which let the plot show through. The line takes the
-    // hairline; the band and the brush the muted inset, as the hover band does.
-    "[&_.lc-highlight-line]:[--stroke-color:var(--border)] [&_.lc-highlight-shadow]:[--fill-color:var(--muted)] [&_.lc-brush-range]:bg-muted",
+    // hairline; the band, under the marks, the muted inset, as the hover band
+    // does. The brush range lies above the marks, so it is unfilled: the
+    // control edge outlines the selection and the data shows through.
+    "[&_.lc-highlight-line]:[--stroke-color:var(--border)] [&_.lc-highlight-shadow]:[--fill-color:var(--muted)] [&_.lc-brush-range]:border [&_.lc-brush-range]:border-input [&_.lc-brush-range]:bg-transparent",
     className,
   )}
   {...restProps}
