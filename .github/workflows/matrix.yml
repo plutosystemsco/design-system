@@ -112,12 +112,16 @@ jobs:
         with:
           bun-version: 1.4.4
       - run: bun install --frozen-lockfile --ignore-scripts
+      # 022bu: its own key, naming the engines it installs, so it saves them;
+      # on its first run it restores the Chromium cache the other jobs save.
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ hashFiles('bun.lock') }}-chromium
-      # The smoke test opens a scratch app in Chromium.
-      - run: bun --bun playwright install --with-deps chromium
+          key: playwright-${{ hashFiles('bun.lock') }}-chromium-firefox-webkit
+          restore-keys: playwright-${{ hashFiles('bun.lock') }}-chromium
+      # 022bu: the smoke suite launches the three engines (the shadow-root
+      # test reads Firefox and WebKit too); workflow.test.ts checks the list.
+      - run: bun --bun playwright install --with-deps chromium firefox webkit
       - run: bun run test:unit
       - run: bun run check
       - run: bun run lint

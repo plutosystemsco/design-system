@@ -10,6 +10,7 @@ import {
   readWorkflow,
   readerPairs,
   type Job,
+  type Step,
   type Workflow,
 } from "../../scripts/ci/workflow.ts";
 import { PROBES } from "../sr/probe.ts";
@@ -709,6 +710,182 @@ describe("022bf 1.9: VoiceOver's caption reader in the workflow", () => {
     expect(boot.on.workflow_dispatch.inputs).toEqual(
       wf.on.workflow_dispatch.inputs,
     );
+  });
+});
+
+/**
+ * 022bu: the engines a file launches through Playwright's own modules, read
+ * from its named imports. Any other mention of those modules (a namespace or
+ * default import, `require`, `import()`, a re-export, or the module's name as
+ * a bare string, as a spawned `playwright` command) is a path this reader
+ * cannot follow, so it throws rather than miss an engine.
+ */
+const ENGINES = ["chromium", "firefox", "webkit"];
+const PW = String.raw`@playwright\/test|playwright|playwright-core`;
+function playwrightEngines(source: string): string[] {
+  const found = new Set<string>();
+  let named = 0;
+  const imports = new RegExp(
+    String.raw`\bimport\s+(type\s+)?\{([^}]*)\}\s*from\s*["'](?:${PW})["']`,
+    "g",
+  );
+  for (const [, typeOnly, names] of source.matchAll(imports)) {
+    named++;
+    if (typeOnly) continue;
+    for (const part of names!.split(",")) {
+      const spec = part.trim();
+      if (!spec || /^type\s/.test(spec)) continue;
+      const name = spec.split(/\s+as\s+/)[0]!.trim();
+      if (ENGINES.includes(name)) found.add(name);
+    }
+  }
+  const mentions = [
+    ...source.matchAll(new RegExp(`["'\`](?:${PW})["'\`]`, "g")),
+  ].length;
+  if (mentions !== named)
+    throw new Error(
+      `${mentions - named} mention(s) of Playwright that are not a named import`,
+    );
+  return [...found].sort();
+}
+
+/** 022bu: every source file under tests/smoke/, and the engines each launches. */
+function smokeEngines(): Map<string, string[]> {
+  const out = new Map<string, string[]>();
+  for (const file of new Bun.Glob("**/*.{ts,js,mts,mjs,cts,cjs}").scanSync(
+    "tests/smoke",
+  )) {
+    if (/(^|[\\/])(node_modules|\.svelte-kit|build)[\\/]/.test(file)) continue;
+    const path = `tests/smoke/${file}`;
+    try {
+      out.set(path, playwrightEngines(readFileSync(path, "utf8")));
+    } catch (e) {
+      throw new Error(`${path}: ${(e as Error).message}`);
+    }
+  }
+  return out;
+}
+
+const SMOKE = /\btest:smoke\b|\btests\/smoke\b/;
+const INSTALL = /\bplaywright install\b/;
+const smokeJobs = (w: Workflow) =>
+  all(w).filter(([, j]) => runs(j).some((r) => SMOKE.test(r)));
+/** The engines a job's install steps name, and whether each step brings --with-deps. */
+const installed = (j: Job) =>
+  steps(j)
+    .filter((s) => INSTALL.test(s.run ?? ""))
+    .map((s) => {
+      const words = s.run!.split(INSTALL)[1]!.trim().split(/\s+/);
+      return {
+        at: steps(j).indexOf(s),
+        deps: words.includes("--with-deps"),
+        engines: words.filter((w) => w && !w.startsWith("-")),
+      };
+    });
+
+/** 022bu: what a job that runs the smoke suite lacks of the engines it launches. */
+function installGaps(w: Workflow, engines: string[]): string[] {
+  const gaps: string[] = [];
+  for (const [name, j] of smokeJobs(w)) {
+    const smoke = steps(j).findIndex((s) => SMOKE.test(s.run ?? ""));
+    const before = installed(j).filter((i) => i.at < smoke);
+    for (const i of before)
+      if (!i.deps) gaps.push(`${name}: an install without --with-deps`);
+    const have = new Set(before.flatMap((i) => i.engines));
+    for (const e of engines) if (!have.has(e)) gaps.push(`${name} lacks ${e}`);
+  }
+  return gaps;
+}
+
+/** 022bu: a smoke job whose browser cache key does not name every engine it installs. */
+function cacheGaps(w: Workflow): string[] {
+  const gaps: string[] = [];
+  for (const [name, j] of smokeJobs(w)) {
+    const installs = installed(j);
+    const engines = [...new Set(installs.flatMap((i) => i.engines))].sort();
+    if (engines.length === 0) continue;
+    const at = steps(j).findIndex(
+      (s) =>
+        s.uses?.startsWith("actions/cache@") &&
+        s.with?.path === "~/.cache/ms-playwright",
+    );
+    if (at < 0 || at > Math.min(...installs.map((i) => i.at))) {
+      gaps.push(`${name}: no browser cache before the install`);
+      continue;
+    }
+    const key = String(steps(j)[at]!.with?.key);
+    if (!key.endsWith(`-${engines.join("-")}`))
+      gaps.push(`${name}: the key ${key} does not name ${engines.join(", ")}`);
+  }
+  return gaps;
+}
+
+describe("022bu: the job that runs the smoke suite installs the engines it launches", () => {
+  test("the reader finds named engine imports and refuses every other path to Playwright", () => {
+    expect(
+      playwrightEngines(
+        'import { chromium, firefox as fx, type BrowserType } from "@playwright/test";',
+      ),
+    ).toEqual(["chromium", "firefox"]);
+    expect(
+      playwrightEngines("import { webkit, devices } from 'playwright';"),
+    ).toEqual(["webkit"]);
+    expect(
+      playwrightEngines('import type { Page } from "@playwright/test";'),
+    ).toEqual([]);
+    expect(playwrightEngines('import { run } from "./process.ts";')).toEqual(
+      [],
+    );
+    for (const hidden of [
+      'import * as pw from "playwright";',
+      'import pw from "@playwright/test";',
+      'const pw = require("playwright-core");',
+      'const pw = await import("@playwright/test");',
+      'export { firefox } from "playwright";',
+      'await run(bin(app, "playwright", "test"), app);',
+    ])
+      expect(() => playwrightEngines(hidden)).toThrow("not a named import");
+  });
+
+  test("every engine a smoke test launches is installed, with its system packages, before the smoke step", () => {
+    const files = smokeEngines();
+    expect(files.get("tests/smoke/theme-shadow-root.test.ts")).toEqual(ENGINES);
+    const engines = [...new Set([...files.values()].flat())].sort();
+    expect(smokeJobs(wf).map(([name]) => name)).toEqual(["checks"]);
+    expect(installGaps(wf, engines)).toEqual([]);
+  });
+
+  test("the browser cache key names every engine the smoke job installs", () => {
+    expect(cacheGaps(wf)).toEqual([]);
+  });
+
+  test("the guard: the workflow before the fix lacks two engines, and the half fix keeps a key that never saves", () => {
+    const at = (w: Workflow, pred: (s: Step) => boolean) =>
+      steps(w.jobs.checks!).find(pred)!;
+    const install = (s: Step) => INSTALL.test(s.run ?? "");
+    const cache = (s: Step) => s.with?.path === "~/.cache/ms-playwright";
+    const before = structuredClone(wf);
+    at(before, install).run =
+      "bun --bun playwright install --with-deps chromium";
+    at(before, cache).with!.key =
+      "playwright-${{ hashFiles('bun.lock') }}-chromium";
+    expect(installGaps(before, ENGINES)).toEqual([
+      "checks lacks firefox",
+      "checks lacks webkit",
+    ]);
+    const half = structuredClone(before);
+    at(half, install).run =
+      "bun --bun playwright install --with-deps chromium firefox webkit";
+    expect(installGaps(half, ENGINES)).toEqual([]);
+    expect(cacheGaps(half)).toEqual([
+      "checks: the key playwright-${{ hashFiles('bun.lock') }}-chromium does not name chromium, firefox, webkit",
+    ]);
+    const noDeps = structuredClone(half);
+    at(noDeps, install).run =
+      "bun --bun playwright install chromium firefox webkit";
+    expect(installGaps(noDeps, ENGINES)).toEqual([
+      "checks: an install without --with-deps",
+    ]);
   });
 });
 
