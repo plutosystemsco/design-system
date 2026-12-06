@@ -42,11 +42,25 @@
         </tr>
       </thead>
       <tbody>
-        {#each rows as row (row.n)}
+        {#each rows as row, ri (row.n)}
+          <!-- 031c, p1: the restricted pairs under a row of their own. -->
+          {#if row.result === "restricted" && rows[ri - 1]?.result !== "restricted"}
+            <tr data-restricted-head class="border-b border-border">
+              <td colspan="8" class="pt-4 pb-1 font-medium"
+                >Restricted on sunken: no part sets these.</td
+              >
+            </tr>
+          {/if}
           <tr class="border-b border-border">
             <td class="py-1 pr-3 font-mono">{row.n}</td>
             <td class="py-1 pr-3">{row.label}</td>
-            <td class="py-1 pr-3">{row.result}</td>
+            <td class="py-1 pr-3"
+              >{row.result !== "restricted"
+                ? row.result
+                : row.ratio >= row.minimum
+                  ? "restricted, by rule"
+                  : "restricted, below"}</td
+            >
             <td class="py-1 pr-3 font-mono">{row.ratio.toFixed(2)}</td>
             <td class="py-1 pr-3 font-mono">{row.minimum}</td>
             <td class="py-1 pr-3">{row.kind}</td>
