@@ -175,10 +175,10 @@ async function shoot(
 }
 
 /** The bar alone, visible, at the widths decision 17 names. */
-async function bar() {
+async function bar(widths = [320, 360, 390, 1440]) {
   for (const more of [false, true])
     for (const scheme of ["light", "dark"] as const)
-      for (const width of [320, 360, 390, 1440]) {
+      for (const width of widths) {
         const c = await context(scheme, width, more);
         const page = await c.newPage();
         if (await open(page, "/components/button/", false))
@@ -210,6 +210,20 @@ try {
       ],
       [1440, 390],
     );
+  // The fix round (the change review's finding 1; the visual review's M1,
+  // M2, m1 and m2): the bar at the md widths, and the touched pages.
+  if (set === "fix-round") {
+    await bar([768, 800, 834, 1023]);
+    await shoot(
+      [
+        ["kuiper-theme", "/components/kuiper-theme/"],
+        ["theme", "/components/theme/"],
+        ["start-light-and-dark", "/start/light-and-dark/"],
+        ["brand-colour", "/brand/colour/"],
+      ],
+      [1440, 390],
+    );
+  }
 } finally {
   await browser.close();
   server.stop(true);

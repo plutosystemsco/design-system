@@ -1,0 +1,861 @@
+{
+ "note": "The fix round: before is cd531d6's build, after is this round's. Pixels differing, any channel by more than 0; a size pair means the page's height changed. A -more shot is taken with prefers-contrast: more emulated.",
+ "pairs": {
+  "bar-1023-dark-more": {
+   "differing": 1138,
+   "box": [
+    705,
+    24,
+    832,
+    64
+   ]
+  },
+  "bar-1023-dark": {
+   "differing": 1138,
+   "box": [
+    705,
+    24,
+    832,
+    64
+   ]
+  },
+  "bar-1023-light-more": {
+   "differing": 1139,
+   "box": [
+    705,
+    24,
+    832,
+    64
+   ]
+  },
+  "bar-1023-light": {
+   "differing": 1140,
+   "box": [
+    705,
+    24,
+    832,
+    64
+   ]
+  },
+  "bar-768-dark-more": {
+   "differing": 1368,
+   "box": [
+    575,
+    24,
+    768,
+    64
+   ]
+  },
+  "bar-768-dark": {
+   "differing": 1368,
+   "box": [
+    575,
+    24,
+    768,
+    64
+   ]
+  },
+  "bar-768-light-more": {
+   "differing": 1387,
+   "box": [
+    575,
+    24,
+    768,
+    64
+   ]
+  },
+  "bar-768-light": {
+   "differing": 1388,
+   "box": [
+    575,
+    24,
+    768,
+    64
+   ]
+  },
+  "bar-800-dark-more": {
+   "differing": 1758,
+   "box": [
+    563,
+    24,
+    778,
+    64
+   ]
+  },
+  "bar-800-dark": {
+   "differing": 1782,
+   "box": [
+    563,
+    24,
+    778,
+    64
+   ]
+  },
+  "bar-800-light-more": {
+   "differing": 1809,
+   "box": [
+    563,
+    24,
+    778,
+    64
+   ]
+  },
+  "bar-800-light": {
+   "differing": 1830,
+   "box": [
+    563,
+    24,
+    778,
+    64
+   ]
+  },
+  "bar-834-dark-more": {
+   "differing": 1714,
+   "box": [
+    565,
+    24,
+    823,
+    64
+   ]
+  },
+  "bar-834-dark": {
+   "differing": 1710,
+   "box": [
+    565,
+    24,
+    823,
+    64
+   ]
+  },
+  "bar-834-light-more": {
+   "differing": 1751,
+   "box": [
+    565,
+    24,
+    823,
+    64
+   ]
+  },
+  "bar-834-light": {
+   "differing": 1744,
+   "box": [
+    565,
+    24,
+    823,
+    64
+   ]
+  },
+  "brand-colour-1440-dark-more": {
+   "size": [
+    [
+     1440,
+     4701
+    ],
+    [
+     1440,
+     4867
+    ]
+   ]
+  },
+  "brand-colour-1440-dark": {
+   "size": [
+    [
+     1440,
+     4701
+    ],
+    [
+     1440,
+     4867
+    ]
+   ]
+  },
+  "brand-colour-1440-light-more": {
+   "size": [
+    [
+     1440,
+     4701
+    ],
+    [
+     1440,
+     4867
+    ]
+   ]
+  },
+  "brand-colour-1440-light": {
+   "size": [
+    [
+     1440,
+     4701
+    ],
+    [
+     1440,
+     4867
+    ]
+   ]
+  },
+  "brand-colour-390-dark-more": {
+   "size": [
+    [
+     390,
+     6228
+    ],
+    [
+     390,
+     6442
+    ]
+   ]
+  },
+  "brand-colour-390-dark": {
+   "size": [
+    [
+     390,
+     6228
+    ],
+    [
+     390,
+     6442
+    ]
+   ]
+  },
+  "brand-colour-390-light-more": {
+   "size": [
+    [
+     390,
+     6228
+    ],
+    [
+     390,
+     6442
+    ]
+   ]
+  },
+  "brand-colour-390-light": {
+   "size": [
+    [
+     390,
+     6228
+    ],
+    [
+     390,
+     6442
+    ]
+   ]
+  },
+  "kuiper-theme-1440-dark-more-t1": {
+   "differing": 0,
+   "box": null
+  },
+  "kuiper-theme-1440-dark-more-t2": {
+   "differing": 0,
+   "box": null
+  },
+  "kuiper-theme-1440-dark-more-t3": {
+   "differing": 3322898,
+   "box": [
+    392,
+    106,
+    1000,
+    8000
+   ]
+  },
+  "kuiper-theme-1440-dark-more-t4": {
+   "differing": 1440383,
+   "box": [
+    392,
+    0,
+    1000,
+    7988
+   ]
+  },
+  "kuiper-theme-1440-dark-more-t5": {
+   "size": [
+    [
+     1440,
+     1518
+    ],
+    [
+     1440,
+     3378
+    ]
+   ]
+  },
+  "kuiper-theme-1440-dark-t1": {
+   "differing": 0,
+   "box": null
+  },
+  "kuiper-theme-1440-dark-t2": {
+   "differing": 0,
+   "box": null
+  },
+  "kuiper-theme-1440-dark-t3": {
+   "differing": 3161235,
+   "box": [
+    392,
+    106,
+    1000,
+    8000
+   ]
+  },
+  "kuiper-theme-1440-dark-t4": {
+   "differing": 1356574,
+   "box": [
+    392,
+    0,
+    1000,
+    7988
+   ]
+  },
+  "kuiper-theme-1440-dark-t5": {
+   "size": [
+    [
+     1440,
+     1518
+    ],
+    [
+     1440,
+     3378
+    ]
+   ]
+  },
+  "kuiper-theme-1440-light-more-t1": {
+   "differing": 0,
+   "box": null
+  },
+  "kuiper-theme-1440-light-more-t2": {
+   "differing": 0,
+   "box": null
+  },
+  "kuiper-theme-1440-light-more-t3": {
+   "differing": 3502451,
+   "box": [
+    392,
+    106,
+    1000,
+    8000
+   ]
+  },
+  "kuiper-theme-1440-light-more-t4": {
+   "differing": 1441422,
+   "box": [
+    392,
+    0,
+    1000,
+    8000
+   ]
+  },
+  "kuiper-theme-1440-light-more-t5": {
+   "size": [
+    [
+     1440,
+     1878
+    ],
+    [
+     1440,
+     3738
+    ]
+   ]
+  },
+  "kuiper-theme-1440-light-t1": {
+   "differing": 0,
+   "box": null
+  },
+  "kuiper-theme-1440-light-t2": {
+   "differing": 0,
+   "box": null
+  },
+  "kuiper-theme-1440-light-t3": {
+   "differing": 3286381,
+   "box": [
+    392,
+    106,
+    1000,
+    8000
+   ]
+  },
+  "kuiper-theme-1440-light-t4": {
+   "differing": 1380233,
+   "box": [
+    392,
+    0,
+    1000,
+    7988
+   ]
+  },
+  "kuiper-theme-1440-light-t5": {
+   "size": [
+    [
+     1440,
+     1878
+    ],
+    [
+     1440,
+     3738
+    ]
+   ]
+  },
+  "kuiper-theme-390-dark-more-t1": {
+   "differing": 0,
+   "box": null
+  },
+  "kuiper-theme-390-dark-more-t2": {
+   "differing": 0,
+   "box": null
+  },
+  "kuiper-theme-390-dark-more-t3": {
+   "differing": 819061,
+   "box": [
+    16,
+    3992,
+    374,
+    8000
+   ]
+  },
+  "kuiper-theme-390-dark-more-t4": {
+   "differing": 1875548,
+   "box": [
+    15,
+    0,
+    374,
+    8000
+   ]
+  },
+  "kuiper-theme-390-dark-more-t5": {
+   "differing": 779846,
+   "box": [
+    0,
+    0,
+    390,
+    8000
+   ]
+  },
+  "kuiper-theme-390-dark-more-t6": {
+   "size": [
+    [
+     390,
+     558
+    ],
+    [
+     390,
+     2634
+    ]
+   ]
+  },
+  "kuiper-theme-390-dark-t1": {
+   "differing": 0,
+   "box": null
+  },
+  "kuiper-theme-390-dark-t2": {
+   "differing": 0,
+   "box": null
+  },
+  "kuiper-theme-390-dark-t3": {
+   "differing": 819195,
+   "box": [
+    16,
+    3992,
+    374,
+    8000
+   ]
+  },
+  "kuiper-theme-390-dark-t4": {
+   "differing": 1910583,
+   "box": [
+    15,
+    0,
+    374,
+    8000
+   ]
+  },
+  "kuiper-theme-390-dark-t5": {
+   "differing": 779683,
+   "box": [
+    0,
+    0,
+    390,
+    8000
+   ]
+  },
+  "kuiper-theme-390-dark-t6": {
+   "size": [
+    [
+     390,
+     558
+    ],
+    [
+     390,
+     2634
+    ]
+   ]
+  },
+  "kuiper-theme-390-light-more-t1": {
+   "differing": 0,
+   "box": null
+  },
+  "kuiper-theme-390-light-more-t2": {
+   "differing": 0,
+   "box": null
+  },
+  "kuiper-theme-390-light-more-t3": {
+   "differing": 930046,
+   "box": [
+    16,
+    3992,
+    374,
+    8000
+   ]
+  },
+  "kuiper-theme-390-light-more-t4": {
+   "differing": 1855427,
+   "box": [
+    15,
+    0,
+    374,
+    8000
+   ]
+  },
+  "kuiper-theme-390-light-more-t5": {
+   "differing": 814012,
+   "box": [
+    0,
+    0,
+    390,
+    7997
+   ]
+  },
+  "kuiper-theme-390-light-more-t6": {
+   "size": [
+    [
+     390,
+     918
+    ],
+    [
+     390,
+     2994
+    ]
+   ]
+  },
+  "kuiper-theme-390-light-t1": {
+   "differing": 0,
+   "box": null
+  },
+  "kuiper-theme-390-light-t2": {
+   "differing": 0,
+   "box": null
+  },
+  "kuiper-theme-390-light-t3": {
+   "differing": 930251,
+   "box": [
+    16,
+    3992,
+    374,
+    8000
+   ]
+  },
+  "kuiper-theme-390-light-t4": {
+   "differing": 1855286,
+   "box": [
+    15,
+    0,
+    374,
+    8000
+   ]
+  },
+  "kuiper-theme-390-light-t5": {
+   "differing": 813855,
+   "box": [
+    0,
+    0,
+    390,
+    7997
+   ]
+  },
+  "kuiper-theme-390-light-t6": {
+   "size": [
+    [
+     390,
+     918
+    ],
+    [
+     390,
+     2994
+    ]
+   ]
+  },
+  "start-light-and-dark-1440-dark-more": {
+   "size": [
+    [
+     1440,
+     6449
+    ],
+    [
+     1440,
+     6834
+    ]
+   ]
+  },
+  "start-light-and-dark-1440-dark": {
+   "size": [
+    [
+     1440,
+     6449
+    ],
+    [
+     1440,
+     6834
+    ]
+   ]
+  },
+  "start-light-and-dark-1440-light-more": {
+   "size": [
+    [
+     1440,
+     6449
+    ],
+    [
+     1440,
+     6834
+    ]
+   ]
+  },
+  "start-light-and-dark-1440-light": {
+   "size": [
+    [
+     1440,
+     6449
+    ],
+    [
+     1440,
+     6834
+    ]
+   ]
+  },
+  "start-light-and-dark-390-dark-more-t1": {
+   "differing": 48466,
+   "box": [
+    0,
+    7373,
+    390,
+    8000
+   ]
+  },
+  "start-light-and-dark-390-dark-more-t2": {
+   "size": [
+    [
+     390,
+     717
+    ],
+    [
+     390,
+     1294
+    ]
+   ]
+  },
+  "start-light-and-dark-390-dark-t1": {
+   "differing": 48426,
+   "box": [
+    0,
+    7373,
+    390,
+    8000
+   ]
+  },
+  "start-light-and-dark-390-dark-t2": {
+   "size": [
+    [
+     390,
+     717
+    ],
+    [
+     390,
+     1294
+    ]
+   ]
+  },
+  "start-light-and-dark-390-light-more-t1": {
+   "differing": 48594,
+   "box": [
+    0,
+    7373,
+    390,
+    8000
+   ]
+  },
+  "start-light-and-dark-390-light-more-t2": {
+   "size": [
+    [
+     390,
+     717
+    ],
+    [
+     390,
+     1294
+    ]
+   ]
+  },
+  "start-light-and-dark-390-light-t1": {
+   "differing": 48594,
+   "box": [
+    0,
+    7373,
+    390,
+    8000
+   ]
+  },
+  "start-light-and-dark-390-light-t2": {
+   "size": [
+    [
+     390,
+     717
+    ],
+    [
+     390,
+     1294
+    ]
+   ]
+  },
+  "theme-1440-dark-more-t1": {
+   "differing": 4215,
+   "box": [
+    413,
+    1346,
+    955,
+    1381
+   ]
+  },
+  "theme-1440-dark-more-t2": {
+   "differing": 305,
+   "box": [
+    213,
+    330,
+    256,
+    341
+   ]
+  },
+  "theme-1440-dark-t1": {
+   "differing": 4178,
+   "box": [
+    413,
+    1346,
+    955,
+    1381
+   ]
+  },
+  "theme-1440-dark-t2": {
+   "differing": 305,
+   "box": [
+    213,
+    330,
+    256,
+    341
+   ]
+  },
+  "theme-1440-light-more-t1": {
+   "differing": 4267,
+   "box": [
+    413,
+    1346,
+    955,
+    1381
+   ]
+  },
+  "theme-1440-light-more-t2": {
+   "differing": 310,
+   "box": [
+    213,
+    330,
+    256,
+    341
+   ]
+  },
+  "theme-1440-light-t1": {
+   "differing": 4267,
+   "box": [
+    413,
+    1346,
+    955,
+    1381
+   ]
+  },
+  "theme-1440-light-t2": {
+   "differing": 310,
+   "box": [
+    213,
+    330,
+    256,
+    341
+   ]
+  },
+  "theme-390-dark-more-t1": {
+   "differing": 3776,
+   "box": [
+    37,
+    1459,
+    341,
+    1515
+   ]
+  },
+  "theme-390-dark-more-t2": {
+   "differing": 305,
+   "box": [
+    93,
+    1784,
+    136,
+    1795
+   ]
+  },
+  "theme-390-dark-t1": {
+   "differing": 3746,
+   "box": [
+    37,
+    1459,
+    341,
+    1515
+   ]
+  },
+  "theme-390-dark-t2": {
+   "differing": 305,
+   "box": [
+    93,
+    1784,
+    136,
+    1795
+   ]
+  },
+  "theme-390-light-more-t1": {
+   "differing": 3828,
+   "box": [
+    37,
+    1459,
+    341,
+    1515
+   ]
+  },
+  "theme-390-light-more-t2": {
+   "differing": 310,
+   "box": [
+    93,
+    1784,
+    136,
+    1795
+   ]
+  },
+  "theme-390-light-t1": {
+   "differing": 3828,
+   "box": [
+    37,
+    1459,
+    341,
+    1515
+   ]
+  },
+  "theme-390-light-t2": {
+   "differing": 310,
+   "box": [
+    93,
+    1784,
+    136,
+    1795
+   ]
+  }
+ }
+}
