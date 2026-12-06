@@ -18,7 +18,9 @@
           "border-transparent hover:bg-accent hover:text-accent-foreground aria-expanded:bg-accent aria-expanded:text-accent-foreground",
         destructive:
           "border-destructive bg-destructive text-destructive-foreground hover:border-foreground",
-        link: "border-transparent text-primary underline underline-offset-4",
+        // The edge only holds space: Canvas under forced colours, so no
+        // box shows. The underline is the link's sign.
+        link: "border-transparent text-primary underline underline-offset-4 forced-colors:border-[Canvas]",
       },
       size: {
         default: "h-12 px-4 text-base",

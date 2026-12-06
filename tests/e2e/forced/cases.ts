@@ -143,6 +143,14 @@ export const CASES: Case[] = [
         is: "2px",
         set: { "aria-invalid": "true" },
       },
+      // 028b: the link variant's edge only holds space, so it takes Canvas
+      // (decision 6); the underline is the link's sign.
+      {
+        name: "the link variant's reserved edge",
+        at: `${slot("button")}.underline-offset-4:not(:disabled):not([aria-disabled="true"])`,
+        prop: "border-top-color",
+        is: "Canvas",
+      },
     ],
   },
   {
