@@ -1,22 +1,22 @@
 {
- "note": "Pixels differing between before (05df82a) and after (031b's branch), any channel by more than 0. Box is [left, top, right, bottom] within the shot or tile. A size pair means the page's height changed.",
+ "note": "Pixels differing between before (6585883) and after (031b's branch), any channel by more than 0. Box is [left, top, right, bottom] within the shot or tile. A size pair means the page's height changed.",
  "pairs": {
   "accordion-1440-dark": {
-   "differing": 60939,
+   "differing": 61445,
    "box": [
     0,
     266,
     1440,
-    6692
+    6710
    ]
   },
   "accordion-1440-light": {
-   "differing": 61817,
+   "differing": 62321,
    "box": [
     0,
     266,
     1440,
-    6692
+    6710
    ]
   },
   "accordion-390-dark-t1": {
@@ -29,12 +29,12 @@
    ]
   },
   "accordion-390-dark-t2": {
-   "differing": 468,
+   "differing": 974,
    "box": [
     88,
     50,
-    148,
-    68
+    170,
+    86
    ]
   },
   "accordion-390-light-t1": {
@@ -47,39 +47,39 @@
    ]
   },
   "accordion-390-light-t2": {
-   "differing": 490,
+   "differing": 994,
    "box": [
     88,
     50,
-    148,
-    68
+    170,
+    86
    ]
   },
   "alert-1440-dark": {
-   "differing": 61146,
+   "differing": 61652,
    "box": [
     0,
     266,
     1440,
-    6564
+    6582
    ]
   },
   "alert-1440-light": {
-   "differing": 62191,
+   "differing": 62695,
    "box": [
     0,
     266,
     1440,
-    6564
+    6582
    ]
   },
   "alert-390-dark-t1": {
-   "differing": 45536,
+   "differing": 46042,
    "box": [
     0,
     271,
     390,
-    7960
+    7978
    ]
   },
   "alert-390-dark-t2": {
@@ -87,12 +87,12 @@
    "box": null
   },
   "alert-390-light-t1": {
-   "differing": 46572,
+   "differing": 47076,
    "box": [
     0,
     271,
     390,
-    7960
+    7978
    ]
   },
   "alert-390-light-t2": {
@@ -109,12 +109,12 @@
    ]
   },
   "alert-dialog-1440-dark-t2": {
-   "differing": 8868,
+   "differing": 9374,
    "box": [
     0,
     12,
     1440,
-    1326
+    1344
    ]
   },
   "alert-dialog-1440-light-t1": {
@@ -127,12 +127,12 @@
    ]
   },
   "alert-dialog-1440-light-t2": {
-   "differing": 8862,
+   "differing": 9366,
    "box": [
     0,
     12,
     1440,
-    1326
+    1344
    ]
   },
   "alert-dialog-390-dark-t1": {
@@ -145,12 +145,12 @@
    ]
   },
   "alert-dialog-390-dark-t2": {
-   "differing": 10013,
+   "differing": 10519,
    "box": [
     0,
     206,
     390,
-    2753
+    2771
    ]
   },
   "alert-dialog-390-light-t1": {
@@ -163,156 +163,156 @@
    ]
   },
   "alert-dialog-390-light-t2": {
-   "differing": 10003,
+   "differing": 10507,
    "box": [
     0,
     206,
     390,
-    2753
+    2771
    ]
   },
   "avatar-1440-dark": {
-   "differing": 58835,
+   "differing": 59341,
    "box": [
     0,
     266,
     1440,
-    5720
+    5738
    ]
   },
   "avatar-1440-light": {
-   "differing": 59769,
+   "differing": 60273,
    "box": [
     0,
     266,
     1440,
-    5720
+    5738
    ]
   },
   "avatar-390-dark": {
-   "differing": 42989,
+   "differing": 43495,
    "box": [
     0,
     271,
     390,
-    6913
+    6931
    ]
   },
   "avatar-390-light": {
-   "differing": 43886,
+   "differing": 44390,
    "box": [
     0,
     271,
     390,
-    6913
+    6931
    ]
   },
   "brand-colour-1440-dark": {
-   "differing": 3960,
+   "differing": 4466,
    "box": [
     0,
     2597,
     1440,
-    3194
+    3212
    ]
   },
   "brand-colour-1440-light": {
-   "differing": 3940,
+   "differing": 4444,
    "box": [
     0,
     2597,
     1440,
-    3194
+    3212
    ]
   },
   "brand-colour-390-dark": {
-   "differing": 2542,
+   "differing": 3048,
    "box": [
     0,
     3137,
     390,
-    4253
+    4271
    ]
   },
   "brand-colour-390-light": {
-   "differing": 2522,
+   "differing": 3026,
    "box": [
     0,
     3137,
     390,
-    4253
+    4271
    ]
   },
   "brand-surfaces-1440-dark": {
-   "differing": 4245,
+   "differing": 4751,
    "box": [
     0,
     564,
     1440,
-    2587
+    2605
    ]
   },
   "brand-surfaces-1440-light": {
-   "differing": 4232,
+   "differing": 4736,
    "box": [
     0,
     564,
     1440,
-    2587
+    2605
    ]
   },
   "brand-surfaces-390-dark": {
-   "differing": 2825,
+   "differing": 3331,
    "box": [
     0,
     527,
     390,
-    3414
+    3432
    ]
   },
   "brand-surfaces-390-light": {
-   "differing": 2812,
+   "differing": 3316,
    "box": [
     0,
     527,
     390,
-    3414
+    3432
    ]
   },
   "button-1440-dark-forced": {
-   "differing": 314,
+   "differing": 654,
    "box": [
     213,
-    7717,
-    256,
-    7728
+    7714,
+    290,
+    7750
    ]
   },
   "button-1440-dark": {
-   "differing": 73427,
+   "differing": 73933,
    "box": [
     0,
     292,
     1440,
-    7732
+    7750
    ]
   },
   "button-1440-light-forced": {
-   "differing": 314,
+   "differing": 654,
    "box": [
     213,
-    7717,
-    256,
-    7728
+    7714,
+    290,
+    7750
    ]
   },
   "button-1440-light": {
-   "differing": 74497,
+   "differing": 75001,
    "box": [
     0,
     292,
     1440,
-    7732
+    7750
    ]
   },
   "button-390-dark-t1": {
@@ -325,12 +325,12 @@
    ]
   },
   "button-390-dark-t2": {
-   "differing": 7194,
+   "differing": 7700,
    "box": [
     0,
     14,
     390,
-    1815
+    1833
    ]
   },
   "button-390-light-t1": {
@@ -343,66 +343,66 @@
    ]
   },
   "button-390-light-t2": {
-   "differing": 7174,
+   "differing": 7678,
    "box": [
     0,
     14,
     390,
-    1815
+    1833
    ]
   },
   "button-group-1440-dark": {
-   "differing": 37359,
+   "differing": 37865,
    "box": [
     0,
     393,
     1440,
-    5661
+    5679
    ]
   },
   "button-group-1440-light": {
-   "differing": 37993,
+   "differing": 38497,
    "box": [
     0,
     393,
     1440,
-    5661
+    5679
    ]
   },
   "button-group-390-dark": {
-   "differing": 29119,
+   "differing": 29625,
    "box": [
     0,
     410,
     390,
-    7074
+    7092
    ]
   },
   "button-group-390-light": {
-   "differing": 29706,
+   "differing": 30210,
    "box": [
     0,
     410,
     390,
-    7074
+    7092
    ]
   },
   "card-1440-dark": {
-   "differing": 81035,
+   "differing": 81541,
    "box": [
     0,
     266,
     1440,
-    7053
+    7071
    ]
   },
   "card-1440-light": {
-   "differing": 82423,
+   "differing": 82927,
    "box": [
     0,
     266,
     1440,
-    7053
+    7071
    ]
   },
   "card-390-dark-t1": {
@@ -415,12 +415,12 @@
    ]
   },
   "card-390-dark-t2": {
-   "differing": 468,
+   "differing": 974,
    "box": [
     88,
     511,
-    148,
-    529
+    170,
+    547
    ]
   },
   "card-390-light-t1": {
@@ -433,12 +433,12 @@
    ]
   },
   "card-390-light-t2": {
-   "differing": 490,
+   "differing": 994,
    "box": [
     88,
     511,
-    148,
-    529
+    170,
+    547
    ]
   },
   "chart-1440-dark-t1": {
@@ -451,12 +451,12 @@
    ]
   },
   "chart-1440-dark-t2": {
-   "differing": 5285,
+   "differing": 5791,
    "box": [
     0,
     27,
     1440,
-    1059
+    1077
    ]
   },
   "chart-1440-light-t1": {
@@ -469,12 +469,12 @@
    ]
   },
   "chart-1440-light-t2": {
-   "differing": 5279,
+   "differing": 5783,
    "box": [
     0,
     27,
     1440,
-    1059
+    1077
    ]
   },
   "chart-390-dark-t1": {
@@ -487,12 +487,12 @@
    ]
   },
   "chart-390-dark-t2": {
-   "differing": 6736,
+   "differing": 7242,
    "box": [
     0,
     0,
     390,
-    2397
+    2415
    ]
   },
   "chart-390-light-t1": {
@@ -505,66 +505,66 @@
    ]
   },
   "chart-390-light-t2": {
-   "differing": 6771,
+   "differing": 7275,
    "box": [
     0,
     0,
     390,
-    2397
+    2415
    ]
   },
   "checkbox-1440-dark-forced": {
-   "differing": 810,
+   "differing": 1150,
    "box": [
     213,
     1342,
     449,
-    5030
+    5052
    ]
   },
   "checkbox-1440-dark": {
-   "differing": 36669,
+   "differing": 37175,
    "box": [
     0,
     266,
     1440,
-    5034
+    5052
    ]
   },
   "checkbox-1440-light-forced": {
-   "differing": 810,
+   "differing": 1150,
    "box": [
     213,
     1342,
     449,
-    5030
+    5052
    ]
   },
   "checkbox-1440-light": {
-   "differing": 37166,
+   "differing": 37670,
    "box": [
     0,
     266,
     1440,
-    5034
+    5052
    ]
   },
   "checkbox-390-dark": {
-   "differing": 28808,
+   "differing": 29314,
    "box": [
     0,
     271,
     390,
-    6190
+    6208
    ]
   },
   "checkbox-390-light": {
-   "differing": 29234,
+   "differing": 29738,
    "box": [
     0,
     271,
     390,
-    6190
+    6208
    ]
   },
   "code-block-1440-dark-t1": {
@@ -577,12 +577,12 @@
    ]
   },
   "code-block-1440-dark-t2": {
-   "differing": 34371,
+   "differing": 34877,
    "box": [
     0,
     0,
     1440,
-    3442
+    3460
    ]
   },
   "code-block-1440-light-t1": {
@@ -595,12 +595,12 @@
    ]
   },
   "code-block-1440-light-t2": {
-   "differing": 35073,
+   "differing": 35577,
    "box": [
     0,
     0,
     1440,
-    3442
+    3460
    ]
   },
   "code-block-390-dark-t1": {
@@ -613,12 +613,12 @@
    ]
   },
   "code-block-390-dark-t2": {
-   "differing": 36573,
+   "differing": 37079,
    "box": [
     0,
     0,
     390,
-    5508
+    5526
    ]
   },
   "code-block-390-light-t1": {
@@ -631,12 +631,12 @@
    ]
   },
   "code-block-390-light-t2": {
-   "differing": 37607,
+   "differing": 38111,
    "box": [
     0,
     0,
     390,
-    5508
+    5526
    ]
   },
   "components-1440-dark-t1": {
@@ -649,12 +649,12 @@
    ]
   },
   "components-1440-dark-t2": {
-   "differing": 32952,
+   "differing": 33412,
    "box": [
     0,
     0,
     1440,
-    5144
+    5162
    ]
   },
   "components-1440-light-t1": {
@@ -667,12 +667,12 @@
    ]
   },
   "components-1440-light-t2": {
-   "differing": 107367,
+   "differing": 107829,
    "box": [
     0,
     0,
     1440,
-    5144
+    5162
    ]
   },
   "components-390-dark-t1": {
@@ -685,12 +685,12 @@
    ]
   },
   "components-390-dark-t2": {
-   "differing": 31245,
+   "differing": 31705,
    "box": [
     0,
     88,
     390,
-    6831
+    6849
    ]
   },
   "components-390-light-t1": {
@@ -703,12 +703,12 @@
    ]
   },
   "components-390-light-t2": {
-   "differing": 43974,
+   "differing": 44436,
    "box": [
     0,
     88,
     390,
-    6831
+    6849
    ]
   },
   "dialog-1440-dark-t1": {
@@ -721,12 +721,12 @@
    ]
   },
   "dialog-1440-dark-t2": {
-   "differing": 2504,
+   "differing": 3010,
    "box": [
     0,
     0,
     1440,
-    575
+    593
    ]
   },
   "dialog-1440-light-t1": {
@@ -739,12 +739,12 @@
    ]
   },
   "dialog-1440-light-t2": {
-   "differing": 2520,
+   "differing": 3024,
    "box": [
     0,
     0,
     1440,
-    575
+    593
    ]
   },
   "dialog-390-dark-t1": {
@@ -757,12 +757,12 @@
    ]
   },
   "dialog-390-dark-t2": {
-   "differing": 5361,
+   "differing": 5867,
    "box": [
     0,
     32,
     390,
-    1803
+    1821
    ]
   },
   "dialog-390-light-t1": {
@@ -775,12 +775,12 @@
    ]
   },
   "dialog-390-light-t2": {
-   "differing": 5351,
+   "differing": 5855,
    "box": [
     0,
     32,
     390,
-    1803
+    1821
    ]
   },
   "dropdown-menu-1440-dark-t1": {
@@ -793,12 +793,12 @@
    ]
   },
   "dropdown-menu-1440-dark-t2": {
-   "differing": 53702,
+   "differing": 54208,
    "box": [
     0,
     0,
     1440,
-    4694
+    4712
    ]
   },
   "dropdown-menu-1440-light-t1": {
@@ -811,12 +811,12 @@
    ]
   },
   "dropdown-menu-1440-light-t2": {
-   "differing": 54258,
+   "differing": 54762,
    "box": [
     0,
     0,
     1440,
-    4694
+    4712
    ]
   },
   "dropdown-menu-390-dark-t1": {
@@ -829,12 +829,12 @@
    ]
   },
   "dropdown-menu-390-dark-t2": {
-   "differing": 51324,
+   "differing": 51830,
    "box": [
     0,
     0,
     390,
-    6420
+    6438
    ]
   },
   "dropdown-menu-390-light-t1": {
@@ -847,30 +847,30 @@
    ]
   },
   "dropdown-menu-390-light-t2": {
-   "differing": 52316,
+   "differing": 52820,
    "box": [
     0,
     0,
     390,
-    6420
+    6438
    ]
   },
   "error-summary-1440-dark": {
-   "differing": 42481,
+   "differing": 42987,
    "box": [
     0,
     393,
     1440,
-    7093
+    7111
    ]
   },
   "error-summary-1440-light": {
-   "differing": 43378,
+   "differing": 43882,
    "box": [
     0,
     393,
     1440,
-    7093
+    7111
    ]
   },
   "error-summary-390-dark-t1": {
@@ -883,12 +883,12 @@
    ]
   },
   "error-summary-390-dark-t2": {
-   "differing": 1258,
+   "differing": 1764,
    "box": [
     0,
     0,
     390,
-    1043
+    1061
    ]
   },
   "error-summary-390-light-t1": {
@@ -901,12 +901,12 @@
    ]
   },
   "error-summary-390-light-t2": {
-   "differing": 1273,
+   "differing": 1777,
    "box": [
     0,
     0,
     390,
-    1043
+    1061
    ]
   },
   "field-1440-dark-t1": {
@@ -919,12 +919,12 @@
    ]
   },
   "field-1440-dark-t2": {
-   "differing": 89240,
+   "differing": 89746,
    "box": [
     0,
     0,
     1440,
-    6486
+    6504
    ]
   },
   "field-1440-light-t1": {
@@ -937,12 +937,12 @@
    ]
   },
   "field-1440-light-t2": {
-   "differing": 91232,
+   "differing": 91736,
    "box": [
     0,
     0,
     1440,
-    6486
+    6504
    ]
   },
   "field-390-dark-t1": {
@@ -964,12 +964,12 @@
    ]
   },
   "field-390-dark-t3": {
-   "differing": 468,
+   "differing": 974,
    "box": [
     88,
     266,
-    148,
-    284
+    170,
+    302
    ]
   },
   "field-390-light-t1": {
@@ -991,12 +991,12 @@
    ]
   },
   "field-390-light-t3": {
-   "differing": 490,
+   "differing": 994,
    "box": [
     88,
     266,
-    148,
-    284
+    170,
+    302
    ]
   },
   "foundations-colour-1440-dark-t1": {
@@ -1276,93 +1276,93 @@
    ]
   },
   "home-1440-dark": {
-   "differing": 19392,
+   "differing": 19898,
    "box": [
     0,
     722,
     1440,
-    2662
+    2680
    ]
   },
   "home-1440-light": {
-   "differing": 19449,
+   "differing": 19953,
    "box": [
     0,
     722,
     1440,
-    2662
+    2680
    ]
   },
   "home-390-dark": {
-   "differing": 19279,
+   "differing": 19785,
    "box": [
     0,
     471,
     390,
-    5212
+    5230
    ]
   },
   "home-390-light": {
-   "differing": 19331,
+   "differing": 19835,
    "box": [
     0,
     471,
     390,
-    5212
+    5230
    ]
   },
   "input-1440-dark-forced": {
-   "differing": 314,
+   "differing": 654,
    "box": [
     213,
-    6249,
-    256,
-    6260
+    6246,
+    290,
+    6282
    ]
   },
   "input-1440-dark": {
-   "differing": 83622,
+   "differing": 84128,
    "box": [
     0,
     266,
     1440,
-    6264
+    6282
    ]
   },
   "input-1440-light-forced": {
-   "differing": 314,
+   "differing": 654,
    "box": [
     213,
-    6249,
-    256,
-    6260
+    6246,
+    290,
+    6282
    ]
   },
   "input-1440-light": {
-   "differing": 84307,
+   "differing": 84811,
    "box": [
     0,
     266,
     1440,
-    6264
+    6282
    ]
   },
   "input-390-dark": {
-   "differing": 61700,
+   "differing": 62206,
    "box": [
     0,
     271,
     390,
-    7400
+    7418
    ]
   },
   "input-390-light": {
-   "differing": 62368,
+   "differing": 62872,
    "box": [
     0,
     271,
     390,
-    7400
+    7418
    ]
   },
   "input-group-1440-dark-t1": {
@@ -1375,12 +1375,12 @@
    ]
   },
   "input-group-1440-dark-t2": {
-   "differing": 3541,
+   "differing": 4047,
    "box": [
     0,
     37,
     1440,
-    731
+    749
    ]
   },
   "input-group-1440-light-t1": {
@@ -1393,12 +1393,12 @@
    ]
   },
   "input-group-1440-light-t2": {
-   "differing": 3521,
+   "differing": 4025,
    "box": [
     0,
     37,
     1440,
-    731
+    749
    ]
   },
   "input-group-390-dark-t1": {
@@ -1411,12 +1411,12 @@
    ]
   },
   "input-group-390-dark-t2": {
-   "differing": 10013,
+   "differing": 10519,
    "box": [
     0,
     36,
     390,
-    2487
+    2505
    ]
   },
   "input-group-390-light-t1": {
@@ -1429,30 +1429,30 @@
    ]
   },
   "input-group-390-light-t2": {
-   "differing": 10003,
+   "differing": 10507,
    "box": [
     0,
     36,
     390,
-    2487
+    2505
    ]
   },
   "input-otp-1440-dark": {
-   "differing": 78054,
+   "differing": 78560,
    "box": [
     0,
     266,
     1440,
-    7136
+    7154
    ]
   },
   "input-otp-1440-light": {
-   "differing": 79127,
+   "differing": 79631,
    "box": [
     0,
     266,
     1440,
-    7136
+    7154
    ]
   },
   "input-otp-390-dark-t1": {
@@ -1465,12 +1465,12 @@
    ]
   },
   "input-otp-390-dark-t2": {
-   "differing": 468,
+   "differing": 974,
    "box": [
     88,
     422,
-    148,
-    440
+    170,
+    458
    ]
   },
   "input-otp-390-light-t1": {
@@ -1483,12 +1483,12 @@
    ]
   },
   "input-otp-390-light-t2": {
-   "differing": 490,
+   "differing": 994,
    "box": [
     88,
     422,
-    148,
-    440
+    170,
+    458
    ]
   },
   "kuiper-theme-1440-dark-t1": {
@@ -1666,129 +1666,129 @@
    ]
   },
   "label-1440-dark": {
-   "differing": 25097,
+   "differing": 25603,
    "box": [
     0,
     240,
     1440,
-    3969
+    3987
    ]
   },
   "label-1440-light": {
-   "differing": 25312,
+   "differing": 25816,
    "box": [
     0,
     240,
     1440,
-    3969
+    3987
    ]
   },
   "label-390-dark": {
-   "differing": 19577,
+   "differing": 20083,
    "box": [
     0,
     271,
     390,
-    5057
+    5075
    ]
   },
   "label-390-light": {
-   "differing": 19825,
+   "differing": 20329,
    "box": [
     0,
     271,
     390,
-    5057
+    5075
    ]
   },
   "liquid-glass-1440-dark": {
-   "differing": 22940,
+   "differing": 23446,
    "box": [
     0,
     419,
     1440,
-    4446
+    4464
    ]
   },
   "liquid-glass-1440-light": {
-   "differing": 23215,
+   "differing": 23719,
    "box": [
     0,
     419,
     1440,
-    4446
+    4464
    ]
   },
   "liquid-glass-390-dark": {
-   "differing": 19165,
+   "differing": 19671,
    "box": [
     0,
     461,
     390,
-    5741
+    5759
    ]
   },
   "liquid-glass-390-light": {
-   "differing": 19455,
+   "differing": 19959,
    "box": [
     0,
     461,
     390,
-    5741
+    5759
    ]
   },
   "native-select-1440-dark": {
-   "differing": 74483,
+   "differing": 74987,
    "box": [
     0,
     266,
     1440,
-    6353
+    6371
    ]
   },
   "native-select-1440-light": {
-   "differing": 75400,
+   "differing": 75905,
    "box": [
     0,
     266,
     1440,
-    6353
+    6371
    ]
   },
   "native-select-390-dark": {
-   "differing": 54902,
+   "differing": 55408,
    "box": [
     0,
     271,
     390,
-    7531
+    7549
    ]
   },
   "native-select-390-light": {
-   "differing": 55756,
+   "differing": 56260,
    "box": [
     0,
     271,
     390,
-    7531
+    7549
    ]
   },
   "popover-1440-dark": {
-   "differing": 81356,
+   "differing": 81862,
    "box": [
     0,
     266,
     1440,
-    7696
+    7714
    ]
   },
   "popover-1440-light": {
-   "differing": 82639,
+   "differing": 83143,
    "box": [
     0,
     266,
     1440,
-    7696
+    7714
    ]
   },
   "popover-390-dark-t1": {
@@ -1801,12 +1801,12 @@
    ]
   },
   "popover-390-dark-t2": {
-   "differing": 469,
+   "differing": 974,
    "box": [
     88,
     879,
-    148,
-    897
+    170,
+    915
    ]
   },
   "popover-390-light-t1": {
@@ -1819,66 +1819,84 @@
    ]
   },
   "popover-390-light-t2": {
-   "differing": 490,
+   "differing": 994,
    "box": [
     88,
     879,
-    148,
-    897
+    170,
+    915
    ]
   },
   "radio-group-1440-dark": {
-   "differing": 45802,
+   "differing": 46308,
    "box": [
     0,
     266,
     1440,
-    5772
+    5790
    ]
   },
   "radio-group-1440-light": {
-   "differing": 46394,
+   "differing": 46898,
    "box": [
     0,
     266,
     1440,
-    5772
+    5790
    ]
   },
   "radio-group-390-dark": {
-   "differing": 35600,
+   "differing": 36106,
    "box": [
     0,
     271,
     390,
-    6843
+    6861
    ]
   },
   "radio-group-390-light": {
-   "differing": 36101,
+   "differing": 36605,
    "box": [
     0,
     271,
     390,
-    6843
+    6861
+   ]
+  },
+  "search-field-1440-dark-forced": {
+   "differing": 680,
+   "box": [
+    213,
+    3480,
+    872,
+    7836
    ]
   },
   "search-field-1440-dark": {
-   "differing": 69491,
+   "differing": 69997,
    "box": [
     0,
     393,
     1440,
-    7818
+    7836
+   ]
+  },
+  "search-field-1440-light-forced": {
+   "differing": 680,
+   "box": [
+    213,
+    3480,
+    872,
+    7836
    ]
   },
   "search-field-1440-light": {
-   "differing": 70458,
+   "differing": 70962,
    "box": [
     0,
     393,
     1440,
-    7818
+    7836
    ]
   },
   "search-field-390-dark-t1": {
@@ -1891,12 +1909,12 @@
    ]
   },
   "search-field-390-dark-t2": {
-   "differing": 4330,
+   "differing": 4836,
    "box": [
     0,
     30,
     390,
-    1541
+    1559
    ]
   },
   "search-field-390-light-t1": {
@@ -1909,48 +1927,48 @@
    ]
   },
   "search-field-390-light-t2": {
-   "differing": 4310,
+   "differing": 4814,
    "box": [
     0,
     30,
     390,
-    1541
+    1559
    ]
   },
   "separator-1440-dark": {
-   "differing": 29600,
+   "differing": 30106,
    "box": [
     0,
     266,
     1440,
-    4492
+    4510
    ]
   },
   "separator-1440-light": {
-   "differing": 29988,
+   "differing": 30492,
    "box": [
     0,
     266,
     1440,
-    4492
+    4510
    ]
   },
   "separator-390-dark": {
-   "differing": 23090,
+   "differing": 23596,
    "box": [
     0,
     271,
     390,
-    5525
+    5543
    ]
   },
   "separator-390-light": {
-   "differing": 23442,
+   "differing": 23946,
    "box": [
     0,
     271,
     390,
-    5525
+    5543
    ]
   },
   "sheet-1440-dark-t1": {
@@ -1963,12 +1981,12 @@
    ]
   },
   "sheet-1440-dark-t2": {
-   "differing": 3922,
+   "differing": 4428,
    "box": [
     0,
     10,
     1440,
-    704
+    722
    ]
   },
   "sheet-1440-light-t1": {
@@ -1981,12 +1999,12 @@
    ]
   },
   "sheet-1440-light-t2": {
-   "differing": 3902,
+   "differing": 4406,
    "box": [
     0,
     10,
     1440,
-    704
+    722
    ]
   },
   "sheet-390-dark-t1": {
@@ -1999,12 +2017,12 @@
    ]
   },
   "sheet-390-dark-t2": {
-   "differing": 7507,
+   "differing": 8013,
    "box": [
     0,
     49,
     390,
-    2080
+    2098
    ]
   },
   "sheet-390-light-t1": {
@@ -2017,12 +2035,12 @@
    ]
   },
   "sheet-390-light-t2": {
-   "differing": 7497,
+   "differing": 8001,
    "box": [
     0,
     49,
     390,
-    2080
+    2098
    ]
   },
   "sidebar-1440-dark-t1": {
@@ -2044,12 +2062,12 @@
    ]
   },
   "sidebar-1440-dark-t3": {
-   "differing": 48183,
+   "differing": 48689,
    "box": [
     0,
     0,
     1440,
-    4679
+    4697
    ]
   },
   "sidebar-1440-light-t1": {
@@ -2071,12 +2089,12 @@
    ]
   },
   "sidebar-1440-light-t3": {
-   "differing": 48656,
+   "differing": 49160,
    "box": [
     0,
     0,
     1440,
-    4679
+    4697
    ]
   },
   "sidebar-390-dark-t1": {
@@ -2098,12 +2116,12 @@
    ]
   },
   "sidebar-390-dark-t3": {
-   "differing": 33161,
+   "differing": 33667,
    "box": [
     0,
     0,
     390,
-    5776
+    5794
    ]
   },
   "sidebar-390-light-t1": {
@@ -2125,84 +2143,120 @@
    ]
   },
   "sidebar-390-light-t3": {
-   "differing": 33556,
+   "differing": 34060,
    "box": [
     0,
     0,
     390,
-    5776
+    5794
+   ]
+  },
+  "spinner-1440-dark": {
+   "differing": 30964,
+   "box": [
+    0,
+    266,
+    1440,
+    4386
+   ]
+  },
+  "spinner-1440-light": {
+   "differing": 31211,
+   "box": [
+    0,
+    266,
+    1440,
+    4386
+   ]
+  },
+  "spinner-390-dark": {
+   "differing": 24470,
+   "box": [
+    0,
+    271,
+    390,
+    5438
+   ]
+  },
+  "spinner-390-light": {
+   "differing": 24772,
+   "box": [
+    0,
+    271,
+    390,
+    5438
    ]
   },
   "switch-1440-dark-forced": {
-   "differing": 2185,
+   "differing": 2525,
    "box": [
     213,
     1344,
     489,
-    4971
+    4993
    ]
   },
   "switch-1440-dark": {
-   "differing": 37458,
+   "differing": 37964,
    "box": [
     0,
     240,
     1440,
-    4975
+    4993
    ]
   },
   "switch-1440-light-forced": {
-   "differing": 2186,
+   "differing": 2526,
    "box": [
     213,
     1344,
     489,
-    4971
+    4993
    ]
   },
   "switch-1440-light": {
-   "differing": 37938,
+   "differing": 38442,
    "box": [
     0,
     240,
     1440,
-    4975
+    4993
    ]
   },
   "switch-390-dark": {
-   "differing": 30113,
+   "differing": 30619,
    "box": [
     0,
     271,
     390,
-    6107
+    6125
    ]
   },
   "switch-390-light": {
-   "differing": 30558,
+   "differing": 31062,
    "box": [
     0,
     271,
     390,
-    6107
+    6125
    ]
   },
   "table-1440-dark": {
-   "differing": 84257,
+   "differing": 84763,
    "box": [
     0,
     266,
     1440,
-    7351
+    7369
    ]
   },
   "table-1440-light": {
-   "differing": 85681,
+   "differing": 86185,
    "box": [
     0,
     266,
     1440,
-    7351
+    7369
    ]
   },
   "table-390-dark-t1": {
@@ -2215,12 +2269,12 @@
    ]
   },
   "table-390-dark-t2": {
-   "differing": 468,
+   "differing": 974,
    "box": [
     88,
     629,
-    148,
-    647
+    170,
+    665
    ]
   },
   "table-390-light-t1": {
@@ -2233,84 +2287,84 @@
    ]
   },
   "table-390-light-t2": {
-   "differing": 490,
+   "differing": 994,
    "box": [
     88,
     629,
-    148,
-    647
+    170,
+    665
    ]
   },
   "tabs-1440-dark": {
-   "differing": 53794,
+   "differing": 54300,
    "box": [
     0,
     266,
     1440,
-    6315
+    6333
    ]
   },
   "tabs-1440-light": {
-   "differing": 54540,
+   "differing": 55044,
    "box": [
     0,
     266,
     1440,
-    6315
+    6333
    ]
   },
   "tabs-390-dark": {
-   "differing": 39728,
+   "differing": 40234,
    "box": [
     0,
     271,
     390,
-    7420
+    7438
    ]
   },
   "tabs-390-light": {
-   "differing": 40486,
+   "differing": 40990,
    "box": [
     0,
     271,
     390,
-    7420
+    7438
    ]
   },
   "textarea-1440-dark": {
-   "differing": 64449,
+   "differing": 64955,
    "box": [
     0,
     240,
     1440,
-    5548
+    5566
    ]
   },
   "textarea-1440-light": {
-   "differing": 64994,
+   "differing": 65498,
    "box": [
     0,
     240,
     1440,
-    5548
+    5566
    ]
   },
   "textarea-390-dark": {
-   "differing": 47730,
+   "differing": 48236,
    "box": [
     0,
     271,
     390,
-    6714
+    6732
    ]
   },
   "textarea-390-light": {
-   "differing": 48249,
+   "differing": 48753,
    "box": [
     0,
     271,
     390,
-    6714
+    6732
    ]
   },
   "toast-1440-dark-t1": {
@@ -2323,12 +2377,12 @@
    ]
   },
   "toast-1440-dark-t2": {
-   "differing": 48032,
+   "differing": 48538,
    "box": [
     0,
     0,
     1440,
-    4581
+    4599
    ]
   },
   "toast-1440-light-t1": {
@@ -2341,12 +2395,12 @@
    ]
   },
   "toast-1440-light-t2": {
-   "differing": 49159,
+   "differing": 49663,
    "box": [
     0,
     0,
     1440,
-    4581
+    4599
    ]
   },
   "toast-390-dark-t1": {
@@ -2359,12 +2413,12 @@
    ]
   },
   "toast-390-dark-t2": {
-   "differing": 53412,
+   "differing": 53918,
    "box": [
     0,
     0,
     390,
-    6847
+    6865
    ]
   },
   "toast-390-light-t1": {
@@ -2377,192 +2431,192 @@
    ]
   },
   "toast-390-light-t2": {
-   "differing": 54896,
+   "differing": 55400,
    "box": [
     0,
     0,
     390,
-    6847
+    6865
    ]
   },
   "toggle-1440-dark-forced": {
-   "differing": 314,
+   "differing": 654,
    "box": [
     213,
-    4747,
-    256,
-    4758
+    4744,
+    290,
+    4780
    ]
   },
   "toggle-1440-dark": {
-   "differing": 37125,
+   "differing": 37631,
    "box": [
     0,
     240,
     1440,
-    4762
+    4780
    ]
   },
   "toggle-1440-light-forced": {
-   "differing": 314,
+   "differing": 654,
    "box": [
     213,
-    4747,
-    256,
-    4758
+    4744,
+    290,
+    4780
    ]
   },
   "toggle-1440-light": {
-   "differing": 37692,
+   "differing": 38196,
    "box": [
     0,
     240,
     1440,
-    4762
+    4780
    ]
   },
   "toggle-390-dark": {
-   "differing": 29908,
+   "differing": 30414,
    "box": [
     0,
     271,
     390,
-    6053
+    6071
    ]
   },
   "toggle-390-light": {
-   "differing": 30380,
+   "differing": 30884,
    "box": [
     0,
     271,
     390,
-    6053
+    6071
    ]
   },
   "toggle-group-1440-dark": {
-   "differing": 52906,
+   "differing": 53412,
    "box": [
     0,
     266,
     1440,
-    6164
+    6182
    ]
   },
   "toggle-group-1440-light": {
-   "differing": 53750,
+   "differing": 54254,
    "box": [
     0,
     266,
     1440,
-    6164
+    6182
    ]
   },
   "toggle-group-390-dark": {
-   "differing": 43389,
+   "differing": 43895,
    "box": [
     0,
     271,
     390,
-    7543
+    7561
    ]
   },
   "toggle-group-390-light": {
-   "differing": 42702,
+   "differing": 43206,
    "box": [
     0,
     271,
     390,
-    7543
+    7561
    ]
   },
   "tooltip-1440-dark": {
-   "differing": 61065,
+   "differing": 61571,
    "box": [
     0,
     266,
     1440,
-    6705
+    6723
    ]
   },
   "tooltip-1440-light": {
-   "differing": 61835,
+   "differing": 62339,
    "box": [
     0,
     266,
     1440,
-    6705
+    6723
    ]
   },
   "tooltip-390-dark": {
-   "differing": 44326,
+   "differing": 44832,
    "box": [
     0,
     296,
     390,
-    7799
+    7817
    ]
   },
   "tooltip-390-light": {
-   "differing": 44953,
+   "differing": 45457,
    "box": [
     0,
     296,
     390,
-    7799
+    7817
    ]
   },
   "firefox/button-1440-dark": {
-   "differing": 75077,
+   "differing": 75594,
    "box": [
     0,
     292,
     1440,
-    7726
+    7744
    ]
   },
   "firefox/button-1440-light": {
-   "differing": 75020,
+   "differing": 75551,
    "box": [
     0,
     292,
     1440,
-    7726
+    7744
    ]
   },
   "firefox/card-1440-dark": {
-   "differing": 83739,
+   "differing": 84256,
    "box": [
     0,
     267,
     1440,
-    7059
+    7077
    ]
   },
   "firefox/card-1440-light": {
-   "differing": 83490,
+   "differing": 84021,
    "box": [
     0,
     267,
     1440,
-    7059
+    7077
    ]
   },
   "firefox/home-1440-dark": {
-   "differing": 19442,
+   "differing": 19959,
    "box": [
     0,
     722,
     1440,
-    2664
+    2682
    ]
   },
   "firefox/home-1440-light": {
-   "differing": 19441,
+   "differing": 19972,
    "box": [
     0,
     722,
     1440,
-    2664
+    2682
    ]
   },
   "firefox/kuiper-theme-1440-dark-t1": {
@@ -2644,75 +2698,75 @@
    ]
   },
   "firefox/switch-1440-dark": {
-   "differing": 38221,
+   "differing": 38738,
    "box": [
     0,
     241,
     1440,
-    4962
+    4980
    ]
   },
   "firefox/switch-1440-light": {
-   "differing": 38187,
+   "differing": 38718,
    "box": [
     0,
     241,
     1440,
-    4962
+    4980
    ]
   },
   "webkit/button-1440-dark": {
-   "differing": 74996,
+   "differing": 75468,
    "box": [
     0,
     292,
     1440,
-    7668
+    7687
    ]
   },
   "webkit/button-1440-light": {
-   "differing": 74893,
+   "differing": 75376,
    "box": [
     0,
     292,
     1440,
-    7668
+    7687
    ]
   },
   "webkit/card-1440-dark": {
-   "differing": 83150,
+   "differing": 83639,
    "box": [
     0,
     267,
     1440,
-    6948
+    6967
    ]
   },
   "webkit/card-1440-light": {
-   "differing": 83202,
+   "differing": 83713,
    "box": [
     0,
     267,
     1440,
-    6948
+    6967
    ]
   },
   "webkit/home-1440-dark": {
-   "differing": 19441,
+   "differing": 19930,
    "box": [
     0,
     722,
     1440,
-    2662
+    2680
    ]
   },
   "webkit/home-1440-light": {
-   "differing": 19466,
+   "differing": 19977,
    "box": [
     0,
     722,
     1440,
-    2662
+    2680
    ]
   },
   "webkit/kuiper-theme-1440-dark-t1": {
@@ -2794,21 +2848,21 @@
    ]
   },
   "webkit/switch-1440-dark": {
-   "differing": 38184,
+   "differing": 38673,
    "box": [
     0,
     241,
     1440,
-    4955
+    4973
    ]
   },
   "webkit/switch-1440-light": {
-   "differing": 36443,
+   "differing": 36954,
    "box": [
     0,
     241,
     1440,
-    4955
+    4973
    ]
   }
  }

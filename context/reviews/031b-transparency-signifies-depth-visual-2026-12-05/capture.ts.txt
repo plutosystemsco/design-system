@@ -63,6 +63,8 @@ const ITEMS = [
   "toggle-group",
   "search-field",
   "button-group",
+  // since 022bl: the spinner's "appears" example holds a disabled Stop
+  "spinner",
   // layers (decision 2)
   "sheet",
   "alert-dialog",
@@ -94,6 +96,7 @@ const FORCED: [string, string][] = [
   ["switch", "/components/switch/"],
   ["toggle", "/components/toggle/"],
   ["input", "/components/input/"],
+  ["search-field", "/components/search-field/"],
 ];
 const ENGINES: [string, string][] = [
   ["home", "/"],

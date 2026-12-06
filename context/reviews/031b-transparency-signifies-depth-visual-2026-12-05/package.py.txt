@@ -7,29 +7,29 @@ from PIL import Image, ImageChops, ImageDraw
 S = "/private/tmp/claude-501/s/010608717931/scratchpad/031b"
 W = "/Users/claygendron/Git/Repos/design-system/.claude/worktrees/agent-a47dddda8c9b34e46"
 OUT = f"{W}/context/reviews/031b-transparency-signifies-depth-visual-2026-12-05"
-BASE = "05df82a"
+BASE = "6585883"
 
 def webp(src, dst):
     os.makedirs(os.path.dirname(dst), exist_ok=True)
     subprocess.run(["cwebp", "-quiet", "-lossless", "-z", "6", src, "-o", dst], check=True)
 
 for side in ["before", "after"]:
-    for root, _, files in os.walk(f"{S}/shots/{side}"):
+    for root, _, files in os.walk(f"{S}/shots2/{side}"):
         for f in sorted(files):
             if not f.endswith(".png"):
                 continue
-            rel = os.path.relpath(os.path.join(root, f), f"{S}/shots/{side}")
+            rel = os.path.relpath(os.path.join(root, f), f"{S}/shots2/{side}")
             dst = f"{OUT}/{side}/{rel[:-4]}.webp"
             if not os.path.exists(dst):
                 webp(os.path.join(root, f), dst)
 
 results = {}
-for root, _, files in os.walk(f"{S}/shots/after"):
+for root, _, files in os.walk(f"{S}/shots2/after"):
     for f in sorted(files):
         if not f.endswith(".png"):
             continue
-        rel = os.path.relpath(os.path.join(root, f), f"{S}/shots/after")
-        b = f"{S}/shots/before/{rel}"
+        rel = os.path.relpath(os.path.join(root, f), f"{S}/shots2/after")
+        b = f"{S}/shots2/before/{rel}"
         key = rel[:-4]
         if not os.path.exists(b):
             results[key] = {"before": "none"}
