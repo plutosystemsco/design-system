@@ -419,6 +419,45 @@ describe("022af criterion 6: reader lines at the tag", () => {
     expect(text(c)).not.toContain("error-summary.sr.ts");
   });
 
+  // The change review (2026-12-06), finding 2: the entry must show the
+  // test failed as its line says, as a reader line's test.
+  test("an entry whose outcome is not expected (or flaky, for an intermittent line): refused", () => {
+    for (const outcome of ["skipped", "unexpected"] as const) {
+      const c = ledgerCheck([reader()], TODAY, run([entry({ outcome })]));
+      expect(c.ok).toBe(false);
+      expect(text(c)).toContain(
+        `its test did not fail as its line says in run 4242 (${outcome})`,
+      );
+    }
+    // flaky is allowed only for an intermittent line; one passed attempt.
+    const flaky = run([entry({ outcome: "flaky", passed: 1 })]);
+    expect(ledgerCheck([reader({ intermittent: true })], TODAY, flaky).ok).toBe(
+      true,
+    );
+    expect(text(ledgerCheck([reader()], TODAY, flaky))).toContain(
+      "did not fail as its line says in run 4242 (flaky)",
+    );
+  });
+
+  test("an entry of kind kuiper for a reader line: refused", () => {
+    const c = ledgerCheck([reader()], TODAY, run([entry({ kind: "kuiper" })]));
+    expect(c.ok).toBe(false);
+    expect(text(c)).toContain("is not a reader line's in run 4242");
+  });
+
+  // The change review, finding 8: with no ledgered.json, a line past its
+  // review date is still named, since that reason needs no run.
+  test("no ledgered.json and a line past its review date: the refusal names the date too", () => {
+    const c = ledgerCheck([reader({ reviewBy: "2026-12-05" })], TODAY, null);
+    expect(c.ok).toBe(false);
+    expect(text(c)).toContain("past its review date, 2026-12-05");
+    expect(text(c)).toContain("error-summary.sr.ts › the insertion");
+    // A line not past its date is not listed beside the missing file.
+    expect(text(ledgerCheck([reader()], TODAY, null))).not.toContain(
+      "past its review date",
+    );
+  });
+
   test("due() returns each reason, or none", () => {
     expect(due(reader(), TODAY, run())).toEqual([]);
     expect(
@@ -427,7 +466,7 @@ describe("022af criterion 6: reader lines at the tag", () => {
         TODAY,
         run([entry({ outcome: "flaky", passed: 2 })]),
       ),
-    ).toHaveLength(2);
+    ).toHaveLength(3); // past its date, a passed attempt, and flaky without intermittent
   });
 
   test("readerWarnings() names a line past its review date, and nothing else", () => {

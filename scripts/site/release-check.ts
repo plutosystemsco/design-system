@@ -112,6 +112,20 @@ export function due(
     reasons.push(`no record of the line's test in run ${ledgered.run}`);
     return reasons;
   }
+  // The change review (2026-12-06), finding 2: the run must show the test
+  // failed as its line says, as a reader line's test. A skip, or any
+  // other outcome, is no evidence.
+  if (entry.kind !== "reader")
+    reasons.push(
+      `its test's record is not a reader line's in run ${ledgered.run} (${entry.kind})`,
+    );
+  const fine =
+    entry.outcome === "expected" ||
+    (entry.outcome === "flaky" && !!line.intermittent);
+  if (!fine)
+    reasons.push(
+      `its test did not fail as its line says in run ${ledgered.run} (${entry.outcome})`,
+    );
   const moved = pinMoved(line, entry.versions);
   if (moved.length)
     reasons.push(`a pin of its culprit moved: ${moved.join("; ")}`);
@@ -148,6 +162,13 @@ export function ledgerCheck(
     const run = ledgered?.run ?? null;
     refusals.push(
       `release-check: the fault ledger holds ${readers.length} reader ${s(readers.length, "line", "lines")}, and the qualifying run's ledgered.json could not be read${run ? ` from run ${run}` : ", since no run qualified"}${ledgered?.why ? ` (${ledgered.why})` : ""}. It never passes on missing evidence (022af decision 10). The remedy: ${run ? `re-run all jobs of run ${run}, or push; the owner's.` : "a green push run of HEAD: push, or re-run all jobs of the last run; the owner's."}`,
+      // The change review, finding 8: a past review date needs no run.
+      ...readers
+        .filter((l) => today > l.reviewBy)
+        .map(
+          (l) =>
+            `  - ${pairOf(l)}: ${l.file} › ${l.title}: past its review date, ${l.reviewBy}`,
+        ),
     );
   }
   const allowed: string[] = [];
