@@ -16,6 +16,7 @@
     <iframe
       title="A part of the page in the other scheme, {scheme}, more contrast"
       src="/example/kuiper-theme/scopes/?theme={scheme}&contrast=more"
+      data-own-url
       class="block h-200 w-full rounded border border-border"
     ></iframe>
   {/each}

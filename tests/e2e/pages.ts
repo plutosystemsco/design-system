@@ -836,7 +836,7 @@ export const TABBABLE =
 /**
  * 015 decision 5: the bar's stops at md and wider, on every page. The skip
  * link, the lockup, the four doors, search (rendered once scripts run) and
- * the theme toggle.
+ * the theme toggle, then (031) the contrast toggle.
  */
 export const BAR_STOPS = [
   "a:Skip to content",
@@ -844,6 +844,7 @@ export const BAR_STOPS = [
   ...DOORS.map((d) => `a:${d.name}`),
   "button:Search",
   "button:Dark theme",
+  "button:More contrast",
 ];
 
 /**

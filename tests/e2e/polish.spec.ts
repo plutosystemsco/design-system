@@ -39,7 +39,8 @@ test.describe("031c: the index pictures' polish, on the pages", () => {
           };
         }),
       );
-    expect(tables).toHaveLength(2);
+    // 031: the two high-contrast tables follow the two standard ones.
+    expect(tables).toHaveLength(4);
     for (const t of tables) {
       expect(t.head).toBe(true);
       expect(t.results.length).toBeGreaterThan(0);

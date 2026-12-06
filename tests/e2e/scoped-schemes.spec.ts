@@ -217,6 +217,8 @@ function contrast(a: string, b: string): number {
 async function violations(page: Page): Promise<string[]> {
   const results = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+    // 031: a frame scanned at its own URL (031 T15).
+    .exclude("iframe[data-own-url]")
     .analyze();
   return results.violations.map(
     (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`,

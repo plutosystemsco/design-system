@@ -25,6 +25,9 @@ const TAGS = [
 async function expectNoViolations(page: Page, exclude?: string): Promise<void> {
   const builder = new AxeBuilder({ page }).withTags(TAGS);
   if (exclude) builder.exclude(exclude);
+  // 031: a frame scanned at its own URL (the theme page's More contrast
+  // frames, 031 T15) would be a second main landmark of the page here.
+  builder.exclude("iframe[data-own-url]");
   const results = await builder.analyze();
   const violations = results.violations.map(
     (v) =>
