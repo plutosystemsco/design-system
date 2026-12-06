@@ -1,0 +1,76 @@
+[
+  {
+    "kind": "kuiper",
+    "file": "code.spec.ts",
+    "title": "the editor agrees with the block › E7. the budgets, timed in the page: Python's first colour, 200 keystrokes in 5,000 lines; Ruby and Markdown in 2,000",
+    "pair": "chromium-light",
+    "outcome": "expected",
+    "passed": 0,
+    "versions": null
+  },
+  {
+    "kind": "reader",
+    "file": "error-summary.sr.ts",
+    "title": "the insertion: the title and every message spoken whole, none twice in a row, none before",
+    "pair": "voiceover-chromium",
+    "outcome": "expected",
+    "passed": 0,
+    "versions": {
+      "reader": "VoiceOver (macOS 26.7.2)",
+      "browser": "156.0.8078.4",
+      "os": "26.7.2"
+    }
+  },
+  {
+    "kind": "reader",
+    "file": "error-summary.sr.ts",
+    "title": "the second submit, unchanged: spoken whole again, none twice in a row",
+    "pair": "voiceover-chromium",
+    "outcome": "expected",
+    "passed": 0,
+    "versions": {
+      "reader": "VoiceOver (macOS 26.7.2)",
+      "browser": "156.0.8078.4",
+      "os": "26.7.2"
+    }
+  },
+  {
+    "kind": "reader",
+    "file": "settings.sr.ts",
+    "title": "a save with an empty name: the summary's title and message spoken whole, none twice in a row",
+    "pair": "voiceover-chromium",
+    "outcome": "expected",
+    "passed": 0,
+    "versions": {
+      "reader": "VoiceOver (macOS 26.7.2)",
+      "browser": "156.0.8078.4",
+      "os": "26.7.2"
+    }
+  },
+  {
+    "kind": "reader",
+    "file": "sign-in.sr.ts",
+    "title": "an empty submit: the summary's title and messages spoken whole, none twice in a row",
+    "pair": "voiceover-chromium",
+    "outcome": "expected",
+    "passed": 0,
+    "versions": {
+      "reader": "VoiceOver (macOS 26.7.2)",
+      "browser": "156.0.8078.4",
+      "os": "26.7.2"
+    }
+  },
+  {
+    "kind": "reader",
+    "file": "sign-up.sr.ts",
+    "title": "an empty submit: the summary's title and messages spoken whole, none twice in a row",
+    "pair": "voiceover-chromium",
+    "outcome": "expected",
+    "passed": 0,
+    "versions": {
+      "reader": "VoiceOver (macOS 26.7.2)",
+      "browser": "156.0.8078.4",
+      "os": "26.7.2"
+    }
+  }
+]
