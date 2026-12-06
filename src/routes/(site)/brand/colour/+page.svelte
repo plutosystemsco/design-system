@@ -107,18 +107,17 @@
           class="grid gap-1 groove-b pb-3"
         >
           <span class="flex flex-wrap items-center gap-x-3 gap-y-1">
-            {#if s.source.hex}<Swatch value={s.source.hex} />{/if}
-            <span class="text-muted-foreground"
-              >{#if s.source.hex}<code>{s.source.name}</code>
-                {s.source.hex}{:else}{s.source.name}{/if}</span
-            >
+            {#if s.source.hex}<code>{s.source.name}</code>
+              <Swatch value={s.source.hex} />{:else}<span
+                class="text-muted-foreground">{s.source.name}</span
+              >{/if}
             <span aria-hidden="true">→</span>
+            <code>{s.name}</code>
             <Swatch value={s.hex} />
-            <span><code>{s.name}</code> {s.hex}</span>
           </span>
           <span class="text-muted-foreground">
             {s.theme === "light" ? "Light" : "Dark"}: {s.binding.label},
-            {#if s.binding.before !== null}{s.binding.before.toFixed(2)}:1 to
+            {#if s.binding.before !== null}{s.binding.before.toFixed(2)}:1 to{" "}
             {/if}<span data-ratio>{s.binding.ratio.toFixed(2)}</span>:1, against
             {s.binding.min}:1
           </span>

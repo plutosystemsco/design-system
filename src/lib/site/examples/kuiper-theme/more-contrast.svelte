@@ -11,7 +11,7 @@
   frame's `contrast` in the address: the "part of the page" example, in
   light and in dark.
 -->
-<div class="grid gap-6 lg:grid-cols-2">
+<div class="grid gap-6">
   {#each ["light", "dark"] as scheme (scheme)}
     <iframe
       title="A part of the page in the other scheme, {scheme}, more contrast"

@@ -217,7 +217,7 @@
     >
       {#each data.more as row (row.role)}
         <tr data-more-row={row.role}>
-          <td><code>{row.role}</code></td>
+          <td><code class="whitespace-nowrap">{row.role}</code></td>
           {#each [row.light, row.dark] as at, i (i)}
             <td
               >{#if at.standard === at.more}<code>{at.standard}</code>,
