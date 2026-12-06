@@ -14,6 +14,7 @@ import {
   heldBy,
   ledgerFixture,
   mismatch,
+  type LedgerFault,
   type ReaderLine,
 } from "../ledger.ts";
 import { records, srLogs } from "../../scripts/ci/report.ts";
@@ -254,7 +255,7 @@ describe("022af criterion 3, the review's finding 1: focus faults and a fault's 
     ...LINE,
     expect: { faults: [{ rule, says }] },
   });
-  const call = (fs: object[]) =>
+  const call = (fs: LedgerFault[]) =>
     fs.map((f) => ({ ...f, call: 1, held: true as const }));
 
   test("O3: under an O3 line, the speech fault is held and the focus fault is not", () => {
