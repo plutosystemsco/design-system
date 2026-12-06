@@ -1033,7 +1033,7 @@ test.describe("028: forced colours, drawn", () => {
  * forced palette replaces every author colour, so Kuiper's high contrast
  * does nothing there: every case's drawn check gives the forced-only run's
  * result, 0 faults, in Chromium and Firefox. With `KUIPER_MUTATE=031-t9` a
- * high-contrast rule draws the focus outline dotted, which the check finds.
+ * high-contrast rule drops the focus outline, which the check finds.
  */
 test.describe("031 T9: forced colours with more contrast", () => {
   test.describe.configure({ timeout: 240_000 });
@@ -1051,7 +1051,7 @@ test.describe("031 T9: forced colours with more contrast", () => {
             document.addEventListener("DOMContentLoaded", () => {
               const style = document.createElement("style");
               style.textContent =
-                'html[data-contrast="more"] :focus-visible { outline-style: dotted !important; }';
+                'html[data-contrast="more"] :focus-visible { outline-style: none !important; }';
               document.head.append(style);
             }),
           );
