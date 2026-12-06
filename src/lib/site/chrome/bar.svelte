@@ -94,10 +94,17 @@
           <!--
             031 decision 17: the scheme and the contrast, side by side. From
             360 px (the site's xs) each is 48 px; below it both are 32 px,
-            so the bar fits at 320 and both stay one press away.
+            so the bar fits at 320 and both stay one press away; from md to lg,
+            where the doors join the bar, both are 40 px.
           -->
-          <ThemeToggle size="icon-sm" class="xs:size-12" />
-          <ContrastToggle size="icon-sm" class="xs:size-12" />
+          <ThemeToggle
+            size="icon-sm"
+            class="xs:size-12 md:size-10 lg:size-12"
+          />
+          <ContrastToggle
+            size="icon-sm"
+            class="xs:size-12 md:size-10 lg:size-12"
+          />
           <!-- Below md: every page, by door (018 decision 2). -->
           <Sheet.Root bind:open={menuOpen}>
             <Sheet.Trigger>

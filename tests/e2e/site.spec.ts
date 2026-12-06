@@ -948,10 +948,14 @@ test.describe("018 criterion 18: the Components index", () => {
  * at every width. From 360 px both are 48 px; below it both are 32 px, so
  * the bar fits at 320 with both one press away.
  */
+/** The two toggles' size: 32 px below 360, 40 from md to lg, 48 else. */
+const sizeAt = (width: number) =>
+  width < 360 ? 32 : width >= 768 && width < 1024 ? 40 : 48;
+
 test.describe("031 T10: the bar's contrast toggle", () => {
   // The change review's finding 1: the md widths too, an iPad upright.
   for (const width of [320, 360, 390, 768, 800, 834, 1023, 1440])
-    test(`at ${width}: no overflow; both toggles visible inside the bar at ${width < 360 ? 32 : 48} px; pressing it sets data-contrast="more"`, async ({
+    test(`at ${width}: no overflow; both toggles visible inside the bar at ${sizeAt(width)} px; pressing it sets data-contrast="more"`, async ({
       page,
     }) => {
       await page.setViewportSize({ width, height: 800 });
@@ -972,7 +976,7 @@ test.describe("031 T10: the bar's contrast toggle", () => {
         await page.evaluate(() => document.documentElement.scrollWidth),
       ).toBe(width);
       const panel = (await bar.boundingBox())!;
-      const size = width < 360 ? 32 : 48;
+      const size = sizeAt(width);
       for (const toggle of [theme, contrast]) {
         const box = (await toggle.boundingBox())!;
         expect([box.width, box.height]).toEqual([size, size]);
@@ -1017,27 +1021,53 @@ test.describe("031 T10: no width from 320 to 1440 overflows", () => {
         await page.setViewportSize({ width, height: 800 });
         const r = await page.evaluate(
           () =>
-            new Promise<{ scroll: number; right: number }>((done) =>
-              requestAnimationFrame(() =>
-                requestAnimationFrame(() => {
-                  const bar = document.querySelector(
-                    '[data-slot="site-bar"] .glass',
-                  )!;
-                  const last = [...bar.querySelectorAll("button, a")]
-                    .filter((e) => (e as HTMLElement).offsetParent !== null)
-                    .map((e) => e.getBoundingClientRect().right);
-                  done({
-                    scroll: document.documentElement.scrollWidth,
-                    right: Math.max(...last),
-                  });
-                }),
-              ),
+            new Promise<{ scroll: number; right: number; outside: string[] }>(
+              (done) =>
+                requestAnimationFrame(() =>
+                  requestAnimationFrame(() => {
+                    const bar = document.querySelector(
+                      '[data-slot="site-bar"] .glass',
+                    )!;
+                    // The visual re-check's n1: every control inside the
+                    // panel's content box, so its focus ring stays on the
+                    // glass.
+                    const panel = bar.getBoundingClientRect();
+                    const s = getComputedStyle(bar);
+                    const inner = {
+                      left: panel.left + parseFloat(s.paddingLeft),
+                      right: panel.right - parseFloat(s.paddingRight),
+                    };
+                    const controls = [...bar.querySelectorAll("button, a")]
+                      .filter((e) => (e as HTMLElement).offsetParent !== null)
+                      .filter((e) => !e.closest(".sr-only"));
+                    const outside = controls
+                      .filter((e) => {
+                        const b = e.getBoundingClientRect();
+                        return (
+                          b.left < inner.left - 0.5 ||
+                          b.right > inner.right + 0.5
+                        );
+                      })
+                      .map(
+                        (e) =>
+                          `${e.getAttribute("aria-label") ?? e.textContent?.trim()} ends at ${Math.round(e.getBoundingClientRect().right)}, the panel's content at ${Math.round(inner.right)}`,
+                      );
+                    done({
+                      scroll: document.documentElement.scrollWidth,
+                      right: Math.max(
+                        ...controls.map((e) => e.getBoundingClientRect().right),
+                      ),
+                      outside,
+                    });
+                  }),
+                ),
             ),
         );
         if (r.scroll !== width || r.right > width)
           over.push(
             `${width}: scrollWidth ${r.scroll}, the bar's last control ends at ${Math.round(r.right)}`,
           );
+        for (const o of r.outside) over.push(`${width}: ${o}`);
       }
       expect(over).toEqual([]);
     });
