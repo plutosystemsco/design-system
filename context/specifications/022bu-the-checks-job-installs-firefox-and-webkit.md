@@ -31,6 +31,8 @@ The other jobs' keys do not change. The shared Chromium key keeps holding Chromi
 
 **What it cannot hide.** A smoke test that launches an engine the job does not install fails the unit check, before any push. A smoke test that reaches Playwright by a path the check cannot read (a namespace or default import, `require`, a dynamic `import()`, or the `playwright` command) also fails it, and must be written as a named import. An engine installed under a cache key that does not name it fails it, so the job cannot again restore a key that never saves.
 
+**Narrowed 2026-12-06 (the change review's M1 and M2; the design lead's ruling).** The check reads only files under `tests/smoke/`, and only the import forms its reader names: an engine launched through a helper outside `tests/smoke/` (as `cost.test.ts` does through `scripts/cost/runtime.ts`), a named import from a Playwright subpath (`playwright/test`, `playwright-core/…`), or a command held in a longer string or a Bun shell template is not seen. The claim above holds only for the forms the reader reads; `022bw` widens the reader to the rest.
+
 ## The check
 
 `tests/unit/workflow.test.ts`, "022bu", four cases:
@@ -61,3 +63,6 @@ Built in a lane-E worktree on `85d2d07` (`release/0.13.0`), macOS 26, Bun 1.4.4,
 **What the next push run must show.** As "How the next push run proves it" says. If the smoke step still fails a Firefox or WebKit case, it is no longer at launch, and its message says why.
 
 **The scorecard:** no row moves (a CI change).
+
+**The change review** ([`../reviews/022bu-the-checks-job-installs-firefox-and-webkit-pr-2026-12-06.md`](../reviews/022bu-the-checks-job-installs-firefox-and-webkit-pr-2026-12-06.md)): land with fixes, 0 High, 2 Medium, 4 Low. The workflow change is right. The design lead's ruling: land it now with "What it cannot hide" narrowed (above), and the reader's gaps (M1, M2) with Lows 2 to 4 go to `022bw`. Low 1 (the cache saves only when the whole job is green) is noted: until `checks` is green, Firefox and WebKit download on each run.
+
