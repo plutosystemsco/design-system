@@ -300,8 +300,16 @@ test.describe("031b test 11, d: every layer declares itself, and every declared 
       for (let i = 0; i < n; i++) await raise.nth(i).click();
       const drawn = page.locator('[data-slot="toaster"] [data-slot="toast"]');
       await expect(drawn.first()).toBeVisible();
-      for (const root of await drawn.all())
-        await expect(root).toHaveAttribute("data-layer", "surface");
+      // Read in one pass: a success or info toast leaves after 6 s, so one
+      // read per toast can lose a toast between the list and the read.
+      const layers = await drawn.evaluateAll((roots) =>
+        roots.map((root) => root.getAttribute("data-layer")),
+      );
+      expect(layers.length).toBeGreaterThan(0);
+      expect(
+        layers.every((layer) => layer === "surface"),
+        `${layers}`,
+      ).toBe(true);
       // The kinds example's specimens are pictures on the page: no layer.
       const specimens = page.locator(
         '[data-slot="frame"][data-example="kinds"] [data-slot="toast"]',
