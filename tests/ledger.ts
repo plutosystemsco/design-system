@@ -149,6 +149,7 @@ export type LedgerFault = {
   after?: string;
   call?: number;
   held?: boolean;
+  focus?: boolean;
 };
 
 /**
@@ -165,6 +166,12 @@ export const HELD_AT_END =
  * quote each spoken form. A follow-on X0 is held when its `after` rule has
  * a fault in `sameCall` that the line holds, about the same text
  * (`sameText`). Any other X0 is never held.
+ *
+ * The change review of 2026-12-06, finding 1: a fault about focus (`focus`)
+ * is never held: where focus goes is Kuiper's, whatever a reader says. And
+ * a fault that says its `text` is held only when that text is the entry's
+ * `says` (`sameText`), so a message quoting a second text (U1's heard
+ * phrase, B1's `then`) cannot match on it.
  */
 export function heldBy(
   line: ReaderLine,
@@ -182,9 +189,12 @@ export function heldBy(
         sameText(g.text, fault.text),
     );
   }
+  if (fault.focus) return false;
   return line.expect.faults.some(
     (e) =>
-      e.rule === fault.rule && (fault.message ?? "").includes(`"${e.says}"`),
+      e.rule === fault.rule &&
+      (fault.message ?? "").includes(`"${e.says}"`) &&
+      (fault.text === undefined || sameText(fault.text, e.says)),
   );
 }
 

@@ -17,6 +17,7 @@ import {
   type ReaderLine,
 } from "../ledger.ts";
 import { records, srLogs } from "../../scripts/ci/report.ts";
+import { B1, O3, O3s, U1 } from "../sr/rules.ts";
 
 const TITLE = "There is a problem";
 const MSG = "Enter a project name";
@@ -242,5 +243,61 @@ describe("022af criterion 8: the ledger fixture's annotations for a reader line"
       },
       { type: ANNOTATION_READER, description: "nvda; review by 2027-02-01" },
     ]);
+  });
+});
+
+// The change review (2026-12-06), finding 1: a fault about focus is never
+// held, and a held fault's own text must be the entry's `says`.
+describe("022af criterion 3, the review's finding 1: focus faults and a fault's own text", () => {
+  const NAME = "Actions";
+  const line = (rule: string, says: string): ReaderLine => ({
+    ...LINE,
+    expect: { faults: [{ rule, says }] },
+  });
+  const call = (fs: object[]) =>
+    fs.map((f) => ({ ...f, call: 1, held: true as const }));
+
+  test("O3: under an O3 line, the speech fault is held and the focus fault is not", () => {
+    const [speech, focus] = O3(["Something else"], NAME, false);
+    expect(speech!.message).toContain("was not spoken after Escape");
+    expect(focus!.message).toContain("focus is not on the trigger");
+    const l = line("O3", NAME);
+    expect(heldBy(l, speech!, [speech!, focus!])).toBe(true);
+    expect(heldBy(l, focus!, [speech!, focus!])).toBe(false);
+    expect(mismatch(l, HELD, call([speech!]))).toBeNull();
+    expect(mismatch(l, HELD, call([speech!, focus!]))).toContain(
+      "focus is not on the trigger",
+    );
+  });
+
+  test("O3s: the same for the parent item", () => {
+    const [speech, focus] = O3s(["Something else"], NAME, false);
+    const l = line("O3s", NAME);
+    expect(heldBy(l, speech!, [speech!, focus!])).toBe(true);
+    expect(heldBy(l, focus!, [speech!, focus!])).toBe(false);
+  });
+
+  test("a message that quotes a second text does not match on it: U1's heard phrase, B1's then", () => {
+    // U1 says the phrase and quotes the whole heard phrase: "x" was spoken: "…"
+    const [u] = U1(["Saved"], "Saved");
+    expect(heldBy(line("U1", "Saved"), u!, [u!])).toBe(true);
+    const [u2] = U1(["Draft Saved now"], "Saved");
+    expect(u2!.message).toContain('"Draft Saved now"');
+    expect(heldBy(line("U1", "Draft Saved now"), u2!, [u2!])).toBe(false);
+    // B1's text is `first`; its message also quotes `then`.
+    const [b] = B1(["Next Route"], "Route", "Next");
+    expect(b!.message).toContain('"Next"');
+    expect(heldBy(line("B1", "Next"), b!, [b!])).toBe(false);
+    expect(heldBy(line("B1", "Route"), b!, [b!])).toBe(true);
+  });
+});
+
+// The change review, finding 4: decision 6's first condition, the `held`
+// mark, has its own case.
+describe("022af criterion 3, the review's finding 4: Sr's held mark is required", () => {
+  test("the named faults, which heldBy would hold, without held: a mismatch", () => {
+    const bare = [L1, L3].map(({ held: _, ...f }) => f);
+    expect(heldBy(LINE, bare[0]!, bare)).toBe(true);
+    expect(mismatch(LINE, HELD, bare)).toContain("does not hold");
   });
 });

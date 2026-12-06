@@ -62,6 +62,10 @@ export const RULE_IDS: RuleId[] = [
  * hold". No other X0 has `after`, and none is ever held. `Sr.judge()`
  * writes `call`, its call's number from 1, and `held`, on a fault a reader
  * line holds (`tests/ledger.ts`, `heldBy`).
+ *
+ * The change review of 2026-12-06, finding 1: `focus` marks a fault about
+ * where focus is (O3's, O3s's and T2's), a DOM fact and Kuiper's, which no
+ * reader line ever holds.
  */
 export type Fault = {
   rule: RuleId;
@@ -71,6 +75,7 @@ export type Fault = {
   after?: RuleId;
   call?: number;
   held?: true;
+  focus?: true;
   window?: string;
   without?: string[];
   dom?: { fact: string; holds: boolean }[];
@@ -587,6 +592,7 @@ export function O3(
     out.push({
       rule: "O3",
       message: `focus is not on the trigger "${triggerName}"`,
+      focus: true,
     });
   return about(out, triggerName);
 }
@@ -608,6 +614,7 @@ export function O3s(
     out.push({
       rule: "O3s",
       message: `focus is not on the parent item "${parentName}"`,
+      focus: true,
     });
   return about(out, parentName);
 }
@@ -648,7 +655,8 @@ export function T2(dom: {
       rule: "T2",
       message: "the tooltip is still in the DOM after Escape",
     });
-  if (!dom.focused) out.push({ rule: "T2", message: "focus left the trigger" });
+  if (!dom.focused)
+    out.push({ rule: "T2", message: "focus left the trigger", focus: true });
   return out;
 }
 
