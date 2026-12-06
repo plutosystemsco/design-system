@@ -131,6 +131,27 @@ describe("018 decision 13: the thumbnails", () => {
       expect(wrong).toEqual([]);
     });
 
+    // 031c: the pictures the visual reviews found ended early (S8, `link`'s
+    // sentence and its link; S6, the editors' first lines; S7, `utils`'
+    // middle row; S4, `hero`'s heading; p4, `empty`'s sentence) are taken
+    // on pages where each shows whole: none hides a word.
+    test("031c: the pictures found ending early hide no word", () => {
+      const all = crops() as Record<string, Crop & { hidden: string[] }>;
+      const names = [
+        "link",
+        "code-editor",
+        "code-languages",
+        "utils",
+        "hero",
+        "empty",
+      ];
+      const hiding = names
+        .flatMap((n) => [`${n}-light`, `${n}-dark`])
+        .filter((k) => all[k]?.hidden.length !== 0)
+        .map((k) => `${k}: ${all[k]?.hidden.join(" ")}`);
+      expect(hiding).toEqual([]);
+    });
+
     test("no picture cuts a word or a control at its edge", () => {
       const cut = Object.entries(crops())
         .filter(([, c]) => c.cut.length)

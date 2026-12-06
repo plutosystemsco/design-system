@@ -35,7 +35,7 @@
   const lines = $derived(value.split("\n"));
 </script>
 
-<div class="grid max-w-2xl gap-3" data-testid="editor-main">
+<div class="grid max-w-2xl grid-cols-1 gap-3" data-testid="editor-main">
   <Field.Field class="max-w-xs">
     <Field.Label>Example</Field.Label>
     <NativeSelect.Root

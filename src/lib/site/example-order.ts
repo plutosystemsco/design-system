@@ -174,9 +174,11 @@ export type ThumbState =
   | { page: { width: number; height: number } }
   /**
    * An example cropped to one element's content, within its stage, where
-   * the example's own box is mostly empty (031a's visual re-check, R3).
+   * the example's own box is mostly empty (031a's visual re-check, R3),
+   * on a page of another size where the element would not fit the picture
+   * at the 1,000 px page (031c).
    */
-  | { crop: string };
+  | { crop: string; page?: { width: number; height: number } };
 
 export const THUMB_STATE: Record<string, ThumbState> = {
   // At 800 px the chat's empty state sits past a 9 px crop; at a phone's
@@ -195,8 +197,28 @@ export const THUMB_STATE: Record<string, ThumbState> = {
       top: true,
     },
   },
-  // The empty state's own content, not its mostly empty frame.
-  empty: { crop: '[data-slot="empty"]' },
+  // The empty state's own content, not its mostly empty frame; on a
+  // narrow page its sentence wraps whole (031c, p4).
+  empty: { crop: '[data-slot="empty"]', page: { width: 440, height: 900 } },
+  // 031c, S8: on a narrow page the sentence wraps inside the picture, so
+  // its link shows.
+  link: { page: { width: 440, height: 900 } },
+  // 031c, S6: on a narrow page the editor is narrower than the picture, so
+  // a long line is clipped by the editor's own edge, as a reader sees it,
+  // and every numbered line keeps its start.
+  "code-editor": { page: { width: 400, height: 900 } },
+  "code-languages": { page: { width: 400, height: 900 } },
+  // 031c, S7: on a narrow page each call wraps inside its card, so all
+  // three rows show whole.
+  utils: { page: { width: 440, height: 900 } },
+  // 031c, S4: on a phone's width the heading wraps whole.
+  hero: { page: { width: 360, height: 640 } },
+  // 031c, p4: the composer itself, not the empty log above it, on a page
+  // narrow enough that its send button shows.
+  composer: {
+    crop: '[data-slot="composer"]',
+    page: { width: 360, height: 900 },
+  },
   // On a narrow page the footer's title fits whole (R3).
   "marketing-footer": { page: { width: 360, height: 640 } },
   // The sizes wrap on a narrow page, so the largest mark shows (R4).

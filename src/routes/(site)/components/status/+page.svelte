@@ -35,9 +35,9 @@
     </li>
     <li>
       New text replaces the old and is announced. <code>""</code> clears it silently.
-      The same text set again after a clear is announced again: the region writes
-      it with a no-break space at its end, and the next repeat without, since VoiceOver
-      with Chrome says nothing for text it last read there.
+      The same text set again after a clear is announced again. VoiceOver with Chrome
+      is silent for text it last read in the region, so the region ends every other
+      repeat with a no-break space.
     </li>
     <li>
       Polite only. An error that must interrupt is an error summary or a

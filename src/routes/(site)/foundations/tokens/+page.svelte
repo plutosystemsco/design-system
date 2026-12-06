@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Button } from "#lib/registry/ui/button";
   import { door } from "#lib/site/doors";
   import CopyName from "#lib/site/foundations/copy-name.svelte";
   import Swatch from "#lib/site/foundations/swatch.svelte";
@@ -70,8 +71,8 @@
           <td><CopyName name={r.copy} copy={r.copy} /></td>
           <td>
             <span class="grid gap-2">
-              <Swatch value={r.light} theme="light" />
-              <Swatch value={r.dark} theme="dark" />
+              <Swatch value={r.light} theme="light" labelled />
+              <Swatch value={r.dark} theme="dark" labelled />
             </span>
           </td>
           <td>{r.words}</td>
@@ -115,6 +116,27 @@
       <a href="/foundations/colour/#contrast" class={link}>Colour › Contrast</a
       >.
     </p>
+    <!-- 031c, p3: a live well, painted as the snippet says, holding the
+         three text roles a well allows and a surface-plain card with a
+         status and a control. -->
+    <div
+      data-slot="well-specimen"
+      role="group"
+      aria-label="A well"
+      class="grid gap-2 rounded surface-sunken p-6 text-sm"
+    >
+      <p>Text in foreground reads on the well,</p>
+      <p class="text-muted-foreground">and so does muted-foreground,</p>
+      <p class="text-primary">and primary.</p>
+      <div
+        class="mt-2 grid justify-items-start gap-3 rounded border border-border bg-card p-4 surface-plain"
+      >
+        <p class="text-destructive">
+          The build failed: set a status on a card.
+        </p>
+        <Button size="sm" variant="secondary">Run again</Button>
+      </div>
+    </div>
   </section>
 
   <section aria-labelledby="primitives" class="mt-16">

@@ -70,7 +70,7 @@
   });
 </script>
 
-<div class="grid max-w-2xl gap-3" data-testid="keyboard-fixture">
+<div class="grid max-w-2xl grid-cols-1 gap-3" data-testid="keyboard-fixture">
   <Field.Field class="max-w-xs">
     <Field.Label>Language</Field.Label>
     <NativeSelect.Root bind:value={chosen} data-testid="language-select">

@@ -9,7 +9,12 @@ import { Features } from "lightningcss";
 // line (029 decision 8), as kit3 and kit2 hold it. 022bp: lightningcss is
 // declared at the guide's version, and a unit test holds these lines to it.
 export default defineConfig({
-  // Keep light-dark() as written, so data-scheme works in production.
-  css: { lightningcss: { exclude: Features.LightDark } },
+  css: {
+    // Keep light-dark() as written, so
+    // data-scheme works in production.
+    lightningcss: {
+      exclude: Features.LightDark,
+    },
+  },
   plugins: [tailwindcss(), sveltekit({ adapter: adapter() })],
 });

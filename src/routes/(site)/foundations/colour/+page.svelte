@@ -173,20 +173,31 @@
         label="Contrast, {t.theme.toLowerCase()}"
         head={["Pair", "Kind", "Ratio", "Needs", "Result"]}
       >
-        {#each t.rows as r (r.n)}
+        {#each t.rows as r, i (r.n)}
+          <!-- 031c, p1: the restricted pairs follow under a row of their
+               own, and each says whether it reads below its minimum or is
+               restricted by rule. -->
+          {#if r.result === "restricted" && t.rows[i - 1]?.result !== "restricted"}
+            <tr data-restricted-head>
+              <td colspan="5" class="bg-card font-medium"
+                >Restricted on <code>sunken</code>: no part sets these.</td
+              >
+            </tr>
+          {/if}
           <tr data-contrast-row="{r.theme}:{r.label}">
             <td><code>{r.label}</code></td>
             <td>{r.kind === "text" ? "Text" : "Non-text"}</td>
             <td class="tabular-nums">{r.ratio.toFixed(2)}:1</td>
             <td class="tabular-nums">{r.minimum}:1</td>
             <td
-              >{r.result === "pass"
-                ? "Passes"
-                : r.result === "exception"
-                  ? "Exception"
-                  : r.result === "restricted"
-                    ? "Restricted"
-                    : "Fails"}</td
+              >{#if r.result === "restricted"}Restricted, <span
+                  class="whitespace-nowrap"
+                  >{r.ratio >= r.minimum ? "by rule" : "below"}</span
+                >{:else}{r.result === "pass"
+                  ? "Passes"
+                  : r.result === "exception"
+                    ? "Exception"
+                    : "Fails"}{/if}</td
             >
           </tr>
         {/each}

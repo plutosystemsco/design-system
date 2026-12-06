@@ -605,6 +605,9 @@ test.describe("020a: the site's CSS reads only code", () => {
       "row-15",
       "inset-shadow-red-500",
       "text-shadow-black",
+      // 020e: two classes named only under scripts/.
+      "bg-red-500",
+      "text-white",
     ].filter((c) => new RegExp(`\\.${c}(?![\\w-])`).test(css));
     expect(found).toEqual([]);
   });
