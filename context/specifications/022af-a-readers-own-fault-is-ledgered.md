@@ -582,3 +582,5 @@ The first `matrix` push run that carries this change fails no test that passed i
 
 **The design lead's rulings on the build's two findings (2026-12-06).** Finding 1: the recommended option. `versions` is the one run-time annotation; a dated pointer under `022` decision 13a says so, and `sr-static.test.ts`'s narrowing stands. Finding 2: built as specified; the per-attempt NVDA log is small change `022bq` (lane E), which lands before any reader line names NVDA's log as its evidence.
 
+**Landed 2026-12-06.** The review asked only that finding 1's fix be read. The design lead read `2bb012a`: O3's, O3s's and T2's focus faults carry `focus: true`, `heldBy` returns false for any, and a held fault's `text` must be its line's `says`; the other messages that mention focus are X0 harness faults, which no reader line names. Criterion 12 is read from the next push run.
+
