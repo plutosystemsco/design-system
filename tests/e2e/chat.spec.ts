@@ -55,16 +55,44 @@ const scrollState = (region: Locator) =>
   }));
 
 /**
- * 022bv: the box is at its end, or is back there within a moment. A streamed
- * word that starts a new line puts the end out of view until the follow's
- * frame after the resize, so one read can land in that gap: under load,
- * Linux Firefox's gap ran past 100 ms. A box that has stopped following never
- * comes back while content grows, so the poll still fails it.
+ * 022bv: the box reaches its end within 2 s. This proves the follow was not
+ * released or lost: a box that has stopped following never comes back while
+ * content grows. It does not prove the follow is prompt; `awayFrames` does.
  */
 const followed = (region: Locator) =>
   expect
     .poll(async () => (await scrollState(region)).atEnd, { timeout: 2_000 })
     .toBe(true);
+
+/**
+ * 022bv: the longest run of animation frames the box spends away from its end
+ * while `during` runs. 005 decision 11 follows one frame after a resize, so
+ * the real item is away for 2 to 4 sampled frames; a follow a timer late is
+ * away for a dozen or more. Counting frames, not milliseconds, holds on a
+ * busy runner: a slow frame is still one frame. A single read of the end
+ * mid-stream can land in the 2-frame gap, and that is what flaked in CI.
+ */
+const awayFrames = async (region: Locator, during: () => Promise<void>) => {
+  await region.evaluate((el) => {
+    const rec = { longest: 0, run: 0, stop: false };
+    (window as unknown as { __away: typeof rec }).__away = rec;
+    const tick = () => {
+      const away = el.scrollHeight - el.clientHeight - el.scrollTop > 8;
+      rec.run = away ? rec.run + 1 : 0;
+      rec.longest = Math.max(rec.longest, rec.run);
+      if (!rec.stop) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+  await during();
+  return region.evaluate(() => {
+    const rec = (
+      window as unknown as { __away: { longest: number; stop: boolean } }
+    ).__away;
+    rec.stop = true;
+    return rec.longest;
+  });
+};
 
 /** 022o: resolves once `scrollTop` has held still across two frames. */
 const stillScroll = (region: Locator) =>
@@ -138,13 +166,15 @@ test.describe("L1. the message log", () => {
     // Append: the end stays in view.
     await page.getByTestId("log-add").click();
     await expect.poll(async () => (await scrollState(region)).atEnd).toBe(true);
-    // Stream: the end stays in view through the growth.
-    await page.getByTestId("log-stream").click();
-    await page.waitForTimeout(600);
-    await followed(region);
-    await expect(page.getByTestId("log-stream")).toHaveText("Stream a reply", {
-      timeout: 10_000,
-    });
+    // Stream: the end stays in view through the growth, never more than 8
+    // frames away (022bv), and the box rests at its end.
+    const stream = page.getByTestId("log-stream");
+    expect(
+      await awayFrames(region, async () => {
+        await stream.click();
+        await expect(stream).toHaveText("Stream a reply", { timeout: 10_000 });
+      }),
+    ).toBeLessThanOrEqual(8);
     await followed(region);
     await expect(button).toBeHidden();
 
@@ -155,13 +185,14 @@ test.describe("L1. the message log", () => {
     await page.mouse.wheel(0, 120);
     await page.waitForTimeout(200);
     expect((await scrollState(region)).atEnd).toBe(true);
-    await page.getByTestId("log-stream").click();
-    await page.waitForTimeout(600);
-    await followed(region);
-    await expect(button).toBeHidden();
-    await expect(page.getByTestId("log-stream")).toHaveText("Stream a reply", {
-      timeout: 10_000,
-    });
+    expect(
+      await awayFrames(region, async () => {
+        await stream.click();
+        await page.waitForTimeout(600);
+        await expect(button).toBeHidden();
+        await expect(stream).toHaveText("Stream a reply", { timeout: 10_000 });
+      }),
+    ).toBeLessThanOrEqual(8);
     await followed(region);
     await expect(button).toBeHidden();
     // Wheel up: released; the button shows, inside the region. The click on
