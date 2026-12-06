@@ -1,0 +1,87 @@
+The kept frames, read by eye, 2026-12-06 (EXECUTED).
+
+Source: probe run 47527081539 (matrix (probe 022ak), release/0.13.0 at
+4c70a36, 2026-12-05), artifacts video-voiceover-chromium-1, -2, -5 and
+video-voiceover-webkit-1, -2. Each frame is cut from the attempt's
+voiceover.mp4 at the window's startMs (recording.json, timed from the
+clip's first frame) plus the offset in its name (cut.py, cut.txt). A frame
+is VoiceOver's caption panel, cropped, unless its name ends "-full".
+"Changes" are when the panel redrew inside the window (panel.py,
+windows.txt), in seconds from the window's start; a change and a smaller
+one within 0.4 s are one caption drawing in.
+
+The panel holds three lines. A caption longer than three lines is cut at
+the third; the cut is marked [cut].
+
+VoiceOver with Chromium (VO chr), page I (i-described-named-root.html, the
+error summary's markup as bare HTML), the insertion's after window
+-------------------------------------------------------------------------
+r0  window 28219-47341 ms; changes 0.60, 2.03, 13.00
+    vo-chr-i-insertion-r0-0.10s.png   as the window opened:
+        "You are currently on a button. To click this button, press Control-Option-Space."
+    vo-chr-i-insertion-r0-1.20s.png   from 0.60 s:
+        "Error summary, group"
+    vo-chr-i-insertion-r0-3.00s.png   from 2.03 s to 13.00 s:
+        "There is a problem Enter a project name Enter a project name Enter the
+        owner's email address Enter the owner's email address Choose who can
+        see the project Choose" [cut]
+    vo-chr-i-insertion-r0-3.00s-full.png   the same moment, whole: the page,
+        its address (127.0.0.1:4173/probe/022ak/i-described-named-root.html),
+        the summary on screen, and the caption above.
+r2  window 28646-47167 ms; changes 0.53, 2.03, 12.90
+    vo-chr-i-insertion-r2-0.10s.png   "You are currently on a button. To click this button, press Control-Option-Space."
+    vo-chr-i-insertion-r2-1.20s.png   "Error summary, group"
+    vo-chr-i-insertion-r2-3.00s.png   "There is a problem Enter a project name Enter a project name Enter the
+        owner's email address Enter the owner's email address Choose who can
+        see the project Choose" [cut]
+
+VO chr, page I, the unchanged second submit's second window
+------------------------------------------------------------
+r0  window 48103-66578 ms; changes 0.43, 2.07, 12.93
+    vo-chr-i-second-r0-0.10s.png   as the window opened:
+        "You are currently on a group."
+    vo-chr-i-second-r0-1.20s.png   "Error summary, group"
+    vo-chr-i-second-r0-3.00s.png   "There is a problem Enter a project name Enter a project name Enter the
+        owner's email address Enter the owner's email address Choose who can
+        see the project Choose" [cut]
+r2  window 48190-69386 ms; changes 0.47, 2.13, 12.93
+    vo-chr-i-second-r2-0.10s.png   "You are currently on a group."
+    vo-chr-i-second-r2-1.20s.png   "Error summary, group"
+    vo-chr-i-second-r2-3.00s.png   "There is a problem Enter a project name Enter a project name Enter the
+        owner's email address Enter the owner's email address Choose who can
+        see the project Choose" [cut]
+
+VO chr, alert-names.html, one form alone, the after window
+-----------------------------------------------------------
+?only=1 (a link named by its text), r0  window 29362-42189 ms; change 0.60
+    vo-chr-only1-r0-0.10s.png   "You are currently on a button. To click this button, press Control-Option-Space."
+    vo-chr-only1-r0-2.00s.png   "There is a problem • Alpha message one Alpha message one"
+    vo-chr-only1-r0-2.00s-full.png   the same moment, whole (added 2026-12-06,
+        the change review's Low 2): the address
+        127.0.0.1:4173/probe/022ak/alert-names.html?only=1, the heading
+        "There is a problem" and one underlined link, "Alpha message one",
+        under the caption.
+?only=3 (a button named by its text), r0  window 24593-36693 ms; change 0.43
+    vo-chr-only3-r0-0.10s.png   "You are currently on a button. To click this button, press Control-Option-Space."
+    vo-chr-only3-r0-2.00s.png   "There is a problem • Charlie message three"
+    vo-chr-only3-r0-2.00s-full.png   the same moment, whole (added 2026-12-06):
+        the address ...alert-names.html?only=3, the heading and one button,
+        "Charlie message three", under the caption.
+
+Crops that are byte-identical across clips (the opening hints, "Error
+summary, group", the doubled page I caption) are expected: the panel is
+static between redraws and draws the same words in the same place, so a
+crop of it cut from another clip is the same pixels. Re-cutting every
+frame from the run's clips with cut.py on 2026-12-06 gave 22 of 22
+byte-identical to the kept ones (MD5), as the change review also found.
+
+VoiceOver with WebKit (VO wk), for contrast: the same pages
+-----------------------------------------------------------
+page I insertion, r0  window 24852-38714 ms; changes 0.33, 1.83, 8.27
+    vo-wk-i-insertion-r0-0.10s.png   "You are currently on a button. To click this button, press Control-Option-Space."
+    vo-wk-i-insertion-r0-1.00s.png   "Error summary, group"
+    vo-wk-i-insertion-r0-3.00s.png   "There is a problem Enter a project name Enter the owner's email
+        address Choose who can see the project"
+alert-names ?only=1, r0  window 22482-34248 ms; change 0.40
+    vo-wk-only1-r0-0.10s.png   "You are currently on a button. To click this button, press Control-Option-Space."
+    vo-wk-only1-r0-2.00s.png   "There is a problem • Alpha message one"

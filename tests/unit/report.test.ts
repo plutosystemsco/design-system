@@ -9,6 +9,7 @@ import { readFileSync } from "node:fs";
 import {
   captureMarks,
   ledgered,
+  mismatches,
   records,
   srLogs,
   summary,
@@ -471,5 +472,95 @@ describe("022af criterion 7: the summary's two lists and ledgered.json", () => {
       passed: 1,
       versions: RUN,
     });
+  });
+});
+
+/**
+ * 022br: a `ledger-mismatch` in any attempt is red. Playwright keeps only
+ * the last attempt's expected status and test-level annotations, so a
+ * mismatch on attempt 1 followed by a retry that fails as the line says
+ * reads "expected" at the test. Here the report has the shape Playwright
+ * 1.64.1's JSON reporter writes, each result with its own annotations, as
+ * the real run of `022br`'s check wrote it (attempt 1 lost a message,
+ * attempt 2 doubled cleanly, `--retries=2`).
+ */
+describe("022br: a mismatch in any attempt is red", () => {
+  const TITLE = "the insertion";
+  const MISMATCH = {
+    type: "ledger-mismatch",
+    description:
+      'a ledgered test failed for a reason the ledger does not name (chromium\'s own, 022af): the reader line does not hold a fault: L1 ("Choose who can see the project" was not spoken whole)',
+  };
+  const LEDGERED = [
+    { type: "ledger", description: "chromium's own (022af): f" },
+    { type: "ledger-reader", description: "chromium; review by 2027-03-06" },
+    {
+      type: "versions",
+      description: JSON.stringify({
+        reader: "VoiceOver (macOS 26.7.2)",
+        browser: "156.0.8078.4",
+        os: "26.7.2",
+      }),
+    },
+  ];
+  const report = (first: { type: string; description?: string }[]) => ({
+    suites: [
+      {
+        title: "error-summary.sr.ts",
+        file: "error-summary.sr.ts",
+        specs: [
+          {
+            title: TITLE,
+            file: "error-summary.sr.ts",
+            tags: ["@reader-voiceover"],
+            tests: [
+              {
+                projectName: "chromium",
+                status: "expected" as const,
+                annotations: LEDGERED,
+                results: [
+                  {
+                    status: "failed",
+                    duration: 1,
+                    retry: 0,
+                    annotations: [...LEDGERED, ...first],
+                  },
+                  {
+                    status: "failed",
+                    duration: 1,
+                    retry: 1,
+                    annotations: LEDGERED,
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  });
+
+  test("a mismatch on attempt 1, then a held retry: unexpected, named, and not 'failed as its line says'", () => {
+    const rs = records(report([MISMATCH]));
+    expect(ledgered(rs)[0]!.outcome).toBe("unexpected");
+    expect(mismatches(rs)).toEqual([
+      `[voiceover-chromium] error-summary.sr.ts › ${TITLE}: ${MISMATCH.description}`,
+    ]);
+    const md = summary(rs, "2026-12-06");
+    expect(md).toMatch(
+      /\| voiceover-chromium \| 0 \| 1 \| 0 \| 0 \| 0 \| 0 \|/,
+    );
+    expect(md).toContain(
+      `- **did not fail as its line says**: [voiceover-chromium] error-summary.sr.ts › ${TITLE}`,
+    );
+  });
+
+  test("no mismatch in any attempt: expected, as before", () => {
+    const rs = records(report([]));
+    expect(ledgered(rs)[0]!.outcome).toBe("expected");
+    expect(mismatches(rs)).toEqual([]);
+    expect(summary(rs, "2026-12-06")).toMatch(
+      /\| voiceover-chromium \| 0 \| 0 \| 0 \| 0 \| 0 \| 1 \|/,
+    );
   });
 });

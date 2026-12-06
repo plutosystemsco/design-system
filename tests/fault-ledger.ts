@@ -11,7 +11,7 @@
  * imports nothing but a type, so the release check can read it without
  * Playwright.
  */
-import type { KuiperLine, LedgerLine } from "./ledger.ts";
+import type { KuiperLine, LedgerLine, ReaderLine } from "./ledger.ts";
 
 /** Every browser project: the six of 022 decision 1. */
 const EVERY = [
@@ -29,6 +29,52 @@ const inProjects = (
   projects: string[],
 ): KuiperLine[] => projects.map((project) => ({ ...line, where: { project } }));
 
+/**
+ * 022bj: VoiceOver with Chrome says each message of the error summary
+ * twice. One reader line per test, the same evidence for each, in the one
+ * pair that shows it; each names an L3 for every message its test judges,
+ * and nothing else (022af decision 6).
+ */
+const doubled = (
+  file: string,
+  title: string,
+  messages: string[],
+): ReaderLine => ({
+  kind: "reader",
+  file,
+  title,
+  where: { reader: "voiceover", browser: "chromium" },
+  expect: { faults: messages.map((says) => ({ rule: "L3", says })) },
+  finding:
+    "Under VoiceOver with Chromium each message of the error summary is said twice in a row (L3), the title once; VoiceOver's caption panel shows the double, so it is not the capture's.",
+  culprit: "chromium",
+  reason:
+    "Chromium 156 gives a link named by its text its name in both AXTitle and AXDescription, and VoiceOver on macOS 26 speaks both. WebKit leaves that description empty, and the same markup is read once under VoiceOver with Safari and under NVDA in Chrome and Firefox.",
+  versions: {
+    reader: "VoiceOver (macOS 26.7.2)",
+    browser: "156.0.8078.4",
+    os: "26.7.2",
+  },
+  evidence: [
+    {
+      kind: "probe",
+      at: "§2",
+      on: "2026-12-05",
+      channel:
+        "VoiceOver's caption panel, frames kept in the memo's folder (§2): vo-chr-i-insertion-r0-0.10s.png, vo-chr-i-insertion-r0-3.00s.png, vo-chr-i-second-r0-0.10s.png, vo-chr-i-second-r0-3.00s.png, vo-chr-i-insertion-r2-0.10s.png, vo-chr-i-insertion-r2-3.00s.png, vo-chr-i-second-r2-0.10s.png, vo-chr-i-second-r2-3.00s.png, vo-chr-only1-r0-0.10s.png, vo-chr-only1-r0-2.00s.png",
+    },
+    { kind: "pairing", at: "§3", on: "2026-12-05" },
+  ],
+  memo: "context/research/2026-12-06-voiceover-with-chromes-message-double.md",
+  agreedIn:
+    "context/reviews/022bj-a-reader-line-for-voiceover-with-chromes-message-double-pr-2026-12-06.md",
+  since: "2026-12-06",
+  checked: "2026-12-06",
+  reviewBy: "2027-03-06",
+  shown:
+    "With VoiceOver in Chrome on macOS, each message in an error summary is read twice in a row.",
+});
+
 export const LEDGER: LedgerLine[] = [
   // 022f: the code editor misses 013's budgets on CI's runners, in every
   // engine (the owner, 2026-11-16: one fault; the budgets hold only on a
@@ -44,5 +90,40 @@ export const LEDGER: LedgerLine[] = [
       change: "022f",
     },
     EVERY,
+  ),
+  // 022bj: VoiceOver with Chrome's message double, Chromium's own (the
+  // memo: context/research/2026-12-06-voiceover-with-chromes-message-double.md).
+  doubled(
+    "error-summary.sr.ts",
+    "the insertion: the title and every message spoken whole, none twice in a row, none before",
+    [
+      "Enter a project name",
+      "Enter the owner's email address",
+      "Choose who can see the project",
+    ],
+  ),
+  doubled(
+    "error-summary.sr.ts",
+    "the second submit, unchanged: spoken whole again, none twice in a row",
+    [
+      "Enter a project name",
+      "Enter the owner's email address",
+      "Choose who can see the project",
+    ],
+  ),
+  doubled(
+    "settings.sr.ts",
+    "a save with an empty name: the summary's title and message spoken whole, none twice in a row",
+    ["Enter your name"],
+  ),
+  doubled(
+    "sign-in.sr.ts",
+    "an empty submit: the summary's title and messages spoken whole, none twice in a row",
+    ["Enter your email address", "Enter your password"],
+  ),
+  doubled(
+    "sign-up.sr.ts",
+    "an empty submit: the summary's title and messages spoken whole, none twice in a row",
+    ["Enter your email address", "Enter a password"],
   ),
 ];

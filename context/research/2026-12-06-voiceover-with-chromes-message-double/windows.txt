@@ -1,0 +1,24 @@
+== probe-022ak.probe.ts-inser-998a3-med-root-page-I-s-insertion-chromium
+  before 20048-28219: 0.60s changed (1117 sampled px); 0.77s changed (210 sampled px); 3.67s changed (1693 sampled px); 3.97s changed (495 sampled px); 247 frames read, 8.2s
+  after 28219-47341: 0.60s changed (1629 sampled px); 0.97s changed (160 sampled px); 2.03s changed (3397 sampled px); 2.17s changed (1027 sampled px); 13.00s changed (3203 sampled px); 13.37s changed (204 sampled px); 574 frames read, 19.1s
+== probe-022ak.probe.ts-secon-cfff6-I-s-unchanged-second-submit-chromium
+  first 28324-48049: 0.57s changed (1117 sampled px); 0.70s changed (694 sampled px); 0.87s changed (171 sampled px); 2.20s changed (3397 sampled px); 2.47s changed (1027 sampled px); 13.13s changed (3191 sampled px); 13.27s changed (216 sampled px); 592 frames read, 19.7s
+  second 48103-66578: 0.43s changed (672 sampled px); 0.63s changed (575 sampled px); 0.70s changed (166 sampled px); 2.07s changed (3393 sampled px); 2.30s changed (1027 sampled px); 12.93s changed (3190 sampled px); 13.10s changed (205 sampled px); 556 frames read, 18.5s
+== probe-022ak.probe.ts-inser-998a3-med-root-page-I-s-insertion-chromium-repeat2
+  before 20296-28646: 0.43s changed (1116 sampled px); 0.50s changed (212 sampled px); 3.50s changed (1692 sampled px); 3.70s changed (493 sampled px); 251 frames read, 8.4s
+  after 28646-47167: 0.53s changed (1615 sampled px); 0.57s changed (165 sampled px); 2.03s changed (3397 sampled px); 2.17s changed (1027 sampled px); 12.90s changed (3191 sampled px); 12.97s changed (218 sampled px); 557 frames read, 18.6s
+== probe-022ak.probe.ts-secon-cfff6-I-s-unchanged-second-submit-chromium-repeat2
+  first 26885-48104: 0.63s changed (1116 sampled px); 0.70s changed (213 sampled px); 0.93s changed (650 sampled px); 2.43s changed (3397 sampled px); 2.70s changed (1027 sampled px); 13.33s changed (3190 sampled px); 13.50s changed (205 sampled px); 637 frames read, 21.2s
+  second 48190-69386: 0.47s changed (672 sampled px); 0.53s changed (576 sampled px); 0.60s changed (164 sampled px); 2.13s changed (3397 sampled px); 2.20s changed (1026 sampled px); 12.93s changed (3191 sampled px); 13.00s changed (218 sampled px); 636 frames read, 21.2s
+== probe-022ak.probe.ts-alert-c343c--alert-s-five-message-forms-chromium
+  before 21251-29361: 0.37s changed (1058 sampled px); 2.93s changed (1623 sampled px); 3.13s changed (460 sampled px); 244 frames read, 8.1s
+  after 29362-42189: 0.60s changed (1802 sampled px); 0.63s changed (408 sampled px); 385 frames read, 12.8s
+== probe-022ak.probe.ts-alert-62a13--alert-s-five-message-forms-chromium
+  before 17150-24593: 0.33s changed (1060 sampled px); 2.90s changed (1673 sampled px); 3.27s changed (463 sampled px); 225 frames read, 7.5s
+  after 24593-36693: 0.43s changed (1746 sampled px); 0.60s changed (334 sampled px); 363 frames read, 12.1s
+== probe-022ak.probe.ts-inser-998a3-med-root-page-I-s-insertion-webkit
+  before 17220-24852: 0.33s changed (1117 sampled px); 0.37s changed (208 sampled px); 3.37s changed (1692 sampled px); 3.57s changed (493 sampled px); 229 frames read, 7.6s
+  after 24852-38714: 0.33s changed (1651 sampled px); 1.83s changed (2255 sampled px); 1.93s changed (668 sampled px); 8.27s changed (2132 sampled px); 8.33s changed (230 sampled px); 416 frames read, 13.9s
+== probe-022ak.probe.ts-alert-c343c--alert-s-five-message-forms-webkit
+  before 15368-22481: 0.33s changed (1061 sampled px); 2.80s changed (1623 sampled px); 3.03s changed (457 sampled px); 215 frames read, 7.2s
+  after 22482-34248: 0.40s changed (1756 sampled px); 0.73s changed (274 sampled px); 354 frames read, 11.8s
