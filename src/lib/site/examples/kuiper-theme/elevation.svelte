@@ -24,7 +24,7 @@
       <div
         data-token="shadow-elevation"
         data-layer="surface"
-        class="absolute top-12 left-8 rounded bg-popover px-4 py-3 text-popover-foreground shadow-elevation"
+        class="absolute top-12 left-4 rounded bg-popover px-4 py-3 text-popover-foreground shadow-elevation"
       >
         An elevated surface.
       </div>

@@ -226,3 +226,46 @@ test.describe("018 criterion 17: Colour", () => {
     }
   });
 });
+
+/**
+ * 031b's visual review, m3: the elevation specimen's surface lies over its
+ * little page, so a line of that page is either wholly under the surface or
+ * wholly clear of it, never cut to a fragment ("Th").
+ */
+test.describe("031b: the elevation specimen covers whole lines", () => {
+  for (const width of [1440, 390])
+    test(`at ${width}, no line of the little page is part-covered`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await open(page, "/components/kuiper-theme/");
+      const surface = page.locator('[data-token="shadow-elevation"]').first();
+      await surface.scrollIntoViewIfNeeded();
+      const cut = await surface.evaluate((s) => {
+        const box = s.getBoundingClientRect();
+        const out: string[] = [];
+        for (const p of s.parentElement!.querySelectorAll("p")) {
+          const range = document.createRange();
+          range.selectNodeContents(p);
+          for (const r of range.getClientRects()) {
+            const overlaps =
+              r.right > box.left &&
+              r.left < box.right &&
+              r.bottom > box.top &&
+              r.top < box.bottom;
+            const inside =
+              r.left >= box.left - 0.5 &&
+              r.right <= box.right + 0.5 &&
+              r.top >= box.top - 0.5 &&
+              r.bottom <= box.bottom + 0.5;
+            if (overlaps && !inside)
+              out.push(
+                `"${(p.textContent ?? "").trim()}" from ${r.left.toFixed(1)} to ${r.right.toFixed(1)}, the surface from ${box.left.toFixed(1)} to ${box.right.toFixed(1)}`,
+              );
+          }
+        }
+        return out;
+      });
+      expect(cut).toEqual([]);
+    });
+});
