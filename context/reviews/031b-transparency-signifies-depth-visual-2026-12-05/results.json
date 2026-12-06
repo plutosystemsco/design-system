@@ -1000,7 +1000,7 @@
    ]
   },
   "foundations-colour-1440-dark-t1": {
-   "differing": 140740,
+   "differing": 429150,
    "box": [
     392,
     411,
@@ -1009,7 +1009,7 @@
    ]
   },
   "foundations-colour-1440-dark-t2": {
-   "differing": 1229933,
+   "differing": 1267560,
    "box": [
     392,
     0,
@@ -1030,7 +1030,7 @@
    ]
   },
   "foundations-colour-1440-light-t1": {
-   "differing": 139676,
+   "differing": 423581,
    "box": [
     392,
     411,
@@ -1039,7 +1039,7 @@
    ]
   },
   "foundations-colour-1440-light-t2": {
-   "differing": 1230240,
+   "differing": 1266969,
    "box": [
     392,
     0,
@@ -1069,19 +1069,19 @@
    ]
   },
   "foundations-colour-390-dark-t2": {
-   "differing": 72718,
+   "differing": 309968,
    "box": [
     16,
     0,
     374,
-    7942
+    8000
    ]
   },
   "foundations-colour-390-dark-t3": {
-   "differing": 413632,
+   "differing": 573103,
    "box": [
     16,
-    32,
+    0,
     374,
     8000
    ]
@@ -1126,19 +1126,19 @@
    ]
   },
   "foundations-colour-390-light-t2": {
-   "differing": 71913,
+   "differing": 303562,
    "box": [
     16,
     0,
     374,
-    7942
+    8000
    ]
   },
   "foundations-colour-390-light-t3": {
-   "differing": 414907,
+   "differing": 573296,
    "box": [
     16,
-    32,
+    0,
     374,
     8000
    ]
