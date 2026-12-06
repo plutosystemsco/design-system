@@ -8,6 +8,10 @@
  *   specification's 17 crops;
  * - 1.4, the matching (`captions-match.ts`), and its guard over the judged
  *   texts of a dry run and the 810 captions of two push runs.
+ *
+ * Landing 2: 2.2, the replay decided as landing 2 decides a held fault
+ * (`decide()`); 2.3 as amended by `022bn`, condition 2's begin rule for
+ * F1, its lead words (`LEADS`) and their guard against `judged.json`.
  */
 import { afterAll, describe, expect, test } from "bun:test";
 import { spawnSync } from "node:child_process";
@@ -38,7 +42,9 @@ import {
 } from "../sr/captions.ts";
 import {
   cleanCaption,
+  decide,
   heldRuns,
+  LEADS,
   holds,
   joinLines,
   resolves,
@@ -866,7 +872,10 @@ describe("022bf decision 8: when a caption resolves a fault, condition by condit
     const w = p2({
       focusNames: ["Stop response"],
       opening: cap(-300, "Estimate pi"),
-      captions: [cap(330, "Send message, button")],
+      captions: [
+        cap(330, "Send message, button"),
+        cap(500, "Message Enter to send. Shift Enter for a new line."),
+      ],
     });
     const f: JudgedFault = {
       rule: "F1",
@@ -881,8 +890,9 @@ describe("022bf decision 8: when a caption resolves a fault, condition by condit
       "a DOM fact does not hold: focus on the textbox",
     );
     // The same with the fact holding resolves: the condition alone decides.
+    // 022bn: on the field's own caption, which begins with its name.
     f.dom![1]!.holds = true;
-    expect(why(judge(w, f))).toBe("resolves at 330");
+    expect(why(judge(w, f))).toBe("resolves at 500");
   });
 
   test("4: the misread opening; a later caption of the same pixels, read well", () => {
@@ -999,5 +1009,303 @@ describe("022bf decision 8: when a caption resolves a fault, condition by condit
     expect(why(judge(w, B1f))).toBe(
       "then may be captioned before first (unread at 300 ms)",
     );
+  });
+});
+
+/**
+ * 022bf criterion 2.3, as amended 2026-12-06 (`022bn`): condition 2's
+ * begin rule. For F1 alone, after `without` and a leading run of lead
+ * words, the text begins the caption; every caption of the window is
+ * tried. Conditions 3, 5 and 6, and O1, L1 and B1, are untouched.
+ */
+describe("022bf 2.3, amended (022bn): for F1, the text begins the caption", () => {
+  const cap = (
+    atMs: number,
+    text: string | null,
+    more: Partial<CaptionRecord> = {},
+  ): CaptionRecord => ({
+    atMs,
+    holdMs: 100,
+    text,
+    ink: text !== "",
+    sameAs: null,
+    frame: `captions/after-${atMs}.png`,
+    ...more,
+  });
+  /** The composer after Stop: focus on the button, "Estimate pi" showing. */
+  const composer = (more: Partial<CaptionWindow> = {}): CaptionWindow => ({
+    name: "after",
+    startMs: 20_000,
+    endMs: 27_000,
+    focusNames: ["Stop response"],
+    leadIn: [],
+    opening: cap(-300, "X Estimate pi"),
+    captions: [],
+    ...more,
+  });
+  const message: JudgedFault = {
+    rule: "F1",
+    text: "Message",
+    window: "after",
+    dom: [{ fact: "focus on the composer's textbox", holds: true }],
+  };
+  const FIELD =
+    "X Message Enter to send. Shift Enter for a new line., text entry area";
+  const judge = (w: CaptionWindow, f: JudgedFault): Resolution =>
+    resolves(w, f, { windows: [w], phrases: {} });
+  const why = (r: Resolution) =>
+    "why" in r ? r.why : `resolves at ${r.caption.atMs}`;
+  const further = (text: string, atMs: number) =>
+    `no new caption in the window begins with "${text}" (F1's begin rule, 022bn): one holds it further in, at ${atMs} ms`;
+
+  test('the composer\'s renamed button: F1 "Message" held only further in, by "Send message, button" (VO chr a1\'s shape)', () => {
+    const w = composer({ captions: [cap(267, "X Send message, button")] });
+    expect(why(judge(w, message))).toBe(further("Message", 267));
+  });
+
+  test("the same, then the field: it resolves at 0.50 s, on the field's own caption (VO wk a2's shape)", () => {
+    const w = composer({
+      captions: [cap(330, "X Send message, button"), cap(500, FIELD)],
+    });
+    expect(why(judge(w, message))).toBe("resolves at 500");
+  });
+
+  test('a status that begins with the text: P2\'s F1 "Page 12", without "Page 12 of 12", on "Page 12 of 12" alone', () => {
+    const w: CaptionWindow = {
+      name: "after",
+      startMs: 20_000,
+      endMs: 26_000,
+      focusNames: ["Next page", "Invoice pages"],
+      leadIn: [],
+      opening: cap(
+        -200,
+        "* You are currently on a main, inside of web content.",
+      ),
+      captions: [cap(4130, "X Page 12 of 12")],
+    };
+    const f: JudgedFault = {
+      rule: "F1",
+      text: "Page 12",
+      window: "after",
+      without: ["Page 12 of 12"],
+      dom: [{ fact: "focus on Page 12", holds: true }],
+    };
+    expect(why(judge(w, f))).toBe(
+      'no new caption in the window holds "Page 12"',
+    );
+  });
+
+  test('a lead word: F1 "Error summary" on "main Error summary There is a problem group"', () => {
+    const w = composer({
+      focusNames: ["Save project"],
+      opening: cap(-300, "X You are currently on a button."),
+      captions: [cap(400, "X main Error summary There is a problem group")],
+    });
+    const f: JudgedFault = {
+      rule: "F1",
+      text: "Error summary",
+      window: "after",
+      dom: [{ fact: "focus on the summary", holds: true }],
+    };
+    expect(why(judge(w, f))).toBe("resolves at 400");
+    // A run of lead words, each whole: T3's "main, list".
+    const listed = composer({
+      focusNames: ["Remove Writing"],
+      opening: cap(-300, "X You are currently on a button."),
+      captions: [cap(400, "X main, list Filters 1 item")],
+    });
+    expect(why(judge(listed, { ...f, text: "Filters" }))).toBe(
+      "resolves at 400",
+    );
+    // A word that only starts like a lead word is no lead word.
+    const linked = composer({
+      focusNames: ["Skip"],
+      opening: cap(-300, "X You are currently on a link."),
+      captions: [cap(400, "X linked Projects heading")],
+    });
+    expect(why(judge(linked, { ...f, text: "Projects" }))).toBe(
+      further("Projects", 400),
+    );
+  });
+
+  test('the block keeps reaching in: F1 "Message", the opening caption "Send message, button" (condition 3)', () => {
+    const w = composer({
+      opening: cap(-300, "X Send message, button"),
+      captions: [cap(500, FIELD)],
+    });
+    expect(why(judge(w, message))).toBe('the opening caption holds "Message"');
+  });
+
+  test('O1 is not touched: O1 "Delete pluto-sandbox?" on "Cancel, button, Delete pluto-sandbox? …, web alert dialog"', () => {
+    const w = composer({
+      focusNames: ["Delete project"],
+      opening: cap(-300, "X You are currently on a button."),
+      captions: [
+        cap(
+          600,
+          "X Cancel, button, Delete pluto-sandbox? Its 412 runs and their logs are deleted., web alert dialog",
+        ),
+      ],
+    });
+    const f: JudgedFault = {
+      rule: "O1",
+      text: "Delete pluto-sandbox?",
+      window: "after",
+      dom: [{ fact: "focus on Cancel", holds: true }],
+    };
+    expect(why(judge(w, f))).toBe("resolves at 600");
+  });
+
+  describe("the lead words", () => {
+    const judged = JSON.parse(
+      readFileSync(path.join(FIXTURES, "judged.json"), "utf8"),
+    ) as { texts: Spoken[] };
+    const forms = (t: Spoken) => (typeof t === "string" ? [t] : [...t]);
+
+    test("the closed list: main, list and link, each citing a caption that shows it before a name", () => {
+      expect(LEADS.map((l) => l.word)).toEqual(["main", "list", "link"]);
+      const words = new Set(LEADS.map((l) => l.word));
+      for (const l of LEADS) {
+        expect(l.at.length).toBeGreaterThan(0);
+        // The cited caption opens with a run of lead words holding this one.
+        const said = cleanCaption(l.seen).split(" ");
+        const run = said.slice(
+          0,
+          Math.max(
+            said.findIndex((w) => !words.has(w)),
+            0,
+          ),
+        );
+        expect({ word: l.word, run }).toEqual({
+          word: l.word,
+          run: expect.arrayContaining([l.word]),
+        });
+      }
+    });
+
+    test("no entry's words begin a text in judged.json", () => {
+      const begun: string[] = [];
+      for (const l of LEADS)
+        for (const t of judged.texts.flatMap(forms)) {
+          const words = normalise(t).split(" ");
+          if (l.word.split(" ").every((w, i) => words[i] === w))
+            begun.push(`${l.word} begins ${JSON.stringify(t)}`);
+        }
+      expect(begun).toEqual([]);
+    });
+  });
+});
+
+type ReplayCase = {
+  name: string;
+  marked: boolean;
+  captions: { windows: CaptionWindow[]; notRead: string | null };
+  phrases: Record<string, string[]>;
+  faults: JudgedFault[];
+  mark: { rule: string; atMs: number } | null;
+};
+
+/**
+ * 022bf criterion 2.2: the eight replay cases of decision 11, item 6,
+ * decided as landing 2 decides a held fault, by `decide()`: under all of
+ * decision 8's conditions, the begin rule included. The composer's focus
+ * names, `["Stop response"]`, are as the built page gives them: its
+ * groups are unnamed (`field.svelte:88`, `input-group.svelte:20`); the
+ * Landing notes record the read.
+ */
+describe("022bf 2.2: the replay, decided as landing 2 decides", () => {
+  const replay = (
+    JSON.parse(readFileSync(path.join(FIXTURES, "replay.json"), "utf8")) as {
+      cases: ReplayCase[];
+    }
+  ).cases;
+  const decided = (c: ReplayCase) =>
+    c.faults.map((f) => decide(f, c.captions, c.phrases));
+  const shown = (w: CaptionWindow, atMs: number) => {
+    const c = w.captions.find((x) => x.atMs === atMs)!;
+    return { atMs, text: c.text!, frame: c.frame };
+  };
+
+  test("the four resolve, each with its caption, its frame and the opening caption's", () => {
+    const want: Record<string, [number, number?]> = {
+      "P2 VO chr r0": [670],
+      "composer VO wk r0": [430],
+      "P3 VO wk r0": [300],
+      "S8 VO wk r0": [600, 1030],
+    };
+    const marked = replay.filter((c) => c.marked);
+    expect(marked.map((c) => c.name).sort()).toEqual(Object.keys(want).sort());
+    for (const c of marked) {
+      const w = c.captions.windows[0]!;
+      const [at, then] = want[c.name]!;
+      expect({ name: c.name, r: decided(c) }).toEqual({
+        name: c.name,
+        r: [
+          {
+            resolved: {
+              by: "captions",
+              caption: shown(w, at),
+              opening: {
+                text: w.opening!.text!,
+                frame: "captions/after-opening.png",
+              },
+              ...(then === undefined ? {} : { then: shown(w, then) }),
+            },
+          },
+        ],
+      });
+      expect(shown(w, at).frame).toMatch(/^captions\/after-\d{5}\.png$/);
+    }
+    // The composer's caption begins with its name (022bn), and its focus
+    // names are the built page's.
+    const composer = replay.find((c) => c.name === "composer VO wk r0")!;
+    expect(composer.captions.windows[0]!.focusNames).toEqual([
+      "Stop response",
+    ]);
+  });
+
+  test("the four stay, each with its reason", () => {
+    const want: Record<string, string> = {
+      "the skip link VO chr r0": 'no new caption in the window holds "Projects"',
+      "S3 VO wk r0": 'no new caption in the window holds "Search projects"',
+      "S8 VO chr r0": "X0 is not a presence rule",
+      "the spinner VO chr r0":
+        'no new caption in the window holds "Loading runs"',
+    };
+    const stay = replay.filter((c) => !c.marked);
+    expect(stay.map((c) => c.name).sort()).toEqual(Object.keys(want).sort());
+    for (const c of stay)
+      expect({ name: c.name, r: decided(c) }).toEqual({
+        name: c.name,
+        r: [{ unresolved: want[c.name]! }],
+      });
+  });
+
+  test("a fault is decided only in its own window, read: no window, no record, a window not read, a name used twice", () => {
+    const p2 = replay.find((c) => c.name === "P2 VO chr r0")!;
+    const f = p2.faults[0]!;
+    expect(decide({ ...f, window: undefined }, p2.captions, p2.phrases)).toEqual(
+      { unresolved: "the window is derived: no caption can resolve it" },
+    );
+    expect(decide(f, null, p2.phrases)).toEqual({
+      unresolved: "no captions.json",
+    });
+    expect(
+      decide(
+        f,
+        { windows: [], notRead: "the shard's deadline (34 minutes)" },
+        p2.phrases,
+      ),
+    ).toEqual({
+      unresolved: "its window was not read: the shard's deadline (34 minutes)",
+    });
+    const w = p2.captions.windows[0]!;
+    expect(
+      decide(
+        f,
+        { windows: [w, { ...w, startMs: w.endMs + 100 }], notRead: null },
+        p2.phrases,
+      ),
+    ).toEqual({ unresolved: 'its window\'s name, "after", names two windows' });
   });
 });

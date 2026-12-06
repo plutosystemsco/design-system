@@ -50,11 +50,9 @@ import {
   recordSource,
   startRecording,
   STOP_MS,
-  panelText,
-  PANEL_MAX,
-  PANEL_MS,
-  PANEL_SCRIPT,
-  readPanel,
+  handOver,
+  settleHeld,
+  shardCaptions,
   type Attempt,
 } from "../sr/record.ts";
 import {
@@ -68,6 +66,7 @@ import {
   type Helper,
 } from "../sr/captions.ts";
 import { Sr } from "../sr/sr.ts";
+import type { Fault } from "../sr/rules.ts";
 
 const dir = mkdtempSync(path.join(tmpdir(), "sr-record-"));
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
@@ -1314,7 +1313,6 @@ describe("022bf 1.6: the captions of a kept attempt", () => {
     expect(JSON.parse(child.stdout.toString())).toEqual({
       captionsMs: s.captionsMs,
       stepStart: s.stepStart,
-      panelReads: 0,
     });
     // Spent past all but the reserve, the next attempt is refused.
     writeFileSync(
@@ -1400,129 +1398,31 @@ describe("022bf 1.6: the captions of a kept attempt", () => {
   });
 });
 
-describe("022bf 1.13: the panel's text, through System Events, on a probe run", () => {
-  test("text is returned, cut at 4,000 characters; an error is recorded; never thrown", async () => {
-    expect(PANEL_MAX).toBe(4000);
-    expect(await panelText(async () => "Page 12, current page")).toEqual({
-      text: "Page 12, current page",
-    });
-    const long = await panelText(async () => "x".repeat(5000));
-    expect("text" in long && long.text.length).toBe(4000);
-    expect(
-      await panelText(async () => {
-        throw new Error("System Events got an error: Not authorized");
-      }),
-    ).toEqual({ error: "System Events got an error: Not authorized" });
-  });
-
-  test("a runner that never answers ends at 5 s", async () => {
-    expect(PANEL_MS).toBe(5000);
-    const t0 = Date.now();
-    const r = await panelText(() => new Promise<string>(() => undefined));
-    expect(Date.now() - t0).toBeGreaterThanOrEqual(4950);
-    expect(Date.now() - t0).toBeLessThan(6000);
-    expect(r).toEqual({ error: "no answer within 5 s" });
-  }, 10_000);
-
-  test("the script asks System Events for VoiceOver's windows: names, values and descriptions", () => {
-    expect(PANEL_SCRIPT).toContain('tell application "System Events"');
-    expect(PANEL_SCRIPT).toContain('process "VoiceOver"');
-    expect(PANEL_SCRIPT).toContain("entire contents");
-    expect(PANEL_SCRIPT).toContain("value of");
-    expect(PANEL_SCRIPT).toContain("description of");
-  });
-
-  const attemptAt = (root: string) => ({
-    a: {
-      recording: {
-        firstFrameAt: Date.now() - 2000,
-        spawnedAt: Date.now() - 2500,
-      },
-      panelText: undefined,
-    } as unknown as Attempt,
-    dir: path.join(root, "test-results"),
-  });
-  const ask = (
-    a: Attempt | null,
-    outputDir: string,
-    o: Partial<Parameters<typeof readPanel>[2]> = {},
-  ) =>
-    readPanel(a, outputDir, {
-      probe: true,
-      reader: "voiceover",
-      dry: false,
-      shared: true,
-      run: async () => "Page 12, current page",
-      ...o,
-    });
-
-  test("only on a probe run, under VoiceOver, not dry, with a recording", async () => {
-    for (const o of [
-      { probe: false },
-      { reader: "nvda" },
-      { dry: true },
-    ] as const) {
-      const root = mkdtempSync(path.join(dir, "panel-no-"));
-      const { a, dir: out } = attemptAt(root);
-      await ask(a, out, o);
-      expect(a.panelText).toBeUndefined();
-    }
-    const root = mkdtempSync(path.join(dir, "panel-none-"));
-    expect(await ask(null, path.join(root, "test-results"))).toBeUndefined();
-  });
-
-  test("on the shard's first three recorded attempts, across a worker restart; recording.json carries panelText with atMs", async () => {
-    const root = mkdtempSync(path.join(dir, "panel-three-"));
-    const out = path.join(root, "test-results");
-    const got: (object | undefined)[] = [];
-    for (let i = 0; i < 2; i++) {
-      const { a } = attemptAt(root);
-      await ask(a, out);
-      got.push(a.panelText);
-    }
-    // A new worker reads the count from the shard's file.
-    const child = Bun.spawnSync(
-      [
-        process.execPath,
-        "-e",
-        `import { readPanel } from ${JSON.stringify(path.resolve("tests/sr/record.ts"))};
-         const out = [];
-         for (let i = 0; i < 2; i++) {
-           const a = { recording: { firstFrameAt: Date.now(), spawnedAt: Date.now() } };
-           await readPanel(a, ${JSON.stringify(out)}, { probe: true, reader: "voiceover", dry: false, shared: true, run: async () => "text" });
-           out.push(a.panelText ?? null);
-         }
-         console.log(JSON.stringify(out));`,
-      ],
-      { stdout: "pipe", stderr: "pipe" },
+/**
+ * 022bf landing 2: decision 1 was answered "not exposed" (landing 1 in
+ * CI), so `panelText()` and its call are removed.
+ */
+describe("022bf landing 2: the panel's text is no longer asked", () => {
+  test("record.ts exports no panelText or readPanel, the shard's state counts no reads, and fixtures.ts calls neither", async () => {
+    const mod = (await import("../sr/record.ts")) as Record<string, unknown>;
+    for (const name of [
+      "panelText",
+      "readPanel",
+      "PANEL_MS",
+      "PANEL_MAX",
+      "PANEL_READS",
+      "PANEL_SCRIPT",
+    ])
+      expect({ name, exported: name in mod }).toEqual({
+        name,
+        exported: false,
+      });
+    const fixtures = readFileSync("tests/sr/fixtures.ts", "utf8");
+    expect(fixtures).not.toMatch(/readPanel|panelText/);
+    const root = mkdtempSync(path.join(dir, "panel-gone-"));
+    expect(Object.keys(shardCaptions(path.join(root, "test-results")))).toEqual(
+      ["captionsMs", "stepStart"],
     );
-    expect(child.stderr.toString()).toBe("");
-    const later = JSON.parse(child.stdout.toString());
-    expect(got.every((g) => g !== undefined)).toBe(true);
-    expect(later[0]).not.toBeNull();
-    expect(later[1]).toBeNull();
-    const p = got[0] as { atMs: number; text: string };
-    expect(p.text).toBe("Page 12, current page");
-    expect(p.atMs).toBeGreaterThanOrEqual(2000);
-    expect(p.atMs).toBeLessThan(3000);
-    const json = recordingJson({
-      kept: "all",
-      recording: {
-        spawnedAt: 0,
-        firstFrameAt: 100,
-        display: { width: 1024, height: 768 },
-        notes: [],
-      },
-      stopped: { by: "q", code: 0, signal: null },
-      viewport: null,
-      captionPanel: null,
-      windows: [],
-      panelText: { atMs: 2100, text: "Page 12" },
-    }) as { panelText?: unknown };
-    expect(json.panelText).toEqual({ atMs: 2100, text: "Page 12" });
-  });
-
-  test("a push run's recording.json has no panelText", () => {
     const json = recordingJson({
       kept: "failed",
       recording: { spawnedAt: 0, firstFrameAt: 100, display: null, notes: [] },
@@ -1532,5 +1432,370 @@ describe("022bf 1.13: the panel's text, through System Events, on a probe run", 
       windows: [],
     });
     expect("panelText" in json).toBe(false);
+  });
+});
+
+/**
+ * 022bf landing 2 (decision 11): a held attempt. The `sr` fixture hands
+ * its pending faults over; the clip is kept as `held`; its captions are
+ * read, held windows first, with the budget's reserve; each pending fault
+ * is decided by decision 8; `faults.json` is attached again; and an
+ * unresolved one fails the test with the judge's message and the reason.
+ * Criteria 2.5 (fail-safe) and the keep rule.
+ */
+describe("022bf 2.5: a held attempt's faults decided at the recording's teardown", () => {
+  const { width, height } = BAND;
+  const lit = (from: number, n = 400) => {
+    const f = new Uint8Array(width * height);
+    for (let i = 0; i < n; i++) f[(from + i * 3) % f.length] = 255;
+    return f;
+  };
+  /** The lead-in's caption (the opening), then two new ones in the window. */
+  const decode =
+    (calls: string[] = [], waitMs = 0): Decode =>
+    async (_clip, startMs, endMs, timeoutMs) => {
+      calls.push(`${startMs}-${endMs} within ${timeoutMs}`);
+      if (waitMs) await new Promise((r) => setTimeout(r, waitMs));
+      return {
+        firstMs: -LEAD_IN_MS,
+        frames: [
+          ...Array(15).fill(lit(startMs)),
+          ...Array(10).fill(lit(startMs + 1000)),
+          ...Array(10).fill(lit(startMs + 5000)),
+        ],
+      };
+    };
+  /**
+   * A fake helper: the opening reads "You are currently on a main"; every
+   * other frame "Page 12, current page, button".
+   */
+  const helper = (body?: string): Helper => ({
+    bin: fake(
+      `held-helper-${Math.random().toString(16).slice(2)}.sh`,
+      `for p in "$@"; do ${
+        body ??
+        `case "$p" in *opening*) printf '%s\\t3\\tYou are currently on a main\\n' "$p";; *) printf '%s\\t3\\tPage 12, current page, button\\n' "$p";; esac`
+      }; done`,
+    ),
+    record: { image: "macos-26 test" },
+  });
+  const opts = (
+    captions: AttemptOptions["captions"],
+    more: Partial<AttemptOptions> = {},
+  ): AttemptOptions => ({
+    mode: "failed",
+    source: "screen",
+    audio: false,
+    ffmpeg: FRAMES,
+    firstFrameMs: 300,
+    stopMs: { quit: 300, term: 500, kill: 500 },
+    log: () => undefined,
+    captions,
+    ...more,
+  });
+  /** P2's F1, held: its window, its text, its without and a DOM fact. */
+  const pendingF1 = (more: Partial<Fault> = {}): Fault => ({
+    rule: "F1",
+    message: 'the focus target "Page 12" was not spoken whole',
+    text: "Page 12",
+    window: "after",
+    without: ["Page 12 of 12"],
+    call: 1,
+    pending: "captions",
+    ...more,
+  });
+  /** A `TestInfo` for a held attempt that keeps each attachment's body. */
+  const heldInfo = (root: string, more: Partial<AttemptInfo> = {}) => {
+    const bodies: { name: string; body: string }[] = [];
+    const info = attemptInfo(root, {
+      attach: async (name: string, o: { body: string }) => {
+        bodies.push({ name, body: o.body });
+      },
+      ...more,
+    });
+    const faults = () =>
+      JSON.parse(bodies.findLast((b) => b.name === "faults.json")!.body) as (
+        Fault & { resolved?: unknown; unresolved?: string }
+      )[];
+    return { info, bodies, faults };
+  };
+  /**
+   * Start an attempt, give it windows and a clip, hand it the pending
+   * faults as the `sr` fixture does, finish it, and settle its faults.
+   */
+  const held = async (
+    root: string,
+    o: AttemptOptions,
+    {
+      faults = [pendingF1()],
+      windows = [{ name: "after", from: 1000, to: 7000 }],
+      dom = [{ fact: "focus on Page 12", holds: true }],
+      before = () => undefined,
+      info: more = {},
+    }: {
+      faults?: Fault[];
+      windows?: { name: string; from: number; to: number }[];
+      dom?: { fact: string; holds: boolean }[];
+      before?: (a: Attempt) => void;
+      info?: Partial<AttemptInfo>;
+    } = {},
+  ) => {
+    const k = heldInfo(root, more);
+    const a = (await startAttempt(k.info, o))!;
+    const zero = a.recording.firstFrameAt ?? a.recording.spawnedAt;
+    for (const w of windows)
+      a.times.push({
+        name: w.name,
+        start: zero + w.from,
+        end: zero + w.to,
+        focusNames: ["Next page", "Invoice pages"],
+      });
+    writeFileSync(a.out, "a clip");
+    handOver(a, {
+      faults,
+      dom,
+      windows: Object.fromEntries(windows.map((w) => [w.name, ["Page 12 of 12"]])),
+    });
+    before(a);
+    const found = await finishAttempt(a, k.info, o);
+    let error: Error | null = null;
+    try {
+      await settleHeld(a, found, k.info);
+    } catch (e) {
+      error = e as Error;
+    }
+    const times = path.join(path.dirname(a.out), TIMES);
+    return {
+      ...k,
+      a,
+      found,
+      error,
+      kept: existsSync(times)
+        ? (JSON.parse(readFileSync(times, "utf8")) as { kept: string }).kept
+        : null,
+    };
+  };
+
+  test("the keep rule gains held: an attempt with a pending fault keeps its clip, even if it passed", () => {
+    expect(keepReason("failed", "passed", "passed", 0, true)).toBe("held");
+    expect(keepReason("failed", "passed", "passed", 0, false)).toBeNull();
+    expect(keepReason("failed", "failed", "passed", 0, true)).toBe("failed");
+    expect(keepReason("off", "passed", "passed", 0, true)).toBeNull();
+  });
+
+  test("the control: a passing attempt's pending F1 resolves, its clip kept as held, faults.json attached again; nothing thrown", async () => {
+    const root = mkdtempSync(path.join(dir, "held-ok-"));
+    const r = await held(root, opts({ helper: helper(), decode: decode() }));
+    expect(r.error).toBeNull();
+    expect(r.kept).toBe("held");
+    expect(r.bodies.map((b) => b.name)).toEqual([
+      TIMES,
+      CAPTIONS,
+      "faults.json",
+    ]);
+    const [f] = r.faults();
+    expect(f!.resolved).toEqual({
+      by: "captions",
+      caption: {
+        atMs: 0,
+        text: "Page 12, current page, button",
+        frame: "captions/after-00000.png",
+      },
+      opening: {
+        text: "You are currently on a main",
+        frame: "captions/after-opening.png",
+      },
+    });
+    expect(f!.unresolved).toBeUndefined();
+    // The attempt's DOM facts were handed over and judged (condition 7).
+    expect(f!.dom).toEqual([{ fact: "focus on Page 12", holds: true }]);
+  });
+
+  test("an unresolved pending fault fails the test with the judge's message and the reason, faults.json marked", async () => {
+    const root = mkdtempSync(path.join(dir, "held-dom-"));
+    const r = await held(root, opts({ helper: helper(), decode: decode() }), {
+      dom: [{ fact: "focus on Page 12", holds: false }],
+    });
+    expect(r.error?.message).toStartWith(
+      'rule faults (phrases: {"after":["Page 12 of 12"]})',
+    );
+    expect(r.error?.message).toContain(
+      "not shown by VoiceOver's captions (022bf): F1 \"Page 12\": a DOM fact does not hold: focus on Page 12",
+    );
+    expect(r.faults()[0]!.unresolved).toBe(
+      "a DOM fact does not hold: focus on Page 12",
+    );
+    expect(r.faults()[0]!.resolved).toBeUndefined();
+  });
+
+  test("a fault not pending is untouched, and an attempt with none reads as before and throws nothing", async () => {
+    const root = mkdtempSync(path.join(dir, "held-none-"));
+    const plain: Fault = { rule: "L3", message: "x", call: 1, held: true };
+    const r = await held(root, opts({ helper: helper(), decode: decode() }), {
+      faults: [plain],
+      info: { status: "failed" },
+    });
+    expect(r.error).toBeNull();
+    expect(r.kept).toBe("failed");
+    expect(r.bodies.map((b) => b.name)).toEqual([TIMES, CAPTIONS]);
+  });
+
+  test("each failure to read keeps the fault: the test fails with the reason", async () => {
+    const cases: [
+      string,
+      AttemptOptions["captions"],
+      Parameters<typeof held>[2],
+      string,
+      Partial<AttemptOptions>?,
+    ][] = [
+      [
+        "no clip",
+        { helper: helper(), decode: decode() },
+        { before: (a) => rmSync(a.out) },
+        "its window was not read: no clip",
+      ],
+      [
+        "the breaker",
+        { helper: helper(), decode: decode() },
+        {
+          before: () =>
+            shardBreaker(path.join(root(), "test-results")).trip(
+              "2 degraded attempts",
+            ),
+        },
+        "the recording's breaker tripped during the attempt: 2 degraded attempts",
+      ],
+      [
+        "display",
+        { helper: helper(), decode: decode() },
+        {
+          before: (a) => {
+            a.recording.display = { width: 1280, height: 800 };
+          },
+        },
+        "its window was not read: another display (1280x800)",
+      ],
+      [
+        "no helper",
+        { helper: null, decode: decode() },
+        {},
+        "its window was not read: no helper",
+      ],
+      [
+        "revision",
+        {
+          helper: helper(
+            `echo "Vision's VNRecognizeTextRequestRevision3 is not supported" >&2; exit 3`,
+          ),
+          decode: decode(),
+        },
+        {},
+        "the opening caption is unread (the captions were not all read: Vision revision 3 missing)",
+      ],
+      [
+        "bound",
+        { helper: helper(), decode: decode([], 600), attemptMs: 300 },
+        {},
+        "its window was not read: the attempt's bound (0.3 s)",
+      ],
+      [
+        "budget",
+        { helper: helper(), decode: decode(), budgetMs: 0 },
+        {},
+        "its window was not read: the shard's budget (0 s)",
+      ],
+      [
+        "deadline",
+        { helper: helper(), decode: decode(), deadlineMs: 1 },
+        {},
+        "its window was not read: the shard's deadline (0 minutes)",
+      ],
+      [
+        "derived",
+        { helper: helper(), decode: decode() },
+        { faults: [pendingF1({ window: undefined })] },
+        "the window is derived: no caption can resolve it",
+      ],
+    ];
+    let current = "";
+    const root = () => current;
+    for (const [name, captions, how, reason, more] of cases) {
+      current = mkdtempSync(path.join(dir, `held-${name.replace(" ", "-")}-`));
+      const r = await held(current, opts(captions, more), how);
+      expect({ name, why: r.faults()[0]!.unresolved }).toEqual({
+        name,
+        why: reason,
+      });
+      expect({ name, error: r.error?.message.split("\n")[0] }).toEqual({
+        name,
+        error: expect.stringContaining(
+          `not shown by VoiceOver's captions (022bf): F1 "Page 12": ${reason}`,
+        ),
+      });
+      expect(r.error?.message).toStartWith("rule faults (phrases: ");
+    }
+  }, 30_000);
+
+  test("held windows first: the windows up to the last held one are read within the reserve, and the rest only past it", async () => {
+    for (const [spent, rest] of [
+      [80_000, true],
+      [100_000, false],
+    ] as const) {
+      const root = mkdtempSync(path.join(dir, `held-reserve-${spent}-`));
+      mkdirSync(path.join(root, "test-results", ".sr-record"), {
+        recursive: true,
+      });
+      writeFileSync(
+        path.join(root, "test-results", ".sr-record", "shard.json"),
+        JSON.stringify({ captionsMs: spent }),
+      );
+      const calls: string[] = [];
+      const r = await held(root, opts({ helper: helper(), decode: decode(calls) }), {
+        windows: [
+          { name: "before", from: 1000, to: 3000 },
+          { name: "after", from: 4000, to: 10_000 },
+          { name: "later", from: 11_000, to: 13_000 },
+        ],
+      });
+      // The earlier window is read before the held one: conditions 4 and
+      // 5 need it. The later one, only when the whole attempt fits outside
+      // the reserve.
+      expect({ spent, calls: calls.map((c) => c.split(" ")[0]) }).toEqual({
+        spent,
+        calls: rest
+          ? ["1000-3000", "4000-10000", "11000-13000"]
+          : ["1000-3000", "4000-10000"],
+      });
+      const json = JSON.parse(
+        readFileSync(path.join(path.dirname(r.a.out), CAPTIONS), "utf8"),
+      );
+      expect({ spent, notRead: json.notRead }).toEqual({
+        spent,
+        notRead: rest ? null : "the shard's budget (120 s)",
+      });
+      // Within the reserve, the held window still resolves... but here an
+      // earlier caption holds the text, so it is decided on condition 5.
+      expect(r.faults()[0]!.unresolved ?? "resolved").toBe(
+        rest
+          ? 'an earlier caption holds "Page 12"'
+          : 'an earlier caption holds "Page 12" (the captions were not all read: the shard\'s budget (120 s))',
+      );
+    }
+  });
+
+  test("past the whole budget, or the deadline, a held attempt is not read, and its fault stands", async () => {
+    const root = mkdtempSync(path.join(dir, "held-spent-"));
+    mkdirSync(path.join(root, "test-results", ".sr-record"), {
+      recursive: true,
+    });
+    writeFileSync(
+      path.join(root, "test-results", ".sr-record", "shard.json"),
+      JSON.stringify({ captionsMs: 120_000 }),
+    );
+    const r = await held(root, opts({ helper: helper(), decode: decode() }));
+    expect(r.faults()[0]!.unresolved).toBe(
+      "its window was not read: the shard's budget (120 s)",
+    );
+    expect(r.error).not.toBeNull();
   });
 });
