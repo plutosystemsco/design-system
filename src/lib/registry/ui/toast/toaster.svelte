@@ -576,6 +576,7 @@
         <p
           bind:this={moreLine}
           data-slot="toaster-more"
+          data-layer="surface"
           class={cn(
             "pointer-events-auto justify-self-end rounded bg-popover px-2 py-1 text-sm text-muted-foreground shadow-elevation",
             moreAside && "invisible",

@@ -56,7 +56,7 @@
   bind:checked
   data-slot="switch"
   class={cn(
-    "peer group/switch relative inline-flex h-8 w-16 shrink-0 items-center rounded p-1 transition-[background-color] data-checked:bg-primary data-unchecked:bg-input data-disabled:cursor-not-allowed data-disabled:opacity-50 forced-colors:border forced-colors:data-checked:bg-[Highlight] forced-colors:data-unchecked:bg-[Canvas] forced-colors:data-disabled:bg-[Canvas] forced-colors:data-disabled:border-[GrayText] forced-colors:data-disabled:text-[GrayText] forced-colors:data-disabled:opacity-100",
+    "peer group/switch relative inline-flex h-8 w-16 shrink-0 items-center rounded p-1 transition-[background-color] data-checked:bg-primary data-unchecked:bg-input data-disabled:cursor-not-allowed data-disabled:data-checked:bg-disabled-foreground data-disabled:data-unchecked:bg-disabled-edge forced-colors:border forced-colors:data-checked:bg-[Highlight] forced-colors:data-unchecked:bg-[Canvas] forced-colors:data-disabled:bg-[Canvas] forced-colors:data-disabled:border-[GrayText] forced-colors:data-disabled:text-[GrayText] forced-colors:data-disabled:data-checked:bg-[GrayText] forced-colors:data-disabled:data-unchecked:bg-[Canvas]",
     className,
   )}
   id={id ?? field?.id}
@@ -66,6 +66,6 @@
 >
   <SwitchPrimitive.Thumb
     data-slot="switch-thumb"
-    class="pointer-events-none block size-6 rounded transition-transform data-checked:translate-x-8 data-checked:bg-primary-foreground data-unchecked:translate-x-0 data-unchecked:bg-card forced-colors:data-checked:translate-x-[calc(8*var(--spacing)-2*var(--line-width))] forced-colors:data-checked:bg-[HighlightText] forced-colors:data-unchecked:translate-x-0 forced-colors:data-unchecked:bg-[ButtonText] forced-colors:data-disabled:bg-[GrayText]"
+    class="pointer-events-none block size-6 rounded transition-transform data-checked:translate-x-8 data-checked:bg-primary-foreground data-unchecked:translate-x-0 data-unchecked:bg-card data-disabled:data-checked:bg-card forced-colors:data-checked:translate-x-[calc(8*var(--spacing)-2*var(--line-width))] forced-colors:data-checked:bg-[HighlightText] forced-colors:data-unchecked:translate-x-0 forced-colors:data-unchecked:bg-[ButtonText] forced-colors:data-disabled:bg-[GrayText] forced-colors:data-disabled:data-checked:bg-[Canvas]"
   />
 </SwitchPrimitive.Root>

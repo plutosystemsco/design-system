@@ -48,6 +48,7 @@
   <DialogPrimitive.Content
     bind:ref
     data-slot="dialog-content"
+    data-layer="surface"
     aria-label={label}
     class={cn(
       "pointer-events-auto relative grid max-h-full w-full max-w-md gap-6 overflow-y-auto rounded bg-popover p-6 text-popover-foreground shadow-elevation scrollbar data-open:animate-enter data-closed:animate-exit forced-colors:border-(length:--focus-width)",

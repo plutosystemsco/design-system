@@ -53,7 +53,7 @@
 
 <div
   class={cn(
-    "group/native-select relative w-full has-[select:disabled]:opacity-50 forced-colors:has-[select:disabled]:opacity-100",
+    "group/native-select relative w-full",
     className,
   )}
   data-slot="native-select-wrapper"
@@ -62,7 +62,7 @@
     bind:value
     bind:this={ref}
     data-slot="native-select"
-    class="h-12 w-full min-w-0 appearance-none rounded border border-input bg-card pr-12 pl-3 text-base text-foreground transition-[color,background-color,border-color] select-none selection:bg-primary selection:text-primary-foreground aria-invalid:border-destructive disabled:pointer-events-none disabled:cursor-not-allowed forced-colors:aria-invalid:border-[CanvasText] forced-colors:aria-invalid:border-(length:--focus-width) forced-colors:disabled:border-[GrayText] forced-colors:disabled:text-[GrayText]"
+    class="h-12 w-full min-w-0 appearance-none rounded border border-input bg-card pr-12 pl-3 text-base text-foreground transition-[color,background-color,border-color] select-none selection:bg-primary selection:text-primary-foreground aria-invalid:border-destructive disabled:pointer-events-none disabled:cursor-not-allowed disabled:border-disabled-edge disabled:bg-disabled disabled:text-disabled-foreground forced-colors:aria-invalid:border-[CanvasText] forced-colors:aria-invalid:border-(length:--focus-width) forced-colors:disabled:border-[GrayText] forced-colors:disabled:text-[GrayText]"
     id={id ?? field?.id}
     aria-describedby={describedBy ?? field?.describedBy}
     aria-invalid={invalid ?? (field?.invalid ? true : undefined)}
@@ -72,7 +72,7 @@
   </select>
   <!-- The icon takes its colour from the text around it, so forced colours repaint it. -->
   <span
-    class="contents text-muted-foreground forced-colors:group-has-[select:disabled]/native-select:text-[GrayText]"
+    class="contents text-muted-foreground group-has-[select:disabled]/native-select:text-disabled-foreground forced-colors:group-has-[select:disabled]/native-select:text-[GrayText]"
   >
     <CaretDownIcon
       class="pointer-events-none absolute top-1/2 right-4 size-4 -translate-y-1/2 select-none"

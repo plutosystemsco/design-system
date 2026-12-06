@@ -76,6 +76,7 @@
   this={as}
   {...restProps}
   data-slot="toast"
+  data-layer="surface"
   data-kind={kind}
   class={cn(
     "grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-3 gap-y-2 rounded border border-transparent border-s-(length:--focus-width) bg-popover p-3 text-popover-foreground shadow-elevation forced-colors:border-(length:--focus-width)",

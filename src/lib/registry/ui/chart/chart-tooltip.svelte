@@ -125,6 +125,7 @@
   <div
     bind:this={ref}
     data-slot="chart-tooltip"
+    data-layer="surface"
     class={cn(
       "grid min-w-24 gap-2 rounded bg-popover px-3 py-2 text-xs text-popover-foreground shadow-elevation",
       className,
