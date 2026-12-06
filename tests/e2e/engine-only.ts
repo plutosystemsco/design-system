@@ -245,6 +245,34 @@ export const ENGINE_ONLY: EngineOnly[] = [
     reason:
       "Firefox: its forced palette ignores the scheme; firefox-light covers it",
   },
+  // 031 T9: 028's drawn check again, with more contrast beside forced
+  // colours, where 028's drawn check runs.
+  {
+    file: "forced/items.spec.ts",
+    title: "031 T9: forced colours with more contrast",
+    helper: "notIn",
+    engine: "webkit",
+    reason:
+      "no Safari platform has a forced-colours mode; Kuiper's rules are checked to compute there",
+    gap: "no-user",
+    shown:
+      "Forced colours are not drawn in WebKit: no Safari platform has a forced-colours mode. Kuiper's rules are checked to compute there.",
+    ruling: "context/specifications/028-forced-colours.md",
+  },
+  {
+    file: "forced/items.spec.ts",
+    title: "031 T9: forced colours with more contrast",
+    helper: "onlyProjects",
+    projects: [
+      "chromium-light",
+      "chromium-dark",
+      "firefox-light",
+      "webkit-light",
+      "webkit-dark",
+    ],
+    reason:
+      "Firefox: its forced palette ignores the scheme; firefox-light covers it",
+  },
   {
     file: "forced/items.spec.ts",
     title: "028: forced colours, computed",

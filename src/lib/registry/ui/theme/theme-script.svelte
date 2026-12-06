@@ -8,7 +8,7 @@
    * before 0.13.0, `pluto-theme`, is carried over when the new key holds no
    * choice, and the old key is removed; the carry-over goes in 0.14.0. The
    * steps are `readStoredTheme`'s in `stored.ts`; the two must agree.
-   * 031 decision 4: then the contrast, always written as `data-contrast` on
+   * Then the contrast, always written as `data-contrast` on
    * <html>: a stored `more` or `standard` under `kuiper-contrast`, else the
    * system's `prefers-contrast: more`, which `contrast.svelte.ts` follows.
    */

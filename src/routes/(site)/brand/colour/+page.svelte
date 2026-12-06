@@ -98,9 +98,9 @@
       a line, on every ground it sits on. Light grows darker and dark grows
       lighter. The fills, the canvas and graphite do not change.
     </p>
-    <!-- source: tokens/kuiper.tokens.json and the contrast rules, kuiper.contrast.json; swatchRows and contrastRatio in scripts/contrast.ts -->
     <ul data-slot="more-swatches" class="grid gap-3 text-sm">
       {#each data.more as s (s.name)}
+        <!-- source: tokens/kuiper.tokens.json, each -more primitive and its record; 031 decision 5, measured by swatchRows and contrastRatio on the contrast file's rows -->
         <li
           data-more-swatch={s.name}
           data-claim="settled"

@@ -63,7 +63,9 @@ const tokensIn = (group: unknown): TokenJson[] =>
 // pair is not a pair any item may draw, so its block is not counted.
 const countContrast = (rules: unknown) =>
   Object.entries((rules ?? {}) as TokenJson)
-    .filter(([k]) => !k.startsWith("$") && k !== "restricted")
+    // 031: the more section is targets and rows of its own, not pairs at
+    // standard, so the standard count stays comparable across runs.
+    .filter(([k]) => !k.startsWith("$") && k !== "restricted" && k !== "more")
     .reduce(
       (n: number, [, v]) =>
         n + (Array.isArray(v) ? v.length : Object.keys(v as object).length),
@@ -266,6 +268,8 @@ const report = {
     lightDarkFn: count(appCss, /light-dark\(/g),
     prefersContrast: count(appCss + itemText, /prefers-contrast/g),
     dataScheme: count(appCss, /data-scheme/g),
+    // 031: the contrast's hand setting, on <html>.
+    dataContrast: count(appCss, /data-contrast/g),
     lightReset: count(appCss, /^\s*\.light\b/gm),
     darkIsland: count(appCss, /surface-ink/g) > 0,
     density: count(appCss + itemText, /data-density|density/g),

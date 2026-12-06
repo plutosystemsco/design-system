@@ -1,5 +1,5 @@
 /**
- * The contrast store (031 decision 4). `preference` is what the person
+ * The contrast store. `preference` is what the person
  * chose: `more`, `standard`, or `system` (no choice made; the operating
  * system's `prefers-contrast: more` is followed and can change under the
  * page). `resolved` is the contrast in force. The key is `kuiper-contrast`:
