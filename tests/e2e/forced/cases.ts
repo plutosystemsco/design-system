@@ -178,11 +178,21 @@ export const CASES: Case[] = [
     roles: [
       ...inverted(`${slot("toggle")}[data-state="on"]:not(:disabled)`),
       ...disabled(`${slot("toggle")}[data-state="off"]:disabled`, "disabled"),
+      // 031b test 17: a pressed, disabled toggle keeps its state under the
+      // mode, a GrayText fill under a Canvas label, through its own stacked
+      // twins (031b decision 10).
       {
         name: "disabled and on: a GrayText fill",
         at: `${slot("toggle")}[data-state="on"]:disabled`,
         prop: "background-color",
         is: "GrayText",
+        form: "disabled",
+      },
+      {
+        name: "disabled and on: a Canvas label",
+        at: `${slot("toggle")}[data-state="on"]:disabled`,
+        prop: "color",
+        is: "Canvas",
         form: "disabled",
       },
     ],
@@ -510,10 +520,20 @@ export const CASES: Case[] = [
         is: "2px",
       },
       ...disabled(`${slot("checkbox")}:disabled`, "disabled"),
+      // 031b test 17 (decision 10): a disabled, checked box keeps its
+      // state, a GrayText fill under a Canvas mark, where 028 drew Canvas.
       {
-        name: "disabled and checked: a Canvas ground",
+        name: "disabled and checked: a GrayText fill",
         at: `${slot("checkbox")}[data-state="checked"]:disabled`,
         prop: "background-color",
+        is: "GrayText",
+        form: "disabled",
+      },
+      {
+        name: "disabled and checked: a Canvas mark",
+        at: `${slot("checkbox")}[data-state="checked"]:disabled`,
+        read: slot("checkbox-indicator"),
+        prop: "color",
         is: "Canvas",
         form: "disabled",
       },
@@ -628,18 +648,21 @@ export const CASES: Case[] = [
         is: "GrayText",
         form: "data-disabled",
       },
+      // 031b test 17 (decision 10, R2): an on, disabled switch keeps its
+      // state, a GrayText track under a Canvas thumb, where 028 drew a
+      // Canvas track under a GrayText thumb.
       {
-        name: "data-disabled: a Canvas track",
+        name: "data-disabled and on: a GrayText track",
         at: `${slot("switch")}[data-state="checked"]:disabled`,
         prop: "background-color",
-        is: "Canvas",
+        is: "GrayText",
         form: "data-disabled",
       },
       {
-        name: "data-disabled: a GrayText thumb",
+        name: "data-disabled and on: a Canvas thumb",
         at: `${slot("switch")}[data-state="checked"]:disabled ${slot("switch-thumb")}`,
         prop: "background-color",
-        is: "GrayText",
+        is: "Canvas",
         form: "data-disabled",
       },
     ],

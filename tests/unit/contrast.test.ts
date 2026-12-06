@@ -1696,3 +1696,139 @@ describe("031a test 4: sunken's pairs", () => {
     expect(() => lowerTokens(files)).not.toThrow();
   });
 });
+
+/**
+ * 031b test 3 (decisions 7, 9 and 11): the floors. The solid hairline and
+ * the sunken line never vanish; a disabled control's text, edge and the
+ * pressed toggle's label hold this specification's own targets, which WCAG
+ * does not set (SC 1.4.3 and 1.4.11 exempt an inactive control), so the
+ * disabled pairs are no text or non-text row of the contrast file. Two of
+ * them fail on `sunken`, and are restricted there.
+ */
+describe("031b test 3: the floors", () => {
+  const raw = JSON.parse(
+    readFileSync("tokens/kuiper.contrast.json", "utf8"),
+  ) as {
+    text: [string, string][];
+    nonText: [string, string][];
+    line?: [string, string][];
+    restricted: { pair: [string, string]; kind: string; floor: number }[];
+  };
+  const SCHEMES = ["light", "dark"] as const;
+  const hex = (theme: "light" | "dark", role: string) => {
+    const h = resolveColor(tokens, theme, role).toUpperCase();
+    // A translucent role has no one colour: it cannot be read on its own.
+    expect(h.length, `${theme} ${role} is solid`).toBe(7);
+    return h;
+  };
+  const ratio = (theme: "light" | "dark", fg: string, bg: string) =>
+    contrastRatio(hex(theme, fg), hex(theme, bg));
+
+  test("the line rows: border on background, card and muted, and sunken-line on sunken", () => {
+    expect(raw.line).toEqual([
+      ["border", "background"],
+      ["border", "card"],
+      ["border", "muted"],
+      ["sunken-line", "sunken"],
+    ]);
+  });
+
+  test.each([...SCHEMES])("%s: every line row at 1.1 or more", (theme) => {
+    const low = (raw.line ?? [])
+      .map(([fg, bg]) => [`${fg} on ${bg}`, ratio(theme, fg, bg)] as const)
+      .filter(([, r]) => r < 1.1);
+    expect(raw.line?.length ?? 0).toBeGreaterThan(0);
+    expect(low).toEqual([]);
+  });
+
+  /**
+   * The roles as the cascade gives them to a divider inside a `card` inside
+   * a well: the page's roles, then `surface-sunken`'s declarations, then
+   * the card's `surface-plain` if `card.svelte` carries it. Each `var()` is
+   * resolved where it is declared, as the browser does; `--surface-*` holds
+   * the page's role.
+   */
+  async function cardInWell(theme: "light" | "dark") {
+    const postcss = (await import("postcss")).default;
+    const css = postcss.parse(readFileSync("src/app.css", "utf8"));
+    const utility = (name: string) => {
+      const out: [string, string][] = [];
+      css.walkAtRules("utility", (at) => {
+        if (at.params === name)
+          at.each((n) => {
+            if (n.type === "decl") out.push([n.prop, n.value]);
+          });
+      });
+      return out;
+    };
+    const env = new Map<string, string>();
+    for (const role of Object.keys(tokens.themes.light)) {
+      const h = resolveColor(tokens, theme, role).toUpperCase();
+      env.set(`--${role}`, h);
+      env.set(`--surface-${role}`, h);
+    }
+    const apply = (decls: [string, string][]) => {
+      const next = new Map(env);
+      for (const [prop, value] of decls) {
+        if (!prop.startsWith("--")) continue;
+        const v = /^var\((--[\w-]+)\)$/.exec(value);
+        if (v && env.has(v[1]!)) next.set(prop, env.get(v[1]!)!);
+      }
+      for (const [k, v] of next) env.set(k, v);
+    };
+    apply(utility("surface-sunken"));
+    const card = readFileSync("src/lib/registry/ui/card/card.svelte", "utf8");
+    if (/["\s]surface-plain[\s"]/.test(card)) apply(utility("surface-plain"));
+    return { border: env.get("--border")!, card: hex(theme, "card") };
+  }
+
+  test.each([...SCHEMES])(
+    "%s: a divider inside a card inside a well reads 1.1 or more against the card",
+    async (theme) => {
+      const { border, card } = await cardInWell(theme);
+      expect(border.length, `${theme}: the divider is solid`).toBe(7);
+      expect(contrastRatio(border, card)).toBeGreaterThanOrEqual(1.1);
+    },
+  );
+
+  const DISABLED: [fg: string, bg: string, floor: number][] = [
+    ["disabled-foreground", "disabled", 3],
+    ["disabled-foreground", "card", 3],
+    ["disabled-foreground", "background", 3],
+    ["disabled-foreground", "muted", 3],
+    // the pressed, disabled toggle's label on its fill
+    ["background", "disabled-foreground", 3],
+    ["disabled-edge", "background", 1.5],
+    ["disabled-edge", "card", 1.5],
+    ["disabled-edge", "muted", 1.5],
+    ["disabled-edge", "disabled", 1.5],
+  ];
+
+  test.each([...SCHEMES])("%s: the disabled pairs at their floors", (theme) => {
+    const low = DISABLED.map(
+      ([fg, bg, floor]) =>
+        [`${fg} on ${bg}`, ratio(theme, fg, bg), floor] as const,
+    ).filter(([, r, floor]) => r < floor);
+    expect(low).toEqual([]);
+  });
+
+  test("the disabled pairs are no text or non-text row", () => {
+    const rows = [...raw.text, ...raw.nonText].map((p) => p.join(" on "));
+    for (const [fg, bg] of DISABLED)
+      expect(rows, `${fg} on ${bg}`).not.toContain(`${fg} on ${bg}`);
+  });
+
+  test("disabled-foreground and disabled-edge are restricted on sunken, as measured", () => {
+    const want = [
+      ["disabled-foreground", "sunken", "text", 3, 2.76],
+      ["disabled-edge", "sunken", "nonText", 1.5, 1.39],
+    ] as const;
+    for (const [fg, bg, kind, floor, light] of want) {
+      const row = raw.restricted.find(
+        (r) => r.pair[0] === fg && r.pair[1] === bg,
+      );
+      expect(row, `${fg} on ${bg}`).toMatchObject({ kind, floor });
+      expect(ratio("light", fg, bg)).toBe(light);
+    }
+  });
+});

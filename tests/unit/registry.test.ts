@@ -2951,3 +2951,120 @@ describe("019f: the changelog and the migration note", () => {
       expect(step[0]!.text, word).toContain(word);
   });
 });
+
+/**
+ * 031b test 15 (decisions 19 and 20): the changelog and the upgrade guide.
+ * The 0.13.0 entry's first part holds the hairline's old and new values,
+ * the four roles, `data-layer` and the rule's name; one bullet for each
+ * disabled item and each layer item (one for an item in both), and one for
+ * `card`. The guide has a section, "Transparency signifies depth", after
+ * 029's, in eight steps.
+ */
+describe("031b test 15: the changelog and the guide", () => {
+  const { first } = foldedParts(readFileSync("CHANGELOG.md", "utf8"));
+  const bullets = bulletsOf(first);
+
+  test("the entry names the values, the roles, the attribute and the rule", () => {
+    for (const word of [
+      "`#0b0f171a`",
+      "`#f3f0e81a`",
+      "`#dcdad3`",
+      "`#37342e`",
+      "`disabled`",
+      "`disabled-foreground`",
+      "`disabled-edge`",
+      "`sunken-line`",
+      "`data-layer`",
+      "Transparency signifies depth",
+    ])
+      expect(first, word).toContain(word);
+  });
+
+  const DISABLED = [
+    "accordion",
+    "button",
+    "checkbox",
+    "dropdown-menu",
+    "field",
+    "input",
+    "input-group",
+    "input-otp",
+    "label",
+    "native-select",
+    "radio-group",
+    "sidebar",
+    "switch",
+    "tabs",
+    "textarea",
+    "toggle",
+  ];
+  const LAYERS = [
+    "dialog",
+    "sheet",
+    "alert-dialog",
+    "popover",
+    "tooltip",
+    "dropdown-menu",
+    "chart",
+    "toast",
+  ];
+  const ours = (name: string) =>
+    bullets.filter(
+      (b) =>
+        headOf(b) === `\`${name}\`` &&
+        /full opacity|`data-layer=/.test(b) &&
+        b.includes("**interface change"),
+    );
+
+  test.each(DISABLED)(
+    "%s: one bullet says it is drawn in the disabled roles",
+    (name) => {
+      const own = ours(name);
+      expect(own).toHaveLength(1);
+      expect(own[0]).toContain(
+        "is drawn in `disabled-foreground`, `disabled-edge` and `disabled`, at full opacity, where it was faded to 50%",
+      );
+    },
+  );
+
+  test.each(LAYERS)("%s: one bullet names its layer", (name) => {
+    const own = ours(name);
+    expect(own).toHaveLength(1);
+    expect(own[0]).toMatch(/carries `data-layer="(?:surface|scrim)"`/);
+  });
+
+  test("toggle-group follows toggle; card carries surface-plain", () => {
+    expect(
+      bullets.filter(
+        (b) => headOf(b) === "`toggle-group`" && b.includes("follows `toggle`"),
+      ),
+    ).toHaveLength(1);
+    expect(
+      bullets.filter(
+        (b) => headOf(b) === "`card`" && b.includes("carries `surface-plain`"),
+      ),
+    ).toHaveLength(1);
+  });
+
+  test("the guide's section follows 029's, with its eight steps", async () => {
+    const { SECTIONS } = await import("../../src/lib/site/upgrade/0.13.0.ts");
+    const ids = SECTIONS.map((s) => s.id);
+    expect(ids).toContain("031b");
+    expect(ids.indexOf("031b")).toBe(ids.indexOf("029") + 1);
+    const section = SECTIONS.find((s) => s.id === "031b")!;
+    expect(section.title).toBe("031b: transparency signifies depth");
+    expect(section.steps).toHaveLength(8);
+    const text = section.steps.map((s) => s.text).join("\n");
+    for (const word of [
+      "`disabled-foreground`",
+      "`border-disabled-edge`",
+      "`bg-disabled`",
+      'data-layer="surface"',
+      'data-layer="scrim"',
+      "`surface-sunken`",
+      "`surface-plain`",
+      "`border-border`",
+    ])
+      expect(text, word).toContain(word);
+  });
+});

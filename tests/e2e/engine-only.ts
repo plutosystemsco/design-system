@@ -314,4 +314,31 @@ export const ENGINE_ONLY: EngineOnly[] = [
     shown:
       "Forced colours are not drawn in WebKit: no Safari platform has a forced-colours mode. Kuiper's rules are checked to compute there.",
   },
+  {
+    file: "depth.spec.ts",
+    title: "031b test 9, b: each item's examples, driven",
+    helper: "onlyProjects",
+    projects: ["chromium-light", "chromium-dark"],
+    // 031b decision 17: the walk drives every control on every component
+    // page; a, d, e and g read every page at rest in every engine.
+    reason: "the walk's cost; at-rest coverage in every engine",
+  },
+  {
+    file: "depth.spec.ts",
+    title: "031b test 10, c: the charts",
+    helper: "onlyProjects",
+    projects: ["chromium-light", "chromium-dark"],
+    // 031b decision 17: the walk drives every control on every component
+    // page; a, d, e and g read every page at rest in every engine.
+    reason: "the walk's cost; at-rest coverage in every engine",
+  },
+  {
+    file: "depth.spec.ts",
+    title: "031b test 13, f: disabled colours hold",
+    helper: "onlyProjects",
+    projects: ["chromium-light", "chromium-dark"],
+    // 031b decision 17: the walk drives every control on every component
+    // page; a, d, e and g read every page at rest in every engine.
+    reason: "the walk's cost; at-rest coverage in every engine",
+  },
 ];

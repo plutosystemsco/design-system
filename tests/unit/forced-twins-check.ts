@@ -105,7 +105,11 @@ const underState = (variants: string[]) =>
  * 1. For each property a forced class in a string sets, every other class in
  *    that string setting it under a state variant has a forced twin on the
  *    same variants (in any order).
- * 2. Every `<variant>:opacity-50` has `forced-colors:<variant>:opacity-100`.
+ * 2. 031b test 16 replaces 028's second rule ("every `<variant>:opacity-50`
+ *    has `forced-colors:<variant>:opacity-100`"): no item holds an opacity
+ *    between 0 and 100, and no `forced-colors:<variant>:opacity-100` remains
+ *    without an opacity on that variant to undo. A disabled control is drawn
+ *    in the disabled roles at full opacity (031b decision 9).
  */
 export function twinFaults(source: string): string[] {
   const faults: string[] = [];
@@ -129,20 +133,25 @@ export function twinFaults(source: string): string[] {
         );
     }
   }
-  for (const s of classStrings(source))
-    for (const t of tokens(s)) {
-      if (t.forced || t.utility !== "opacity-50" || !t.variants.length)
-        continue;
-      const want = `forced-colors:${t.variants.join(":")}:opacity-100`;
-      const has = classStrings(source).some((x) =>
-        tokens(x).some(
-          (f) =>
-            f.forced &&
-            f.utility === "opacity-100" &&
-            key(f.variants) === key(t.variants),
-        ),
-      );
-      if (!has) faults.push(`${t.text}: no ${want}`);
-    }
+  const all = classStrings(source).flatMap(tokens);
+  const part = (u: string) => {
+    const m = /^opacity-(\d+)$/.exec(u);
+    return !!m && Number(m[1]) > 0 && Number(m[1]) < 100;
+  };
+  for (const t of all) {
+    if (t.forced || !part(t.utility)) continue;
+    faults.push(`${t.text}: an opacity between 0 and 100 (031b decision 9)`);
+  }
+  for (const f of all) {
+    if (!f.forced || f.utility !== "opacity-100") continue;
+    const undoes = all.some(
+      (t) =>
+        !t.forced &&
+        /^opacity-/.test(t.utility) &&
+        t.utility !== "opacity-100" &&
+        key(t.variants) === key(f.variants),
+    );
+    if (!undoes) faults.push(`${f.text}: no opacity to undo`);
+  }
   return [...new Set(faults)];
 }

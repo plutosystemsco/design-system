@@ -1,0 +1,499 @@
+/**
+ * 031b decision 17, tests 7 to 13: transparency signifies depth, read in
+ * the browser. Only a layer above other content may be translucent: the
+ * glass, the scrim, and an overlay surface's shadow through
+ * `shadow-elevation`. Everything else is solid or unfilled, at rest, on
+ * hover and on focus, once every finite animation has ended.
+ *
+ * a, d, e and g run in every project; b, c and f in the Chromium projects,
+ * for the walk's cost, with at-rest coverage in every engine. None runs
+ * under forced colours (decision 4).
+ */
+import type { Frame, Locator, Page } from "@playwright/test";
+import { expect, test } from "../test.ts";
+import { onlyProjects } from "./engines.ts";
+import { allowed, line, outside, settled, translucent } from "./depth.ts";
+import { COMPONENT_PAGES, cssColour, open, PAGES } from "./pages.ts";
+
+const WALK = ["chromium-light", "chromium-dark"];
+const WALK_REASON = "the walk's cost; at-rest coverage in every engine";
+
+/** Every frame of the page, the page's own first. */
+const frames = (page: Page): (Page | Frame)[] => [
+  page,
+  ...page.frames().filter((f) => f !== page.mainFrame()),
+];
+
+async function nothingOutside(page: Page, what: string) {
+  await settled(page);
+  const found: string[] = [];
+  for (const f of frames(page)) {
+    await f.waitForLoadState("load").catch(() => undefined);
+    await settled(f).catch(() => undefined);
+    found.push(...(await outside(f).catch(() => [])));
+  }
+  expect(found, what).toEqual([]);
+}
+
+const itemOf = (path: string) => /^\/components\/([^/]+)\/$/.exec(path)?.[1];
+const details = (path: string) => {
+  const item = itemOf(path);
+  return item ? { annotation: [{ type: "item", description: item }] } : {};
+};
+
+test.describe("031b test 8, a: every page at rest", () => {
+  for (const width of [1440, 390])
+    for (const path of PAGES)
+      test(`${path} at ${width}: nothing is translucent outside a layer`, details(path), async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width, height: 900 });
+        await open(page, path);
+        await page.mouse.move(0, 899);
+        await nothingOutside(page, `${path} at ${width}`);
+      });
+});
+
+/** The interactive controls of the example stages, in document order. */
+const CONTROLS =
+  'a[href], button, input:not([type="hidden"]), select, textarea, summary, [role="button"], [role="tab"], [role="checkbox"], [role="switch"], [role="radio"], [role="slider"], [role="combobox"], [tabindex="0"]';
+
+async function drive(page: Page, path: string) {
+  const faults: string[] = [];
+  const read = async (step: string) => {
+    await settled(page);
+    for (const f of frames(page))
+      for (const l of await outside(f).catch(() => []))
+        faults.push(`${step}: ${l}`);
+  };
+  await read("at rest");
+  const stages = page.locator('[data-slot="frame-stage"]');
+  for (let s = 0; s < (await stages.count()); s++) {
+    const controls = stages.nth(s).locator(CONTROLS);
+    for (let c = 0; c < (await controls.count()); c++) {
+      const control = controls.nth(c);
+      if (!(await control.isVisible().catch(() => false))) continue;
+      const label = `stage ${s + 1}, control ${c + 1}`;
+      await control.hover({ timeout: 2000 }).catch(() => undefined);
+      await read(`${label} hovered`);
+      await control.focus().catch(() => undefined);
+      await read(`${label} focused`);
+      const popup =
+        (await control.getAttribute("aria-haspopup").catch(() => null)) ??
+        (await control.getAttribute("aria-controls").catch(() => null));
+      if (popup) {
+        await control.click({ timeout: 2000 }).catch(() => undefined);
+        await read(`${label} opened`);
+        const layer = page.locator('[data-layer="surface"]').last();
+        if (await layer.isVisible().catch(() => false)) {
+          const inner = layer.locator(
+            '[role^="menuitem"], button, a[href], [role="option"]',
+          );
+          for (let i = 0; i < Math.min(await inner.count(), 6); i++) {
+            await inner
+              .nth(i)
+              .hover({ timeout: 1000 })
+              .catch(() => undefined);
+            await read(`${label} opened, inner ${i + 1} hovered`);
+          }
+        }
+        await page.keyboard.press("Escape");
+        await page.keyboard.press("Escape");
+      }
+    }
+  }
+  expect([...new Set(faults)], path).toEqual([]);
+}
+
+test.describe("031b test 9, b: each item's examples, driven", () => {
+  onlyProjects(WALK, WALK_REASON);
+  test.describe.configure({ timeout: 240_000 });
+  for (const path of COMPONENT_PAGES)
+    test(`${itemOf(path)}: its examples, driven`, details(path), async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await open(page, path);
+      await drive(page, path);
+    });
+});
+
+test.describe("031b test 10, c: the charts", () => {
+  onlyProjects(WALK, WALK_REASON);
+  test("each chart's plot, hovered at its middle, draws its highlight solid", details("/components/chart/"), async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await open(page, "/components/chart/");
+    const plots = page.locator('[data-slot="chart"] svg');
+    const n = await plots.count();
+    expect(n).toBeGreaterThan(0);
+    const faults: string[] = [];
+    for (let i = 0; i < n; i++) {
+      const plot = plots.nth(i);
+      if (!(await plot.isVisible())) continue;
+      await plot.scrollIntoViewIfNeeded();
+      const box = (await plot.boundingBox())!;
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+      await page.waitForTimeout(200);
+      await settled(page);
+      faults.push(...(await outside(page)).map((l) => `chart ${i + 1}: ${l}`));
+    }
+    expect(faults).toEqual([]);
+  });
+});
+
+/**
+ * Decision 2: a declared root is out of flow, or its nearest positioned
+ * ancestor other than itself is out of flow, paints nothing, and is the
+ * item's own wrapper.
+ */
+const WRAPPERS = [
+  "[data-bits-floating-content-wrapper]",
+  '[data-slot="dialog-positioner"]',
+  '[data-slot="sheet-positioner"]',
+  '[data-slot="alert-dialog-positioner"]',
+  // LayerChart's tooltip container, which positions `chart-tooltip`.
+  ".lc-tooltip-root",
+  '[data-slot="tooltip-root"]',
+];
+
+function layerFaults(target: Page | Frame, wrappers: string[]) {
+  return target.evaluate((wrappers) => {
+    const clear = (c: string) =>
+      c === "transparent" || /,\s*0\)$|\/\s*0\)$/.test(c);
+    const out: string[] = [];
+    for (const el of document.querySelectorAll("[data-layer]")) {
+      const kind = el.getAttribute("data-layer");
+      const name = `${el.tagName.toLowerCase()}[${el.getAttribute("data-slot") ?? ""}][data-layer=${kind}]`;
+      if (kind !== "scrim" && kind !== "surface") {
+        out.push(`${name}: not scrim or surface`);
+        continue;
+      }
+      const own = getComputedStyle(el).position;
+      if (own === "fixed" || own === "absolute" || own === "sticky") continue;
+      let p: Element | null = el.parentElement;
+      while (p && getComputedStyle(p).position === "static")
+        p = p.parentElement;
+      if (!p) {
+        out.push(`${name}: in flow, under no positioned ancestor`);
+        continue;
+      }
+      const s = getComputedStyle(p);
+      const pos = s.position;
+      const wrapper = wrappers.some((w) => p!.matches(w));
+      const paints =
+        !clear(s.backgroundColor) ||
+        s.backgroundImage !== "none" ||
+        (s.boxShadow !== "none" && s.boxShadow !== "") ||
+        ["top", "right", "bottom", "left"].some(
+          (side) =>
+            parseFloat(s.getPropertyValue(`border-${side}-width`)) > 0 &&
+            !clear(s.getPropertyValue(`border-${side}-color`)),
+        );
+      if (
+        !(pos === "fixed" || pos === "absolute" || pos === "sticky") ||
+        paints ||
+        !wrapper
+      )
+        out.push(
+          `${name}: in flow (${own}); its positioned ancestor ${p.tagName.toLowerCase()}[${p.getAttribute("data-slot") ?? p.getAttribute("class")?.slice(0, 30) ?? ""}] is ${pos}${paints ? ", painted" : ""}${wrapper ? "" : ", not the item's wrapper"}`,
+        );
+    }
+    return out;
+  }, wrappers);
+}
+
+/** The overlays, each opened from its page's first example: its scrim and surface. */
+const OVERLAYS: { item: string; trigger: string; scrim: boolean }[] = [
+  { item: "dialog", trigger: "button", scrim: true },
+  { item: "sheet", trigger: "button", scrim: true },
+  { item: "alert-dialog", trigger: "button", scrim: true },
+  { item: "popover", trigger: "button", scrim: false },
+  { item: "dropdown-menu", trigger: "button", scrim: false },
+];
+
+test.describe("031b test 11, d: every layer declares itself, and every declared root is a layer", () => {
+  for (const { item, trigger, scrim } of OVERLAYS)
+    test(`${item}: opened, its surface declares itself${scrim ? ", and its scrim" : ""}`, details(`/components/${item}/`), async ({
+      page,
+    }) => {
+      await open(page, `/components/${item}/`);
+      await page
+        .locator('[data-slot="frame-stage"]')
+        .first()
+        .locator(trigger)
+        .first()
+        .click();
+      const content = page.locator(`[data-slot="${item}-content"]`).first();
+      await expect(content).toBeVisible();
+      await expect(content).toHaveAttribute("data-layer", "surface");
+      if (scrim)
+        await expect(
+          page.locator(`[data-slot="${item}-overlay"]`).first(),
+        ).toHaveAttribute("data-layer", "scrim");
+      await settled(page);
+      expect(await layerFaults(page, WRAPPERS)).toEqual([]);
+    });
+
+  test("tooltip: opened, its surface declares itself", details("/components/tooltip/"), async ({
+    page,
+  }) => {
+    await open(page, "/components/tooltip/");
+    await page
+      .locator('[data-slot="frame-stage"]')
+      .first()
+      .locator('[data-slot="tooltip-trigger"]')
+      .first()
+      .focus();
+    const content = page.locator('[data-slot="tooltip-content"]').first();
+    await expect(content).toBeVisible();
+    await expect(content).toHaveAttribute("data-layer", "surface");
+    expect(await layerFaults(page, WRAPPERS)).toEqual([]);
+  });
+
+  test("chart: its tooltip declares itself", details("/components/chart/"), async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await open(page, "/components/chart/");
+    const plot = page.locator('[data-slot="chart"] svg').first();
+    await plot.scrollIntoViewIfNeeded();
+    const box = (await plot.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    const tip = page.locator('[data-slot="chart-tooltip"]').first();
+    await expect(tip).toBeVisible();
+    await expect(tip).toHaveAttribute("data-layer", "surface");
+    expect(await layerFaults(page, WRAPPERS)).toEqual([]);
+  });
+
+  test("toast: each kind's root declares itself", details("/components/toast/"), async ({
+    page,
+  }) => {
+    await open(page, "/components/toast/");
+    const buttons = page.locator('[data-slot="frame-stage"] button');
+    await buttons.first().click();
+    const root = page.locator('[data-slot="toast"]').first();
+    await expect(root).toBeVisible();
+    await expect(root).toHaveAttribute("data-layer", "surface");
+    expect(await layerFaults(page, WRAPPERS)).toEqual([]);
+  });
+
+  for (const path of PAGES)
+    test(`${path}: every declared root is above something`, details(path), async ({
+      page,
+    }) => {
+      await open(page, path);
+      const faults: string[] = [];
+      for (const f of frames(page))
+        faults.push(...(await layerFaults(f, WRAPPERS).catch(() => [])));
+      expect(faults).toEqual([]);
+    });
+
+  // The out-of-flow half, proven: each scratch root fails it.
+  test("an in-flow root, and a relative root in a page-level transparent box, fail", async ({
+    page,
+  }) => {
+    await open(page, "/components/button/");
+    await page.evaluate(() => {
+      const a = document.createElement("div");
+      a.setAttribute("data-slot", "probe-in-flow");
+      a.setAttribute("data-layer", "scrim");
+      document.querySelector("main")!.append(a);
+      const box = document.createElement("div");
+      box.style.cssText = "position:absolute;inset:0";
+      const b = document.createElement("div");
+      b.setAttribute("data-slot", "probe-relative");
+      b.setAttribute("data-layer", "surface");
+      b.style.position = "relative";
+      box.append(b);
+      document.querySelector("main")!.append(box);
+    });
+    const faults = await layerFaults(page, WRAPPERS);
+    expect(faults.some((f) => f.startsWith("div[probe-in-flow]"))).toBe(true);
+    expect(faults.some((f) => f.startsWith("div[probe-relative]"))).toBe(true);
+  });
+});
+
+test.describe("031b test 12, e: placeholders", () => {
+  for (const path of COMPONENT_PAGES)
+    test(`${path}: every placeholder in a stage is solid`, details(path), async ({
+      page,
+    }) => {
+      await open(page, path);
+      const faults = await page.evaluate(() => {
+        const out: string[] = [];
+        for (const el of document.querySelectorAll(
+          '[data-slot="frame-stage"] input[placeholder], [data-slot="frame-stage"] textarea[placeholder]',
+        )) {
+          const c = getComputedStyle(el, "::placeholder").color;
+          const m = /\/\s*([\d.]+%?)\)$|,\s*([\d.]+)\)$/.exec(c);
+          const a = m
+            ? (m[1]?.endsWith("%")
+                ? parseFloat(m[1]) / 100
+                : parseFloat(m[1] ?? m[2]!))
+            : 1;
+          if (a !== 1)
+            out.push(
+              `${el.getAttribute("data-slot") ?? el.tagName}[${el.getAttribute("placeholder")}] ${c}`,
+            );
+        }
+        return out;
+      });
+      expect(faults).toEqual([]);
+    });
+});
+
+/** The disabled controls of the stages, as 028's assertion E finds them. */
+const DISABLED =
+  'button:disabled, input:disabled, select:disabled, textarea:disabled, [aria-disabled="true"], :is([role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="option"], [role="tab"], [role="radio"], [role="checkbox"], [role="switch"], [role="button"], [role="link"], a)[data-disabled]:not([data-disabled="false"])';
+
+/** A control's drawn colours, each as hex: text, each drawn edge, and its fill. */
+async function drawn(el: Locator) {
+  return el.evaluate((e) => {
+    const s = getComputedStyle(e);
+    const edges = ["top", "right", "bottom", "left"]
+      .filter(
+        (side) =>
+          parseFloat(s.getPropertyValue(`border-${side}-width`)) > 0 &&
+          s.getPropertyValue(`border-${side}-style`) !== "none",
+      )
+      .map((side) => s.getPropertyValue(`border-${side}-color`));
+    return { color: s.color, edges, fill: s.backgroundColor };
+  });
+}
+
+test.describe("031b test 13, f: disabled colours hold", () => {
+  onlyProjects(WALK, WALK_REASON);
+  const ITEMS = [
+    "accordion",
+    "button",
+    "checkbox",
+    "dropdown-menu",
+    "field",
+    "input",
+    "input-group",
+    "input-otp",
+    "label",
+    "native-select",
+    "radio-group",
+    "sidebar",
+    "switch",
+    "tabs",
+    "textarea",
+    "toggle",
+    "toggle-group",
+    "search-field",
+    "button-group",
+  ];
+  for (const item of ITEMS)
+    test(`${item}: a disabled control draws in the disabled roles, at rest and hovered`, details(`/components/${item}/`), async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await open(page, `/components/${item}/`);
+      const hex = await import("./pages.ts").then((m) => m.colourToHex);
+      const stage = page.locator('[data-slot="frame-stage"]');
+      const controls = stage.locator(DISABLED);
+      const n = await controls.count();
+      const faults: string[] = [];
+      let read = 0;
+      for (let i = 0; i < n; i++) {
+        const el = controls.nth(i);
+        if (!(await el.isVisible())) continue;
+        const role = async (name: string) => cssColour(el, `--${name}`);
+        const [fg, edge, fill, card, ground] = await Promise.all(
+          ["disabled-foreground", "disabled-edge", "disabled", "card", "background"].map(
+            role,
+          ),
+        );
+        const name = `${item} ${i + 1} (${await el.evaluate((e) => e.getAttribute("data-slot") ?? e.tagName.toLowerCase())})`;
+        const check = async (when: string) => {
+          const d = await drawn(el);
+          const color = hex(d.color);
+          const text = await el.evaluate(
+            (e) => (e.textContent ?? "").trim().length > 0 || !!e.querySelector("svg"),
+          );
+          if (text && ![fg, ground].includes(color))
+            faults.push(`${name} ${when}: text ${color}, not disabled-foreground ${fg}`);
+          for (const c of d.edges.map(hex))
+            if (!c.endsWith("00") || c.length !== 9)
+              if (![edge, fg].includes(c))
+                faults.push(`${name} ${when}: edge ${c}, not disabled-edge ${edge}`);
+          const f = hex(d.fill);
+          const clear = f.length === 9 && f.endsWith("00");
+          if (!clear && ![fill, fg, edge, card, ground].includes(f))
+            faults.push(`${name} ${when}: fill ${f}, not disabled ${fill}`);
+        };
+        await check("at rest");
+        await el.hover({ force: true, timeout: 2000 }).catch(() => undefined);
+        await page.waitForTimeout(250);
+        await settled(page);
+        await check("hovered");
+        read++;
+      }
+      expect(read, `${item}: its stages hold a disabled control`).toBeGreaterThan(0);
+      expect(faults).toEqual([]);
+    });
+});
+
+/**
+ * Test 7, g: the probes. Each translucent child injected into an example
+ * stage is found exactly once; a scrim's own fill is not; a translucent
+ * child inside a scrim is.
+ */
+test.describe("031b test 7, g: the probes", () => {
+  const PROBES: [string, string][] = [
+    ["a bg-foreground/50 fill", "background-color: color-mix(in oklab, var(--foreground) 50%, transparent)"],
+    ["opacity 0.5", "opacity: 0.5"],
+    ["a backdrop filter", "backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px)"],
+    ["a shadow", "box-shadow: 0 2px 4px rgb(0 0 0 / 0.2)"],
+    ["a 10% border", "border: 1px solid rgb(11 15 23 / 0.1)"],
+  ];
+  for (const [what, css] of PROBES)
+    test(`${what} is found exactly once`, async ({ page }) => {
+      await open(page, "/components/button/");
+      await settled(page);
+      expect(await outside(page), "before the probe").toEqual([]);
+      await page.evaluate((css) => {
+        const probe = document.createElement("span");
+        probe.setAttribute("data-slot", "probe");
+        probe.setAttribute("style", `display: inline-block; ${css}`);
+        probe.textContent = "probe";
+        document.querySelector('[data-slot="frame-stage"]')!.append(probe);
+      }, css);
+      const found = (await translucent(page)).filter(
+        (f) => !allowed(f) && f.element === "span[probe]",
+      );
+      expect(found.map(line)).toHaveLength(1);
+    });
+
+  test("a scrim's own fill is allowed; a translucent child inside it is found", async ({
+    page,
+  }) => {
+    await open(page, "/components/button/");
+    await page.evaluate(() => {
+      const scrim = document.createElement("div");
+      scrim.setAttribute("data-slot", "probe-scrim");
+      scrim.setAttribute("data-layer", "scrim");
+      scrim.setAttribute(
+        "style",
+        "position: absolute; inset: 0; background-color: rgb(0 0 0 / 0.4)",
+      );
+      const child = document.createElement("span");
+      child.setAttribute("data-slot", "probe-child");
+      child.setAttribute("style", "background-color: rgb(0 0 0 / 0.4)");
+      child.textContent = "child";
+      scrim.append(child);
+      document.querySelector('[data-slot="frame-stage"]')!.append(scrim);
+    });
+    const all = await translucent(page);
+    const scrim = all.filter((f) => f.element === "div[probe-scrim]");
+    expect(scrim.length).toBe(1);
+    expect(allowed(scrim[0]!)).toBe(true);
+    const child = all.filter(
+      (f) => f.element === "span[probe-child]" && !allowed(f),
+    );
+    expect(child.length).toBe(1);
+  });
+});

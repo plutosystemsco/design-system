@@ -340,12 +340,12 @@ test.describe("031a test 8: solid, and edged under forced colours", () => {
    * Every tile's, mat's and stage's fill and border colours whose alpha is
    * strictly between 0 and 1; `only`, one tile's. Below md the row's picture
    * box keeps the hairline, `--border` (the design lead's checkpoint,
-   * 2026-12-05), which is 10% ink until `031b` makes the line solid: that
-   * one border, and only as exactly the hairline, is allowed.
+   * 2026-12-05). `031b` made the line solid, which retired the one border
+   * this allowed (031a ruling 16): nothing here is translucent.
    */
-  const translucent = (page: Page, hairline: string | null, only?: number) =>
+  const translucent = (page: Page, only?: number) =>
     page.locator(TILE).evaluateAll(
-      (tiles, [sel, hairline, only]) => {
+      (tiles, [sel, only]) => {
         const out: string[] = [];
         const alpha = (c: string) => {
           const m = /rgba?\(([^)]*)\)/.exec(c);
@@ -375,13 +375,6 @@ test.describe("031a test 8: solid, and edged under forced colours", () => {
               )
                 continue;
               const a = alpha(cs[prop]);
-              if (
-                part === "stage" &&
-                prop !== "backgroundColor" &&
-                hairline !== null &&
-                cs[prop] === hairline
-              )
-                continue;
               if (a > 0 && a < 1)
                 out.push(
                   `${t.getAttribute("href")} ${part} ${prop} ${cs[prop]}`,
@@ -390,7 +383,7 @@ test.describe("031a test 8: solid, and edged under forced colours", () => {
           }
         return out;
       },
-      [STAGE, hairline, only ?? null] as const,
+      [STAGE, only ?? null] as const,
     );
 
   /** The hairline as the page computes a border in it. */
@@ -411,12 +404,12 @@ test.describe("031a test 8: solid, and edged under forced colours", () => {
       await page.setViewportSize({ width, height: 900 });
       await open(page, "/components/");
       const hairline = width < 768 ? await hairlineOf(page) : null;
-      expect(await translucent(page, hairline)).toEqual([]);
+      expect(await translucent(page)).toEqual([]);
       const tiles = await page.locator(TILE).all();
       expect(tiles).toHaveLength(82);
       for (const [i, t] of tiles.entries()) {
         await t.hover({ position: { x: 4, y: 4 } });
-        expect(await translucent(page, hairline, i)).toEqual([]);
+        expect(await translucent(page, i)).toEqual([]);
       }
       if (hairline !== null)
         expect(
