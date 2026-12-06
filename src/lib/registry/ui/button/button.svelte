@@ -7,7 +7,7 @@
   } from "svelte/elements";
 
   export const buttonVariants = tv({
-    base: "group/button inline-flex shrink-0 items-center justify-center gap-2 rounded-[var(--radius-action,var(--radius))] border font-medium whitespace-nowrap transition-[color,background-color,border-color,translate] select-none active:not-aria-[haspopup]:translate-y-px aria-invalid:border-destructive disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 forced-colors:aria-invalid:border-[CanvasText] forced-colors:aria-invalid:border-(length:--focus-width) forced-colors:disabled:border-[GrayText] forced-colors:disabled:text-[GrayText] forced-colors:disabled:opacity-100 forced-colors:aria-disabled:border-[GrayText] forced-colors:aria-disabled:text-[GrayText] forced-colors:aria-disabled:opacity-100",
+    base: "group/button inline-flex shrink-0 items-center justify-center gap-2 rounded-[var(--radius-action,var(--radius))] border font-medium whitespace-nowrap transition-[color,background-color,border-color,translate] select-none active:not-aria-[haspopup]:translate-y-px aria-invalid:border-destructive disabled:pointer-events-none disabled:text-disabled-foreground aria-disabled:pointer-events-none aria-disabled:text-disabled-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 forced-colors:aria-invalid:border-[CanvasText] forced-colors:aria-invalid:border-(length:--focus-width) forced-colors:disabled:border-[GrayText] forced-colors:disabled:text-[GrayText] forced-colors:aria-disabled:border-[GrayText] forced-colors:aria-disabled:text-[GrayText]",
     variants: {
       variant: {
         default:
@@ -29,7 +29,22 @@
     },
     // A link sits flush with the text around it, at every size: no side
     // padding. Its height, and so its target, stay.
-    compoundVariants: [{ variant: "link", class: "px-0" }],
+    compoundVariants: [
+      { variant: "link", class: "px-0" },
+      // Disabled, a filled button takes the disabled fill and every button
+      // with an edge the one disabled edge, solid at full opacity, so a
+      // disabled primary is no fainter than a disabled secondary and is told
+      // from a hovered ghost button, which has no edge.
+      {
+        variant: ["default", "destructive"],
+        class:
+          "disabled:border-disabled-edge disabled:bg-disabled aria-disabled:border-disabled-edge aria-disabled:bg-disabled",
+      },
+      {
+        variant: "secondary",
+        class: "disabled:border-disabled-edge aria-disabled:border-disabled-edge",
+      },
+    ],
     defaultVariants: {
       variant: "default",
       size: "default",
