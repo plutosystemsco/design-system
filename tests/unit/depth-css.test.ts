@@ -151,3 +151,36 @@ describe("031b: the chart's brush range is unfilled, with a solid edge", () => {
     expect(brush).toContain("border-input");
   });
 });
+
+/**
+ * The change review's finding 7: decision 3 lets a glass root paint its
+ * tint, edge, rim, shadow, blur and `::after` light, not container opacity,
+ * an `opacity()` filter or a blend mode.
+ */
+describe("031b: what a glass root may paint", () => {
+  const glass = (property: string, value: string, pseudo = "") => ({
+    element: "div.glass",
+    pseudo,
+    property,
+    value,
+    layer: { kind: "glass" as const, element: "div.glass", self: true },
+    path: "body > div",
+  });
+
+  test("its tint, shadow, blur and ::after light pass", async () => {
+    const { allowed } = await import("../e2e/depth.ts");
+    expect(allowed(glass("background-color", "rgba(0, 0, 0, 0.4)"))).toBe(true);
+    expect(allowed(glass("box-shadow", "rgba(0, 0, 0, 0.2) 0px 1px 2px"))).toBe(
+      true,
+    );
+    expect(allowed(glass("backdrop-filter", "blur(12px)"))).toBe(true);
+    expect(allowed(glass("opacity", "0.5", "::after"))).toBe(true);
+  });
+
+  test("container opacity, an opacity() filter and a blend mode fail", async () => {
+    const { allowed } = await import("../e2e/depth.ts");
+    expect(allowed(glass("opacity", "0.5"))).toBe(false);
+    expect(allowed(glass("filter", "opacity(0.5)"))).toBe(false);
+    expect(allowed(glass("mix-blend-mode", "multiply"))).toBe(false);
+  });
+});

@@ -49,9 +49,15 @@ export function allowed(f: Finding): boolean {
   if (!f.layer?.self) return false;
   switch (f.layer.kind) {
     // The glass's tint, edge, rim, shadow, blur and light, on the root and
-    // its `::before` and `::after`.
+    // its `::before` and `::after`; not container opacity, an `opacity()`
+    // filter or a blend mode on the root (the change review's finding 7).
     case "glass":
-      return true;
+      return !(
+        f.pseudo === "" &&
+        (/opacity$/.test(f.property) ||
+          f.property === "mix-blend-mode" ||
+          (f.property === "filter" && /opacity\(/.test(f.value)))
+      );
     // The scrim's fill, in the scrim role.
     case "scrim":
       return f.pseudo === "" && f.property === "background-color";

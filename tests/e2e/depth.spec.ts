@@ -30,7 +30,11 @@ async function nothingOutside(page: Page, what: string) {
   for (const f of frames(page)) {
     await f.waitForLoadState("load").catch(() => undefined);
     await settled(f).catch(() => undefined);
-    found.push(...(await outside(f).catch(() => [])));
+    // A child frame may go while it is read; the page's own read never
+    // fails quietly (the change review's finding 7).
+    found.push(
+      ...(await (f === page ? outside(f) : outside(f).catch(() => []))),
+    );
   }
   expect(found, what).toEqual([]);
 }
@@ -65,7 +69,9 @@ async function drive(page: Page, path: string) {
   const read = async (step: string) => {
     await settled(page);
     for (const f of frames(page))
-      for (const l of await outside(f).catch(() => []))
+      for (const l of await (f === page
+        ? outside(f)
+        : outside(f).catch(() => [])))
         faults.push(`${step}: ${l}`);
   };
   await read("at rest");
