@@ -116,9 +116,9 @@
     "outputHash": "6ff719419d55594f1bb9ce292f7248aa1be8ca3a29affa9fca785095234d6090"
   },
   "catalogue": {
-    "js": 381178,
-    "css": 18115,
-    "sumOfAlone": { "js": 1134378, "css": 69901 }
+    "js": 381385,
+    "css": 18109,
+    "sumOfAlone": { "js": 1134561, "css": 69901 }
   },
   "items": {
     "utils": {
@@ -1546,16 +1546,16 @@
       "cases": {}
     },
     "sidebar": {
-      "hash": "37c513895bcff6e287e7fc1dbb4ec236f7bfd8fc809c4c2297c55b95ea3b5a1b",
+      "hash": "c855c64e6d05db942833cdfbc3fc7e99d10a20a936e12c5dfa80f52ed043d39c",
       "runtimeHash": "a7fbd59749c83900da496d4d38fb05e6fa760c315187c5838d150e0e02ac4fc5",
-      "outputHash": "ddced918c57d612c98aaba9d6b8fcdd7f726e36de671f5930e007a51d75ecc27",
+      "outputHash": "cd10781742efa124c49588578bf243d93d8131085dd90c8cd1013018e9825e6c",
       "run": "2026-11-16T06:27:03.737Z",
       "size": {
-        "js": 46169,
+        "js": 46352,
         "css": 3752,
         "lazy": 0,
         "assets": 0,
-        "brotli": { "js": 40290, "css": 3188 }
+        "brotli": { "js": 40379, "css": 3188 }
       },
       "hydrate": { "ms": 66.4, "spread": [55.2, 75.6], "settledMs": null },
       "interaction": {
@@ -1570,23 +1570,23 @@
       },
       "route": "/",
       "breakdown": [
-        { "source": "package:bits-ui", "js": 18205 },
-        { "source": "runtime", "js": 4475 },
-        { "source": "package:tailwind-variants", "js": 3703 },
-        { "source": "own", "js": 3473 },
-        { "source": "package:@floating-ui/core", "js": 2605 },
-        { "source": "package:@floating-ui/dom", "js": 2445 },
-        { "source": "package:phosphor-svelte", "js": 1987 },
-        { "source": "package:svelte-toolbelt", "js": 1735 },
-        { "source": "package:tabbable", "js": 1631 },
-        { "source": "package:runed", "js": 1295 },
-        { "source": "package:@floating-ui/utils", "js": 1129 },
-        { "source": "item:sheet", "js": 1061 },
-        { "source": "item:tooltip", "js": 985 },
-        { "source": "item:button", "js": 546 },
-        { "source": "package:inline-style-parser", "js": 433 },
-        { "source": "item:spinner", "js": 237 },
-        { "source": "item:kbd", "js": 116 },
+        { "source": "package:bits-ui", "js": 18235 },
+        { "source": "runtime", "js": 4483 },
+        { "source": "package:tailwind-variants", "js": 3709 },
+        { "source": "own", "js": 3584 },
+        { "source": "package:@floating-ui/core", "js": 2610 },
+        { "source": "package:@floating-ui/dom", "js": 2449 },
+        { "source": "package:phosphor-svelte", "js": 1990 },
+        { "source": "package:svelte-toolbelt", "js": 1738 },
+        { "source": "package:tabbable", "js": 1634 },
+        { "source": "package:runed", "js": 1297 },
+        { "source": "package:@floating-ui/utils", "js": 1130 },
+        { "source": "item:sheet", "js": 1063 },
+        { "source": "item:tooltip", "js": 986 },
+        { "source": "item:button", "js": 547 },
+        { "source": "package:inline-style-parser", "js": 434 },
+        { "source": "item:spinner", "js": 238 },
+        { "source": "item:kbd", "js": 117 },
         { "source": "package:style-to-object", "js": 79 },
         { "source": "item:is-mobile", "js": 29 }
       ],
@@ -2186,16 +2186,16 @@
       "cases": {}
     },
     "app-shell": {
-      "hash": "29964ad413d3613ac1ce3b18e62f353f01d811c1294d807a6d4e918e43933266",
+      "hash": "9594808e56ae0b0ca70a3bb4e4738f850b1399e694e88dd37b14c50593e3d783",
       "runtimeHash": "0842e62d272a88549339bd99c6f279978d3237e772d26dac594bf84f33a5e138",
-      "outputHash": "df2578df2370255469a4d8d78c233385fbdf5a41c081b1b4db3c67220b6463ca",
+      "outputHash": "f0d27b58295f38d8cac8b5b7dd7e7b93ea4b153d6b45620cfc8998fb88d7bdc7",
       "run": "2026-11-16T09:45:50.723Z",
       "size": {
-        "js": 86058,
+        "js": 86214,
         "css": 6278,
         "lazy": 256,
         "assets": 0,
-        "brotli": { "js": 72149, "css": 5276 }
+        "brotli": { "js": 72323, "css": 5276 }
       },
       "hydrate": { "ms": 79.9, "spread": [74.5, 84.1], "settledMs": null },
       "interaction": {
@@ -2210,20 +2210,20 @@
       },
       "route": "/app-shell",
       "breakdown": [
-        { "source": "package:bits-ui", "js": 29086 },
-        { "source": "package:phosphor-svelte", "js": 11400 },
-        { "source": "runtime", "js": 7980 },
-        { "source": "own", "js": 6572 },
-        { "source": "item:toast", "js": 4628 },
-        { "source": "item:sidebar", "js": 3931 },
-        { "source": "package:tailwind-variants", "js": 3813 },
-        { "source": "package:@floating-ui/core", "js": 2683 },
-        { "source": "package:@floating-ui/dom", "js": 2518 },
-        { "source": "package:svelte-toolbelt", "js": 1961 },
-        { "source": "package:tabbable", "js": 1715 },
-        { "source": "package:runed", "js": 1332 },
-        { "source": "item:sheet", "js": 1189 },
-        { "source": "package:@floating-ui/utils", "js": 1162 },
+        { "source": "package:bits-ui", "js": 29102 },
+        { "source": "package:phosphor-svelte", "js": 11407 },
+        { "source": "runtime", "js": 7984 },
+        { "source": "own", "js": 6576 },
+        { "source": "item:toast", "js": 4631 },
+        { "source": "item:sidebar", "js": 4042 },
+        { "source": "package:tailwind-variants", "js": 3816 },
+        { "source": "package:@floating-ui/core", "js": 2684 },
+        { "source": "package:@floating-ui/dom", "js": 2519 },
+        { "source": "package:svelte-toolbelt", "js": 1962 },
+        { "source": "package:tabbable", "js": 1716 },
+        { "source": "package:runed", "js": 1333 },
+        { "source": "item:sheet", "js": 1190 },
+        { "source": "package:@floating-ui/utils", "js": 1163 },
         { "source": "item:dropdown-menu", "js": 996 },
         { "source": "item:tooltip", "js": 928 },
         { "source": "item:breadcrumb", "js": 764 },
@@ -2235,7 +2235,7 @@
         { "source": "item:avatar", "js": 309 },
         { "source": "item:spinner", "js": 243 },
         { "source": "item:four-dot", "js": 171 },
-        { "source": "item:status", "js": 152 },
+        { "source": "item:status", "js": 153 },
         { "source": "item:kbd", "js": 120 },
         { "source": "package:style-to-object", "js": 81 }
       ],
