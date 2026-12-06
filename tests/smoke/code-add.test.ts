@@ -454,7 +454,9 @@ export const load = async () => ({
 
   // 007 decision 10: the surface's rules and the dark block's roles; 013
   // decision 12: 16 roles. The by-product's lines are test 9c's (029d).
-  test("9. app.css holds .surface-ink { and .dark .surface-ink { once each, .surface-ink { after .dark {, 16 --code- lines in :root and .dark on the syntax grounds", () => {
+  // 029 decision 1 (022bi): the ink ground is a pair, so `.dark .surface-ink`
+  // holds the item's own `light-dark()`, as `.surface-ink` does.
+  test("9. app.css holds .surface-ink { and .dark .surface-ink { once each, .surface-ink { after .dark {, 16 --code- lines in :root and .dark on the syntax grounds, and .dark .surface-ink's --background is the item's pair", () => {
     const css = r.cssAfterFirst;
     const preludes = blocks(css).map((b) => b.prelude);
     expect(preludes.filter((p) => p === ".surface-ink")).toHaveLength(1);
@@ -478,9 +480,14 @@ export const load = async () => ({
     const surface = topLevelMap(css, ".surface-ink");
     expect(surface.get("--code-background")).toBe("var(--background)");
     expect(surface.get("--code-active-line")).toBe("var(--muted)");
-    expect(topLevelMap(css, ".dark .surface-ink").get("--background")).toBe(
-      "var(--card)",
+    const ink = itemOf("kuiper-theme").css[".dark .surface-ink"];
+    expect(ink).toEqual({
+      "--background": "light-dark(#f3f0e8, var(--ink-ground))",
+    });
+    expect([...topLevelMap(css, ".dark .surface-ink").entries()]).toEqual(
+      Object.entries(ink),
     );
+    expect(surface.get("--background")).toBe(ink["--background"]);
   });
 
   // 029d decision 5: the theme holds `--code-<slot>: initial` for each slot,

@@ -1,7 +1,8 @@
 /**
  * The install guide's steps (017 decision 13): the code blocks the page
  * shows, in order, and the files each `add` writes. The page renders them;
- * the smoke test runs them, with four named substitutions.
+ * the smoke test runs the commands among them and writes the files, with
+ * named substitutions (`BLOCKS`).
  */
 import registry from "../../../../registry.json";
 import { appPath, type ItemFile } from "../files.ts";
@@ -72,6 +73,22 @@ export default defineConfig({
   },
   plugins: [tailwindcss(), sveltekit()],
 });`;
+
+/**
+ * 022bi: the page's blocks, in its order, each marked by what it is. A block
+ * with `file` is text the reader writes into that file; any other is a
+ * command, typed into a shell. The smoke test runs only the commands.
+ */
+export const BLOCKS: readonly { code: string; file?: string }[] = [
+  { code: CREATE },
+  { code: IMPORTS, file: "package.json" },
+  { code: COMPONENTS, file: "components.json" },
+  { code: INIT },
+  { code: ADD_THEME },
+  { code: LIGHTNINGCSS },
+  { code: VITE_LINE, file: "vite.config.ts" },
+  { code: ADD_BUTTON },
+];
 
 /** Every item an item brings, depth first, each once. */
 function chain(name: string, seen: string[] = []): string[] {
