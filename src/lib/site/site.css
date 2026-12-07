@@ -241,8 +241,8 @@
     line's bottom, not its baseline. Its monospace baseline falls a
     fraction of a pixel off the sans line's, which grew each line in
     WebKit and Firefox; a box one line tall, bottom-aligned, cannot grow
-    it. Bottom, not top, so a chip that wraps inside its box keeps the
-    text beside it on its last line, as the baseline did. An inline-block
+    it. A chip as wide as its column has no text beside it, so bottom,
+    top and baseline lay it out alike there. An inline-block
     takes no underline from its link, so a link's chip draws its own.
     Chips with a class of their own (`wrap-anywhere`, `break-all`) keep
     their wrap, and examples, tables and code blocks are untouched.
