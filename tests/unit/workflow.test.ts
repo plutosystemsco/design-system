@@ -126,7 +126,13 @@ describe("022 test 3: matrix.yml", () => {
     // 022ag: the probe sets of tests/sr/probe.ts, none by default.
     expect(inputs.probe.type).toBe("choice");
     expect(inputs.probe.options).toEqual(["none", ...Object.keys(PROBES)]);
-    expect(inputs.probe.options).toEqual(["none", "019f", "022ak", "022be"]);
+    expect(inputs.probe.options).toEqual([
+      "none",
+      "019f",
+      "022ak",
+      "022be",
+      "pagination-end",
+    ]);
     expect(inputs.probe.default).toBe("none");
   });
 
