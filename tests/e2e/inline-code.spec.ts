@@ -26,7 +26,6 @@ for (const width of [1440, 390]) {
     for (const path of PAGES) {
       test(`${path}: each chip stays whole, inside its column`, async ({
         page,
-        browserName,
       }) => {
         await page.goto(path);
         await page.evaluate(() => document.fonts.ready);
@@ -84,13 +83,12 @@ for (const width of [1440, 390]) {
         expect(found.count, "chips on the page").toBeGreaterThan(0);
         expect.soft(found.broken, "chips broken across lines").toEqual([]);
         expect.soft(found.past, "chips past their column").toEqual([]);
-        // Firefox and WebKit set a monospace run up to half a pixel taller
-        // than the sans line around it, inline or inline-block, so their
-        // paragraphs sat off the grid before 020f too (EXECUTED at b7654ac:
-        // Firefox, Button's "In a SvelteKit 2 app" 22.1 px for 21.6;
-        // WebKit, Tokens' "The tokens live" 8.02 lines). Chromium holds it.
-        if (browserName === "chromium")
-          expect(found.uneven, "paragraphs off their line grid").toEqual([]);
+        // 020h: in every engine. Aligned on its baseline, a monospace chip
+        // sat a fraction of a pixel past the sans line around it in Firefox
+        // and WebKit (Button's "In a SvelteKit 2 app" 22.1 px for 21.6 in
+        // Firefox; Tokens' "The tokens live" 8.02 lines in WebKit); aligned
+        // to its line's bottom, it cannot.
+        expect(found.uneven, "paragraphs off their line grid").toEqual([]);
       });
     }
   });
