@@ -51,11 +51,15 @@
   <h2 class="sr-only">Example</h2>
   <h3 class="sr-only">Buttons</h3>
   <div class="frame">
-    <table>
-      <caption id="shown"></caption>
-      <thead><tr><th>Invoice</th><th>Customer</th><th>Amount</th></tr></thead>
-      <tbody id="rows"></tbody>
-    </table>
+    <!-- The table's scroll container, as the item renders it: no role or
+         name without a label. -->
+    <div data-slot="table-container" style="position: relative; width: 100%; overflow-x: auto">
+      <table>
+        <caption id="shown"></caption>
+        <thead><tr><th>Invoice</th><th>Customer</th><th>Amount</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
     <nav id="pager" data-slot="pagination" aria-label="Invoice pages">
       <div id="previous" data-slot="pagination-previous"></div>
       <ul id="list" data-slot="pagination-list"></ul>
@@ -204,12 +208,15 @@
   // go: begin
   // B, focus first: when the pressed end control will vanish, focus moves
   // to its target now, in the handler; then the page changes, and at the
-  // next microtask the update is in the DOM, as in A.
+  // next microtask the update is in the DOM, as in A. It reads the list's
+  // computed display first, as A and the item do, since a fix built from
+  // B would choose its target by it.
   function go(to, kind) {
     const inside = pager.contains(document.activeElement);
     const vanishes =
       (kind === "next" && to === PAGES) || (kind === "previous" && to === 1);
-    if (inside && vanishes) pageButton(to)?.focus();
+    const shown = getComputedStyle(list).display !== "none";
+    if (inside && vanishes && shown) pageButton(to)?.focus();
     page = to;
     queueMicrotask(() => {
       render();

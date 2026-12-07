@@ -15,14 +15,15 @@
   pairs as controls.
   From: ../2026-12-06-nvda-pagination-p2.md, sections 6 and 7 (A).
   The example /example/pagination/buttons/ at 1440 wide: its sr-only
-  headings, the invoice table above, the nav "Invoice pages" with
+  headings, the invoice table above in its scroll container, the nav "Invoice pages" with
   Previous, the page list (shown, so the summary is hidden), Next, the
   end placeholders and the polite status. Twelve pages, page 5 at load.
   The order of an update is Svelte's as the item runs it: a press sets
   the page; at the next microtask the DOM is updated (the table, then
   the pager: aria-current, the ends, the summary, the status emptied);
   at the microtask after, as `await tick()` returns, focus moves to the
-  current page if the pressed end control is gone; one frame later the
+  current page if the pressed end control is gone, after reading the
+  list's computed display as the item does; one frame later the
   status says "Page N of 12". All in the press's task but the last.
   This page and b-focus-first.html are the same but for this comment,
   the title and go(), between its markers (a unit test holds it).
@@ -54,11 +55,15 @@
   <h2 class="sr-only">Example</h2>
   <h3 class="sr-only">Buttons</h3>
   <div class="frame">
-    <table>
-      <caption id="shown"></caption>
-      <thead><tr><th>Invoice</th><th>Customer</th><th>Amount</th></tr></thead>
-      <tbody id="rows"></tbody>
-    </table>
+    <!-- The table's scroll container, as the item renders it: no role or
+         name without a label. -->
+    <div data-slot="table-container" style="position: relative; width: 100%; overflow-x: auto">
+      <table>
+        <caption id="shown"></caption>
+        <thead><tr><th>Invoice</th><th>Customer</th><th>Amount</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
     <nav id="pager" data-slot="pagination" aria-label="Invoice pages">
       <div id="previous" data-slot="pagination-previous"></div>
       <ul id="list" data-slot="pagination-list"></ul>
@@ -207,7 +212,9 @@
   // go: begin
   // A, as built: the page changes; at the next microtask the update is in
   // the DOM; at the one after, as the item's await of tick returns, focus
-  // moves to the current page if the pressed end control is gone.
+  // moves to the current page if the pressed end control is gone. As the
+  // item does, it reads the list's computed display first (the item's
+  // narrow branch, the other end control, is not probed).
   function go(to, kind) {
     const inside = pager.contains(document.activeElement);
     page = to;
@@ -216,7 +223,8 @@
       queueMicrotask(() => {
         if (!inside || kind === "page") return;
         if (pager.querySelector(`[data-slot="pagination-${kind}-control"]`)) return;
-        pageButton(page)?.focus();
+        const shown = getComputedStyle(list).display !== "none";
+        if (shown) pageButton(page)?.focus();
       });
     });
   }

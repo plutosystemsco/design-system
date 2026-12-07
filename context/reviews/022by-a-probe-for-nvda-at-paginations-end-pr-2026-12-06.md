@@ -99,3 +99,14 @@ Does not land yet: findings 1 and 2. Both are fixes to the specification's readi
 ## Disposition
 
 _(For the author.)_
+
+The author, 2026-12-06: all six applied with the review's fix text (the specification's Landing notes, "The fix round").
+
+1. **Medium 1, fixed:** "The answer" decides on the IO-level counts pooled over the runners where A failed at least once. It is Kuiper's when B fails 0 and A fails at least 5 of at most 15, or at least 4 of 5 on one runner. It is "both fail" when B fails at least half as often as A. Otherwise it is inconclusive: dispatch again and pool. B must still read in every run of the other three pairs. The events-depth counts are supporting only.
+2. **Medium 2, fixed:** item 3, the new "Reading the `?events` logs", and `NVDA_LOG`'s comment in `probe.ts` say the log names no object by name. A focus event is tied to Page 12 only through the page's `probeLog` (exactly one focus after the Enter, "focus page 12"), and that is INFERRED. Speech lines are the direct evidence, and a "Speaking" line shows speech made, not heard.
+3. **Low 3, fixed:** both pages' `go()` read `getComputedStyle(list).display` before the focus.
+4. **Low 4, fixed:** both pages wrap the table in `div[data-slot="table-container"]`. The pages stay equal outside their header and `go()`, and the unit test is green.
+5. **Low 5, fixed:** the landing notes now say `report` downloads the kept logs with `sr-*`. The reading notes record the sizes of one `?events` log and of each `sr-nvda-chromium-<k>`.
+6. **Low 6, fixed:** "The two depths" requires a reader line to cite an `?events` A attempt whose `after` window holds the IO failure's phrase word for word. Without one, the probe is supporting only.
+
+Re-run after the fixes: 112 of 112 in the two test files; the probe dry in Chromium 60 of 60; check 0 errors; lint clean; unit 2935 pass, 0 fail; `release-check --before-ci` exit 0; the Node listing 270, 270 and 180.

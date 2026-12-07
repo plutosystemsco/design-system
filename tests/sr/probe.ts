@@ -239,6 +239,14 @@ export const PROBES = {
  *     created NVDA event gainFocus for …"; `IAccessibleHandler/
  *     __init__.py:538–612, 702–705`). Chrome's web content reaches NVDA
  *     through IAccessible2, so this is the category its focus events log in.
+ *     A line names a winEvent by window, class, objectID, childID and
+ *     process, and the NVDA object only by Python's default repr
+ *     (`IAccessibleHandler/utils.py:46–69`), never by its name. So a focus
+ *     event is tied to Page 12 only through the page's own focus log
+ *     (`probeLog`: exactly one focus after the Enter, "focus page 12"):
+ *     INFERRED. Only speech lines carry words, and "Speaking [...]" is
+ *     logged before the speech manager may cancel it (`speech/speech.py:
+ *     1197–1199`): speech made, not heard.
  *   - `speechManager`: what is queued, spoken and cancelled, as
  *     "SpeechManager- …" (`speech/manager.py:43–49`), so a focus report
  *     dropped as expired (`featureFlag.cancelExpiredFocusSpeech`) shows.
