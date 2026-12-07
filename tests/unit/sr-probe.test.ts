@@ -855,10 +855,11 @@ describe("022by: the pagination-end set resolves its two pages", () => {
     }
   });
 
-  test("its cases: A and B, at the IO level and at the events depth; fifteen repeats", () => {
-    expect(peSet()?.cases.map(key)).toEqual(PE_CASES);
-    for (const c of peSet()?.cases ?? [])
-      expect(PE_PAGES[c.page]).toContain(c.mode);
+  // 022bz: the set's routed cases; C, the site's page, is its group's.
+  test("its routed cases: A and B, at the IO level and at the events depth; fifteen repeats", () => {
+    const routed = (peSet()?.cases ?? []).filter((c) => c.page in PE_PAGES);
+    expect(routed.map(key)).toEqual(PE_CASES);
+    for (const c of routed) expect(PE_PAGES[c.page]).toContain(c.mode);
     expect(peSet()?.repeats).toBe(15);
   });
 
@@ -1000,8 +1001,56 @@ describe("022by: NVDA's log, at the events depth, and kept per attempt", () => {
   });
 });
 
-describe("022by: the config and the listing", () => {
-  test("SR_PROBE=pagination-end: only its probe file, no retries, fifteen repeats, no server, one worker", () => {
+/**
+ * 022bz: a third case, C, on the real example `/example/pagination/buttons/`
+ * (the `022by` run's memo, §5 option 2). P2's own steps, at the IO level
+ * and the events depth, interleaved with A and B on each runner: six cases,
+ * fifteen repeats, so each NVDA shard runs each case five times. The site
+ * serves C, so the set's run starts the web server. This group holds the
+ * set's config and listing, which were `022by`'s (60 runs, no server).
+ */
+const PE_SITE = "c-the-example";
+const BUTTONS = "/example/pagination/buttons/";
+const PE_ALL = [
+  "end a-as-built",
+  "end b-focus-first",
+  `end ${PE_SITE}`,
+  "end a-as-built?events",
+  "end b-focus-first?events",
+  `end ${PE_SITE}?events`,
+];
+type SiteSet = SetLike & { site?: Record<string, string> };
+
+describe("022bz: the pagination-end set runs the real example too", () => {
+  test("its cases: A, B and C at the IO level, then at the events depth; fifteen repeats", () => {
+    expect(peSet()?.cases.map(key)).toEqual(PE_ALL);
+    expect(peSet()?.repeats).toBe(15);
+  });
+
+  test("C is the site's page, P2's own, not a file of the folder", () => {
+    const s = peSet() as SiteSet | null;
+    expect(s?.site).toEqual({ [PE_SITE]: BUTTONS });
+    expect(s?.pages).not.toContain(PE_SITE);
+    expect(readFileSync("tests/sr/pagination.sr.ts", "utf8")).toContain(
+      `const BUTTONS = "${BUTTONS}";`,
+    );
+    for (const mode of ["", "?events"])
+      expect(probeUrl(PE, { check: "end", page: PE_SITE, mode })).toBe(BUTTONS);
+    expect(
+      probeResponse(PE, `http://127.0.0.1:4173/probe/${PE}/${PE_SITE}.html`)
+        .status,
+    ).toBe(404);
+  });
+
+  test("the probe file routes only the bare pages, and names C's runs", () => {
+    const source = existsSync(PE_FILE) ? readFileSync(PE_FILE, "utf8") : "";
+    expect(source).toMatch(/if \(!site\) await serveProbe\(page, SET\)/);
+    expect(source).toContain(
+      `"${PE_SITE}": "Next onto the last page, the real example"`,
+    );
+  });
+
+  test("SR_PROBE=pagination-end starts the web server; the other sets do not", () => {
     for (const env of [
       { CI: "1", SR_READER: "nvda", SR_PROBE: PE },
       { SR_PROBE: PE },
@@ -1010,9 +1059,14 @@ describe("022by: the config and the listing", () => {
       expect(c.testMatch).toEqual(["/probe-pagination-end\\.probe\\.ts$/"]);
       expect(c.retries).toBe(0);
       expect(c.repeatEach).toBe(15);
-      expect(c.webServer).toBe(false);
+      expect(c.webServer).toBe(true);
       expect(c.workers).toBe(1);
     }
+    for (const set of ["019f", AK, BE])
+      expect(
+        ok(load({ CI: "1", SR_READER: "nvda", SR_PROBE: set })).webServer,
+        set,
+      ).toBe(false);
   });
 
   const listed = (project: string, shard?: string) => {
@@ -1039,24 +1093,34 @@ describe("022by: the config and the listing", () => {
       .filter((l) => l.includes(`[${project}] ›`));
   };
 
-  test("the listing holds the 60 runs of probe-pagination-end.probe.ts and nothing else", () => {
+  test("the listing holds C, and the 90 runs of probe-pagination-end.probe.ts and nothing else", () => {
     const lines = listed("chromium");
-    expect(lines).toHaveLength(60);
+    expect(lines).toHaveLength(90);
     expect(
       lines.every((l) => l.includes("probe-pagination-end.probe.ts")),
     ).toBe(true);
+    for (const c of [`end ${PE_SITE}`, `end ${PE_SITE}?events`])
+      expect(
+        lines.filter((l) => l.includes(` ${c}: `)),
+        c,
+      ).toHaveLength(15);
   }, 60_000);
 
-  test("each NVDA with Chrome shard runs each of the four cases five times; each VoiceOver shard takes twelve runs", () => {
+  test("each NVDA with Chrome shard runs each of the six cases five times, interleaved; each VoiceOver shard takes eighteen runs", () => {
     for (const k of [1, 2, 3]) {
       const lines = listed("chromium", `${k}/3`);
-      expect(lines, `shard ${k}`).toHaveLength(20);
-      for (const c of PE_CASES) {
+      expect(lines, `shard ${k}`).toHaveLength(30);
+      for (const c of PE_ALL) {
         const n = lines.filter((l) => l.includes(` ${c}: `)).length;
         expect(n, `shard ${k}, ${c}`).toBe(5);
       }
+      // Interleaved: the shard's first six runs are the six cases, once each.
+      const first = lines
+        .slice(0, 6)
+        .map((l) => PE_ALL.find((c) => l.includes(` ${c}: `)) ?? l);
+      expect(new Set(first).size, `shard ${k}`).toBe(6);
     }
     const vo = [1, 2, 3, 4, 5].map((k) => listed("webkit", `${k}/5`).length);
-    expect(vo).toEqual([12, 12, 12, 12, 12]);
+    expect(vo).toEqual([18, 18, 18, 18, 18]);
   }, 180_000);
 });

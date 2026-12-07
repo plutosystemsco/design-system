@@ -55,6 +55,11 @@ export type ProbeSet<C extends string = string, M extends string = string> = {
   folder: string;
   /** Its pages, each `<name>.html` in the folder. */
   pages: string[];
+  /**
+   * 022bz: a case's page the site serves, by name: the path it opens, as
+   * is (its mode is not added). A set with one starts the web server.
+   */
+  site?: Record<string, string>;
   cases: ProbeCase<C, M>[];
   /** 022ak: each case runs this many times (the config's `repeatEach`). */
   repeats: number;
@@ -101,6 +106,8 @@ const SPINNER_INSERT = "spinner-insert";
 /** 022by's pages, in its folder (its spec's table). */
 const AS_BUILT = "a-as-built";
 const FOCUS_FIRST = "b-focus-first";
+/** 022bz: the real example, P2's own page, served by the site. */
+const THE_EXAMPLE = "c-the-example";
 
 /**
  * Each set, by name. Typed by its own literal, so a set's file sees its
@@ -208,18 +215,24 @@ export const PROBES = {
    * pagination P2's steps on a bare copy of the item as built (A), and
    * with focus moved before the page changes (B); each with NVDA's log at
    * 022af's IO level (no query) and at the events depth (`?events`, the
-   * probe file's `test.use`). Four cases, fifteen repeats: 60 runs a pair,
-   * so each NVDA shard runs each case five times, interleaved, on one
-   * runner (its spec's arithmetic).
+   * probe file's `test.use`).
+   * [022bz](../../context/specifications/022bz-the-probe-runs-the-real-example-too.md):
+   * and P2's own steps on the real example (C), at both depths, so each
+   * runner shows whether the bare page reproduces it. Six cases, fifteen
+   * repeats: 90 runs a pair, so each NVDA shard runs each case five times,
+   * interleaved, on one runner (the two specs' arithmetic).
    */
   "pagination-end": {
     folder: "context/research/2026-12-06-a-probe-for-nvda-at-paginations-end",
     pages: [AS_BUILT, FOCUS_FIRST],
+    site: { [THE_EXAMPLE]: "/example/pagination/buttons/" },
     cases: [
       { check: "end", page: AS_BUILT, mode: "" },
       { check: "end", page: FOCUS_FIRST, mode: "" },
+      { check: "end", page: THE_EXAMPLE, mode: "" },
       { check: "end", page: AS_BUILT, mode: "?events" },
       { check: "end", page: FOCUS_FIRST, mode: "?events" },
+      { check: "end", page: THE_EXAMPLE, mode: "?events" },
     ],
     repeats: 15,
   } satisfies ProbeSet<CheckPaginationEnd>,
@@ -330,9 +343,16 @@ export const probeMatch = (set: string): RegExp =>
 
 const prefix = (set: string) => `/probe/${set}/`;
 
-/** The path a case opens. */
+/**
+ * The path a case opens: the set's routed page with its mode, or, 022bz,
+ * a site page's own path, unchanged.
+ */
 export const probeUrl = (set: string, c: ProbeCase): string =>
-  `${prefix(set)}${c.page}.html${c.mode}`;
+  SETS[set]?.site?.[c.page] ?? `${prefix(set)}${c.page}.html${c.mode}`;
+
+/** 022bz: whether a set's run needs the web server, for a site page. */
+export const probeNeedsSite = (set: string): boolean =>
+  Object.keys(SETS[set]?.site ?? {}).length > 0;
 
 /** The repository's root, which a set's folder is relative to. */
 const ROOT = path.resolve(import.meta.dirname, "..", "..");

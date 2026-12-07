@@ -1,6 +1,6 @@
 # 022by — A probe for NVDA at pagination's end
 
-- **Status:** built 2026-12-06; change review: land with fixes ([review](../reviews/022by-a-probe-for-nvda-at-paginations-end-pr-2026-12-06.md): 0 High, 2 Medium, 4 Low), all applied the same day (Landing notes, "The fix round"). Not merged, not pushed. Lane E.
+- **Status:** built 2026-12-06; change review: land with fixes ([review](../reviews/022by-a-probe-for-nvda-at-paginations-end-pr-2026-12-06.md): 0 High, 2 Medium, 4 Low), all applied the same day (Landing notes, "The fix round"). Not merged, not pushed. Lane E. Its reading rule amended 2026-12-06 by [`022bz`](022bz-the-probe-runs-the-real-example-too.md), which adds case C.
 - **Date:** 2026-12-06
 - **Author:** a lane-E builder
 - **Kind:** small change (`context/README.md`: no interface change, no token, no dependency). It adds a fourth probe set to `022ag`'s job: two bare-HTML pages in a dated evidence folder, four cases, one probe file, one more choice on `matrix.yml`'s `probe` input and its bootstrap's. It also moves NVDA's start options into `tests/sr/probe.ts`, unchanged in value, so a probe case can log deeper. No item, block, site page or speech test changes.
@@ -97,6 +97,7 @@ It is titled `matrix (probe pagination-end)`, in its own concurrency group, and 
   - **The direct evidence is speech.** A "Speaking" line naming "Page 12", or the speech manager's lines for its sequence (queued, then cancelled as expired or spoken). A "Speaking" line is logged before the speech manager may cancel it (`speech/speech.py:1197–1199`). So it shows the speech was made, not heard. What was heard is the guidepup capture.
   - A focus event taken as Page 12's, then "Speaking" with "Page 1", or Page 12's speech cancelled as expired ("SpeechManager- …"), makes a `022af` reader line possible. Its culprit is `nvda` or `chromium` by what the log shows. It also needs axe passing on the example in every engine, and a source reading.
 - **The two depths:** if A fails at the IO level but not at the events depth (or the reverse), the deeper log changed the timing. Say so; read the speech from the IO cases and the events only as supporting. **A reader line cites the log of an `?events` A attempt whose `after` window holds the IO failure's phrase word for word** (the review's finding 6). If no events attempt does, the log channel did not reproduce the failure, and the probe is supporting only (`022af` decision 3).
+- **Amended 2026-12-06 ([`022bz`](022bz-the-probe-runs-the-real-example-too.md), from [the run memo](../research/2026-12-06-022by-probe-run.md) §3 and §5):** case C, P2's steps on the real `/example/pagination/buttons/`, is the reproduction check: if C fails where A passes, the bare page is not faithful, and the next step is to find what the real page has that A lacks, not to rule; and the events-log anchor for the Enter is Next's `EVENT_OBJECT_HIDE` (its `childID` from its focus just before), not "… sec since input", since NVDA logs no input line for Playwright's Enter.
 
 **The fix round (2026-12-06),** from the change review, each with its fix text:
 

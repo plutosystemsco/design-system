@@ -7,16 +7,19 @@
  * Each case takes pagination P2's steps (`pagination.sr.ts`): from page 5,
  * Page 12, then Page 11, each pressed by Enter; then Next, focused, and
  * Enter in the one window, `after`. Page A is the item as built; page B
- * moves focus to Page 12 before the page changes. Its F1 of "Page 12",
- * with the status's "Page 12 of 12" taken out, is P2's judgement, kept as
- * `advisory`.
+ * moves focus to Page 12 before the page changes. 022bz: case C takes the
+ * same steps on the real example, P2's own page, served by the site and
+ * neither routed nor instrumented, so each runner shows whether the bare
+ * pages reproduce P2. Its F1 of "Page 12", with the status's "Page 12 of
+ * 12" taken out, is P2's judgement, kept as `advisory`.
  *
  * A probe judges nothing, as `probe-022be.probe.ts` does. After each test,
  * pass or fail, one `[probe pagination-end] {...}` line goes to the job log
  * and the same record is attached as `probe.json`, also when the reader
  * never started (022aw), with the error's chain. A test fails only on the
  * harness's own X0. A dry run (`SR_DRY=1`) checks the pages' DOM facts:
- * focus on Page 12, and the order of the focus and Next's removal.
+ * focus on Page 12, and, on A and B, the order of the focus and Next's
+ * removal (the real example keeps no focus log).
  *
  * Under NVDA, a `?events` case starts NVDA with its log at the events
  * depth (`NVDA_LOG.events`); the others at 022af's IO level. Each NVDA
@@ -24,7 +27,7 @@
  * next start renames it (`022bq`'s finding), and the record names it.
  */
 import type { Locator, Page } from "@playwright/test";
-import { test, type Sr } from "./fixtures.ts";
+import { appears, test, type Sr } from "./fixtures.ts";
 import {
   keepLog,
   NVDA_LOG,
@@ -34,6 +37,7 @@ import {
   probeRecord,
   probeUrl,
   serveProbe,
+  SETS,
   type ProbeCase,
 } from "./probe.ts";
 import { reader } from "./reader.ts";
@@ -44,6 +48,8 @@ const SET = "pagination-end";
 const READER = reader();
 
 type Advisory = Record<string, Fault[]>;
+/** A running test's advisory faults, its `Sr`, and the status's text (022bz). */
+type Run = { advisory: Advisory; sr: Sr; said: string | null };
 
 const button = (page: Page, name: string) =>
   page
@@ -64,24 +70,23 @@ const ORDER: Record<string, string[]> = {
   "b-focus-first": ["focus page 12", "remove Next"],
 };
 
-async function end(
-  page: Page,
-  sr: Sr,
-  c: ProbeCase,
-  advisory: Advisory,
-): Promise<void> {
+async function end(page: Page, sr: Sr, c: ProbeCase, run: Run): Promise<void> {
+  // 022bz: the bare pages log their focus and Next's removal; the real
+  // example logs nothing, so C takes P2's steps with nothing between.
+  const want = ORDER[c.page];
   await press(page, "Page 12");
   await press(page, "Page 11");
   await button(page, "Next page").focus();
-  await page.evaluate(() => {
-    (window as unknown as { probeLog: string[] }).probeLog.length = 0;
-  });
+  if (want)
+    await page.evaluate(() => {
+      (window as unknown as { probeLog: string[] }).probeLog.length = 0;
+    });
   const after = await sr.after(() => page.keyboard.press("Enter"));
   const target = button(page, "Page 12");
   await sr.focused(target);
   // P2's judgement: the status's text taken out of each phrase (022q
   // decision 6), then Page 12's name.
-  advisory.after = F1(sr.without(after, "Page 12 of 12"), "Page 12");
+  run.advisory.after = F1(sr.without(after, "Page 12 of 12"), "Page 12");
   sr.fact(
     "Page 12 is the current page",
     (await attr(target, "aria-current")) === "page",
@@ -90,14 +95,27 @@ async function end(
     "Next is gone",
     (await page.locator('[data-slot="pagination-next-control"]').count()) === 0,
   );
-  sr.fact(
-    'the status says "Page 12 of 12"',
-    (await page.locator('[role="status"]').textContent()) === "Page 12 of 12",
+  // 022bz: the pagination's own status, as the real page may hold others,
+  // waited for with a bound, since the item says it a frame after the page
+  // changes and a dry run's window ends at once. The item's Status writes
+  // a repeat of its last text with a no-break space (U+00A0) at the end:
+  // when Page 11's frame never came, its last was Page 12's from the first
+  // press. The bare pages never do. The record keeps the text as written.
+  const status = page.locator('[data-slot="pagination"] [role="status"]');
+  await appears(
+    status.filter({ hasText: /^Page 12 of 12/ }),
+    'the status saying "Page 12 of 12"',
+    { state: "attached" },
   );
+  run.said = await status.textContent();
+  sr.fact(
+    'the status says "Page 12 of 12", or its repeat with U+00A0',
+    run.said === "Page 12 of 12" || run.said === "Page 12 of 12\u00a0",
+  );
+  if (!want) return;
   const order = await page.evaluate(
     () => (window as unknown as { probeLog: string[] }).probeLog,
   );
-  const want = ORDER[c.page]!;
   sr.fact(
     `the Enter's order: ${want.join(", then ")}`,
     JSON.stringify(order) === JSON.stringify(want),
@@ -107,6 +125,7 @@ async function end(
 const WHAT: Record<string, string> = {
   "a-as-built": "Next onto the last page, as built",
   "b-focus-first": "Next onto the last page, focus first",
+  "c-the-example": "Next onto the last page, the real example",
 };
 
 /**
@@ -116,7 +135,7 @@ const WHAT: Record<string, string> = {
  * its record, with its status and the error's chain.
  */
 const CASES = new Map<string, ProbeCase>();
-const RUNS = new Map<string, { advisory: Advisory; sr: Sr }>();
+const RUNS = new Map<string, Run>();
 
 // One test is one shard's unit. The reader is still one at a time: the
 // config keeps one worker.
@@ -152,6 +171,8 @@ test.afterEach(async ({}, info) => {
     ),
     // In the attempt's own output folder, under test-results/.
     nvdaLog: log ? "nvda.log" : null,
+    // 022bz: the status's text after the Enter, as written; null if unread.
+    said: run?.said ?? null,
   };
   console.log(probeLine(SET, record));
   await info.attach("probe.json", {
@@ -178,11 +199,13 @@ for (const c of PROBES[SET].cases) {
         ],
       },
       async ({ page, sr }, info) => {
-        const advisory: Advisory = {};
-        RUNS.set(info.testId, { advisory, sr });
-        await serveProbe(page, SET);
+        const run: Run = { advisory: {}, sr, said: null };
+        RUNS.set(info.testId, run);
+        // 022bz: C opens the site's page as P2 does, with no route.
+        const site = SETS[SET]?.site?.[c.page];
+        if (!site) await serveProbe(page, SET);
         await sr.open(probeUrl(SET, c));
-        await end(page, sr, c, advisory);
+        await end(page, sr, c, run);
         // A real run judges no speech; a dry run checks the DOM facts.
         await sr.judge([]);
       },
