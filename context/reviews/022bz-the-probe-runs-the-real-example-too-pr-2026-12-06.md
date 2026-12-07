@@ -103,4 +103,4 @@ Does not land yet: Mediums 1 and 2 stand, both text in the two specifications' r
 
 ## Disposition
 
-_Pending the author's answer._
+_Answered in `a54474e` (022bz's Landing notes, "The fix round"): Medium 1, C's no-query case starts NVDA with `nvdaStartOptions(null)` (the design lead's ruling); Medium 2, one rule in 022by's dated line, in this review's wording; Lows 3 to 6 applied. Landed 2026-12-06 by the design lead.
