@@ -1,0 +1,1544 @@
+{
+ "chromium-changelog-1440-dark": {
+  "size": [
+   [
+    1440,
+    38590
+   ],
+   [
+    1440,
+    38590
+   ]
+  ],
+  "changed_pixels": 0,
+  "changed_box": null
+ },
+ "chromium-changelog-1440-light": {
+  "size": [
+   [
+    1440,
+    38590
+   ],
+   [
+    1440,
+    38590
+   ]
+  ],
+  "changed_pixels": 0,
+  "changed_box": null
+ },
+ "chromium-changelog-390-dark": {
+  "size": [
+   [
+    390,
+    58456
+   ],
+   [
+    390,
+    58456
+   ]
+  ],
+  "changed_pixels": 0,
+  "changed_box": null
+ },
+ "chromium-changelog-390-light": {
+  "size": [
+   [
+    390,
+    58456
+   ],
+   [
+    390,
+    58456
+   ]
+  ],
+  "changed_pixels": 0,
+  "changed_box": null
+ },
+ "chromium-changelog_0.13.0_upgrade-1440-dark": {
+  "size": [
+   [
+    1440,
+    15874
+   ],
+   [
+    1440,
+    15874
+   ]
+  ],
+  "changed_pixels": 0,
+  "changed_box": null
+ },
+ "chromium-changelog_0.13.0_upgrade-1440-light": {
+  "size": [
+   [
+    1440,
+    15874
+   ],
+   [
+    1440,
+    15874
+   ]
+  ],
+  "changed_pixels": 0,
+  "changed_box": null
+ },
+ "chromium-changelog_0.13.0_upgrade-390-dark": {
+  "size": [
+   [
+    390,
+    21507
+   ],
+   [
+    390,
+    21507
+   ]
+  ],
+  "changed_pixels": 0,
+  "changed_box": null
+ },
+ "chromium-changelog_0.13.0_upgrade-390-light": {
+  "size": [
+   [
+    390,
+    21507
+   ],
+   [
+    390,
+    21507
+   ]
+  ],
+  "changed_pixels": 0,
+  "changed_box": null
+ },
+ "chromium-components-1440-dark": {
+  "size": [
+   [
+    1440,
+    13296
+   ],
+   [
+    1440,
+    13296
+   ]
+  ],
+  "changed_pixels": 0,
+  "changed_box": null
+ },
+ "chromium-components-1440-light": {
+  "size": [
+   [
+    1440,
+    13296
+   ],
+   [
+    1440,
+    13296
+   ]
+  ],
+  "changed_pixels": 0,
+  "changed_box": null
+ },
+ "chromium-components-390-dark": {
+  "size": [
+   [
+    390,
+    14983
+   ],
+   [
+    390,
+    14983
+   ]
+  ],
+  "changed_pixels": 0,
+  "changed_box": null
+ },
+ "chromium-components-390-light": {
+  "size": [
+   [
+    390,
+    14983
+   ],
+   [
+    390,
+    14983
+   ]
+  ],
+  "changed_pixels": 0,
+  "changed_box": null
+ },
+ "chromium-components_button-1440-dark": {
+  "size": [
+   [
+    1440,
+    8009
+   ],
+   [
+    1440,
+    8009
+   ]
+  ],
+  "changed_pixels": 0,
+  "changed_box": null
+ },
+ "chromium-components_button-1440-light": {
+  "size": [
+   [
+    1440,
+    8009
+   ],
+   [
+    1440,
+    8009
+   ]
+  ],
+  "changed_pixels": 0,
+  "changed_box": null
+ },
+ "chromium-components_button-390-dark": {
+  "size": [
+   [
+    390,
+    10044
+   ],
+   [
+    390,
+    10044
+   ]
+  ],
+  "changed_pixels": 0,
+  "changed_box": null
+ },
+ "chromium-components_button-390-light": {
+  "size": [
+   [
+    390,
+    10044
+   ],
+   [
+    390,
+    10044
+   ]
+  ],
+  "changed_pixels": 0,
+  "changed_box": null
+ },
+ "chromium-components_dialog-1440-dark": {
+  "size": [
+   [
+    1440,
+    8748
+   ],
+   [
+    1440,
+    8748
+   ]
+  ],
+  "changed_pixels": 0,
+  "changed_box": null
+ },
+ "chromium-components_dialog-1440-light": {
+  "size": [
+   [
+    1440,
+    8748
+   ],
+   [
+    1440,
+    8748
+   ]
+  ],
+  "changed_pixels": 0,
+  "changed_box": null
+ },
+ "chromium-components_dialog-390-dark": {
+  "size": [
+   [
+    390,
+    9977
+   ],
+   [
+    390,
+    9977
+   ]
+  ],
+  "changed_pixels": 0,
+  "changed_box": null
+ },
+ "chromium-components_dialog-390-light": {
+  "size": [
+   [
+    390,
+    9977
+   ],
+   [
+    390,
+    9977
+   ]
+  ],
+  "changed_pixels": 0,
+  "changed_box": null
+ },
+ "chromium-foundations_colour-1440-dark": {
+  "size": [
+   [
+    1440,
+    25390
+   ],
+   [
+    1440,
+    25390
+   ]
+  ],
+  "changed_pixels": 0,
+  "changed_box": null
+ },
+ "chromium-foundations_colour-1440-light": {
+  "size": [
+   [
+    1440,
+    25390
+   ],
+   [
+    1440,
+    25390
+   ]
+  ],
+  "changed_pixels": 0,
+  "changed_box": null
+ },
+ "chromium-foundations_colour-390-dark": {
+  "size": [
+   [
+    390,
+    75827
+   ],
+   [
+    390,
+    75827
+   ]
+  ],
+  "changed_pixels": 0,
+  "changed_box": null
+ },
+ "chromium-foundations_colour-390-light": {
+  "size": [
+   [
+    390,
+    75827
+   ],
+   [
+    390,
+    75827
+   ]
+  ],
+  "changed_pixels": 0,
+  "changed_box": null
+ },
+ "chromium-foundations_type-1440-dark": {
+  "size": [
+   [
+    1440,
+    4454
+   ],
+   [
+    1440,
+    4454
+   ]
+  ],
+  "changed_pixels": 0,
+  "changed_box": null
+ },
+ "chromium-foundations_type-1440-light": {
+  "size": [
+   [
+    1440,
+    4454
+   ],
+   [
+    1440,
+    4454
+   ]
+  ],
+  "changed_pixels": 0,
+  "changed_box": null
+ },
+ "chromium-foundations_type-390-dark": {
+  "size": [
+   [
+    390,
+    5944
+   ],
+   [
+    390,
+    5944
+   ]
+  ],
+  "changed_pixels": 0,
+  "changed_box": null
+ },
+ "chromium-foundations_type-390-light": {
+  "size": [
+   [
+    390,
+    5944
+   ],
+   [
+    390,
+    5944
+   ]
+  ],
+  "changed_pixels": 0,
+  "changed_box": null
+ },
+ "chromium-home-1440-dark": {
+  "size": [
+   [
+    1440,
+    2814
+   ],
+   [
+    1440,
+    2814
+   ]
+  ],
+  "changed_pixels": 0,
+  "changed_box": null
+ },
+ "chromium-home-1440-light": {
+  "size": [
+   [
+    1440,
+    2814
+   ],
+   [
+    1440,
+    2814
+   ]
+  ],
+  "changed_pixels": 0,
+  "changed_box": null
+ },
+ "chromium-home-390-dark": {
+  "size": [
+   [
+    390,
+    5364
+   ],
+   [
+    390,
+    5364
+   ]
+  ],
+  "changed_pixels": 0,
+  "changed_box": null
+ },
+ "chromium-home-390-light": {
+  "size": [
+   [
+    390,
+    5364
+   ],
+   [
+    390,
+    5364
+   ]
+  ],
+  "changed_pixels": 0,
+  "changed_box": null
+ },
+ "chromium-start_light-and-dark-1440-dark": {
+  "size": [
+   [
+    1440,
+    6834
+   ],
+   [
+    1440,
+    6834
+   ]
+  ],
+  "changed_pixels": 0,
+  "changed_box": null
+ },
+ "chromium-start_light-and-dark-1440-light": {
+  "size": [
+   [
+    1440,
+    6834
+   ],
+   [
+    1440,
+    6834
+   ]
+  ],
+  "changed_pixels": 0,
+  "changed_box": null
+ },
+ "chromium-start_light-and-dark-390-dark": {
+  "size": [
+   [
+    390,
+    9294
+   ],
+   [
+    390,
+    9294
+   ]
+  ],
+  "changed_pixels": 0,
+  "changed_box": null
+ },
+ "chromium-start_light-and-dark-390-light": {
+  "size": [
+   [
+    390,
+    9294
+   ],
+   [
+    390,
+    9294
+   ]
+  ],
+  "changed_pixels": 0,
+  "changed_box": null
+ },
+ "firefox-changelog-1440-dark": {
+  "size": [
+   [
+    1440,
+    38590
+   ],
+   [
+    1440,
+    38590
+   ]
+  ],
+  "changed_pixels": 0,
+  "changed_box": null
+ },
+ "firefox-changelog-1440-light": {
+  "size": [
+   [
+    1440,
+    38590
+   ],
+   [
+    1440,
+    38590
+   ]
+  ],
+  "changed_pixels": 0,
+  "changed_box": null
+ },
+ "firefox-changelog-390-dark": {
+  "size": [
+   [
+    390,
+    58433
+   ],
+   [
+    390,
+    58433
+   ]
+  ],
+  "changed_pixels": 0,
+  "changed_box": null
+ },
+ "firefox-changelog-390-light": {
+  "size": [
+   [
+    390,
+    58433
+   ],
+   [
+    390,
+    58433
+   ]
+  ],
+  "changed_pixels": 0,
+  "changed_box": null
+ },
+ "firefox-changelog_0.13.0_upgrade-1440-dark": {
+  "size": [
+   [
+    1440,
+    15874
+   ],
+   [
+    1440,
+    15874
+   ]
+  ],
+  "changed_pixels": 0,
+  "changed_box": null
+ },
+ "firefox-changelog_0.13.0_upgrade-1440-light": {
+  "size": [
+   [
+    1440,
+    15874
+   ],
+   [
+    1440,
+    15874
+   ]
+  ],
+  "changed_pixels": 0,
+  "changed_box": null
+ },
+ "firefox-changelog_0.13.0_upgrade-390-dark": {
+  "size": [
+   [
+    390,
+    21507
+   ],
+   [
+    390,
+    21507
+   ]
+  ],
+  "changed_pixels": 0,
+  "changed_box": null
+ },
+ "firefox-changelog_0.13.0_upgrade-390-light": {
+  "size": [
+   [
+    390,
+    21507
+   ],
+   [
+    390,
+    21507
+   ]
+  ],
+  "changed_pixels": 0,
+  "changed_box": null
+ },
+ "firefox-components-1440-dark": {
+  "size": [
+   [
+    1440,
+    13296
+   ],
+   [
+    1440,
+    13296
+   ]
+  ],
+  "changed_pixels": 0,
+  "changed_box": null
+ },
+ "firefox-components-1440-light": {
+  "size": [
+   [
+    1440,
+    13296
+   ],
+   [
+    1440,
+    13296
+   ]
+  ],
+  "changed_pixels": 0,
+  "changed_box": null
+ },
+ "firefox-components-390-dark": {
+  "size": [
+   [
+    390,
+    14985
+   ],
+   [
+    390,
+    14985
+   ]
+  ],
+  "changed_pixels": 0,
+  "changed_box": null
+ },
+ "firefox-components-390-light": {
+  "size": [
+   [
+    390,
+    14985
+   ],
+   [
+    390,
+    14985
+   ]
+  ],
+  "changed_pixels": 0,
+  "changed_box": null
+ },
+ "firefox-components_button-1440-dark": {
+  "size": [
+   [
+    1440,
+    8003
+   ],
+   [
+    1440,
+    8002
+   ]
+  ],
+  "changed_pixels": "height differs"
+ },
+ "firefox-components_button-1440-light": {
+  "size": [
+   [
+    1440,
+    8003
+   ],
+   [
+    1440,
+    8002
+   ]
+  ],
+  "changed_pixels": "height differs"
+ },
+ "firefox-components_button-390-dark": {
+  "size": [
+   [
+    390,
+    10066
+   ],
+   [
+    390,
+    10064
+   ]
+  ],
+  "changed_pixels": "height differs"
+ },
+ "firefox-components_button-390-light": {
+  "size": [
+   [
+    390,
+    10066
+   ],
+   [
+    390,
+    10064
+   ]
+  ],
+  "changed_pixels": "height differs"
+ },
+ "firefox-components_dialog-1440-dark": {
+  "size": [
+   [
+    1440,
+    8757
+   ],
+   [
+    1440,
+    8755
+   ]
+  ],
+  "changed_pixels": "height differs"
+ },
+ "firefox-components_dialog-1440-light": {
+  "size": [
+   [
+    1440,
+    8757
+   ],
+   [
+    1440,
+    8755
+   ]
+  ],
+  "changed_pixels": "height differs"
+ },
+ "firefox-components_dialog-390-dark": {
+  "size": [
+   [
+    390,
+    10019
+   ],
+   [
+    390,
+    10018
+   ]
+  ],
+  "changed_pixels": "height differs"
+ },
+ "firefox-components_dialog-390-light": {
+  "size": [
+   [
+    390,
+    10019
+   ],
+   [
+    390,
+    10018
+   ]
+  ],
+  "changed_pixels": "height differs"
+ },
+ "firefox-foundations_colour-1440-dark": {
+  "size": [
+   [
+    1440,
+    25555
+   ],
+   [
+    1440,
+    25555
+   ]
+  ],
+  "changed_pixels": 0,
+  "changed_box": null
+ },
+ "firefox-foundations_colour-1440-light": {
+  "size": [
+   [
+    1440,
+    25555
+   ],
+   [
+    1440,
+    25555
+   ]
+  ],
+  "changed_pixels": 0,
+  "changed_box": null
+ },
+ "firefox-foundations_colour-390-dark": {
+  "size": [
+   [
+    390,
+    76033
+   ],
+   [
+    390,
+    76033
+   ]
+  ],
+  "changed_pixels": 0,
+  "changed_box": null
+ },
+ "firefox-foundations_colour-390-light": {
+  "size": [
+   [
+    390,
+    76033
+   ],
+   [
+    390,
+    76033
+   ]
+  ],
+  "changed_pixels": 0,
+  "changed_box": null
+ },
+ "firefox-foundations_type-1440-dark": {
+  "size": [
+   [
+    1440,
+    4458
+   ],
+   [
+    1440,
+    4458
+   ]
+  ],
+  "changed_pixels": 0,
+  "changed_box": null
+ },
+ "firefox-foundations_type-1440-light": {
+  "size": [
+   [
+    1440,
+    4458
+   ],
+   [
+    1440,
+    4458
+   ]
+  ],
+  "changed_pixels": 0,
+  "changed_box": null
+ },
+ "firefox-foundations_type-390-dark": {
+  "size": [
+   [
+    390,
+    5952
+   ],
+   [
+    390,
+    5952
+   ]
+  ],
+  "changed_pixels": 0,
+  "changed_box": null
+ },
+ "firefox-foundations_type-390-light": {
+  "size": [
+   [
+    390,
+    5952
+   ],
+   [
+    390,
+    5952
+   ]
+  ],
+  "changed_pixels": 0,
+  "changed_box": null
+ },
+ "firefox-home-1440-dark": {
+  "size": [
+   [
+    1440,
+    2815
+   ],
+   [
+    1440,
+    2815
+   ]
+  ],
+  "changed_pixels": 910,
+  "changed_box": [
+   740,
+   1305,
+   871,
+   1324
+  ]
+ },
+ "firefox-home-1440-light": {
+  "size": [
+   [
+    1440,
+    2815
+   ],
+   [
+    1440,
+    2815
+   ]
+  ],
+  "changed_pixels": 922,
+  "changed_box": [
+   740,
+   1305,
+   871,
+   1324
+  ]
+ },
+ "firefox-home-390-dark": {
+  "size": [
+   [
+    390,
+    5366
+   ],
+   [
+    390,
+    5365
+   ]
+  ],
+  "changed_pixels": "height differs"
+ },
+ "firefox-home-390-light": {
+  "size": [
+   [
+    390,
+    5366
+   ],
+   [
+    390,
+    5365
+   ]
+  ],
+  "changed_pixels": "height differs"
+ },
+ "firefox-start_light-and-dark-1440-dark": {
+  "size": [
+   [
+    1440,
+    6865
+   ],
+   [
+    1440,
+    6865
+   ]
+  ],
+  "changed_pixels": 0,
+  "changed_box": null
+ },
+ "firefox-start_light-and-dark-1440-light": {
+  "size": [
+   [
+    1440,
+    6865
+   ],
+   [
+    1440,
+    6865
+   ]
+  ],
+  "changed_pixels": 0,
+  "changed_box": null
+ },
+ "firefox-start_light-and-dark-390-dark": {
+  "size": [
+   [
+    390,
+    9344
+   ],
+   [
+    390,
+    9344
+   ]
+  ],
+  "changed_pixels": 0,
+  "changed_box": null
+ },
+ "firefox-start_light-and-dark-390-light": {
+  "size": [
+   [
+    390,
+    9344
+   ],
+   [
+    390,
+    9344
+   ]
+  ],
+  "changed_pixels": 0,
+  "changed_box": null
+ },
+ "webkit-changelog-1440-dark": {
+  "size": [
+   [
+    1440,
+    38649
+   ],
+   [
+    1440,
+    38604
+   ]
+  ],
+  "changed_pixels": "height differs"
+ },
+ "webkit-changelog-1440-light": {
+  "size": [
+   [
+    1440,
+    38649
+   ],
+   [
+    1440,
+    38604
+   ]
+  ],
+  "changed_pixels": "height differs"
+ },
+ "webkit-changelog-390-dark": {
+  "size": [
+   [
+    390,
+    58532
+   ],
+   [
+    390,
+    58471
+   ]
+  ],
+  "changed_pixels": "height differs"
+ },
+ "webkit-changelog-390-light": {
+  "size": [
+   [
+    390,
+    58532
+   ],
+   [
+    390,
+    58471
+   ]
+  ],
+  "changed_pixels": "height differs"
+ },
+ "webkit-changelog_0.13.0_upgrade-1440-dark": {
+  "size": [
+   [
+    1440,
+    15888
+   ],
+   [
+    1440,
+    15874
+   ]
+  ],
+  "changed_pixels": "height differs"
+ },
+ "webkit-changelog_0.13.0_upgrade-1440-light": {
+  "size": [
+   [
+    1440,
+    15888
+   ],
+   [
+    1440,
+    15874
+   ]
+  ],
+  "changed_pixels": "height differs"
+ },
+ "webkit-changelog_0.13.0_upgrade-390-dark": {
+  "size": [
+   [
+    390,
+    21525
+   ],
+   [
+    390,
+    21507
+   ]
+  ],
+  "changed_pixels": "height differs"
+ },
+ "webkit-changelog_0.13.0_upgrade-390-light": {
+  "size": [
+   [
+    390,
+    21525
+   ],
+   [
+    390,
+    21507
+   ]
+  ],
+  "changed_pixels": "height differs"
+ },
+ "webkit-components-1440-dark": {
+  "size": [
+   [
+    1440,
+    13295
+   ],
+   [
+    1440,
+    13295
+   ]
+  ],
+  "changed_pixels": 0,
+  "changed_box": null
+ },
+ "webkit-components-1440-light": {
+  "size": [
+   [
+    1440,
+    13295
+   ],
+   [
+    1440,
+    13295
+   ]
+  ],
+  "changed_pixels": 0,
+  "changed_box": null
+ },
+ "webkit-components-390-dark": {
+  "size": [
+   [
+    390,
+    14983
+   ],
+   [
+    390,
+    14983
+   ]
+  ],
+  "changed_pixels": 0,
+  "changed_box": null
+ },
+ "webkit-components-390-light": {
+  "size": [
+   [
+    390,
+    14983
+   ],
+   [
+    390,
+    14983
+   ]
+  ],
+  "changed_pixels": 0,
+  "changed_box": null
+ },
+ "webkit-components_button-1440-dark": {
+  "size": [
+   [
+    1440,
+    7946
+   ],
+   [
+    1440,
+    7945
+   ]
+  ],
+  "changed_pixels": "height differs"
+ },
+ "webkit-components_button-1440-light": {
+  "size": [
+   [
+    1440,
+    7946
+   ],
+   [
+    1440,
+    7945
+   ]
+  ],
+  "changed_pixels": "height differs"
+ },
+ "webkit-components_button-390-dark": {
+  "size": [
+   [
+    390,
+    10047
+   ],
+   [
+    390,
+    10046
+   ]
+  ],
+  "changed_pixels": "height differs"
+ },
+ "webkit-components_button-390-light": {
+  "size": [
+   [
+    390,
+    10047
+   ],
+   [
+    390,
+    10046
+   ]
+  ],
+  "changed_pixels": "height differs"
+ },
+ "webkit-components_dialog-1440-dark": {
+  "size": [
+   [
+    1440,
+    8622
+   ],
+   [
+    1440,
+    8622
+   ]
+  ],
+  "changed_pixels": 124216,
+  "changed_box": [
+   0,
+   1143,
+   1440,
+   8471
+  ]
+ },
+ "webkit-components_dialog-1440-light": {
+  "size": [
+   [
+    1440,
+    8622
+   ],
+   [
+    1440,
+    8622
+   ]
+  ],
+  "changed_pixels": 126187,
+  "changed_box": [
+   0,
+   1143,
+   1440,
+   8471
+  ]
+ },
+ "webkit-components_dialog-390-dark": {
+  "size": [
+   [
+    390,
+    9983
+   ],
+   [
+    390,
+    9982
+   ]
+  ],
+  "changed_pixels": "height differs"
+ },
+ "webkit-components_dialog-390-light": {
+  "size": [
+   [
+    390,
+    9983
+   ],
+   [
+    390,
+    9982
+   ]
+  ],
+  "changed_pixels": "height differs"
+ },
+ "webkit-foundations_colour-1440-dark": {
+  "size": [
+   [
+    1440,
+    25411
+   ],
+   [
+    1440,
+    25411
+   ]
+  ],
+  "changed_pixels": 602534,
+  "changed_box": [
+   137,
+   415,
+   1304,
+   25307
+  ]
+ },
+ "webkit-foundations_colour-1440-light": {
+  "size": [
+   [
+    1440,
+    25411
+   ],
+   [
+    1440,
+    25411
+   ]
+  ],
+  "changed_pixels": 609679,
+  "changed_box": [
+   137,
+   415,
+   1304,
+   25307
+  ]
+ },
+ "webkit-foundations_colour-390-dark": {
+  "size": [
+   [
+    390,
+    75852
+   ],
+   [
+    390,
+    75851
+   ]
+  ],
+  "changed_pixels": "height differs"
+ },
+ "webkit-foundations_colour-390-light": {
+  "size": [
+   [
+    390,
+    75852
+   ],
+   [
+    390,
+    75851
+   ]
+  ],
+  "changed_pixels": "height differs"
+ },
+ "webkit-foundations_type-1440-dark": {
+  "size": [
+   [
+    1440,
+    4454
+   ],
+   [
+    1440,
+    4454
+   ]
+  ],
+  "changed_pixels": 27406,
+  "changed_box": [
+   392,
+   1250,
+   1304,
+   4227
+  ]
+ },
+ "webkit-foundations_type-1440-light": {
+  "size": [
+   [
+    1440,
+    4454
+   ],
+   [
+    1440,
+    4454
+   ]
+  ],
+  "changed_pixels": 27655,
+  "changed_box": [
+   392,
+   700,
+   1304,
+   4227
+  ]
+ },
+ "webkit-foundations_type-390-dark": {
+  "size": [
+   [
+    390,
+    5945
+   ],
+   [
+    390,
+    5945
+   ]
+  ],
+  "changed_pixels": 8015,
+  "changed_box": [
+   16,
+   648,
+   374,
+   4963
+  ]
+ },
+ "webkit-foundations_type-390-light": {
+  "size": [
+   [
+    390,
+    5945
+   ],
+   [
+    390,
+    5945
+   ]
+  ],
+  "changed_pixels": 8148,
+  "changed_box": [
+   16,
+   648,
+   374,
+   4963
+  ]
+ },
+ "webkit-home-1440-dark": {
+  "size": [
+   [
+    1440,
+    2814
+   ],
+   [
+    1440,
+    2814
+   ]
+  ],
+  "changed_pixels": 0,
+  "changed_box": null
+ },
+ "webkit-home-1440-light": {
+  "size": [
+   [
+    1440,
+    2814
+   ],
+   [
+    1440,
+    2814
+   ]
+  ],
+  "changed_pixels": 0,
+  "changed_box": null
+ },
+ "webkit-home-390-dark": {
+  "size": [
+   [
+    390,
+    5364
+   ],
+   [
+    390,
+    5364
+   ]
+  ],
+  "changed_pixels": 814,
+  "changed_box": [
+   16,
+   1755,
+   145,
+   1776
+  ]
+ },
+ "webkit-home-390-light": {
+  "size": [
+   [
+    390,
+    5364
+   ],
+   [
+    390,
+    5364
+   ]
+  ],
+  "changed_pixels": 817,
+  "changed_box": [
+   16,
+   1755,
+   145,
+   1776
+  ]
+ },
+ "webkit-start_light-and-dark-1440-dark": {
+  "size": [
+   [
+    1440,
+    6840
+   ],
+   [
+    1440,
+    6838
+   ]
+  ],
+  "changed_pixels": "height differs"
+ },
+ "webkit-start_light-and-dark-1440-light": {
+  "size": [
+   [
+    1440,
+    6840
+   ],
+   [
+    1440,
+    6838
+   ]
+  ],
+  "changed_pixels": "height differs"
+ },
+ "webkit-start_light-and-dark-390-dark": {
+  "size": [
+   [
+    390,
+    9303
+   ],
+   [
+    390,
+    9301
+   ]
+  ],
+  "changed_pixels": "height differs"
+ },
+ "webkit-start_light-and-dark-390-light": {
+  "size": [
+   [
+    390,
+    9303
+   ],
+   [
+    390,
+    9301
+   ]
+  ],
+  "changed_pixels": "height differs"
+ }
+}

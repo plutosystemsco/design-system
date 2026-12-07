@@ -56,13 +56,14 @@
 
 <!-- 020c: inline code breaks inside its own box, which holds its padding and
      border, so a wrapped run never passes the column; the negative block
-     margin keeps the line at its height. The hidden twin table stays plain
-     (020b review, finding 1). -->
+     margin keeps the line at its height, and sitting on the line's bottom,
+     not its baseline, keeps WebKit from growing it (020h). The hidden twin
+     table stays plain (020b review, finding 1). -->
 {#snippet inline(x: Inline, plain: boolean)}
   {#if x.kind === "code"}<code
       class={plain
         ? undefined
-        : "-my-(--line-width) inline-block max-w-full wrap-anywhere"}
+        : "-my-(--line-width) inline-block max-w-full align-bottom wrap-anywhere"}
       >{x.text}</code
     >{:else if x.kind === "strong"}<strong>{x.text}</strong
     >{:else if x.kind === "href"}<a href={x.href} class={link}>{x.text}</a

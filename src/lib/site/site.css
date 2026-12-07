@@ -237,10 +237,15 @@
     whole to the next line; one wider than its column wraps inside its own
     box, which holds its border and padding (020c's recipe). The border
     counts toward an inline-block's line, so a hairline of negative block
-    margin keeps each line at its own height. An inline-block takes no
-    underline from its link, so a link's chip draws its own. Chips with a
-    class of their own (`wrap-anywhere`, `break-all`) keep their wrap, and
-    examples, tables and code blocks are untouched.
+    margin keeps each line at its own height. 020h: the chip sits on its
+    line's bottom, not its baseline. Its monospace baseline falls a
+    fraction of a pixel off the sans line's, which grew each line in
+    WebKit and Firefox; a box one line tall, bottom-aligned, cannot grow
+    it. A chip as wide as its column has no text beside it, so bottom,
+    top and baseline lay it out alike there. An inline-block
+    takes no underline from its link, so a link's chip draws its own.
+    Chips with a class of their own (`wrap-anywhere`, `break-all`) keep
+    their wrap, and examples, tables and code blocks are untouched.
   */
   main
     :is(p, li, dd)
@@ -258,6 +263,7 @@
     display: inline-block;
     max-width: 100%;
     margin-block: calc(var(--line-width) * -1);
+    vertical-align: bottom;
     overflow-wrap: anywhere;
     text-decoration: inherit;
   }
