@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pagination-end probe: B, focus first</title>
+<!--
+  pagination-end probe page b-focus-first.html (022by).
+  Question: when the pressed end control will vanish, focus moves to its
+  target first, then the page changes, so the focused node is never
+  removed. Does NVDA with Chrome then say "Page 12" on the runners where
+  A says "1, button, Page 1"? And does it cost any other pair its
+  "Page 12"?
+  Rows: P2 of tests/sr/pagination.sr.ts under N-chr; the other three
+  pairs as controls.
+  From: ../2026-12-06-nvda-pagination-p2.md, sections 6 and 7 (B).
+  The example /example/pagination/buttons/ at 1440 wide, as
+  a-as-built.html builds it, and its order of an update, but for go():
+  on Next to the last page (Previous to the first), with focus inside
+  the nav, the target page's button (always in the list) is focused in
+  the press's handler, before the page is set; the update follows at
+  the next microtask, as before. Narrow (the other end control) is not
+  probed: P3, its test, passes.
+  This page and a-as-built.html are the same but for this comment,
+  the title and go(), between its markers (a unit test holds it).
+  ?events only changes NVDA's log (the probe file); the page ignores it.
+  window.probeLog records each focus and each removal of Next, in order.
+  Bare HTML, no framework, no Kuiper code: the item's structure, not its source.
+-->
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 0; }
+  main { padding: 2rem; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border-width: 0; }
+  .frame { display: grid; gap: 1rem; max-width: 48rem; }
+  table { width: 100%; border-collapse: collapse; caption-side: bottom; font-size: 0.875rem; }
+  th, td { text-align: start; padding: 0.5rem; }
+  nav { display: flex; align-items: center; gap: 0.5rem; width: 100%; }
+  ul { display: flex; gap: 0.25rem; margin: 0; padding: 0; list-style: none; }
+  li { display: flex; }
+  .control { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; height: 3rem; min-width: 3rem; padding: 0 0.5rem; border: 1px solid transparent; background: none; font: inherit; }
+  .current { font-weight: bold; border-color: currentColor; }
+  .ellipsis { display: flex; align-items: center; justify-content: center; height: 3rem; min-width: 3rem; }
+  .invisible { visibility: hidden; }
+  /* Wide: the list shows, the summary hides (the item's container query). */
+  .summary { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <h1 class="sr-only">Pagination</h1>
+  <h2 class="sr-only">Example</h2>
+  <h3 class="sr-only">Buttons</h3>
+  <div class="frame">
+    <table>
+      <caption id="shown"></caption>
+      <thead><tr><th>Invoice</th><th>Customer</th><th>Amount</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <nav id="pager" data-slot="pagination" aria-label="Invoice pages">
+      <div id="previous" data-slot="pagination-previous"></div>
+      <ul id="list" data-slot="pagination-list"></ul>
+      <p id="summary" data-slot="pagination-summary" class="summary"></p>
+      <div id="next" data-slot="pagination-next"></div>
+      <div id="status" data-slot="status" role="status" aria-live="polite" aria-atomic="true" class="sr-only"></div>
+    </nav>
+  </div>
+</main>
+<script>
+  const PAGES = 12;
+  const PER_PAGE = 5;
+  const TOTAL = 60;
+  let page = 5;
+  const log = (window.probeLog = []);
+
+  const pager = document.getElementById("pager");
+  const list = document.getElementById("list");
+  const status = document.getElementById("status");
+  const CARET = {
+    previous: '<svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12"><path d="M8 2 4 6l4 4" fill="none" stroke="currentColor"/></svg>',
+    next: '<svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12"><path d="m4 2 4 4-4 4" fill="none" stroke="currentColor"/></svg>',
+  };
+  const WORD = { previous: "Previous", next: "Next" };
+
+  // The slots of the row, as the item's paginationPages(page, 12, 1).
+  function slots(current) {
+    const run = (from, to) =>
+      Array.from({ length: to - from + 1 }, (_, i) => ({ key: from + i, page: from + i }));
+    const n = 7;
+    if (PAGES <= n) return run(1, PAGES);
+    if (current <= 4) return [...run(1, n - 2), { key: "end" }, { key: PAGES, page: PAGES }];
+    if (current >= PAGES - 3)
+      return [{ key: 1, page: 1 }, { key: "start" }, ...run(PAGES - n + 3, PAGES)];
+    return [{ key: 1, page: 1 }, { key: "start" }, ...run(current - 1, current + 1), { key: "end" }, { key: PAGES, page: PAGES }];
+  }
+
+  const endWords = (kind) =>
+    kind === "previous"
+      ? `${CARET.previous}<span aria-hidden="true">${WORD.previous}</span><span class="sr-only">${WORD.previous} page</span>`
+      : `<span aria-hidden="true">${WORD.next}</span><span class="sr-only">${WORD.next} page</span>${CARET.next}`;
+
+  // An end: its control while it has a page to go to, else a placeholder
+  // that holds its width, hidden from sight, the Tab order and the tree.
+  function renderEnd(kind, to) {
+    const slot = document.getElementById(kind);
+    const has = kind === "previous" ? page > 1 : page < PAGES;
+    const control = slot.querySelector(`[data-slot="pagination-${kind}-control"]`);
+    if (has && control) {
+      control.dataset.paginationTo = String(to);
+      return;
+    }
+    if (has) {
+      slot.innerHTML = `<button type="button" class="control" data-slot="pagination-${kind}-control" data-pagination-to="${to}">${endWords(kind)}</button>`;
+      return;
+    }
+    if (control) {
+      if (kind === "next")
+        log.push(document.activeElement === control ? "remove Next, focused" : "remove Next");
+      control.remove();
+    }
+    if (!slot.firstElementChild)
+      slot.innerHTML = `<span aria-hidden="true" inert class="control invisible">${endWords(kind)}</span>`;
+  }
+
+  // The list, keyed: a slot whose key stays keeps its node.
+  const nodes = new Map();
+  function renderList() {
+    const want = slots(page);
+    const keys = new Set(want.map((s) => s.key));
+    for (const [key, li] of nodes)
+      if (!keys.has(key)) {
+        li.remove();
+        nodes.delete(key);
+      }
+    let before = list.firstElementChild;
+    for (const s of want) {
+      let li = nodes.get(s.key);
+      if (!li) {
+        li = document.createElement("li");
+        if (s.page === undefined) {
+          li.setAttribute("aria-hidden", "true");
+          li.className = "ellipsis";
+          li.textContent = "…";
+        } else {
+          li.dataset.slot = "pagination-page";
+          li.innerHTML = `<button type="button" class="control" data-pagination-to="${s.page}"><span class="sr-only">Page </span>${s.page}</button>`;
+        }
+        nodes.set(s.key, li);
+      }
+      if (li !== before) list.insertBefore(li, before);
+      else before = before.nextElementSibling;
+      if (s.page !== undefined) {
+        const b = li.firstElementChild;
+        if (s.page === page) {
+          b.setAttribute("aria-current", "page");
+          b.classList.add("current");
+        } else {
+          b.removeAttribute("aria-current");
+          b.classList.remove("current");
+        }
+      }
+    }
+  }
+
+  function renderTable() {
+    const first = (page - 1) * PER_PAGE + 1;
+    const last = Math.min(page * PER_PAGE, TOTAL);
+    document.getElementById("shown").textContent = `Invoices ${first} to ${last} of ${TOTAL}`;
+    const rows = document.getElementById("rows");
+    rows.replaceChildren(
+      ...Array.from({ length: last - first + 1 }, (_, i) => {
+        const n = first + i;
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td>INV-${1000 + n}</td><td>Customer ${n}</td><td>€${(n * 37) % 900}.00</td>`;
+        return tr;
+      }),
+    );
+  }
+
+  // The status says the new page one frame after the update; the first
+  // render says nothing.
+  let spoken = page;
+  function renderStatus() {
+    if (page === spoken) return;
+    const n = (spoken = page);
+    status.textContent = "";
+    requestAnimationFrame(() => {
+      if (spoken === n) status.textContent = `Page ${n} of ${PAGES}`;
+    });
+  }
+
+  // The DOM for `page`, as one Svelte flush writes it: the table, then the pager.
+  function render() {
+    renderTable();
+    renderEnd("previous", page - 1);
+    renderList();
+    document.getElementById("summary").textContent = `Page ${page} of ${PAGES}`;
+    renderEnd("next", page + 1);
+    renderStatus();
+  }
+
+  const pageButton = (n) =>
+    list.querySelector(`[data-slot="pagination-page"] [data-pagination-to="${n}"]`);
+
+  // go: begin
+  // B, focus first: when the pressed end control will vanish, focus moves
+  // to its target now, in the handler; then the page changes, and at the
+  // next microtask the update is in the DOM, as in A.
+  function go(to, kind) {
+    const inside = pager.contains(document.activeElement);
+    const vanishes =
+      (kind === "next" && to === PAGES) || (kind === "previous" && to === 1);
+    if (inside && vanishes) pageButton(to)?.focus();
+    page = to;
+    queueMicrotask(() => {
+      render();
+    });
+  }
+  // go: end
+
+  pager.addEventListener("click", (event) => {
+    const pressed = event.target.closest("[data-pagination-to]");
+    if (!pressed || !pager.contains(pressed)) return;
+    const slot = pressed.dataset.slot;
+    go(
+      Number(pressed.dataset.paginationTo),
+      slot === "pagination-previous-control" ? "previous" : slot === "pagination-next-control" ? "next" : "page",
+    );
+  });
+
+  document.addEventListener("focusin", (event) => {
+    const el = event.target;
+    const what = el.dataset?.slot?.startsWith("pagination-")
+      ? el.dataset.slot.slice("pagination-".length).replace("-control", "")
+      : "page";
+    log.push(`focus ${what} ${el.dataset?.paginationTo ?? el.tagName}`);
+  });
+
+  render();
+  document.body.setAttribute("data-view-ready", "");
+</script>
+</body>
+</html>

@@ -60,7 +60,7 @@ import {
   type Expected,
 } from "./mutations/derive.ts";
 import { reader } from "./reader.ts";
-import { probeSet } from "./probe.ts";
+import { NVDA_LOG, nvdaStartOptions, probeSet } from "./probe.ts";
 import {
   ATTEMPT_MS,
   breakerShared,
@@ -305,16 +305,11 @@ export const test = screenReaderTest.extend<{
   // 022af decision 3: on a probe run, NVDA also logs what it speaks, at
   // its IO level (`general.loggingLevel`, "IO"; NVDA 2026.3's
   // `config/configSpec.py:28–29`, and `speech/speech.py:1199`, which logs
-  // "Speaking [...]" at IO), for the `nvda` job to upload.
+  // "Speaking [...]" at IO), for the `nvda` job to upload. 022by: the
+  // options are built in `probe.ts`, so a probe case can log deeper.
   screenReaderStartOptions:
     READER === "nvda"
-      ? {
-          capture: true,
-          settings: {
-            virtualBuffers: { passThroughAudioIndication: false },
-            ...(PROBE ? { general: { loggingLevel: "IO" } } : {}),
-          },
-        }
+      ? nvdaStartOptions(PROBE ? NVDA_LOG.io : null)
       : { capture: true },
   ...(DRY
     ? {

@@ -11,6 +11,8 @@
 #   gh workflow run matrix.yml --ref release/0.13.0 -f probe=019f
 # 022ak: a second set, run 9's rows: -f probe=022ak.
 # 022be: a third, the status re-probe with words between: -f probe=022be.
+# 022by: pagination's end, as built and focus first, with each NVDA
+# attempt's own log kept: -f probe=pagination-end.
 # It skips checks, browsers and perf, has its own concurrency group, and
 # never qualifies for the release check (its event and its title).
 # 022as: VoiceOver's attempts are recorded (tests/sr/record.ts). What the
@@ -41,7 +43,7 @@ on:
       probe:
         description: "Run a probe set from tests/sr/probe.ts under the readers, and judge nothing"
         type: choice
-        options: [none, "019f", "022ak", "022be"]
+        options: [none, "019f", "022ak", "022be", "pagination-end"]
         default: none
       record:
         description: "Record VoiceOver's attempts: auto (all on a probe run, failed otherwise), off, failed or all"

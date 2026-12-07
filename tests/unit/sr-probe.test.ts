@@ -7,7 +7,8 @@
  * real run.
  */
 import { describe, expect, test } from "bun:test";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, rmSync } from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import {
   PROBES,
@@ -20,6 +21,9 @@ import {
   serveProbe,
   type ProbeCase,
 } from "../sr/probe.ts";
+// 022by: read through the module, so a name not yet exported fails its own
+// test, not the file's load.
+import * as probeModule from "../sr/probe.ts";
 
 const SET = "019f";
 const FOLDER =
@@ -796,4 +800,263 @@ describe("022be: the config and the listing", () => {
     const nvda = [1, 2, 3].map((k) => listed("firefox", `${k}/3`).length);
     expect(nvda).toEqual([15, 15, 15]);
   }, 120_000);
+});
+
+/**
+ * 022by: `pagination-end`, from the memo on NVDA with Chrome at
+ * pagination's end (`2026-12-06-nvda-pagination-p2.md`, §7): pagination as
+ * built (A) and focus first (B), each with NVDA's log at 022af's IO level
+ * and at the events depth; fifteen repeats, so each NVDA shard runs each
+ * case five times; each NVDA attempt's own log kept.
+ */
+const PE = "pagination-end";
+const PE_FOLDER =
+  "context/research/2026-12-06-a-probe-for-nvda-at-paginations-end";
+const PE_PAGES: Record<string, string[]> = {
+  "a-as-built": ["", "?events"],
+  "b-focus-first": ["", "?events"],
+};
+const PE_CASES = [
+  "end a-as-built",
+  "end b-focus-first",
+  "end a-as-built?events",
+  "end b-focus-first?events",
+];
+const PE_FILE = "tests/sr/probe-pagination-end.probe.ts";
+const pe = probeModule as Record<string, unknown>;
+type SetLike = {
+  folder: string;
+  pages: string[];
+  cases: ProbeCase[];
+  repeats: number;
+};
+const peSet = () => (PROBES as Record<string, SetLike | undefined>)[PE] ?? null;
+
+describe("022by: the pagination-end set resolves its two pages", () => {
+  test("pagination-end is a set; its URLs are under /probe/pagination-end/", () => {
+    expect(probeSet({ SR_PROBE: PE })).toBe(PE);
+    expect(
+      probeUrl(PE, { check: "end", page: "b-focus-first", mode: "?events" }),
+    ).toBe("/probe/pagination-end/b-focus-first.html?events");
+  });
+
+  test("its folder holds its two pages, each stating its question, its test and the memo", () => {
+    expect(peSet()?.folder).toBe(PE_FOLDER);
+    expect(peSet()?.pages).toEqual(Object.keys(PE_PAGES));
+    for (const p of Object.keys(PE_PAGES)) {
+      const file = path.join(PE_FOLDER, `${p}.html`);
+      expect(existsSync(file), p).toBe(true);
+      const head = readFileSync(file, "utf8").match(/<!--([\s\S]*?)-->/)?.[1];
+      expect(head, p).toContain(`pagination-end probe page ${p}.html`);
+      expect(head, p).toMatch(/Question: \S/);
+      expect(head, p).toMatch(/Rows?: \S/);
+      expect(head, p).toContain("From: ../2026-12-06-nvda-pagination-p2.md");
+      expect(readFileSync(file, "utf8"), p).toContain("data-view-ready");
+    }
+  });
+
+  test("its cases: A and B, at the IO level and at the events depth; fifteen repeats", () => {
+    expect(peSet()?.cases.map(key)).toEqual(PE_CASES);
+    for (const c of peSet()?.cases ?? [])
+      expect(PE_PAGES[c.page]).toContain(c.mode);
+    expect(peSet()?.repeats).toBe(15);
+  });
+
+  test("the other sets are unchanged", () => {
+    expect(PROBES[SET]!.cases).toHaveLength(27);
+    expect(PROBES[SET]!.repeats).toBe(3);
+    expect(PROBES[AK]!.cases.map(key)).toEqual(AK_CASES);
+    expect(PROBES[AK]!.repeats).toBe(3);
+    expect(PROBES[BE]!.cases.map(key)).toEqual(BE_CASES);
+    expect(PROBES[BE]!.repeats).toBe(5);
+  });
+
+  test("the two pages differ only in their header and in go(), between its markers; A focuses after the update, B before it", () => {
+    const read = (p: string) =>
+      readFileSync(path.join(PE_FOLDER, `${p}.html`), "utf8");
+    const GO = /\/\/ go: begin([\s\S]*?)\/\/ go: end/;
+    const rest = (p: string) =>
+      read(p)
+        .replace(/<title>[\s\S]*?<\/title>/, "")
+        .replace(/<!--[\s\S]*?-->/, "")
+        .replace(GO, "");
+    const a = read("a-as-built");
+    const b = read("b-focus-first");
+    expect(GO.test(a)).toBe(true);
+    expect(GO.test(b)).toBe(true);
+    expect(rest("a-as-built")).toBe(rest("b-focus-first"));
+    const at = (s: string, re: RegExp) => GO.exec(s)![1]!.search(re);
+    expect(at(a, /render\(/)).toBeGreaterThan(-1);
+    expect(at(a, /render\(/)).toBeLessThan(at(a, /\.focus\(\)/));
+    expect(at(b, /\.focus\(\)/)).toBeGreaterThan(-1);
+    expect(at(b, /\.focus\(\)/)).toBeLessThan(at(b, /render\(/));
+  });
+});
+
+describe("022by: the routes serve each file", () => {
+  const base = "http://127.0.0.1:4173";
+
+  test("both pages, in both modes, are served whole as HTML", () => {
+    for (const [p, modes] of Object.entries(PE_PAGES))
+      for (const m of modes) {
+        const r = probeResponse(PE, `${base}/probe/${PE}/${p}.html${m}`);
+        expect(r.status, `${p}${m}`).toBe(200);
+        expect(r.body).toBe(
+          readFileSync(path.join(PE_FOLDER, `${p}.html`), "utf8"),
+        );
+      }
+  });
+
+  test("another set's page, a traversal or another path is 404, and 022ak does not serve these pages", () => {
+    for (const url of [
+      `${base}/probe/${PE}/pagination-end-words.html`,
+      `${base}/probe/${PE}/../../../package.json`,
+      `${base}/probe/${PE}/sub/a-as-built.html`,
+      `${base}/probe/022ak/a-as-built.html`,
+    ])
+      expect(probeResponse(PE, url).status, url).toBe(404);
+    expect(
+      probeResponse(AK, `${base}/probe/022ak/a-as-built.html`).status,
+    ).toBe(404);
+  });
+});
+
+describe("022by: NVDA's log, at the events depth, and kept per attempt", () => {
+  test("022af's IO level stays every probe's; the events depth is DEBUG with four of NVDA 2026.3's categories", () => {
+    expect(pe.NVDA_LOG).toEqual({
+      io: { general: { loggingLevel: "IO" } },
+      events: {
+        general: { loggingLevel: "DEBUG" },
+        debugLog: {
+          MSAA: true,
+          events: true,
+          speechManager: true,
+          timeSinceInput: true,
+        },
+      },
+    });
+  });
+
+  test("NVDA's start options keep 022q's setting and add the log given", () => {
+    const start = pe.nvdaStartOptions as
+      ((log: object | null) => object) | undefined;
+    expect(typeof start).toBe("function");
+    expect(start?.(null)).toEqual({
+      capture: true,
+      settings: { virtualBuffers: { passThroughAudioIndication: false } },
+    });
+    expect(start?.({ general: { loggingLevel: "IO" } })).toEqual({
+      capture: true,
+      settings: {
+        virtualBuffers: { passThroughAudioIndication: false },
+        general: { loggingLevel: "IO" },
+      },
+    });
+  });
+
+  test("the fixtures build NVDA's options from it, with the IO level on a probe run", () => {
+    const source = readFileSync("tests/sr/fixtures.ts", "utf8");
+    expect(source).toMatch(/nvdaStartOptions\(PROBE \? NVDA_LOG\.io : null\)/);
+  });
+
+  test("an events case starts NVDA at the events depth, under NVDA only", () => {
+    const source = existsSync(PE_FILE) ? readFileSync(PE_FILE, "utf8") : "";
+    expect(source).toMatch(
+      /test\.use\(\{\s*screenReaderStartOptions: nvdaStartOptions\(NVDA_LOG\.events\)/,
+    );
+    expect(source).toMatch(/READER === "nvda" && c\.mode === "\?events"/);
+  });
+
+  test("keepLog writes an attempt's log to its output, and keeps nothing when there is none", () => {
+    const keepLog = pe.keepLog as
+      ((text: string | null, to: string) => string | null) | undefined;
+    expect(typeof keepLog).toBe("function");
+    const dir = path.join(
+      os.tmpdir(),
+      `022by-keep-log-${process.pid}-${Date.now()}`,
+    );
+    const to = path.join(dir, "attempt", "nvda.log");
+    try {
+      expect(keepLog?.(null, to)).toBeNull();
+      expect(existsSync(to)).toBe(false);
+      const log = "INFO - core.main (12:00:00.000) - MainThread (1):\n";
+      expect(keepLog?.(log, to)).toBe(to);
+      expect(readFileSync(to, "utf8")).toBe(log);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  test("the probe file's afterEach asks for no fixture (022aw), and keeps NVDA's log when its body ran under NVDA", () => {
+    const source = existsSync(PE_FILE) ? readFileSync(PE_FILE, "utf8") : "";
+    const hooks = [
+      ...source.matchAll(/test\.afterEach\(\s*async\s*\(([^)]*)\)/g),
+    ];
+    expect(hooks).toHaveLength(1);
+    expect(hooks[0]![1]!.replace(/\s+/g, "")).toBe("{},info");
+    expect(source).toMatch(
+      /run && READER === "nvda"\s*\?\s*keepLog\(nvdaLog\(\), info\.outputPath\("nvda\.log"\)\)/,
+    );
+  });
+});
+
+describe("022by: the config and the listing", () => {
+  test("SR_PROBE=pagination-end: only its probe file, no retries, fifteen repeats, no server, one worker", () => {
+    for (const env of [
+      { CI: "1", SR_READER: "nvda", SR_PROBE: PE },
+      { SR_PROBE: PE },
+    ]) {
+      const c = ok(load(env));
+      expect(c.testMatch).toEqual(["/probe-pagination-end\\.probe\\.ts$/"]);
+      expect(c.retries).toBe(0);
+      expect(c.repeatEach).toBe(15);
+      expect(c.webServer).toBe(false);
+      expect(c.workers).toBe(1);
+    }
+  });
+
+  const listed = (project: string, shard?: string) => {
+    const base = { ...process.env };
+    for (const k of ["CI", "SR_READER", "SR_PROBE"]) delete base[k];
+    const r = Bun.spawnSync(
+      [
+        "bun",
+        "--bun",
+        "playwright",
+        "test",
+        "-c",
+        "playwright.sr.config.ts",
+        "--list",
+        `--project=${project}`,
+        ...(shard ? [`--shard=${shard}`] : []),
+      ],
+      { env: { ...base, SR_DRY: "1", SR_PROBE: PE } },
+    );
+    expect(r.exitCode, r.stderr.toString()).toBe(0);
+    return r.stdout
+      .toString()
+      .split("\n")
+      .filter((l) => l.includes(`[${project}] ›`));
+  };
+
+  test("the listing holds the 60 runs of probe-pagination-end.probe.ts and nothing else", () => {
+    const lines = listed("chromium");
+    expect(lines).toHaveLength(60);
+    expect(
+      lines.every((l) => l.includes("probe-pagination-end.probe.ts")),
+    ).toBe(true);
+  }, 60_000);
+
+  test("each NVDA with Chrome shard runs each of the four cases five times; each VoiceOver shard takes twelve runs", () => {
+    for (const k of [1, 2, 3]) {
+      const lines = listed("chromium", `${k}/3`);
+      expect(lines, `shard ${k}`).toHaveLength(20);
+      for (const c of PE_CASES) {
+        const n = lines.filter((l) => l.includes(` ${c}: `)).length;
+        expect(n, `shard ${k}, ${c}`).toBe(5);
+      }
+    }
+    const vo = [1, 2, 3, 4, 5].map((k) => listed("webkit", `${k}/5`).length);
+    expect(vo).toEqual([12, 12, 12, 12, 12]);
+  }, 180_000);
 });

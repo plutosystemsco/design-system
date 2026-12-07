@@ -12,7 +12,7 @@
  * This file imports only Node's `fs` and `path`, and Playwright's types, so
  * the config and the unit tests load it alone.
  */
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import type { Page, Route } from "@playwright/test";
 
@@ -39,6 +39,9 @@ export type Check022ak =
 
 /** 022be: its checks, one per page. */
 export type Check022be = "status" | "two-regions" | "spinner";
+
+/** 022by: its one check, pagination P2's end. */
+export type CheckPaginationEnd = "end";
 
 /** One case: a check, on a page, in a mode. */
 export type ProbeCase<C extends string = string, M extends string = string> = {
@@ -94,6 +97,10 @@ const modes = <C extends string>(
 const STATUS_BETWEEN = "status-words-between";
 const REGIONS_REWRITE = "two-regions-rewrite";
 const SPINNER_INSERT = "spinner-insert";
+
+/** 022by's pages, in its folder (its spec's table). */
+const AS_BUILT = "a-as-built";
+const FOCUS_FIRST = "b-focus-first";
 
 /**
  * Each set, by name. Typed by its own literal, so a set's file sees its
@@ -196,7 +203,92 @@ export const PROBES = {
     ],
     repeats: 5,
   } satisfies ProbeSet<Check022be>,
+  /**
+   * [022by](../../context/specifications/022by-a-probe-for-nvda-at-paginations-end.md):
+   * pagination P2's steps on a bare copy of the item as built (A), and
+   * with focus moved before the page changes (B); each with NVDA's log at
+   * 022af's IO level (no query) and at the events depth (`?events`, the
+   * probe file's `test.use`). Four cases, fifteen repeats: 60 runs a pair,
+   * so each NVDA shard runs each case five times, interleaved, on one
+   * runner (its spec's arithmetic).
+   */
+  "pagination-end": {
+    folder: "context/research/2026-12-06-a-probe-for-nvda-at-paginations-end",
+    pages: [AS_BUILT, FOCUS_FIRST],
+    cases: [
+      { check: "end", page: AS_BUILT, mode: "" },
+      { check: "end", page: FOCUS_FIRST, mode: "" },
+      { check: "end", page: AS_BUILT, mode: "?events" },
+      { check: "end", page: FOCUS_FIRST, mode: "?events" },
+    ],
+    repeats: 15,
+  } satisfies ProbeSet<CheckPaginationEnd>,
 };
+
+/**
+ * NVDA's own log on a probe run, as settings merged into the session's
+ * `nvda.ini` (guidepup writes `true` as `True`).
+ *
+ * - `io`, 022af decision 3: every probe's. `general.loggingLevel` "IO"
+ *   records each "Speaking [...]" (NVDA 2026.3, `speech/speech.py:1199`).
+ * - `events`, 022by: "DEBUG" (10, below IO's 12, so the speech is still
+ *   there), and four of `config/configSpec.py`'s `[debugLog]` categories
+ *   (lines 336–355), read at tag `release-2026.3`:
+ *   - `MSAA`: each winEvent, focus included, as NVDA receives it and the
+ *     NVDA event made from it ("Processing focus winEvent", "Successfully
+ *     created NVDA event gainFocus for …"; `IAccessibleHandler/
+ *     __init__.py:538–612, 702–705`). Chrome's web content reaches NVDA
+ *     through IAccessible2, so this is the category its focus events log in.
+ *   - `speechManager`: what is queued, spoken and cancelled, as
+ *     "SpeechManager- …" (`speech/manager.py:43–49`), so a focus report
+ *     dropped as expired (`featureFlag.cancelExpiredFocusSpeech`) shows.
+ *   - `events`: a focus event dropped below the lock screen
+ *     (`eventHandler.py:181, 324, 381`), its only use.
+ *   - `timeSinceInput`: "… sec since input" at IO before speech
+ *     (`inputCore.py:1073–1078`).
+ *   Not taken: `UIA` (Chrome's document is not UIA here), `speech` (a type
+ *   check, no lines), and the rest (braille, audio, add-ons).
+ */
+export const NVDA_LOG = {
+  io: { general: { loggingLevel: "IO" } },
+  events: {
+    general: { loggingLevel: "DEBUG" },
+    debugLog: {
+      MSAA: true,
+      events: true,
+      speechManager: true,
+      timeSinceInput: true,
+    },
+  },
+} as const;
+
+/**
+ * NVDA's start options: `capture`, 022q decision 2's setting, and a log,
+ * if given. The fixtures use it for every NVDA test; a probe file's
+ * `test.use` for a case that logs deeper (022by).
+ */
+export function nvdaStartOptions(log: object | null) {
+  return {
+    capture: true,
+    settings: {
+      virtualBuffers: { passThroughAudioIndication: false },
+      ...log,
+    },
+  };
+}
+
+/**
+ * 022by: one attempt's NVDA log written to `to`, its own output; null when
+ * there is no log to keep. NVDA renames `nvda.log` at each start
+ * (`logHandler.py:640–652`), and guidepup starts one NVDA a test, so the
+ * job's end-of-run upload (022af) holds only the last two (`022bq`).
+ */
+export function keepLog(text: string | null, to: string): string | null {
+  if (text === null) return null;
+  mkdirSync(path.dirname(to), { recursive: true });
+  writeFileSync(to, text);
+  return to;
+}
 
 /** Every set, read by a name the config or a request gives. */
 export const SETS: Record<string, ProbeSet> = PROBES;
