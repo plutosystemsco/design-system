@@ -299,6 +299,30 @@ export function nvdaStartOptions(log: object | null) {
 }
 
 /**
+ * A probe case's own reader start, for its file's `test.use`, or null to
+ * keep the fixtures' (022af's IO level on a probe run). NVDA only: the
+ * other readers take no settings.
+ *
+ * - `?events` (022by): the events depth.
+ * - 022bz, the design lead's ruling on its review (2026-12-06): a site
+ *   page with no query (C) starts NVDA exactly as P2 does in a push run,
+ *   `nvdaStartOptions(null)`, at NVDA's default log level (INFO), so C
+ *   differs from P2 in nothing. guidepup 0.40.0 rebuilds the session's
+ *   `nvda.ini` from its base at each start (`NVDA.js:315–317`,
+ *   `createGuidepupConfig.js:16–36`), so no earlier case's level carries.
+ */
+export function probeStartOptions(
+  reader: string,
+  set: string,
+  c: ProbeCase,
+): ReturnType<typeof nvdaStartOptions> | null {
+  if (reader !== "nvda") return null;
+  if (c.mode === "?events") return nvdaStartOptions(NVDA_LOG.events);
+  if (SETS[set]?.site?.[c.page]) return nvdaStartOptions(null);
+  return null;
+}
+
+/**
  * 022by: one attempt's NVDA log written to `to`, its own output; null when
  * there is no log to keep. NVDA renames `nvda.log` at each start
  * (`logHandler.py:640–652`), and guidepup starts one NVDA a test, so the

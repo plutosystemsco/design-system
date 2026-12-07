@@ -960,12 +960,24 @@ describe("022by: NVDA's log, at the events depth, and kept per attempt", () => {
     expect(source).toMatch(/nvdaStartOptions\(PROBE \? NVDA_LOG\.io : null\)/);
   });
 
+  // 022bz: the choice moved into `probeStartOptions`, which the file uses.
   test("an events case starts NVDA at the events depth, under NVDA only", () => {
+    const start = pe.probeStartOptions as
+      ((r: string, s: string, c: ProbeCase) => object | null) | undefined;
+    expect(typeof start).toBe("function");
+    const events = { check: "end", page: "a-as-built", mode: "?events" };
+    const io = { check: "end", page: "a-as-built", mode: "" };
+    const nvda = pe.nvdaStartOptions as (log: object | null) => object;
+    const LOG = pe.NVDA_LOG as { events: object };
+    expect(start?.("nvda", PE, events)).toEqual(nvda(LOG.events));
+    for (const r of ["voiceover", "dry"])
+      expect(start?.(r, PE, events), r).toBeNull();
+    // A and B at no query keep the fixtures' start: 022af's IO level.
+    expect(start?.("nvda", PE, io)).toBeNull();
     const source = existsSync(PE_FILE) ? readFileSync(PE_FILE, "utf8") : "";
     expect(source).toMatch(
-      /test\.use\(\{\s*screenReaderStartOptions: nvdaStartOptions\(NVDA_LOG\.events\)/,
+      /const start = probeStartOptions\(READER, SET, c\);\s*if \(start\) test\.use\(\{ screenReaderStartOptions: start \}\)/,
     );
-    expect(source).toMatch(/READER === "nvda" && c\.mode === "\?events"/);
   });
 
   test("keepLog writes an attempt's log to its output, and keeps nothing when there is none", () => {
@@ -1048,6 +1060,84 @@ describe("022bz: the pagination-end set runs the real example too", () => {
     expect(source).toContain(
       `"${PE_SITE}": "Next onto the last page, the real example"`,
     );
+  });
+
+  // The review's Medium 1, the design lead's ruling: C at no query starts
+  // NVDA as P2 does in a push run, so it differs from P2 in nothing.
+  test("C at no query starts NVDA as P2 in a push run, at NVDA's default level; C at ?events at the events depth", () => {
+    const start = pe.probeStartOptions as
+      ((r: string, s: string, c: ProbeCase) => object | null) | undefined;
+    const nvda = pe.nvdaStartOptions as (log: object | null) => object;
+    const LOG = pe.NVDA_LOG as { io: object; events: object };
+    const C = { check: "end", page: PE_SITE, mode: "" };
+    // P2's start in a push run: the fixtures' expression with no probe set.
+    const fixtures = readFileSync("tests/sr/fixtures.ts", "utf8");
+    expect(fixtures).toMatch(
+      /nvdaStartOptions\(PROBE \? NVDA_LOG\.io : null\)/,
+    );
+    const PUSH = probeSet({}) ? LOG.io : null;
+    expect(PUSH).toBeNull();
+    expect(start?.("nvda", PE, C)).toEqual(nvda(PUSH));
+    // No log setting at all, so NVDA keeps its default (INFO).
+    expect(start?.("nvda", PE, C)).toEqual({
+      capture: true,
+      settings: { virtualBuffers: { passThroughAudioIndication: false } },
+    });
+    expect(start?.("nvda", PE, { ...C, mode: "?events" })).toEqual(
+      nvda(LOG.events),
+    );
+    expect(start?.("voiceover", PE, C)).toBeNull();
+    // The record names the start each attempt used.
+    const source = existsSync(PE_FILE) ? readFileSync(PE_FILE, "utf8") : "";
+    expect(source).toMatch(/start: run\?\.sr\.options\.start \?\? null/);
+  });
+
+  // The review's Low 6: C is the reproduction check, so its steps are held
+  // to P2's, statement by statement, from the page's open to the focus.
+  test("C's steps are P2's, word for word, but for the bare pages' focus-log clear", () => {
+    const statements = (s: string) =>
+      s
+        .replace(/^\s*\/\/.*$/gm, "")
+        .split(";")
+        .map((x) => x.replace(/\s+/g, " ").trim())
+        .filter(Boolean);
+    const p2 = readFileSync("tests/sr/pagination.sr.ts", "utf8");
+    const body = p2.slice(p2.indexOf('"P2 the end'));
+    const from = body.indexOf("await sr.open(BUTTONS);");
+    const to = body.indexOf("await sr.focused(");
+    expect(from).toBeGreaterThan(-1);
+    expect(to).toBeGreaterThan(from);
+    const p2Steps = statements(
+      body.slice(
+        from + "await sr.open(BUTTONS);".length,
+        body.indexOf(";", to),
+      ),
+    );
+    const probe = existsSync(PE_FILE) ? readFileSync(PE_FILE, "utf8") : "";
+    const end = probe.slice(probe.indexOf("async function end("));
+    const start = end.indexOf("const want = ORDER[c.page];");
+    const focused = end.indexOf("await sr.focused(");
+    expect(start).toBeGreaterThan(-1);
+    expect(focused).toBeGreaterThan(start);
+    const CLEAR =
+      /if \(want\)\s*await page\.evaluate\(\(\) => \{[\s\S]*?probeLog\.length = 0;\s*\}\);/;
+    const block = end.slice(
+      start + "const want = ORDER[c.page];".length,
+      end.indexOf(";", focused),
+    );
+    expect(CLEAR.test(block)).toBe(true);
+    expect(statements(block.replace(CLEAR, ""))).toEqual(p2Steps);
+    expect(p2Steps).toEqual([
+      'await press(page, "Page 12")',
+      'await press(page, "Page 11")',
+      'await button(page, "Next page").focus()',
+      'const after = await sr.after(() => page.keyboard.press("Enter"))',
+      'await sr.focused(button(page, "Page 12"))',
+    ]);
+    // P2's judgement, kept as the advisory.
+    const judged = 'F1(sr.without(after, "Page 12 of 12"), "Page 12")';
+    expect(p2).toContain(`sr.judge(${judged})`);
+    expect(end).toContain(`run.advisory.after = ${judged}`);
   });
 
   test("SR_PROBE=pagination-end starts the web server; the other sets do not", () => {

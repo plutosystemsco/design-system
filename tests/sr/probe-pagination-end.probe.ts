@@ -22,7 +22,9 @@
  * removal (the real example keeps no focus log).
  *
  * Under NVDA, a `?events` case starts NVDA with its log at the events
- * depth (`NVDA_LOG.events`); the others at 022af's IO level. Each NVDA
+ * depth (`NVDA_LOG.events`); C at no query as P2 does in a push run, at
+ * NVDA's default level (022bz); A and B at 022af's IO level
+ * (`probeStartOptions`). The record names the start each used. Each NVDA
  * attempt's own log is copied to its output folder, `nvda.log`, before the
  * next start renames it (`022bq`'s finding), and the record names it.
  */
@@ -30,11 +32,10 @@ import type { Locator, Page } from "@playwright/test";
 import { appears, test, type Sr } from "./fixtures.ts";
 import {
   keepLog,
-  NVDA_LOG,
-  nvdaStartOptions,
   PROBES,
   probeLine,
   probeRecord,
+  probeStartOptions,
   probeUrl,
   serveProbe,
   SETS,
@@ -72,7 +73,9 @@ const ORDER: Record<string, string[]> = {
 
 async function end(page: Page, sr: Sr, c: ProbeCase, run: Run): Promise<void> {
   // 022bz: the bare pages log their focus and Next's removal; the real
-  // example logs nothing, so C takes P2's steps with nothing between.
+  // example logs nothing, so C takes P2's steps with nothing between. From
+  // here to `sr.focused`, the steps are P2's, word for word, but for that
+  // clear (a unit test holds them to `pagination.sr.ts`).
   const want = ORDER[c.page];
   await press(page, "Page 12");
   await press(page, "Page 11");
@@ -82,8 +85,8 @@ async function end(page: Page, sr: Sr, c: ProbeCase, run: Run): Promise<void> {
       (window as unknown as { probeLog: string[] }).probeLog.length = 0;
     });
   const after = await sr.after(() => page.keyboard.press("Enter"));
+  await sr.focused(button(page, "Page 12"));
   const target = button(page, "Page 12");
-  await sr.focused(target);
   // P2's judgement: the status's text taken out of each phrase (022q
   // decision 6), then Page 12's name.
   run.advisory.after = F1(sr.without(after, "Page 12 of 12"), "Page 12");
@@ -99,8 +102,8 @@ async function end(page: Page, sr: Sr, c: ProbeCase, run: Run): Promise<void> {
   // waited for with a bound, since the item says it a frame after the page
   // changes and a dry run's window ends at once. The item's Status writes
   // a repeat of its last text with a no-break space (U+00A0) at the end:
-  // when Page 11's frame never came, its last was Page 12's from the first
-  // press. The bare pages never do. The record keeps the text as written.
+  // when Page 11's frame wrote nothing, since the page had moved on, its
+  // last was Page 12's from the first press. The bare pages never do. The record keeps the text as written.
   const status = page.locator('[data-slot="pagination"] [role="status"]');
   await appears(
     status.filter({ hasText: /^Page 12 of 12/ }),
@@ -173,6 +176,9 @@ test.afterEach(async ({}, info) => {
     nvdaLog: log ? "nvda.log" : null,
     // 022bz: the status's text after the Enter, as written; null if unread.
     said: run?.said ?? null,
+    // 022bz: the reader's start options this attempt used, as `sr` holds
+    // them; null when the body never ran.
+    start: run?.sr.options.start ?? null,
   };
   console.log(probeLine(SET, record));
   await info.attach("probe.json", {
@@ -185,11 +191,10 @@ for (const c of PROBES[SET].cases) {
   const title = `${c.check} ${c.page}${c.mode}: ${WHAT[c.page]}`;
   CASES.set(title, c);
   test.describe(() => {
-    // The events depth, for NVDA only: the other readers take no settings.
-    if (READER === "nvda" && c.mode === "?events")
-      test.use({
-        screenReaderStartOptions: nvdaStartOptions(NVDA_LOG.events),
-      });
+    // NVDA only, the other readers taking no settings: the events depth for
+    // `?events`; P2's own push-run start for C at no query (022bz).
+    const start = probeStartOptions(READER, SET, c);
+    if (start) test.use({ screenReaderStartOptions: start });
     test(
       title,
       {
